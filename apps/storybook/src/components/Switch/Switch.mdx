@@ -1,0 +1,32 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Switch.stories";
+
+<Meta of={S} name="Docs" />
+
+# Switch
+
+An on/off setting that applies at once (`.switch`): a native checkbox with `role="switch"`, so screen readers say "on" and "off", the space bar toggles it and it still submits with a form.
+
+```tsx
+import { Switch } from "@rensaar/ui";
+
+<Switch defaultChecked onCheckedChange={setAutosave}>
+  Autosave
+</Switch>;
+```
+
+Square track, square thumb, like everything in Rensaar but the sun mark. Off, the thumb is `control` on the ground; on, the track fills with `accent` and the thumb moves right in `bg`. On touch screens the row is 44px tall.
+
+The thumb moves without animation: the design system's stylesheet slides it over 120ms, but motion is not a token yet.
+
+**Do** use a switch for a setting the user expects to take effect the moment they flip it.
+
+**Don't** use one inside a form that needs a submit button: use a `Checkbox` there.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

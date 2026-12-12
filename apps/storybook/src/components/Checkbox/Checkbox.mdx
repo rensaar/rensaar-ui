@@ -1,0 +1,30 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Checkbox.stories";
+
+<Meta of={S} name="Docs" />
+
+# Checkbox
+
+A native checkbox in a label (`.check`): the radio's square sibling. Clicking the text toggles it, the space bar toggles it, and it submits with its form.
+
+```tsx
+import { Checkbox } from "@rensaar/ui";
+
+<Checkbox name="notify" defaultChecked>
+  Email me when the layout is ready
+</Checkbox>;
+```
+
+Checked fills the box with `accent` and ticks it in `bg`. `indeterminate` shows a dash: the native mixed state, for a "select all" over a list of which only some are ticked. `aria-invalid` turns the edge `error`. The box's edge is `control` (3:1). On touch screens the row is 44px tall. Pass `checked` and `onCheckedChange` to control it.
+
+**Do** use a checkbox for an option the user confirms by submitting a form, or to pick any number from a list.
+
+**Don't** use one for a setting that takes effect at once: that is a `Switch`. Don't use checkboxes for one choice from several: that is a `RadioGroup`.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />
