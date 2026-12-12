@@ -1,14 +1,14 @@
 {
   "design_system": "Rensaar Design System",
   "artifact": "https://claude.ai/code/artifact/362d7ca3-5111-4edd-8f1a-1b4d017c33d5",
-  "artifact_version": "1797118279-31a1",
+  "artifact_version": "1797119445-ea74",
   "taken": "2026-12-13",
   "files": {
     "assets/brand-mark/sun-mark-ink.svg": "64f62d5b2fe50c992fd98c0d1d09badc8cdb5db13ea0c6cf7a76ab5f7b7c37a3",
     "assets/brand-mark/sun-mark-paper.svg": "c73a341ade0478de5761ad9884abefcd113d6a505290c9423aa59a214808ce56",
     "assets/brand-mark/sun-mark-steel-light.svg": "89a24572830f646c12d6e31c627c6948a08d507a736dfc4ec7fbab87d3793b28",
     "assets/brand-mark/sun-mark-steel.svg": "4080aabe00221c47e6de03da90839750c1fc22f7ba05003bfdbade7e915f9d8a",
-    "assets/bundle.css": "84ca1c1197e248cd347e5ca46ae5efc47c2296993382a0573e32b7cd63ad95ca",
+    "assets/bundle.css": "1fe7f817f5bd7b0073052d2a0e9ad6ef717e2391dca4e63e2ea1f91790c6f5fd",
     "assets/fonts/OFL-Barlow.txt": "186d750eb496a4c17a76385f82be6aea2ac1cf2de074a811d63786cf374ea73f",
     "assets/fonts/OFL-Hind.txt": "f62ef357d3a1c3d27edd35a6e1ba350e8a8d13499797964eeadefbf0b3b15d1f",
     "assets/fonts/OFL-JetBrainsMono.txt": "30f0c136e3c88e422d0791acd97238870f9054a9729bc34cf2ff0d4ed8cac4ad",
@@ -89,8 +89,8 @@
     "assets/fonts/woff2/JetBrainsMono-Regular.woff2": "a9cb1cd82332b23a47e3a1239d25d13c86d16c4220695e34b243effa999f45f2",
     "assets/fonts/woff2/JetBrainsMono-SemiBold.woff2": "918edad542a1da608fd2ba8daebaff9ac802309103fe760eed465b8b4e47faf1",
     "assets/photography/reference-photo.jpg": "d4fa782c5cf70343bc5ef0ee7bb16ed013b26d7db5830538dcd7d4ec3ab483c7",
-    "assets/tokens.css": "8321aa68c2ed2d5fc8a4cab2b52afab28cc4d002945f7e2ca114871a2ae8c594",
-    "assets/tokens.json": "1a708db4463aa6ca84b91900678d2a0f85391b9febe1172971b598b52f125987",
-    "references/brand-book.md": "8de60cd765e753502bb60eafacb15dece042caeb3abfbd059172a00911f48fd9"
+    "assets/tokens.css": "666d5beba91277e3b01fa86045ebfb02ca28032ac4642d65d049e50e2fbdff91",
+    "assets/tokens.json": "2794c9a6eda1a63a55ec841602f140f3f462c79d555baeb5e3ab0c24712d1182",
+    "references/brand-book.md": "14f480faa9588db0edeeb0ab4c78522a6ddb40edb8b43a4f989ce84c2dde3584"
   }
 }

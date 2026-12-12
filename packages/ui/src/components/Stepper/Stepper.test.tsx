@@ -51,6 +51,8 @@ describe("Stepper", () => {
     );
     expect(screen.getByText("Parameters")).not.toHaveClass("sr-only");
     expect(screen.getByText("Table and inverter")).toHaveClass("text-hint");
+    // Step names are the label-step type style: 14px / 1.3.
+    expect(screen.getByText("Parameters")).toHaveClass("text-label-step");
   });
 
   it("lets people go back to a done step, and only to a done step", async () => {
