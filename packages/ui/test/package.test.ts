@@ -48,9 +48,8 @@ describe('"use client" only where needed (ARCHITECTURE §8.1)', () => {
     rel: p.slice(root.length + 1),
     text: readFileSync(p, "utf8"),
   }));
-  // State, effects, context or browser handlers need the client.
-  const CLIENT_ONLY =
-    /\buse(?:State|Effect|LayoutEffect|Reducer|Ref|Context|SyncExternalStore|Id|Transition|ActionState|Optimistic)\b|\bcreateContext\b/;
+  // Hooks (React's or ours) and context need the client.
+  const CLIENT_ONLY = /\buse[A-Z]\w*\(|\bcreateContext\(/;
 
   it.each(files.map((f) => [f.rel, f] as const))("%s", (_, f) => {
     const needsClient = CLIENT_ONLY.test(f.text);

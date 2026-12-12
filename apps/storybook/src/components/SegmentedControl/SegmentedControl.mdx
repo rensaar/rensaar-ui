@@ -1,0 +1,34 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./SegmentedControl.stories";
+
+<Meta of={S} name="Docs" />
+
+# Segmented control
+
+A row of options on native radios, one always chosen: for switching a view or a mode. The chosen segment fills with `accent` and its text turns `bg`.
+
+```tsx
+import { Layers } from "lucide-react";
+import { Icon, Segment, SegmentedControl } from "@rensaar/ui";
+
+<SegmentedControl label="View" name="view" defaultValue="grid">
+  <Segment value="grid">Grid</Segment>
+  <Segment value="list">
+    <Icon icon={Layers} size="meta" /> List
+  </Segment>
+</SegmentedControl>;
+```
+
+Labels are `body-sm` (13px) with an optional 13px icon. On touch screens each segment is 44px tall; a row too wide for the screen scrolls sideways.
+
+**Do** keep to two to five short options.
+
+**Don't** use it for navigation between pages (use the nav), or for actions (use buttons).
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

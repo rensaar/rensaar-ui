@@ -131,14 +131,6 @@ export const Disabled = meta.story({
       </Button>
     </div>
   ),
-  parameters: {
-    // Disabled controls are exempt from contrast (WCAG 1.4.3).
-    a11y: {
-      config: {
-        rules: [{ id: "color-contrast", selector: "button:not([disabled])" }],
-      },
-    },
-  },
   play: async ({ canvas }) => {
     const b = canvas.getByRole("button", { name: "Primary" });
     await expect(b).toBeDisabled();
