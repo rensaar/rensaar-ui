@@ -1,12 +1,13 @@
 // @ts-check
 // Root ESLint flat config for every package, app and script in the repo.
-// Component-specific guards (Tailwind arbitrary values, literals, off-scale
-// spacing; ARCHITECTURE §6.6) are added here in Phase 2. React rules arrive
-// with the first components.
+// The Rensaar guards (no arbitrary Tailwind values, colour or px literals,
+// or off-scale spacing; ARCHITECTURE §6.6) apply to component source.
+// React rules arrive with the first components.
 import js from "@eslint/js";
 import prettier from "eslint-config-prettier";
 import globals from "globals";
 import tseslint from "typescript-eslint";
+import rensaar from "./eslint-rules/rensaar.js";
 
 export default tseslint.config(
   {
@@ -16,6 +17,8 @@ export default tseslint.config(
       "**/coverage/**",
       "**/node_modules/**",
       "**/.turbo/**",
+      // Linted on purpose by packages/ui/test/lint-guards.test.ts.
+      "packages/ui/test/fixtures/**",
     ],
   },
   js.configs.recommended,
@@ -42,6 +45,12 @@ export default tseslint.config(
   {
     files: ["**/*.{js,mjs,cjs}"],
     languageOptions: { globals: { ...globals.node } },
+  },
+  {
+    files: ["packages/ui/src/**/*.{ts,tsx}", "packages/ui/test/fixtures/**"],
+    ignores: ["**/*.test.{ts,tsx}"],
+    plugins: { rensaar },
+    rules: { "rensaar/no-off-brand-styles": "error" },
   },
   prettier,
 );

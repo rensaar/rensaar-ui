@@ -29,6 +29,15 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
+      - name: Design system import unedited
+        run: pnpm check:design-system-source
+
+      - name: Generated token files up to date
+        run: pnpm check:generated
+
+      - name: Contrast, both themes
+        run: pnpm check:contrast
+
       - name: Lint
         run: pnpm lint
 

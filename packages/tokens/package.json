@@ -4,15 +4,24 @@
   "description": "Design tokens generated from the Rensaar Design System.",
   "license": "UNLICENSED",
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "**/*.css"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    }
+    },
+    "./tokens.css": "./src/generated/tokens.css",
+    "./tokens.json": "./src/source/tokens.json",
+    "./fonts/*": "./src/source/fonts/*",
+    "./brand-mark/*": "./src/source/brand-mark/*",
+    "./package.json": "./package.json"
   },
   "files": [
-    "dist"
+    "dist",
+    "src/generated/tokens.css",
+    "src/source"
   ],
   "repository": {
     "type": "git",
@@ -23,10 +32,15 @@
     "registry": "https://npm.pkg.github.com"
   },
   "scripts": {
+    "generate": "node build/generate.ts",
+    "generate:check": "node build/generate.ts --check",
     "build": "tsc -p tsconfig.build.json",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
   },
   "devDependencies": {
-    "typescript": "6.0.3"
+    "@types/node": "26.6.12",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
   }
 }
