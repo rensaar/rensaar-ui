@@ -46,6 +46,13 @@ const statusPairs = (n: "error" | "warning" | "success"): Pair[] => [
 ];
 
 export const PAIRS: readonly Pair[] = [
+  // Design system 1.3: the corner marks are held to the text threshold.
+  {
+    fg: "color-blueprint-mark",
+    bg: "color-bg",
+    min: 4.5,
+    what: "blueprint corner marks on the ground",
+  },
   // From check_contrast.py
   {
     fg: "color-text",
@@ -177,21 +184,50 @@ export const PAIRS: readonly Pair[] = [
   },
 ];
 
-function luminance(hex: string): number {
-  let h = hex.replace("#", "");
+type Rgb = readonly [number, number, number];
+
+/** #rgb, #rrggbb, or rgb()/rgba() with plain numbers: channels 0-255 and alpha. */
+function parse(colour: string): { rgb: Rgb; alpha: number } {
+  const fn =
+    /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)$/i.exec(
+      colour.trim(),
+    );
+  if (fn) {
+    const [, r, g, b, a] = fn;
+    return {
+      rgb: [Number(r), Number(g), Number(b)],
+      alpha: a === undefined ? 1 : Number(a),
+    };
+  }
+  let h = colour.replace("#", "");
   if (h.length === 3 || h.length === 4)
     h = h.slice(0, 3).replace(/[0-9a-f]/gi, "$&$&");
-  if (!/^[0-9a-f]{6}/i.test(h)) throw new Error(`not a hex colour: ${hex}`);
-  const channel = (i: number): number => {
-    const c = parseInt(h.slice(i, i + 2), 16) / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * channel(0) + 0.7152 * channel(2) + 0.0722 * channel(4);
+  if (!/^[0-9a-f]{6}/i.test(h)) throw new Error(`not a colour: ${colour}`);
+  const c = (i: number): number => parseInt(h.slice(i, i + 2), 16);
+  return { rgb: [c(0), c(2), c(4)], alpha: 1 };
 }
 
+function luminance([r, g, b]: Rgb): number {
+  const channel = (v: number): number => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+}
+
+/**
+ * WCAG ratio of fg on bg. A translucent fg (rgba) is first composited over
+ * the opaque bg and rounded to whole channels, as the browser paints it.
+ */
 export function ratio(fg: string, bg: string): number {
-  const a = luminance(fg);
-  const b = luminance(bg);
+  const back = parse(bg);
+  if (back.alpha !== 1) throw new Error(`background must be opaque: ${bg}`);
+  const front = parse(fg);
+  const painted = front.rgb.map((v, i) =>
+    Math.round(v * front.alpha + (back.rgb[i] ?? 0) * (1 - front.alpha)),
+  ) as unknown as Rgb;
+  const a = luminance(painted);
+  const b = luminance(back.rgb);
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 

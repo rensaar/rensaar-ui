@@ -65,6 +65,11 @@ describe("token utilities exist and point at the tokens", () => {
     ["px-margin-mobile", "var(--rs-page-margin-mobile)"],
     ["max-w-page", "1280px"],
     ["size-touch", "var(--rs-target-touch)"],
+    ["size-mark", "var(--rs-blueprint-mark-size)"],
+    ["-top-mark-offset", "var(--rs-blueprint-mark-offset)"],
+    ["-left-mark-offset", "var(--rs-blueprint-mark-offset)"],
+    ["w-mark-stroke", "var(--rs-blueprint-mark-stroke)"],
+    ["bg-blueprint-mark", "var(--rs-color-blueprint-mark)"],
     ["font-semibold", "600"],
     ["tablet:text-heading-1-tablet", "36px"],
   ])("%s uses %s", (cls, expected) => {

@@ -76,6 +76,7 @@ export function tokensCss(m: Model): string {
   for (const family of [
     "spacing",
     "radius",
+    "blueprint",
     "fontWeight",
     "breakpoint",
     "layout",
@@ -136,6 +137,11 @@ export function tokensTs(m: Model): string {
       "radius",
       obj(m.scalar("radius")),
       "Radii. Rensaar is square: only code blocks use radius-sm.",
+    ),
+    constant(
+      "blueprint",
+      obj(m.scalar("blueprint")),
+      "Geometry of the blueprint frame's corner registration marks.",
     ),
     constant("fontWeight", obj(m.scalar("fontWeight")), "Named font weights."),
     constant(
@@ -277,6 +283,13 @@ export function themeCss(m: Model): string {
     line(`--spacing-gutter-${vp}: var(--rs-grid-gutter-${vp});`);
     line(`--spacing-margin-${vp}: var(--rs-page-margin-${vp});`);
   }
+
+  section(
+    "Blueprint corner marks: size-mark, -top-mark-offset, w-mark-stroke, bg-blueprint-mark.",
+  );
+  line(`--spacing-mark: var(--rs-blueprint-mark-size);`);
+  line(`--spacing-mark-offset: var(--rs-blueprint-mark-offset);`);
+  line(`--spacing-mark-stroke: var(--rs-blueprint-mark-stroke);`);
 
   section("Shape and elevation");
   line(`--radius-code: var(--rs-radius-sm);`);

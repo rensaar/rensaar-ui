@@ -16,6 +16,7 @@
     "./tokens.json": "./src/source/tokens.json",
     "./fonts/*": "./src/source/fonts/*",
     "./brand-mark/*": "./src/source/brand-mark/*",
+    "./photography/*": "./src/source/photography/*",
     "./package.json": "./package.json"
   },
   "files": [
