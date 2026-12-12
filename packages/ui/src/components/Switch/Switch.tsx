@@ -17,7 +17,8 @@ export interface SwitchProps extends Omit<
 /**
  * `.switch`: an on/off setting that applies at once, on a hidden native
  * checkbox with `role="switch"`. Square track, square thumb; on fills the
- * track with `accent` and moves the thumb, in `bg`, to the right.
+ * track with `accent` and moves the thumb, in `bg`, to the right, over
+ * `duration-state`; under reduced motion it changes without moving.
  */
 export function Switch({
   children,
@@ -45,6 +46,7 @@ export function Switch({
           "after:absolute after:top-switch-thumb-inset after:left-switch-thumb-inset after:size-switch-thumb-size after:bg-control",
           "peer-checked:border-accent peer-checked:bg-accent",
           "peer-checked:after:translate-x-switch-travel peer-checked:after:bg-bg",
+          "transition-state after:transition-state motion-reduce:transition-none motion-reduce:after:transition-none",
           choiceFocusClasses,
         )}
       />

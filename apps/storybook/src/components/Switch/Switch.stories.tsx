@@ -1,7 +1,8 @@
 import { Switch } from "@rensaar/ui";
 import { expect, fn } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { hasCoarseRule, rgb, token } from "../checks";
+import { motion } from "@rensaar/tokens";
+import { hasCoarseRule, hasMediaRule, rgb, token } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const meta = preview.meta({
@@ -41,6 +42,33 @@ export const On = meta.story({
     const on = thumb(sw);
     await expect(on.backgroundColor).toBe(rgb("color-bg"));
     await expect(px(on.translate)).toBe(token("switch-travel"));
+  },
+});
+
+/** Seconds, as the browser reports a duration: "120ms" → 0.12. */
+const seconds = (value: string) =>
+  value.endsWith("ms")
+    ? Number.parseFloat(value) / 1000
+    : Number.parseFloat(value);
+
+export const Motion = meta.story({
+  play: async ({ canvas }) => {
+    const sw = canvas.getByRole("switch");
+    const t = getComputedStyle(track(sw));
+    const th = thumb(sw);
+    const state = seconds(motion["duration-state"]);
+    for (const s of [t, th]) {
+      await expect(seconds(s.transitionDuration)).toBe(state);
+      await expect(s.transitionTimingFunction).toBe(motion["easing-state"]);
+    }
+    await expect(t.transitionProperty).toBe(
+      "background-color, border-color, translate",
+    );
+    await expect(th.transitionProperty).toBe(t.transitionProperty);
+    // Reduced motion can't be switched on here; check the rule exists.
+    await expect(
+      hasMediaRule("motion-reduce:transition-none", "prefers-reduced-motion"),
+    ).toBe(true);
   },
 });
 

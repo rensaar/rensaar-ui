@@ -17,7 +17,7 @@ import { Switch } from "@rensaar/ui";
 
 Square track, square thumb, like everything in Rensaar but the sun mark. Off, the thumb is `control` on the ground; on, the track fills with `accent` and the thumb moves right in `bg`. On touch screens the row is 44px tall.
 
-The thumb moves without animation: the design system's stylesheet slides it over 120ms, but motion is not a token yet.
+The track's colour and the thumb's slide take `duration-state` (120ms) on `easing-state`. With reduced motion turned on, the switch changes at once.
 
 **Do** use a switch for a setting the user expects to take effect the moment they flip it.
 
