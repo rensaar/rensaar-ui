@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+storybook-static/
+coverage/
+*.tsbuildinfo
+.turbo/
+
+# Env and secrets
+.env
+.env.*
+!.env.example
+
+# Logs and OS files
+*.log
+.DS_Store
+
+# Editors
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Local package tarballs (pack-and-install smoke test)
+*.tgz
