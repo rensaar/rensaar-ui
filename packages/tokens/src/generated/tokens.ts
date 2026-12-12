@@ -400,6 +400,682 @@ export const textStyle = {
   }
 } as const;
 
+/** WCAG contrast of every pair the components use, per theme. Text needs 4.5, edges and icons 3. */
+export const contrast = [
+  {
+    "theme": "light",
+    "fg": "color-text",
+    "bg": "color-bg",
+    "min": 4.5,
+    "ratio": 14.79,
+    "what": "body text on the ground"
+  },
+  {
+    "theme": "light",
+    "fg": "color-text",
+    "bg": "color-surface",
+    "min": 4.5,
+    "ratio": 13.64,
+    "what": "text in inputs"
+  },
+  {
+    "theme": "light",
+    "fg": "color-text-muted",
+    "bg": "color-bg",
+    "min": 4.5,
+    "ratio": 5.87,
+    "what": "captions, meta, table headers"
+  },
+  {
+    "theme": "light",
+    "fg": "color-text-muted",
+    "bg": "color-surface",
+    "min": 4.5,
+    "ratio": 5.41,
+    "what": "muted text in inputs"
+  },
+  {
+    "theme": "light",
+    "fg": "color-accent",
+    "bg": "color-bg",
+    "min": 4.5,
+    "ratio": 4.99,
+    "what": "links, kickers, ghost buttons, outline tags"
+  },
+  {
+    "theme": "light",
+    "fg": "color-accent",
+    "bg": "color-surface",
+    "min": 4.5,
+    "ratio": 4.6,
+    "what": "accent text on surface"
+  },
+  {
+    "theme": "light",
+    "fg": "color-accent",
+    "bg": "color-accent-100",
+    "min": 4.5,
+    "ratio": 5.12,
+    "what": "ghost button on its hover fill"
+  },
+  {
+    "theme": "light",
+    "fg": "color-bg",
+    "bg": "color-accent",
+    "min": 4.5,
+    "ratio": 4.99,
+    "what": "primary button label"
+  },
+  {
+    "theme": "light",
+    "fg": "color-bg",
+    "bg": "color-accent-700",
+    "min": 4.5,
+    "ratio": 5.78,
+    "what": "primary button label, hover"
+  },
+  {
+    "theme": "light",
+    "fg": "color-bg",
+    "bg": "color-accent-800",
+    "min": 4.5,
+    "ratio": 8.87,
+    "what": "primary button label, pressed"
+  },
+  {
+    "theme": "light",
+    "fg": "color-accent-800",
+    "bg": "color-accent-100",
+    "min": 4.5,
+    "ratio": 9.1,
+    "what": "accent tag"
+  },
+  {
+    "theme": "light",
+    "fg": "color-neutral-800",
+    "bg": "color-neutral-100",
+    "min": 4.5,
+    "ratio": 9.21,
+    "what": "neutral tag"
+  },
+  {
+    "theme": "light",
+    "fg": "color-accent-700",
+    "bg": "color-accent-100",
+    "min": 4.5,
+    "ratio": 5.93,
+    "what": "pressed ghost button, highlighted menu item"
+  },
+  {
+    "theme": "light",
+    "fg": "color-border-control",
+    "bg": "color-bg",
+    "min": 3,
+    "ratio": 3.82,
+    "what": "control edge on the ground"
+  },
+  {
+    "theme": "light",
+    "fg": "color-border-control",
+    "bg": "color-surface",
+    "min": 3,
+    "ratio": 3.53,
+    "what": "control edge on surface"
+  },
+  {
+    "theme": "light",
+    "fg": "color-accent",
+    "bg": "color-bg",
+    "min": 3,
+    "ratio": 4.99,
+    "what": "focus ring"
+  },
+  {
+    "theme": "light",
+    "fg": "color-error",
+    "bg": "color-bg",
+    "min": 4.5,
+    "ratio": 5.22,
+    "what": "error text and icons on the ground"
+  },
+  {
+    "theme": "light",
+    "fg": "color-error",
+    "bg": "color-surface",
+    "min": 4.5,
+    "ratio": 4.82,
+    "what": "error text on an input"
+  },
+  {
+    "theme": "light",
+    "fg": "color-error",
+    "bg": "color-error-100",
+    "min": 4.5,
+    "ratio": 5.34,
+    "what": "error alert title on its tint"
+  },
+  {
+    "theme": "light",
+    "fg": "color-error-800",
+    "bg": "color-error-100",
+    "min": 4.5,
+    "ratio": 9.41,
+    "what": "error status tag"
+  },
+  {
+    "theme": "light",
+    "fg": "color-text",
+    "bg": "color-error-100",
+    "min": 4.5,
+    "ratio": 15.13,
+    "what": "alert body on the error tint"
+  },
+  {
+    "theme": "light",
+    "fg": "color-error",
+    "bg": "color-bg",
+    "min": 3,
+    "ratio": 5.22,
+    "what": "error field edge"
+  },
+  {
+    "theme": "light",
+    "fg": "color-warning",
+    "bg": "color-bg",
+    "min": 4.5,
+    "ratio": 5.11,
+    "what": "warning text and icons on the ground"
+  },
+  {
+    "theme": "light",
+    "fg": "color-warning",
+    "bg": "color-surface",
+    "min": 4.5,
+    "ratio": 4.71,
+    "what": "warning text on an input"
+  },
+  {
+    "theme": "light",
+    "fg": "color-warning",
+    "bg": "color-warning-100",
+    "min": 4.5,
+    "ratio": 5.22,
+    "what": "warning alert title on its tint"
+  },
+  {
+    "theme": "light",
+    "fg": "color-warning-800",
+    "bg": "color-warning-100",
+    "min": 4.5,
+    "ratio": 9.15,
+    "what": "warning status tag"
+  },
+  {
+    "theme": "light",
+    "fg": "color-text",
+    "bg": "color-warning-100",
+    "min": 4.5,
+    "ratio": 15.1,
+    "what": "alert body on the warning tint"
+  },
+  {
+    "theme": "light",
+    "fg": "color-warning",
+    "bg": "color-bg",
+    "min": 3,
+    "ratio": 5.11,
+    "what": "warning field edge"
+  },
+  {
+    "theme": "light",
+    "fg": "color-success",
+    "bg": "color-bg",
+    "min": 4.5,
+    "ratio": 5.18,
+    "what": "success text and icons on the ground"
+  },
+  {
+    "theme": "light",
+    "fg": "color-success",
+    "bg": "color-surface",
+    "min": 4.5,
+    "ratio": 4.77,
+    "what": "success text on an input"
+  },
+  {
+    "theme": "light",
+    "fg": "color-success",
+    "bg": "color-success-100",
+    "min": 4.5,
+    "ratio": 5.32,
+    "what": "success alert title on its tint"
+  },
+  {
+    "theme": "light",
+    "fg": "color-success-800",
+    "bg": "color-success-100",
+    "min": 4.5,
+    "ratio": 8.96,
+    "what": "success status tag"
+  },
+  {
+    "theme": "light",
+    "fg": "color-text",
+    "bg": "color-success-100",
+    "min": 4.5,
+    "ratio": 15.21,
+    "what": "alert body on the success tint"
+  },
+  {
+    "theme": "light",
+    "fg": "color-success",
+    "bg": "color-bg",
+    "min": 3,
+    "ratio": 5.18,
+    "what": "success field edge"
+  },
+  {
+    "theme": "light",
+    "fg": "color-bg",
+    "bg": "color-error",
+    "min": 4.5,
+    "ratio": 5.22,
+    "what": "danger button label"
+  },
+  {
+    "theme": "light",
+    "fg": "color-bg",
+    "bg": "color-error-700",
+    "min": 4.5,
+    "ratio": 6.08,
+    "what": "danger button label, hover"
+  },
+  {
+    "theme": "light",
+    "fg": "color-bg",
+    "bg": "color-error-800",
+    "min": 4.5,
+    "ratio": 9.2,
+    "what": "danger button label, pressed"
+  },
+  {
+    "theme": "light",
+    "fg": "color-error-800",
+    "bg": "color-error-100",
+    "min": 4.5,
+    "ratio": 9.41,
+    "what": "destructive menu item, highlighted"
+  },
+  {
+    "theme": "light",
+    "fg": "color-bg",
+    "bg": "color-text",
+    "min": 4.5,
+    "ratio": 14.79,
+    "what": "tooltip"
+  },
+  {
+    "theme": "light",
+    "fg": "color-text-muted",
+    "bg": "color-accent-100",
+    "min": 4.5,
+    "ratio": 6.02,
+    "what": "muted text on a highlighted row"
+  },
+  {
+    "theme": "light",
+    "fg": "color-accent",
+    "bg": "color-surface",
+    "min": 3,
+    "ratio": 4.6,
+    "what": "focus ring on an input"
+  },
+  {
+    "theme": "light",
+    "fg": "color-error",
+    "bg": "color-surface",
+    "min": 3,
+    "ratio": 4.82,
+    "what": "error edge on an input"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-text",
+    "bg": "color-bg",
+    "min": 4.5,
+    "ratio": 14.79,
+    "what": "body text on the ground"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-text",
+    "bg": "color-surface",
+    "min": 4.5,
+    "ratio": 12.63,
+    "what": "text in inputs"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-text-muted",
+    "bg": "color-bg",
+    "min": 4.5,
+    "ratio": 11.19,
+    "what": "captions, meta, table headers"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-text-muted",
+    "bg": "color-surface",
+    "min": 4.5,
+    "ratio": 9.55,
+    "what": "muted text in inputs"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-accent",
+    "bg": "color-bg",
+    "min": 4.5,
+    "ratio": 5.8,
+    "what": "links, kickers, ghost buttons, outline tags"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-accent",
+    "bg": "color-surface",
+    "min": 4.5,
+    "ratio": 4.95,
+    "what": "accent text on surface"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-accent",
+    "bg": "color-accent-100",
+    "min": 4.5,
+    "ratio": 4.92,
+    "what": "ghost button on its hover fill"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-bg",
+    "bg": "color-accent",
+    "min": 4.5,
+    "ratio": 5.8,
+    "what": "primary button label"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-bg",
+    "bg": "color-accent-700",
+    "min": 4.5,
+    "ratio": 11.27,
+    "what": "primary button label, hover"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-bg",
+    "bg": "color-accent-800",
+    "min": 4.5,
+    "ratio": 13.54,
+    "what": "primary button label, pressed"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-accent-800",
+    "bg": "color-accent-100",
+    "min": 4.5,
+    "ratio": 11.5,
+    "what": "accent tag"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-neutral-800",
+    "bg": "color-neutral-100",
+    "min": 4.5,
+    "ratio": 11.45,
+    "what": "neutral tag"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-accent-700",
+    "bg": "color-accent-100",
+    "min": 4.5,
+    "ratio": 9.57,
+    "what": "pressed ghost button, highlighted menu item"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-border-control",
+    "bg": "color-bg",
+    "min": 3,
+    "ratio": 3.8,
+    "what": "control edge on the ground"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-border-control",
+    "bg": "color-surface",
+    "min": 3,
+    "ratio": 3.25,
+    "what": "control edge on surface"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-accent",
+    "bg": "color-bg",
+    "min": 3,
+    "ratio": 5.8,
+    "what": "focus ring"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-error",
+    "bg": "color-bg",
+    "min": 4.5,
+    "ratio": 5.53,
+    "what": "error text and icons on the ground"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-error",
+    "bg": "color-surface",
+    "min": 4.5,
+    "ratio": 4.72,
+    "what": "error text on an input"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-error",
+    "bg": "color-error-100",
+    "min": 4.5,
+    "ratio": 4.77,
+    "what": "error alert title on its tint"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-error-800",
+    "bg": "color-error-100",
+    "min": 4.5,
+    "ratio": 11.5,
+    "what": "error status tag"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-text",
+    "bg": "color-error-100",
+    "min": 4.5,
+    "ratio": 12.76,
+    "what": "alert body on the error tint"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-error",
+    "bg": "color-bg",
+    "min": 3,
+    "ratio": 5.53,
+    "what": "error field edge"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-warning",
+    "bg": "color-bg",
+    "min": 4.5,
+    "ratio": 5.67,
+    "what": "warning text and icons on the ground"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-warning",
+    "bg": "color-surface",
+    "min": 4.5,
+    "ratio": 4.85,
+    "what": "warning text on an input"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-warning",
+    "bg": "color-warning-100",
+    "min": 4.5,
+    "ratio": 4.85,
+    "what": "warning alert title on its tint"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-warning-800",
+    "bg": "color-warning-100",
+    "min": 4.5,
+    "ratio": 11.48,
+    "what": "warning status tag"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-text",
+    "bg": "color-warning-100",
+    "min": 4.5,
+    "ratio": 12.64,
+    "what": "alert body on the warning tint"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-warning",
+    "bg": "color-bg",
+    "min": 3,
+    "ratio": 5.67,
+    "what": "warning field edge"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-success",
+    "bg": "color-bg",
+    "min": 4.5,
+    "ratio": 5.97,
+    "what": "success text and icons on the ground"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-success",
+    "bg": "color-surface",
+    "min": 4.5,
+    "ratio": 5.09,
+    "what": "success text on an input"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-success",
+    "bg": "color-success-100",
+    "min": 4.5,
+    "ratio": 5.01,
+    "what": "success alert title on its tint"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-success-800",
+    "bg": "color-success-100",
+    "min": 4.5,
+    "ratio": 11.5,
+    "what": "success status tag"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-text",
+    "bg": "color-success-100",
+    "min": 4.5,
+    "ratio": 12.43,
+    "what": "alert body on the success tint"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-success",
+    "bg": "color-bg",
+    "min": 3,
+    "ratio": 5.97,
+    "what": "success field edge"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-bg",
+    "bg": "color-error",
+    "min": 4.5,
+    "ratio": 5.53,
+    "what": "danger button label"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-bg",
+    "bg": "color-error-700",
+    "min": 4.5,
+    "ratio": 10.92,
+    "what": "danger button label, hover"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-bg",
+    "bg": "color-error-800",
+    "min": 4.5,
+    "ratio": 13.34,
+    "what": "danger button label, pressed"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-error-800",
+    "bg": "color-error-100",
+    "min": 4.5,
+    "ratio": 11.5,
+    "what": "destructive menu item, highlighted"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-bg",
+    "bg": "color-text",
+    "min": 4.5,
+    "ratio": 14.79,
+    "what": "tooltip"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-text-muted",
+    "bg": "color-accent-100",
+    "min": 4.5,
+    "ratio": 9.5,
+    "what": "muted text on a highlighted row"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-accent",
+    "bg": "color-surface",
+    "min": 3,
+    "ratio": 4.95,
+    "what": "focus ring on an input"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-error",
+    "bg": "color-surface",
+    "min": 3,
+    "ratio": 4.72,
+    "what": "error edge on an input"
+  }
+] as const;
+
 export type Theme = keyof typeof color;
 export type ColorToken = keyof (typeof color)[Theme];
 export type TextStyleName = keyof typeof textStyle;
