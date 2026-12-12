@@ -26,6 +26,7 @@ import { Stepper } from "@rensaar/ui";
 - An ordered list named for the task; the current step carries `aria-current="step"`.
 - The current marker is filled `accent` with its number in `bg`. Done steps keep an `accent` edge and a tick (read as "done"), and an `accent` line to the next. Steps to come are `text-muted` inside a `border-control` edge.
 - Pass `onStepSelect` to let people go back to a done step (a button), or give a done step an `href` (a link). Steps ahead are never links.
+- Step names are the `label-step` type style (Barlow 14px / 1.3), so a name that wraps stays close to its marker.
 - Below 600px only the current step keeps its label on screen; the others keep theirs for screen readers.
 
 **Do** keep it to three to six steps, each named in a word or two. Keep the step's own heading on the page below.

@@ -92,7 +92,7 @@ export function Stepper({
             </span>
             <span
               className={cn(
-                "block pr-2 font-body text-input-text",
+                "block pr-2 font-body text-label-step",
                 state === "upcoming" ? "text-muted" : "text-ink",
                 state === "current" ? "" : "sr-only tablet:not-sr-only",
               )}

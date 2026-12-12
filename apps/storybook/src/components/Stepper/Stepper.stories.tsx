@@ -61,6 +61,8 @@ export const Default = meta.story({
     ).toBeVisible();
     const label = getComputedStyle(canvas.getByText("Layout"));
     await expect(px(label.fontSize)).toBe(14);
+    // label-step: 1.3 leading, so a wrapped name stays by its marker.
+    await expect(px(label.lineHeight)).toBeCloseTo(14 * 1.3, 1);
     await expect(label.color).toBe(rgb("color-text"));
   },
 });
