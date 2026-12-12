@@ -13,7 +13,7 @@ System, installable as a versioned dependency.
 Adopt the architecture in [`../ARCHITECTURE.md`](../ARCHITECTURE.md): a
 Turborepo + pnpm monorepo with `@rensaar/tokens` and `@rensaar/ui`, Tailwind
 CSS v4 with a CSS-first theme generated from the design system's tokens,
-Radix UI for behaviour, Storybook 10 for the workshop, tests and docs,
+Radix UI for behaviour, Storybook (11 since ADR 0004) for the workshop, tests and docs,
 Changesets for versioning, and private publishing to GitHub Packages under
 the `@rensaar` scope. A separate Next.js reference app consumes the published
 package.
