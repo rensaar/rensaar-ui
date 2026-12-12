@@ -163,6 +163,30 @@ export const PAIRS: readonly Pair[] = [
     what: "destructive menu item, highlighted",
   },
   { fg: "color-bg", bg: "color-text", min: 4.5, what: "tooltip" },
+  {
+    fg: "color-bg",
+    bg: "color-accent-900",
+    min: 4.5,
+    what: "bulk-action bar text, buttons and focus ring",
+  },
+  {
+    fg: "color-text",
+    bg: "color-accent-100",
+    min: 4.5,
+    what: "selected table row",
+  },
+  {
+    fg: "color-border-control",
+    bg: "color-accent-100",
+    min: 3,
+    what: "row checkbox edge on a selected row",
+  },
+  {
+    fg: "color-accent",
+    bg: "color-accent-100",
+    min: 3,
+    what: "drop-zone frame and marks while dragging over",
+  },
   // Components in this library beyond the plugin's list
   {
     fg: "color-text-muted",
