@@ -1,0 +1,30 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Progress.stories";
+
+<Meta of={S} name="Docs" />
+
+# Progress and spinner
+
+Show that work is under way: a `Progress` bar for progress you can measure, a `Spinner` for a short wait you can't.
+
+```tsx
+import { Progress, Spinner } from "@rensaar/ui";
+
+<Progress value={uploaded} max={files} aria-label="Uploading survey files" />
+<Progress aria-label="Calculating yield" /> {/* indeterminate */}
+<Spinner label="Loading layouts" /> Loading layouts…
+```
+
+The track is `progress-height` of `neutral-200`, square, and the bar is `accent`. Without a `value` the bar is indeterminate: a 35% bar sweeps across over `duration-progress`. The spinner is the registration mark "+" in `accent`, turning a quarter every `duration-spinner`: never a ring, since the sun mark is the system's one round shape. It is `spinner-size` inline; give it a larger `size-*` to centre it in an empty region. Under reduced motion both slow to `duration-reduced`.
+
+**Do** pair a spinner with text saying what is happening.
+
+**Don't** show a spinner for waits under about 300ms.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

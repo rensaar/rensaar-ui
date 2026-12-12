@@ -1,0 +1,48 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Menu.stories";
+
+<Meta of={S} name="Docs" />
+
+# Menu and popover
+
+Floating sheets: a `Menu` of actions opened from a button (`.menu`, Radix Dropdown Menu), and a `Popover` of short, interactive content anchored to its trigger (`.popover`, Radix Popover).
+
+```tsx
+import {
+  Button,
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+} from "@rensaar/ui";
+
+<Menu>
+  <MenuTrigger asChild>
+    <Button size="icon" aria-label="More actions">
+      <Icon icon={Ellipsis} size="iconButton" />
+    </Button>
+  </MenuTrigger>
+  <MenuContent aria-label="Invoices">
+    <MenuItem onSelect={exportCsv}>Export CSV</MenuItem>
+    <MenuSeparator />
+    <MenuItem danger onSelect={confirmDelete}>
+      Delete drafts
+    </MenuItem>
+  </MenuContent>
+</Menu>;
+```
+
+Both sit on `bg` with a `divider` hairline and `shadow-md`, square, with no registration marks: they float, they are not framed objects. Menu items are 14px and `menu-item-min-height` tall (44px on touch), with an optional 16px icon first. The highlighted item (hover or arrow keys) fills `accent-100` with `accent-700` text; disabled items drop to 45% and are skipped. A `danger` item is `error`, highlighting to `error-800` on `error-100`.
+
+**Do** keep menus to actions; put the destructive one last, after a separator, and confirm it with a `Dialog` and a danger `Button`.
+
+**Don't** put choices in a menu (use a `Select` or radios), or nest menus more than one level.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

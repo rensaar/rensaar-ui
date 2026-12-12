@@ -1,0 +1,30 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Alert.stories";
+
+<Meta of={S} name="Docs" />
+
+# Alert
+
+An inline message about the page or a section of it (`.alert`): information, a confirmation, a warning or an error that stays until the cause is gone.
+
+```tsx
+import { Alert } from "@rensaar/ui";
+
+<Alert tone="error" role="alert" title="2 fields need attention">
+  Fix the amount and the place of supply to create the invoice.
+</Alert>;
+```
+
+The fill is the status tint (`*-100`; information uses `accent-100`), framed by a hairline in the status colour. Square, no registration marks. The 18px Lucide icon (`info`, `circle-check`, `triangle-alert`, `circle-alert`) and the title, in Barlow Condensed 600 at 16px, take the status colour; the body is `ink`. Give it `role="alert"` for an error that appears after an action and `role="status"` for the rest. It spans its container at every size.
+
+**Do** write the title as what happened and the body as what to do next.
+
+**Don't** stack several alerts: combine them, or use a form's error summary. Never tell statuses apart by colour alone: the icon and the words carry them too.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

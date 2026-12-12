@@ -12,6 +12,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./alert": {
+      "types": "./dist/components/Alert/index.d.ts",
+      "import": "./dist/components/Alert/index.js"
+    },
     "./amount": {
       "types": "./dist/components/Amount/index.d.ts",
       "import": "./dist/components/Amount/index.js"
@@ -23,6 +27,10 @@
     "./brand-mark": {
       "types": "./dist/components/BrandMark/index.d.ts",
       "import": "./dist/components/BrandMark/index.js"
+    },
+    "./breadcrumb": {
+      "types": "./dist/components/Breadcrumb/index.d.ts",
+      "import": "./dist/components/Breadcrumb/index.js"
     },
     "./button": {
       "types": "./dist/components/Button/index.d.ts",
@@ -68,9 +76,25 @@
       "types": "./dist/components/Input/index.d.ts",
       "import": "./dist/components/Input/index.js"
     },
+    "./menu": {
+      "types": "./dist/components/Menu/index.d.ts",
+      "import": "./dist/components/Menu/index.js"
+    },
     "./nav": {
       "types": "./dist/components/Nav/index.d.ts",
       "import": "./dist/components/Nav/index.js"
+    },
+    "./pagination": {
+      "types": "./dist/components/Pagination/index.d.ts",
+      "import": "./dist/components/Pagination/index.js"
+    },
+    "./popover": {
+      "types": "./dist/components/Popover/index.d.ts",
+      "import": "./dist/components/Popover/index.js"
+    },
+    "./progress": {
+      "types": "./dist/components/Progress/index.d.ts",
+      "import": "./dist/components/Progress/index.js"
     },
     "./radio-group": {
       "types": "./dist/components/RadioGroup/index.d.ts",
@@ -83,6 +107,10 @@
     "./select": {
       "types": "./dist/components/Select/index.d.ts",
       "import": "./dist/components/Select/index.js"
+    },
+    "./spinner": {
+      "types": "./dist/components/Spinner/index.d.ts",
+      "import": "./dist/components/Spinner/index.js"
     },
     "./switch": {
       "types": "./dist/components/Switch/index.d.ts",
@@ -107,6 +135,14 @@
     "./theme-provider": {
       "types": "./dist/components/ThemeProvider/index.d.ts",
       "import": "./dist/components/ThemeProvider/index.js"
+    },
+    "./toast": {
+      "types": "./dist/components/Toast/index.d.ts",
+      "import": "./dist/components/Toast/index.js"
+    },
+    "./tooltip": {
+      "types": "./dist/components/Tooltip/index.d.ts",
+      "import": "./dist/components/Tooltip/index.js"
     },
     "./theme.css": "./theme.css",
     "./package.json": "./package.json"
