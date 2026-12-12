@@ -16,12 +16,17 @@ Versions were checked with `npm view` on 2026-12-13:
 
 | Package                 | Version | Considered for           |
 | ----------------------- | ------- | ------------------------ |
-| `downshift`             | 9.6.0   | combobox                 |
+| `downshift`             | 9.5.3   | combobox                 |
 | `@ariakit/react`        | 0.4.44  | combobox                 |
 | `react-aria-components` | 1.23.0  | combobox and date picker |
 | `@daypicker/react`      | 10.0.2  | calendar                 |
 | `react-day-picker`      | 10.0.2  | calendar (previous name) |
 | `date-fns`              | 4.4.0   | parsing and formatting   |
+
+downshift 9.6.0 was the latest, but it was published on 12 December 2026,
+inside the workspace's minimum release age (24 hours), so pnpm rejects it.
+The library pins 9.5.3 (10 December) rather than exempting the package from
+that supply-chain check; move to 9.6 once it has aged.
 
 ## Decision
 

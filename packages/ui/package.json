@@ -210,7 +210,7 @@
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "date-fns": "4.4.0",
-    "downshift": "9.6.0",
+    "downshift": "9.5.3",
     "lucide-react": "1.90.0",
     "radix-ui": "1.8.4",
     "tailwind-merge": "3.7.3"
