@@ -27,7 +27,8 @@ export interface TooltipProps extends Omit<
 }
 
 /**
- * `.tooltip`: a short hint, ink reversed onto paper, at most
+ * `.tooltip`: a short hint in the `hint` type style (12px / 1.4), ink
+ * reversed onto paper, at most
  * `tooltip-max-width`. Square, no shadow, no marks. Radix ties it to its
  * trigger with `aria-describedby` and hides it on Escape.
  */
@@ -46,7 +47,7 @@ export function Tooltip({
           sideOffset={sideOffset}
           {...props}
           className={cn(
-            "z-50 max-w-tooltip-max-width bg-ink px-2 py-1 font-body text-field-label text-bg",
+            "z-50 max-w-tooltip-max-width bg-ink px-2 py-1 font-body text-hint text-bg",
             className,
           )}
         >

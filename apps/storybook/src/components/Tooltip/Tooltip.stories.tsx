@@ -39,7 +39,10 @@ export const Default = meta.story({
     const s = getComputedStyle(await sheetOf());
     await expect(s.backgroundColor).toBe(rgb("color-text"));
     await expect(s.color).toBe(rgb("color-bg"));
-    await expect(s.fontSize).toBe(textStyle["field-label"].fontSize);
+    await expect(s.fontSize).toBe(textStyle.hint.fontSize);
+    await expect(px(s.lineHeight) / px(s.fontSize)).toBeCloseTo(
+      textStyle.hint.lineHeight,
+    );
     await expect(s.boxShadow).toBe("none");
     await expect(px(s.borderTopLeftRadius)).toBe(0);
     await expect(px(s.maxWidth)).toBe(token("tooltip-max-width"));
