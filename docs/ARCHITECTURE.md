@@ -146,7 +146,7 @@ Generated, framework-free design tokens. No hand-written values.
     (for charts, canvas, emails and other places CSS variables cannot reach).
   - `packages/ui/theme.css`: the Tailwind theme (§6).
 - Exports: `.` (constants), `./tokens.css`, `./tokens.json` (passed through
-  for tools), `./fonts/*`, `./brand-mark/*`.
+  for tools), `./fonts/*`, `./brand-mark/*`, `./photography/*`.
 
 The `--rs-` prefix keeps the raw variables separate from Tailwind's theme
 variables of the same name (`--color-bg`), which avoids circular
@@ -177,8 +177,8 @@ design system inside `packages/tokens/src/source/`. The artifact stays the
 only place the brand is edited.
 
 - **What is imported:** `tokens.json`, the WOFF2 fonts the interface uses,
-  the four sun-mark SVGs and the plugin's `SNAPSHOT.json` (artifact version,
-  file hashes).
+  the four sun-mark SVGs, the reference photograph (for the imagery docs and
+  examples) and the plugin's `SNAPSHOT.json` (artifact version, file hashes).
 - **What is not imported:** the brand book, `formats.md` and `bundle.css`.
   Contributors read these through the plugin skill, so there is no second
   copy of the brand text to drift. `tokens.css` is regenerated, not copied.
@@ -252,6 +252,8 @@ design system artifact ──/rensaar-design-system:sync──▶ plugin (review
 | font weights used by the text styles and fonts | — | `--font-weight-normal/medium/semibold/bold` (400/500/600/700) | `font-semibold` |
 | `target-touch`, `target-min` | `--rs-target-*` | `--spacing-touch`, `--spacing-min` | `min-h-touch`, `size-touch` |
 | `grid-gutter-*`, `page-margin-*` | `--rs-*` | `--spacing-gutter-<vp>`, `--spacing-margin-<vp>` | `gap-gutter-desktop`, `px-margin-mobile` |
+| `blueprint-mark-size`, `-offset`, `-stroke` | `--rs-blueprint-mark-*` | `--spacing-mark`, `--spacing-mark-offset`, `--spacing-mark-stroke` | `size-mark`, `-top-mark-offset`, `w-mark-stroke` |
+| `color-blueprint-mark` | `--rs-color-blueprint-mark` | `--color-blueprint-mark` | `bg-blueprint-mark` |
 | `bp-tablet`, `bp-desktop`, `container-max` | `--rs-*` | `--container-tablet`, `--container-desktop`, `--container-page` | `@tablet:`, `max-w-page` |
 
 Tailwind v4 has no `--size-*` theme namespace: sizing utilities (`w-`, `h-`,
@@ -574,6 +576,7 @@ Extensions need brand approval (§8.4).
 | Visual regression | Deferred. Storybook preview per PR with human review until the end of Phase 4; add Chromatic (free tier first) before 1.0, so the first baseline is an approved catalogue |
 | Monospace font | JetBrains Mono, added to the Rensaar Design System itself (artifact and plugin 1.1.0), not chosen by the library |
 | Status colours and app components | Error, warning and success colours (with 100–900 ramps) and the app components (checkbox, switch, select, tabs, toast…) added to the design system itself (artifact and plugin 1.2.0), then mapped here (§6.2) |
+| Blueprint corner marks | Their size, offset, stroke and colour (ink at 63%, 4.5:1 in both themes) added to the design system itself (artifact and plugin 1.3.0), so the Blueprint component draws them from tokens |
 | Where the fonts ship | `@rensaar/tokens`, beside `tokens.css` (ADR 0003) |
 | Generated files | Committed, and regenerated and compared in CI (ADR 0003) |
 | Storybook version | 11, the latest stable when Phase 3 started, instead of the 10 originally written here (ADR 0004) |

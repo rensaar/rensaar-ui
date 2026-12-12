@@ -17,7 +17,17 @@ Source: the [Rensaar Design System](https://claude.ai/code/artifact/362d7ca3-511
 
 ## The blueprint frame
 
-A drawing of the frame. The `Blueprint` component arrives with the components.
+The frame, drawn from the design system's tokens (1.3): a 1px
+`border-divider` hairline and four marks. The marks overhang each corner by
+`mark-offset`, so leave at least that much room around a framed element. The
+`Blueprint` component arrives with the components and is built the same way.
+
+| Utility                                    | Token                   |
+| ------------------------------------------ | ----------------------- |
+| `size-mark`                                | `blueprint-mark-size`   |
+| `-top-mark-offset`, `-left-mark-offset`, … | `blueprint-mark-offset` |
+| `w-mark-stroke`, `h-mark-stroke`           | `blueprint-mark-stroke` |
+| `bg-blueprint-mark`                        | `color-blueprint-mark`  |
 
 <Canvas of={Stories.Blueprint} />
 
