@@ -219,6 +219,10 @@
   --spacing-mark-offset: var(--rs-blueprint-mark-offset);
   --spacing-mark-stroke: var(--rs-blueprint-mark-stroke);
 
+  /* Sun-mark lockup from the brand book: size-sun, gap-sun-gap (em of the name). */
+  --spacing-sun: 0.8em;
+  --spacing-sun-gap: 0.45em;
+
   /* Shape and elevation */
   --radius-code: var(--rs-radius-sm);
   --shadow-sm: var(--rs-shadow-sm);

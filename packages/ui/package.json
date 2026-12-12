@@ -12,6 +12,38 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./blueprint": {
+      "types": "./dist/components/Blueprint/index.d.ts",
+      "import": "./dist/components/Blueprint/index.js"
+    },
+    "./brand-mark": {
+      "types": "./dist/components/BrandMark/index.d.ts",
+      "import": "./dist/components/BrandMark/index.js"
+    },
+    "./container": {
+      "types": "./dist/components/Container/index.d.ts",
+      "import": "./dist/components/Container/index.js"
+    },
+    "./grid": {
+      "types": "./dist/components/Grid/index.d.ts",
+      "import": "./dist/components/Grid/index.js"
+    },
+    "./heading": {
+      "types": "./dist/components/Heading/index.d.ts",
+      "import": "./dist/components/Heading/index.js"
+    },
+    "./icon": {
+      "types": "./dist/components/Icon/index.d.ts",
+      "import": "./dist/components/Icon/index.js"
+    },
+    "./text": {
+      "types": "./dist/components/Text/index.d.ts",
+      "import": "./dist/components/Text/index.js"
+    },
+    "./theme-provider": {
+      "types": "./dist/components/ThemeProvider/index.d.ts",
+      "import": "./dist/components/ThemeProvider/index.js"
+    },
     "./theme.css": "./theme.css",
     "./package.json": "./package.json"
   },
@@ -34,13 +66,30 @@
   },
   "devDependencies": {
     "@tailwindcss/node": "4.3.5",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.15",
     "@types/node": "26.6.12",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
     "eslint": "10.17.0",
+    "jsdom": "31.2.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
   },
   "dependencies": {
-    "@rensaar/tokens": "workspace:*"
+    "@rensaar/tokens": "workspace:*",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "lucide-react": "1.90.0",
+    "radix-ui": "1.8.4",
+    "tailwind-merge": "3.7.3"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   }
 }
