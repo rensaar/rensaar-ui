@@ -1,0 +1,41 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./DatePicker.stories";
+
+<Meta of={S} name="Docs" />
+
+# Date picker
+
+A date field with a calendar beside it. You can type a date (`13 Dec 2026`, `13/12/2026`, `2026-12-13` all work, day first) or choose one from the calendar, which opens on today with focus on it. Dates read as `d MMM yyyy`. `DateRangePicker` chooses two ends, `16 Dec 2026 – 20 Dec 2026`. Built on DayPicker and date-fns.
+
+```tsx
+import { DatePicker, DateRangePicker, Field } from "@rensaar/ui";
+
+<Field label="Invoice date">
+  <DatePicker value={date} onValueChange={setDate} />
+</Field>;
+
+<Field label="Commissioning window">
+  <DateRangePicker
+    disabledDays={{ before: new Date() }}
+    onValueChange={setWindow}
+  />
+</Field>;
+```
+
+- The calendar starts on Monday. Days are square, `target-min` (44px on touch), in Barlow Semi Condensed with tabular figures.
+- Today has a short accent bar under its number. The chosen day, and a range's two ends, fill `accent` with the number in `color-bg`; the days between take `accent-100`.
+- Arrows move by day and week, Page Up and Down by month, Home and End to the ends of the week. Enter chooses.
+- Typed text that isn't a date stays in the field and isn't reported, so a `Field` error can explain it.
+- `Calendar` is exported on its own for a calendar laid out on the page.
+
+**Do** say the expected form in the help text, and disable days that can't be chosen rather than rejecting them afterwards.
+
+**Don't** write dates month first, or use a date picker for a date far in the past (a birth date): typing is quicker.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

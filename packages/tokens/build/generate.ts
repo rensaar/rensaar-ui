@@ -357,7 +357,7 @@ export function themeCss(m: Model): string {
   line(`--tracking-tag: var(--rs-tag-tracking);`);
 
   section(
-    "Motion (1.5): transition utilities default to duration-state and easing-state; ease-state, ease-progress, ease-spinner, animate-progress, animate-spinner. Pair them with motion-reduce:transition-none or motion-reduce:animation-reduced.",
+    "Motion (1.5): transition utilities default to duration-state and easing-state; ease-state, ease-progress, ease-spinner, ease-skeleton, animate-progress, animate-spinner, animate-skeleton. Pair them with motion-reduce:transition-none or motion-reduce:animation-reduced (the skeleton: motion-reduce:animate-none).",
   );
   line(`--default-transition-duration: var(--rs-duration-state);`);
   line(`--default-transition-timing-function: var(--rs-easing-state);`);
@@ -365,8 +365,9 @@ export function themeCss(m: Model): string {
     const ease = /^easing-(.+)$/.exec(name)?.[1];
     if (ease) line(`--ease-${ease}: var(--rs-${name});`);
   }
-  // bundle.css's two loops: the indeterminate bar's sweep and the spinner's
-  // quarter turn of the registration mark (animate-progress, animate-spinner).
+  // bundle.css's loops: the indeterminate bar's sweep, the spinner's quarter
+  // turn of the registration mark and (1.7) the skeleton's slow pulse
+  // (animate-progress, animate-spinner, animate-skeleton).
   line(
     `--animate-progress: rs-slide var(--rs-duration-progress) var(--rs-easing-progress) infinite;`,
   );
@@ -374,9 +375,13 @@ export function themeCss(m: Model): string {
     `--animate-spinner: rs-turn var(--rs-duration-spinner) var(--rs-easing-spinner) infinite;`,
   );
   line(
+    `--animate-skeleton: rs-pulse var(--rs-duration-skeleton) var(--rs-easing-skeleton) infinite;`,
+  );
+  line(
     `@keyframes rs-slide { from { transform: translateX(-100%); } to { transform: translateX(300%); } }`,
   );
   line(`@keyframes rs-turn { to { transform: rotate(90deg); } }`);
+  line(`@keyframes rs-pulse { 50% { opacity: 0.5; } }`);
 
   section("Shape and elevation");
   line(`--radius-code: var(--rs-radius-sm);`);

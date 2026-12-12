@@ -1,0 +1,40 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./NumberInput.stories";
+
+<Meta of={S} name="Docs" />
+
+# Number input
+
+A text field for figures: capacities, angles, counts, amounts. Figures are Barlow Semi Condensed, tabular and right-aligned so they line up like a table column. While you type it shows the plain number; when it loses focus it groups the Indian way (`4,82,500`) and pads to `fractionDigits`. A unit (`MW`, `°`, `₹`) sits in muted text inside the box, before or after the figure, and is read out with it. Arrow Up and Down step by `step`, within `min` and `max`.
+
+```tsx
+import { Field, NumberInput } from "@rensaar/ui";
+
+<Field label="Plant capacity">
+  <NumberInput unit="MW" fractionDigits={1} value={mw} onValueChange={setMw} />
+</Field>;
+
+<Field label="Contract value">
+  <NumberInput unit="₹" unitPosition="start" defaultValue={482500} />
+</Field>;
+
+<Field label="Inverters per block">
+  <NumberInput steppers min={1} max={12} defaultValue={4} />
+</Field>;
+```
+
+- `onValueChange` gets a number, or `null` for an empty field; text that isn't a number isn't reported, so a `Field` error can explain it.
+- `steppers` adds square − and + buttons, `target-min` wide (44px on touch), disabled at the limits. They are skipped by Tab: the arrows do the same from the keyboard. Name them for the figure (`incrementLabel="More inverters"`).
+- It uses `inputmode="decimal"`, not `type="number"`, so grouping, a true minus and phone keyboards all work.
+
+**Do** put the unit in `unit`, not in the label, and pick `fractionDigits` to match how the figure is reported.
+
+**Don't** use it for IDs, phone numbers or PINs: those are text that happens to be digits.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

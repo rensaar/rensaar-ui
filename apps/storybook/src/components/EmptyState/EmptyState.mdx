@@ -1,0 +1,37 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./EmptyState.stories";
+
+<Meta of={S} name="Docs" />
+
+# Empty state
+
+What a list, table or page shows when it has nothing in it yet, or nothing matches. Plain and centred: a muted Lucide icon at 20px, a `heading-5` title, one line in `body-sm` muted no wider than `empty-max-width`, and at most one action. No illustration, no frame of its own: put it in the `Card` or table body it stands in for.
+
+```tsx
+import { Button, Card, EmptyState } from "@rensaar/ui";
+import { FolderOpen } from "lucide-react";
+
+<Card>
+  <EmptyState
+    icon={FolderOpen}
+    title="No layouts yet"
+    description="Upload a site boundary to generate the first layout."
+    action={<Button variant="primary">Upload boundary</Button>}
+  />
+</Card>;
+```
+
+- The title is an `h3`; set `titleLevel` so it fits the page outline.
+- For "no results", make the action undo the cause (clear the filters) and use a ghost button.
+
+**Do** say what is missing and what to do about it, in plain words.
+
+**Don't** use it for errors (use `Alert`), add more than one action, or decorate it with an illustration or emoji.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

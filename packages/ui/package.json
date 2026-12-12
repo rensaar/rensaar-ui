@@ -44,17 +44,33 @@
       "types": "./dist/components/Checkbox/index.d.ts",
       "import": "./dist/components/Checkbox/index.js"
     },
+    "./combobox": {
+      "types": "./dist/components/Combobox/index.d.ts",
+      "import": "./dist/components/Combobox/index.js"
+    },
     "./container": {
       "types": "./dist/components/Container/index.d.ts",
       "import": "./dist/components/Container/index.js"
+    },
+    "./date-picker": {
+      "types": "./dist/components/DatePicker/index.d.ts",
+      "import": "./dist/components/DatePicker/index.js"
     },
     "./dialog": {
       "types": "./dist/components/Dialog/index.d.ts",
       "import": "./dist/components/Dialog/index.js"
     },
+    "./drawer": {
+      "types": "./dist/components/Drawer/index.d.ts",
+      "import": "./dist/components/Drawer/index.js"
+    },
     "./duotone": {
       "types": "./dist/components/Duotone/index.d.ts",
       "import": "./dist/components/Duotone/index.js"
+    },
+    "./empty-state": {
+      "types": "./dist/components/EmptyState/index.d.ts",
+      "import": "./dist/components/EmptyState/index.js"
     },
     "./field": {
       "types": "./dist/components/Field/index.d.ts",
@@ -84,6 +100,10 @@
       "types": "./dist/components/Nav/index.d.ts",
       "import": "./dist/components/Nav/index.js"
     },
+    "./number-input": {
+      "types": "./dist/components/NumberInput/index.d.ts",
+      "import": "./dist/components/NumberInput/index.js"
+    },
     "./pagination": {
       "types": "./dist/components/Pagination/index.d.ts",
       "import": "./dist/components/Pagination/index.js"
@@ -107,6 +127,10 @@
     "./select": {
       "types": "./dist/components/Select/index.d.ts",
       "import": "./dist/components/Select/index.js"
+    },
+    "./skeleton": {
+      "types": "./dist/components/Skeleton/index.d.ts",
+      "import": "./dist/components/Skeleton/index.js"
     },
     "./spinner": {
       "types": "./dist/components/Spinner/index.d.ts",
@@ -181,9 +205,12 @@
     "vitest": "5.1.2"
   },
   "dependencies": {
+    "@daypicker/react": "10.0.2",
     "@rensaar/tokens": "workspace:*",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
+    "date-fns": "4.4.0",
+    "downshift": "9.5.3",
     "lucide-react": "1.90.0",
     "radix-ui": "1.8.4",
     "tailwind-merge": "3.7.3"

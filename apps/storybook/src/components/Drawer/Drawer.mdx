@@ -1,0 +1,58 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Drawer.stories";
+
+<Meta of={S} name="Docs" />
+
+# Drawer
+
+A floating sheet for details and short tasks beside the page: a block's figures, a filter panel, a quick edit. From tablet up it docks to the right edge, `drawer-width` wide and full height, with a hairline on its open side. On mobile it is a bottom sheet up to `drawer-max-height` tall. It sits at the top elevation (`shadow-lg`) over `color-scrim`, square, with no corner marks: it is a sheet, not a framed blueprint object. Built on Radix Dialog: it traps focus, closes on Escape and on its × button, and returns focus to its trigger.
+
+```tsx
+import {
+  Button,
+  Drawer,
+  DrawerActions,
+  DrawerBody,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@rensaar/ui";
+
+<Drawer>
+  <DrawerTrigger asChild>
+    <Button>Open block E-04</Button>
+  </DrawerTrigger>
+  <DrawerContent>
+    <DrawerHeader>
+      <DrawerTitle>Block E-04</DrawerTitle>
+      <DrawerDescription>Bhadla 50 MW, east field.</DrawerDescription>
+    </DrawerHeader>
+    <DrawerBody>…</DrawerBody>
+    <DrawerActions>
+      <DrawerClose asChild>
+        <Button>Done</Button>
+      </DrawerClose>
+      <Button variant="primary">Edit block</Button>
+    </DrawerActions>
+  </DrawerContent>
+</Drawer>;
+```
+
+- The title is `heading-4`; the header and actions are held apart from the body by hairlines, and the body scrolls.
+- `DrawerActions` lines the buttons up at the end from tablet; on mobile they stack full width, the main action on top.
+- With no description, pass `aria-describedby={undefined}` to `DrawerContent`.
+
+**Do** use a drawer when people need the page behind it for context, and a `Dialog` when they must decide before going on.
+
+**Don't** put a long form or a second drawer in a drawer, or round its corners.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

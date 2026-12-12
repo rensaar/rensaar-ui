@@ -1,0 +1,43 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Combobox.stories";
+
+<Meta of={S} name="Docs" />
+
+# Combobox
+
+A text field that filters a list as you type: for choosing one of many options (inverter models, sites, clients) where a `Select` would be too long to scan. It looks like an `Input` with the `Select` chevron; the list is a floating sheet under it, at most `combobox-max-height` tall. Built on downshift: arrows move, Enter chooses, Escape closes, and screen readers hear the options and the count.
+
+```tsx
+import { Combobox, Field, MultiCombobox } from "@rensaar/ui";
+
+<Field label="Inverter model" help="Type to filter the list.">
+  <Combobox
+    options={[
+      { value: "sg3300", label: "SG3300UD-MV" },
+      { value: "pvs800", label: "PVS800-57" },
+    ]}
+    onValueChange={setInverter}
+  />
+</Field>;
+
+<Field label="Module types">
+  <MultiCombobox options={modules} onValuesChange={setModules} />
+</Field>;
+```
+
+- The highlighted option takes `accent-100` with `accent-700` text; the chosen one carries an accent check.
+- `MultiCombobox` keeps the list open and shows each choice as a removable neutral `Tag`; Backspace in an empty field removes the last one.
+- Pass `filter` to match on more than the label (a code, a capacity), and `emptyText` to say what to try when nothing matches.
+- The list is positioned under the field, not in a portal: inside a container that clips (`overflow: hidden`), leave it room below.
+
+**Do** use it for long or searchable lists, and keep option labels short and distinct.
+
+**Don't** use it for five options or fewer (use `RadioGroup` or `Select`), or as free text: only listed options can be chosen.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

@@ -52,6 +52,7 @@ export function Field({
   const value = useMemo(
     () => ({
       id: controlId,
+      labelId: `${controlId}-label`,
       describedBy: joinIds(helpId, errorId),
       invalid,
       disabled,
@@ -61,7 +62,9 @@ export function Field({
   );
   return (
     <div className={cn("block", className)} {...props}>
-      <Label htmlFor={controlId}>{label}</Label>
+      <Label id={`${controlId}-label`} htmlFor={controlId}>
+        {label}
+      </Label>
       <FieldContext value={value}>{children}</FieldContext>
       {help ? <FieldHelp id={helpId}>{help}</FieldHelp> : null}
       {error ? <FieldError id={errorId}>{error}</FieldError> : null}

@@ -1,0 +1,201 @@
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import { Field } from "../Field/Field.tsx";
+import {
+  Combobox,
+  type ComboboxOption,
+  matchesLabel,
+  MultiCombobox,
+} from "./Combobox.tsx";
+
+const inverters: ComboboxOption[] = [
+  { value: "sg3125", label: "SG3125HV-MV" },
+  { value: "sg3300", label: "SG3300UD-MV" },
+  { value: "sg3400", label: "SG3400HV-MV" },
+  { value: "sg3600", label: "SG3600UD-MV (discontinued)", disabled: true },
+  { value: "pvs800", label: "PVS800-57" },
+];
+
+describe("matchesLabel", () => {
+  it("matches part of the label, ignoring case and outer spaces", () => {
+    expect(matchesLabel({ value: "a", label: "SG3125HV-MV" }, " hv-mv ")).toBe(
+      true,
+    );
+    expect(matchesLabel({ value: "b", label: "PVS800-57" }, "sg")).toBe(false);
+  });
+});
+
+describe("Combobox", () => {
+  it("is a combobox named by its Field's label, with a list named the same", async () => {
+    const user = userEvent.setup();
+    render(
+      <Field label="Inverter model" help="Type to filter.">
+        <Combobox options={inverters} />
+      </Field>,
+    );
+    const input = screen.getByRole("combobox", { name: "Inverter model" });
+    expect(input).toHaveAccessibleDescription("Type to filter.");
+    expect(input).toHaveAttribute("aria-expanded", "false");
+    await user.click(input);
+    expect(input).toHaveAttribute("aria-expanded", "true");
+    const list = screen.getByRole("listbox", { name: "Inverter model" });
+    expect(within(list).getAllByRole("option")).toHaveLength(5);
+    // The list scrolls itself, inside its floating sheet.
+    expect(list).toHaveClass("max-h-combobox-max-height", "overflow-y-auto");
+    expect(list.parentElement).toHaveClass(
+      "shadow-md",
+      "border-divider",
+      "bg-bg",
+    );
+  });
+
+  it("filters as you type and chooses with the arrows and Enter", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <Combobox
+        aria-label="Inverter model"
+        options={inverters}
+        onValueChange={onValueChange}
+      />,
+    );
+    const input = screen.getByRole("combobox");
+    await user.type(input, "sg3");
+    const options = screen.getAllByRole("option");
+    expect(options.map((o) => o.textContent)).toEqual([
+      "SG3125HV-MV",
+      "SG3300UD-MV",
+      "SG3400HV-MV",
+      "SG3600UD-MV (discontinued)",
+    ]);
+    await user.keyboard("{ArrowDown}{ArrowDown}");
+    expect(screen.getAllByRole("option")[1]).toHaveClass(
+      "bg-accent-100",
+      "text-accent-700",
+    );
+    await user.keyboard("{Enter}");
+    expect(onValueChange).toHaveBeenCalledWith("sg3300");
+    expect(input).toHaveValue("SG3300UD-MV");
+    expect(input).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("marks the chosen option with an accent check and skips disabled ones", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <Combobox
+        aria-label="Inverter model"
+        options={inverters}
+        defaultValue="sg3400"
+        onValueChange={onValueChange}
+      />,
+    );
+    const input = screen.getByRole("combobox");
+    expect(input).toHaveValue("SG3400HV-MV");
+    await user.click(input);
+    const chosen = screen.getByRole("option", { name: "SG3400HV-MV" });
+    expect(chosen).toHaveAttribute("aria-selected", "true");
+    expect(chosen.querySelector("svg")).toHaveClass("text-accent");
+    const retired = screen.getByRole("option", {
+      name: "SG3600UD-MV (discontinued)",
+    });
+    expect(retired).toHaveAttribute("aria-disabled", "true");
+    await user.click(retired);
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it("says when nothing matches", async () => {
+    const user = userEvent.setup();
+    render(
+      <Combobox
+        aria-label="Inverter model"
+        options={inverters}
+        emptyText="No inverter matches."
+      />,
+    );
+    await user.type(screen.getByRole("combobox"), "topcon");
+    expect(screen.queryAllByRole("option")).toHaveLength(0);
+    expect(screen.getByText("No inverter matches.")).toHaveClass("text-muted");
+  });
+
+  it("closes on Escape", async () => {
+    const user = userEvent.setup();
+    render(<Combobox aria-label="Inverter model" options={inverters} />);
+    const input = screen.getByRole("combobox");
+    await user.click(input);
+    await user.keyboard("{Escape}");
+    expect(input).toHaveAttribute("aria-expanded", "false");
+  });
+});
+
+const modules: ComboboxOption[] = [
+  { value: "bif580", label: "Bifacial 580 W" },
+  { value: "mono545", label: "Mono 545 W" },
+  { value: "topcon600", label: "TOPCon 600 W" },
+];
+
+describe("MultiCombobox", () => {
+  it("adds choices as removable neutral tags and keeps the list open", async () => {
+    const user = userEvent.setup();
+    const onValuesChange = vi.fn();
+    render(
+      <MultiCombobox
+        aria-label="Module types"
+        options={modules}
+        onValuesChange={onValuesChange}
+      />,
+    );
+    const input = screen.getByRole("combobox");
+    await user.click(input);
+    expect(screen.getByRole("listbox")).toHaveAttribute(
+      "aria-multiselectable",
+      "true",
+    );
+    await user.click(screen.getByRole("option", { name: "Mono 545 W" }));
+    await user.click(screen.getByRole("option", { name: "Bifacial 580 W" }));
+    expect(onValuesChange).toHaveBeenLastCalledWith(["mono545", "bif580"]);
+    expect(input).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("option", { name: "Mono 545 W" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    const remove = screen.getByRole("button", { name: "Remove Mono 545 W" });
+    expect(remove.parentElement).toHaveClass("bg-neutral-100");
+    await user.click(remove);
+    expect(onValuesChange).toHaveBeenLastCalledWith(["bif580"]);
+  });
+
+  it("removes a choice when chosen again, and the last chip with Backspace", async () => {
+    const user = userEvent.setup();
+    const onValuesChange = vi.fn();
+    render(
+      <MultiCombobox
+        aria-label="Module types"
+        options={modules}
+        defaultValues={["bif580", "mono545"]}
+        onValuesChange={onValuesChange}
+      />,
+    );
+    const input = screen.getByRole("combobox");
+    await user.click(input);
+    await user.click(screen.getByRole("option", { name: "Bifacial 580 W" }));
+    expect(onValuesChange).toHaveBeenLastCalledWith(["mono545"]);
+    await user.keyboard("{Escape}");
+    await user.keyboard("{Backspace}{Backspace}");
+    expect(onValuesChange).toHaveBeenLastCalledWith([]);
+  });
+
+  it("filters on what was typed and clears the query once you choose", async () => {
+    const user = userEvent.setup();
+    render(<MultiCombobox aria-label="Module types" options={modules} />);
+    const input = screen.getByRole("combobox");
+    await user.type(input, "top");
+    expect(screen.getAllByRole("option")).toHaveLength(1);
+    await user.keyboard("{ArrowDown}{Enter}");
+    expect(input).toHaveValue("");
+    expect(
+      screen.getByRole("button", { name: "Remove TOPCon 600 W" }),
+    ).toBeInTheDocument();
+  });
+});
