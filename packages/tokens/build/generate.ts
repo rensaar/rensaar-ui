@@ -53,6 +53,8 @@ const ICON_SIZES = {
   meta: 13,
   button: 14,
   iconButton: 16,
+  /** The status icon of an alert or toast (the Alert and Toast cards). */
+  status: 18,
   standalone: 20,
 } as const;
 
@@ -192,7 +194,7 @@ export function tokensTs(m: Model): string {
     constant(
       "iconSize",
       ICON_SIZES,
-      "Lucide icon sizes in px from the design system's Icons card (stroke 1.5).",
+      "Lucide icon sizes in px from the design system's Icons, Alert and Toast cards (stroke 1.5).",
     ),
     constant(
       "breakpoint",
@@ -355,7 +357,7 @@ export function themeCss(m: Model): string {
   line(`--tracking-tag: var(--rs-tag-tracking);`);
 
   section(
-    "Motion (1.5): transition utilities default to duration-state and easing-state; ease-state, ease-progress, ease-spinner. Pair them with motion-reduce:transition-none.",
+    "Motion (1.5): transition utilities default to duration-state and easing-state; ease-state, ease-progress, ease-spinner, animate-progress, animate-spinner. Pair them with motion-reduce:transition-none or motion-reduce:animation-reduced.",
   );
   line(`--default-transition-duration: var(--rs-duration-state);`);
   line(`--default-transition-timing-function: var(--rs-easing-state);`);
@@ -363,6 +365,18 @@ export function themeCss(m: Model): string {
     const ease = /^easing-(.+)$/.exec(name)?.[1];
     if (ease) line(`--ease-${ease}: var(--rs-${name});`);
   }
+  // bundle.css's two loops: the indeterminate bar's sweep and the spinner's
+  // quarter turn of the registration mark (animate-progress, animate-spinner).
+  line(
+    `--animate-progress: rs-slide var(--rs-duration-progress) var(--rs-easing-progress) infinite;`,
+  );
+  line(
+    `--animate-spinner: rs-turn var(--rs-duration-spinner) var(--rs-easing-spinner) infinite;`,
+  );
+  line(
+    `@keyframes rs-slide { from { transform: translateX(-100%); } to { transform: translateX(300%); } }`,
+  );
+  line(`@keyframes rs-turn { to { transform: rotate(90deg); } }`);
 
   section("Shape and elevation");
   line(`--radius-code: var(--rs-radius-sm);`);
@@ -409,6 +423,10 @@ export function themeCss(m: Model): string {
     "  transition-property: background-color, border-color, translate;",
     "  transition-duration: var(--rs-duration-state);",
     "  transition-timing-function: var(--rs-easing-state);",
+    "}",
+    "/* Under prefers-reduced-motion the loops slow down: motion-reduce:animation-reduced. */",
+    "@utility animation-reduced {",
+    "  animation-duration: var(--rs-duration-reduced);",
     "}",
     "@utility scrollbar-none {",
     "  scrollbar-width: none;",
@@ -475,6 +493,7 @@ export function themeNamesTs(theme: string, m: Model): string {
     container: names("container"),
     tracking: names("tracking"),
     ease: names("ease"),
+    animate: names("animate"),
   };
   return [
     banner(m, (s) => `// ${s.split("\n").join("\n// ")}`),

@@ -16,6 +16,7 @@ const twMerge = extendTailwindMerge({
       container: [...themeNames.container],
       tracking: [...themeNames.tracking],
       ease: [...themeNames.ease],
+      animate: [...themeNames.animate],
     },
     classGroups: {
       // theme.css's @utility border-choice and border-tick: the 1.5px stroke of

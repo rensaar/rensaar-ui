@@ -263,7 +263,8 @@ design system artifact ──/rensaar-design-system:sync──▶ plugin (review
 | `choice-stroke` | `--rs-choice-stroke` | `@utility border-choice` | `border-choice` |
 | `duration-state`, `easing-state` (1.5) | `--rs-duration-state`, `--rs-easing-state` | `--default-transition-duration`, `--default-transition-timing-function`, `@utility transition-state` | `transition-state motion-reduce:transition-none` |
 | `easing-progress`, `easing-spinner` | `--rs-easing-*` | `--ease-progress`, `--ease-spinner` | `ease-progress` |
-| `duration-progress`, `duration-spinner`, `duration-reduced` | `--rs-duration-*` | — (for the loops, when built) | — |
+| `duration-progress` + `easing-progress`, `duration-spinner` + `easing-spinner` | `--rs-duration-*`, `--rs-easing-*` | `--animate-progress`, `--animate-spinner` (keyframes `rs-slide`, `rs-turn`, as in `bundle.css`) | `animate-spinner` |
+| `duration-reduced` | `--rs-duration-reduced` | `@utility animation-reduced` | `motion-reduce:animation-reduced` |
 | `bp-tablet`, `bp-desktop`, `container-max` | `--rs-*` | `--container-tablet`, `--container-desktop`, `--container-page` | `@tablet:`, `max-w-page` |
 
 Tailwind v4 has no `--size-*` theme namespace: sizing utilities (`w-`, `h-`,
