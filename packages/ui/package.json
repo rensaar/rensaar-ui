@@ -36,6 +36,10 @@
       "types": "./dist/components/Container/index.d.ts",
       "import": "./dist/components/Container/index.js"
     },
+    "./dialog": {
+      "types": "./dist/components/Dialog/index.d.ts",
+      "import": "./dist/components/Dialog/index.js"
+    },
     "./duotone": {
       "types": "./dist/components/Duotone/index.d.ts",
       "import": "./dist/components/Duotone/index.js"
@@ -59,6 +63,10 @@
     "./input": {
       "types": "./dist/components/Input/index.d.ts",
       "import": "./dist/components/Input/index.js"
+    },
+    "./nav": {
+      "types": "./dist/components/Nav/index.d.ts",
+      "import": "./dist/components/Nav/index.js"
     },
     "./radio-group": {
       "types": "./dist/components/RadioGroup/index.d.ts",

@@ -3,7 +3,7 @@
 
 /** Custom theme names per Tailwind namespace, for tailwind-merge. */
 export const themeNames = {
-  color: [
+  "color": [
     "bg",
     "surface",
     "ink",
@@ -60,9 +60,9 @@ export const themeNames = {
     "success-600",
     "success-700",
     "success-800",
-    "success-900",
+    "success-900"
   ],
-  text: [
+  "text": [
     "heading-1",
     "heading-2",
     "heading-3",
@@ -93,9 +93,9 @@ export const themeNames = {
     "data-strong",
     "data-label",
     "code",
-    "code-block",
+    "code-block"
   ],
-  spacing: [
+  "spacing": [
     "min",
     "touch",
     "gutter-mobile",
@@ -108,12 +108,35 @@ export const themeNames = {
     "mark-offset",
     "mark-stroke",
     "sun",
-    "sun-gap",
+    "sun-gap"
   ],
-  radius: ["code"],
-  shadow: ["sm", "md", "lg"],
-  font: ["heading", "body", "dense", "mono"],
-  "font-weight": ["normal", "medium", "semibold", "bold"],
-  breakpoint: ["tablet", "desktop"],
-  container: ["tablet", "desktop", "page"],
+  "radius": [
+    "code"
+  ],
+  "shadow": [
+    "sm",
+    "md",
+    "lg"
+  ],
+  "font": [
+    "heading",
+    "body",
+    "dense",
+    "mono"
+  ],
+  "font-weight": [
+    "normal",
+    "medium",
+    "semibold",
+    "bold"
+  ],
+  "breakpoint": [
+    "tablet",
+    "desktop"
+  ],
+  "container": [
+    "tablet",
+    "desktop",
+    "page"
+  ]
 } as const;

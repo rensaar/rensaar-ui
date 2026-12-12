@@ -1,0 +1,55 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Dialog.stories";
+
+<Meta of={S} name="Docs" />
+
+# Dialog
+
+A modal at the top elevation (`shadow-lg`), framed as a blueprint object over `color-scrim`. Built on Radix Dialog: it traps focus, closes on Escape and returns focus to its trigger. On mobile it is a bottom sheet with its actions stacked full width, the main action on top.
+
+```tsx
+import {
+  Button,
+  Dialog,
+  DialogActions,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from "@rensaar/ui";
+
+<Dialog>
+  <DialogTrigger asChild>
+    <Button variant="danger">Delete project</Button>
+  </DialogTrigger>
+  <DialogContent>
+    <DialogTitle>Delete Bhadla 50 MW?</DialogTitle>
+    <DialogDescription>
+      Its layouts and reports are deleted with it.
+    </DialogDescription>
+    <DialogActions>
+      <DialogClose asChild>
+        <Button>Keep project</Button>
+      </DialogClose>
+      <Button variant="danger">Delete project</Button>
+    </DialogActions>
+  </DialogContent>
+</Dialog>;
+```
+
+- The title is `heading-4` (Barlow Condensed 20px); the description `input-text` at 85% ink and read out when the dialog opens.
+- Cards and dialogs are "transparent on `color-bg`": over the scrim the dialog takes the ground colour itself, so its text keeps full contrast.
+- Put the main action last; `DialogActions` puts it on the right, or on top on mobile.
+
+**Do** name the action on its button ("Delete project", not "OK"), and use `danger` only to confirm a destructive action.
+
+**Don't** open a dialog without a title, stack one dialog on another, or round its corners.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />
