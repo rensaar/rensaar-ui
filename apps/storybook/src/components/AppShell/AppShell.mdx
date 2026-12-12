@@ -1,0 +1,70 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./AppShell.stories";
+
+<Meta of={S} name="Docs" />
+
+# App shell
+
+The frame of an app screen with several sections: a sidebar of the sections beside the page, a header with the page's title and its main action, and the page itself.
+
+```tsx
+import {
+  AppShell,
+  AppShellBody,
+  AppShellHeader,
+  AppShellTitle,
+  Button,
+  Sidebar,
+  SidebarBrand,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarLink,
+} from "@rensaar/ui";
+import { FileText, Folder, Settings } from "lucide-react";
+
+<AppShell
+  sidebar={
+    <Sidebar>
+      <SidebarBrand name="SolarLayout" />
+      <SidebarGroup>
+        <SidebarLink href="/projects" icon={Folder}>
+          Projects
+        </SidebarLink>
+        <SidebarLink href="/invoices" icon={FileText} current>
+          Invoices
+        </SidebarLink>
+      </SidebarGroup>
+      <SidebarFooter>
+        <SidebarLink href="/settings" icon={Settings}>
+          Settings
+        </SidebarLink>
+      </SidebarFooter>
+    </Sidebar>
+  }
+>
+  <AppShellHeader>
+    <AppShellTitle>Invoices</AppShellTitle>
+    <Button variant="primary">New invoice</Button>
+  </AppShellHeader>
+  <AppShellBody>…</AppShellBody>
+</AppShell>;
+```
+
+**Which navigation:** an app with several sections uses the App shell. Marketing pages and single-purpose tools keep the top `Nav`. One app never uses both.
+
+- The sidebar sits on the ground behind a `divider` hairline, with no fill and no shadow, and stays in view as the page scrolls. The current link is ink with a `tab-indicator` accent rule on its left; the others are `text-muted`, `accent` on hover.
+- From 1024px it is `sidebar-width` wide (`collapsed` makes it the rail). From 600 to 1023px it is the `sidebar-rail-width` rail of icons, names in tooltips (`expanded` keeps it full). Below 600px it leaves the page: the header's menu button opens it as a sheet over the scrim, focused on the current page, closing on Escape, the scrim or a link.
+- With your router, pass the link through `asChild`, with the name inside it: `<SidebarLink asChild icon={Map}><Link href="/layouts">Layouts</Link></SidebarLink>`.
+- `AppShellBody` is the `<main>` landmark; `AppShellTitle` is the page's `<h1>`.
+
+**Do** keep the sections to a handful and group them with labels; put settings and account in the footer.
+
+**Don't** fill the sidebar with colour or the deep steel, nest a second sidebar, or put the page's actions in it.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

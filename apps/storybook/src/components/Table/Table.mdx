@@ -46,7 +46,40 @@ import {
 - Rows are ruled in ink at 8% and take a 4% ink tint on hover.
 - `TableWrap` is a named, focusable region, so keyboard users can scroll it.
 
-**Do** use tags for status and `text-muted` for dates and secondary values. On mobile keep to the three or four columns that matter.
+## Sorting, selection and the bulk bar
+
+```tsx
+<BulkBar count={chosen.length} onClear={clear}>
+  <BulkBarAction>
+    <Icon icon={Download} size="button" />
+    Export
+  </BulkBarAction>
+</BulkBar>
+<TableWrap label="Projects" sticky className="max-h-screen">
+  <Table>
+    <TableHead>
+      <TableRow>
+        <TableSelectCell header label="Select all projects" checked={all}
+          indeterminate={some} onCheckedChange={chooseAll} />
+        <TableSortHeader sort="ascending" onSort={sortByClient}>Client</TableSortHeader>
+      </TableRow>
+    </TableHead>
+    <TableBody>
+      <TableRow selected>
+        <TableSelectCell label="Select Acme Solar" checked onCheckedChange={choose} />
+        <TableCell>Acme Solar</TableCell>
+      </TableRow>
+    </TableBody>
+  </Table>
+</TableWrap>;
+```
+
+- `TableSortHeader` sets `aria-sort` and holds a button: a 13px arrow, `accent` on hover; the sorted column's name turns ink and its arrow `accent`. You sort the rows and choose the next direction; sort one column at a time.
+- `TableSelectCell` is the narrow first column with a named checkbox; in the header it selects all and shows a dash for some. Mark chosen rows `selected`: they fill `accent-100`.
+- While rows are chosen, `BulkBar` replaces the table's toolbar: the one deep steel field in an app (`accent-900`, type reversed to `bg`, reversing in dark). It says how many are chosen, politely to screen readers, and ends with a clear button. Confirm a destructive action in a Dialog that says how many rows it affects.
+- `TableWrap sticky` keeps the header in view as a long table scrolls inside it: give the wrap a height.
+
+and `text-muted` for dates and secondary values. On mobile keep to the three or four columns that matter.
 
 **Don't** squeeze columns to fit a phone, or set figures in the body face.
 

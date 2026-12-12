@@ -1,4 +1,6 @@
 export {
+  BulkBar,
+  BulkBarAction,
   NumCell,
   Table,
   TableBody,
@@ -6,8 +8,16 @@ export {
   TableHead,
   TableHeaderCell,
   TableRow,
+  TableSelectCell,
+  TableSortHeader,
   TableWrap,
+  type BulkBarActionProps,
+  type BulkBarProps,
+  type SortDirection,
   type TableCellProps,
   type TableHeaderCellProps,
+  type TableRowProps,
+  type TableSelectCellProps,
+  type TableSortHeaderProps,
   type TableWrapProps,
 } from "./Table.tsx";

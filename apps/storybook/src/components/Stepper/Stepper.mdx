@@ -1,0 +1,41 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Stepper.stories";
+
+<Meta of={S} name="Docs" />
+
+# Stepper
+
+Where someone is in a task of several screens in a fixed order, such as setting up a project. Numbered squares, like page buttons, joined by hairlines.
+
+```tsx
+import { Stepper } from "@rensaar/ui";
+
+<Stepper
+  aria-label="New project"
+  steps={[
+    { label: "Boundary" },
+    { label: "Parameters", hint: "Table and inverter" },
+    { label: "Layout" },
+    { label: "Report", hint: "Optional" },
+  ]}
+  current={2}
+  onStepSelect={goToStep}
+/>;
+```
+
+- An ordered list named for the task; the current step carries `aria-current="step"`.
+- The current marker is filled `accent` with its number in `bg`. Done steps keep an `accent` edge and a tick (read as "done"), and an `accent` line to the next. Steps to come are `text-muted` inside a `border-control` edge.
+- Pass `onStepSelect` to let people go back to a done step (a button), or give a done step an `href` (a link). Steps ahead are never links.
+- Below 600px only the current step keeps its label on screen; the others keep theirs for screen readers.
+
+**Do** keep it to three to six steps, each named in a word or two. Keep the step's own heading on the page below.
+
+**Don't** use it for tabs or for a task people can do in any order, and don't let people jump ahead.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

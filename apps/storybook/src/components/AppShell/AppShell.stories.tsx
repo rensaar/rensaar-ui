@@ -1,0 +1,205 @@
+import {
+  AppShell,
+  AppShellBody,
+  AppShellHeader,
+  AppShellTitle,
+  Button,
+  Sidebar,
+  SidebarBrand,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarLink,
+  Text,
+  type AppShellProps,
+} from "@rensaar/ui";
+import {
+  FileText,
+  Folder,
+  LayoutDashboard,
+  Map,
+  Settings,
+  Users,
+} from "lucide-react";
+import { layout } from "@rensaar/tokens";
+import { expect, screen, within } from "storybook/test";
+import preview from "../../../.storybook/preview";
+import { rgb, token } from "../checks";
+import { atDesktop, atMobile, atTablet, px } from "../viewports";
+
+function App(props: Partial<AppShellProps>) {
+  return (
+    <AppShell
+      {...props}
+      sidebar={
+        <Sidebar>
+          <SidebarBrand name="SolarLayout" asChild>
+            <a href="#home" />
+          </SidebarBrand>
+          <SidebarGroup>
+            <SidebarLink href="#overview" icon={LayoutDashboard}>
+              Overview
+            </SidebarLink>
+            <SidebarLink href="#projects" icon={Folder}>
+              Projects
+            </SidebarLink>
+            <SidebarLink href="#layouts" icon={Map}>
+              Layouts
+            </SidebarLink>
+          </SidebarGroup>
+          <SidebarGroup label="Billing">
+            <SidebarLink href="#invoices" icon={FileText} current>
+              Invoices
+            </SidebarLink>
+            <SidebarLink href="#clients" icon={Users}>
+              Clients
+            </SidebarLink>
+          </SidebarGroup>
+          <SidebarFooter>
+            <SidebarLink href="#settings" icon={Settings}>
+              Settings
+            </SidebarLink>
+          </SidebarFooter>
+        </Sidebar>
+      }
+    >
+      <AppShellHeader>
+        <AppShellTitle>Invoices</AppShellTitle>
+        <Button variant="primary">New invoice</Button>
+      </AppShellHeader>
+      <AppShellBody>
+        <Text>Twelve invoices this quarter, three awaiting payment.</Text>
+      </AppShellBody>
+    </AppShell>
+  );
+}
+
+const meta = preview.meta({
+  title: "Components/Navigation/App shell",
+  component: AppShell,
+  parameters: { layout: "fullscreen" },
+  // The sidebar is built in App; the stories vary the shell's own props.
+  args: { sidebar: null },
+  render: (args) => <App {...args} />,
+});
+
+export const Desktop = meta.story({
+  globals: atDesktop,
+  play: async ({ canvas }) => {
+    const nav = canvas.getByRole("navigation", { name: "Main" });
+    const s = getComputedStyle(nav);
+    await expect(nav.getBoundingClientRect().width).toBe(
+      token("sidebar-width"),
+    );
+    // Ground + hairline: no fill of its own, no shadow.
+    await expect(s.backgroundColor).toBe(rgb("color-bg"));
+    await expect(s.borderRightColor).toBe(rgb("color-divider"));
+    await expect(px(s.borderRightWidth)).toBe(1);
+    await expect(s.boxShadow).toBe("none");
+    await expect(s.position).toBe("sticky");
+    const current = within(nav).getByRole("link", { name: "Invoices" });
+    await expect(current).toHaveAttribute("aria-current", "page");
+    await expect(getComputedStyle(current).color).toBe(rgb("color-text"));
+    const bar = getComputedStyle(current, "::before");
+    await expect(bar.backgroundColor).toBe(rgb("color-accent"));
+    await expect(px(bar.width)).toBe(token("tab-indicator"));
+    const other = within(nav).getByRole("link", { name: "Projects" });
+    await expect(getComputedStyle(other).color).toBe(rgb("color-text-muted"));
+    await expect(other.getBoundingClientRect().height).toBeGreaterThanOrEqual(
+      px(layout["target-min"]),
+    );
+    // The foot sits at the bottom of the sidebar.
+    const settings = within(nav).getByRole("link", { name: "Settings" });
+    await expect(
+      nav.getBoundingClientRect().bottom -
+        settings.getBoundingClientRect().bottom,
+    ).toBeLessThanOrEqual(px(layout["target-min"]));
+    // The header: the title and the action, over a hairline; no menu button.
+    const title = canvas.getByRole("heading", { level: 1, name: "Invoices" });
+    await expect(px(getComputedStyle(title).fontSize)).toBe(20);
+    // The menu button only shows below 600px.
+    await expect(
+      canvas.queryByRole("button", { name: "Open navigation" }),
+    ).toBeNull();
+    await expect(canvas.getByRole("main")).toBeVisible();
+  },
+});
+
+export const Collapsed = meta.story({
+  args: { collapsed: true },
+  globals: atDesktop,
+  play: async ({ canvas }) => {
+    const nav = canvas.getByRole("navigation", { name: "Main" });
+    await expect(nav.getBoundingClientRect().width).toBe(
+      token("sidebar-rail-width"),
+    );
+    // On the rail the names go to screen readers; links keep them.
+    const link = within(nav).getByRole("link", { name: "Projects" });
+    const name = within(link).getByText("Projects");
+    await expect(name.getBoundingClientRect().width).toBeLessThanOrEqual(1);
+  },
+});
+
+export const Tablet = meta.story({
+  globals: atTablet,
+  play: async ({ canvas, userEvent }) => {
+    const nav = canvas.getByRole("navigation", { name: "Main" });
+    await expect(nav.getBoundingClientRect().width).toBe(
+      token("sidebar-rail-width"),
+    );
+    // The rail's names show as tooltips on focus.
+    await userEvent.tab();
+    await userEvent.tab();
+    await expect(
+      within(nav).getByRole("link", { name: "Overview" }),
+    ).toHaveFocus();
+    await expect(await screen.findByRole("tooltip")).toHaveTextContent(
+      "Overview",
+    );
+  },
+});
+
+export const TabletExpanded = meta.story({
+  args: { expanded: true },
+  globals: atTablet,
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("navigation", { name: "Main" }).getBoundingClientRect()
+        .width,
+    ).toBe(token("sidebar-width"));
+  },
+});
+
+export const Mobile = meta.story({
+  globals: atMobile,
+  play: async ({ canvas, userEvent }) => {
+    // The sidebar leaves the page below 600px.
+    await expect(canvas.queryByRole("navigation", { name: "Main" })).toBeNull();
+    const menu = canvas.getByRole("button", { name: "Open navigation" });
+    await userEvent.click(menu);
+    const sheet = await screen.findByRole("dialog", { name: "Main" });
+    const s = getComputedStyle(sheet);
+    await expect(s.boxShadow).not.toBe("none");
+    await expect(s.backgroundColor).toBe(rgb("color-bg"));
+    const overlay = sheet.parentElement;
+    if (!overlay) throw new Error("no scrim");
+    await expect(getComputedStyle(overlay).backgroundColor).toBe(
+      rgb("color-scrim"),
+    );
+    // At most 85% of the screen, so the page still shows beside it.
+    await expect(sheet.getBoundingClientRect().width).toBeLessThanOrEqual(
+      window.innerWidth * 0.85,
+    );
+    const current = within(sheet).getByRole("link", { name: "Invoices" });
+    await expect(current).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+    await expect(screen.queryByRole("dialog")).toBeNull();
+    await expect(menu).toHaveFocus();
+    const title = canvas.getByRole("heading", { level: 1, name: "Invoices" });
+    await expect(px(getComputedStyle(title).fontSize)).toBe(18);
+  },
+});
+
+export const MobileOpen = meta.story({
+  render: () => <App open onOpenChange={() => undefined} />,
+  globals: atMobile,
+});

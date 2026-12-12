@@ -2,10 +2,15 @@
 // Each component is also its own entry: import { Button } from "@rensaar/ui/button".
 
 export { cn } from "./lib/cn.ts";
-export { formatAmount, type FormatAmountOptions } from "./lib/format.ts";
+export {
+  formatAmount,
+  formatFileSize,
+  type FormatAmountOptions,
+} from "./lib/format.ts";
 
 export * from "./components/Alert/index.ts";
 export * from "./components/Amount/index.ts";
+export * from "./components/AppShell/index.ts";
 export * from "./components/Blueprint/index.ts";
 export * from "./components/BrandMark/index.ts";
 export * from "./components/Breadcrumb/index.ts";
@@ -20,6 +25,7 @@ export * from "./components/Drawer/index.ts";
 export * from "./components/Duotone/index.ts";
 export * from "./components/EmptyState/index.ts";
 export * from "./components/Field/index.ts";
+export * from "./components/FileUpload/index.ts";
 export * from "./components/Grid/index.ts";
 export * from "./components/Heading/index.ts";
 export * from "./components/Icon/index.ts";
@@ -35,6 +41,7 @@ export * from "./components/SegmentedControl/index.ts";
 export * from "./components/Select/index.ts";
 export * from "./components/Skeleton/index.ts";
 export * from "./components/Spinner/index.ts";
+export * from "./components/Stepper/index.ts";
 export * from "./components/Switch/index.ts";
 export * from "./components/Table/index.ts";
 export * from "./components/Tabs/index.ts";
