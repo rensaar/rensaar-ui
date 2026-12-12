@@ -264,6 +264,7 @@ design system artifact ──/rensaar-design-system:sync──▶ plugin (review
 | `duration-state`, `easing-state` (1.5) | `--rs-duration-state`, `--rs-easing-state` | `--default-transition-duration`, `--default-transition-timing-function`, `@utility transition-state` | `transition-state motion-reduce:transition-none` |
 | `easing-progress`, `easing-spinner` | `--rs-easing-*` | `--ease-progress`, `--ease-spinner` | `ease-progress` |
 | `duration-progress` + `easing-progress`, `duration-spinner` + `easing-spinner` | `--rs-duration-*`, `--rs-easing-*` | `--animate-progress`, `--animate-spinner` (keyframes `rs-slide`, `rs-turn`, as in `bundle.css`) | `animate-spinner` |
+| `duration-skeleton` + `easing-skeleton` (1.7) | `--rs-duration-skeleton`, `--rs-easing-skeleton` | `--animate-skeleton` (keyframes `rs-pulse`, as in `bundle.css`); held still with `motion-reduce:animate-none` | `animate-skeleton` |
 | `duration-reduced` | `--rs-duration-reduced` | `@utility animation-reduced` | `motion-reduce:animation-reduced` |
 | `bp-tablet`, `bp-desktop`, `container-max` | `--rs-*` | `--container-tablet`, `--container-desktop`, `--container-page` | `@tablet:`, `max-w-page` |
 
