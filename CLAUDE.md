@@ -1,0 +1,76 @@
+# Rensaar UI: standing rules for Claude Code
+
+This repo is the shared React component library for every Rensaar web app
+(`@rensaar/tokens`, `@rensaar/ui`) and its Storybook. The full spec is
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md); the build plan is
+[`docs/CLAUDE_CODE_PROMPT.md`](docs/CLAUDE_CODE_PROMPT.md).
+
+## The design system is the authority
+
+The **Rensaar Design System** is the brand. This library implements it and
+never defines it.
+
+- Before building or restyling anything, invoke
+  `/rensaar-design-system:rensaar-design-system`. Say which source it used
+  (live artifact or bundled copy) and its version.
+- Read the plugin's `references/brand-book.md`, `references/formats.md`
+  (section "Web pages, app screens, HTML email") and `assets/tokens.json`.
+  Use `assets/bundle.css` as the visual reference for each component: match
+  it, don't copy it.
+- **Precedence:** brand book > design system tokens > `docs/ARCHITECTURE.md`
+  > the build prompt > your own judgement.
+- If the plugin isn't installed, stop and say so. Don't build from memory.
+- Brand files reach this repo only through `pnpm sync:design-system`, on a
+  branch, with a changeset. Never edit `packages/tokens/src/source/` by hand.
+
+## Rules
+
+- **Nothing invented.** Every colour, font, size, space, radius, shadow and
+  state comes from the tokens. No new hues, no rounded corners (code blocks
+  only), no other logo, no emoji. Missing from the design system? Follow the
+  extension process (ARCHITECTURE §8.4) and tell the user.
+- **No hard-coding.** No hex, rgb, px or arbitrary Tailwind values (`-[...]`)
+  in component code; only theme utilities generated from the tokens.
+- **Accessible in both themes.** Text ≥ 4.5:1; control edges, focus rings and
+  icons ≥ 3:1; light and dark; keyboard support and visible focus everywhere.
+- **Responsive.** Mobile-first; only the breakpoints `tablet:` (600px) and
+  `desktop:` (1024px); container queries inside components; 44px touch
+  targets.
+- **Current versions, checked.** Run `npm view <pkg> version` and read the
+  current docs before adding a dependency. If a tool's setup differs from
+  ARCHITECTURE.md, follow the tool and write an ADR in `docs/adr/`.
+- **Git.** One feature branch per piece of work; small conventional commits;
+  merge to `main` only when checks pass. Never push, add remotes, publish
+  packages, link Vercel projects or change GitHub settings without asking.
+- **Secrets.** Never write a token into a file. Use `${NPM_TOKEN}` /
+  `GITHUB_TOKEN` references only.
+- **Never weaken a check.** Don't disable a test, lint rule or a11y rule to
+  make CI pass. If a check fails and can't be fixed cleanly, stop and report.
+
+## Commands
+
+| Command                        | What it does                                                      |
+| ------------------------------ | ----------------------------------------------------------------- |
+| `pnpm install`                 | Install everything (Node per `.nvmrc`, pnpm per `packageManager`) |
+| `pnpm dev`                     | Run Storybook and package watchers                                |
+| `pnpm build`                   | Build every package (and Storybook) through Turborepo             |
+| `pnpm test`                    | Unit, interaction and accessibility tests                         |
+| `pnpm typecheck`               | `tsc --noEmit` in every package                                   |
+| `pnpm lint`                    | ESLint (including the Tailwind guards) on the whole repo          |
+| `pnpm format` / `format:check` | Prettier                                                          |
+| `pnpm sync:design-system`      | Import the design system from the installed plugin (Phase 2)      |
+| `pnpm changeset`               | Record a change for the next release (Phase 5)                    |
+
+## Definition of done (ARCHITECTURE §14)
+
+A component is done when:
+
+1. It matches the design system (brand book, tokens, `bundle.css`
+   reference) in both themes.
+2. It uses only theme utilities: no arbitrary values, no literals.
+3. It has stories for every variant, state, theme and viewport
+   (360 / 768 / 1280).
+4. Interaction and unit tests pass; axe passes; contrast passes.
+5. It has docs: autodocs plus usage and dos and don'ts.
+6. It is exported from the package entry and its own subpath.
+7. It has a changeset.

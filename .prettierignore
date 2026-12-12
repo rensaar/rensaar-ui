@@ -1,0 +1,10 @@
+dist
+storybook-static
+coverage
+.turbo
+pnpm-lock.yaml
+# Imported design system files are byte-for-byte copies; never reformat them.
+packages/tokens/src/source
+# The agreed spec and build prompt are kept exactly as written.
+docs/ARCHITECTURE.md
+docs/CLAUDE_CODE_PROMPT.md

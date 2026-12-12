@@ -1,0 +1,7 @@
+{
+  "name": "@rensaar/storybook",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Rensaar UI workshop, tests and documentation site. Storybook is set up in Phase 3.",
+  "type": "module"
+}
