@@ -20,6 +20,10 @@
       "types": "./dist/components/Amount/index.d.ts",
       "import": "./dist/components/Amount/index.js"
     },
+    "./app-shell": {
+      "types": "./dist/components/AppShell/index.d.ts",
+      "import": "./dist/components/AppShell/index.js"
+    },
     "./blueprint": {
       "types": "./dist/components/Blueprint/index.d.ts",
       "import": "./dist/components/Blueprint/index.js"
@@ -75,6 +79,10 @@
     "./field": {
       "types": "./dist/components/Field/index.d.ts",
       "import": "./dist/components/Field/index.js"
+    },
+    "./file-upload": {
+      "types": "./dist/components/FileUpload/index.d.ts",
+      "import": "./dist/components/FileUpload/index.js"
     },
     "./grid": {
       "types": "./dist/components/Grid/index.d.ts",
@@ -135,6 +143,10 @@
     "./spinner": {
       "types": "./dist/components/Spinner/index.d.ts",
       "import": "./dist/components/Spinner/index.js"
+    },
+    "./stepper": {
+      "types": "./dist/components/Stepper/index.d.ts",
+      "import": "./dist/components/Stepper/index.js"
     },
     "./switch": {
       "types": "./dist/components/Switch/index.d.ts",

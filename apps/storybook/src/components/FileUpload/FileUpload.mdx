@@ -1,0 +1,51 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./FileUpload.stories";
+
+<Meta of={S} name="Docs" />
+
+# File upload
+
+A drop zone for files, such as a site boundary, and a list of what was added. The zone is a blueprint object: a hairline frame with its four registration marks.
+
+```tsx
+import { Button, DropZone, FileItem, FileList, Icon } from "@rensaar/ui";
+import { X } from "lucide-react";
+
+<DropZone
+  title="Drag the site boundary here"
+  hint="KMZ or DXF, up to 50 MB"
+  accept=".kmz,.dxf"
+  multiple
+  onFiles={startUploads}
+/>
+<FileList>
+  <FileItem
+    name="bhadla-boundary.kmz"
+    size={4_200_000}
+    status="uploading"
+    progress={40}
+    action={
+      <Button variant="ghost" size="icon" aria-label="Cancel bhadla-boundary.kmz">
+        <Icon icon={X} size="iconButton" />
+      </Button>
+    }
+  />
+</FileList>;
+```
+
+- The **Choose files** button opens the native picker and is described by the hint, so the zone works from the keyboard and on a phone, which has nothing to drag.
+- While files are dragged over it, the frame, marks and icon turn `accent` on an `accent-100` tint.
+- `onFiles` gets the files: check their type and size there, and show a `FileItem` with `status="error"` and the reason for any you refuse.
+- A file row shows a muted file icon, the name (truncated), its size in the dense face and one ghost icon button named for the file. Uploading carries a `Progress` bar; done a `success` tick; failed an `error` icon and the reason. Below 600px the size hides.
+
+**Do** say the accepted types and the size limit in the hint, and say plainly what went wrong ("Too large: the limit is 50 MB.").
+
+**Don't** rely on dragging alone, or fill the zone with colour when nothing is being dragged.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

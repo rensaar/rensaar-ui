@@ -36,3 +36,27 @@ export function formatAmount(
   const isNegative = value < 0 && Number(digits.replace(/,/g, "")) !== 0;
   return isNegative ? `−${body}` : body;
 }
+
+const SIZE_UNITS = ["KB", "MB", "GB", "TB"] as const;
+
+/**
+ * A file size as people read it: "820 KB", "4.2 MB", "62 MB". Decimal units
+ * (1 MB = 1,000,000 bytes), one decimal below 10 and none from 10 up.
+ */
+export function formatFileSize(bytes: number): string {
+  if (!Number.isFinite(bytes)) {
+    throw new RangeError(`Not a file size: ${String(bytes)}`);
+  }
+  let value = Math.max(0, bytes);
+  let unit = "B";
+  for (const next of SIZE_UNITS) {
+    // Round first, so 999,999 bytes reads "1 MB", not "1000 KB".
+    const digits = value >= 10 ? 0 : 1;
+    if (unit !== "B" && Number(value.toFixed(digits)) < 1000) break;
+    if (unit === "B" && value < 1000) break;
+    value /= 1000;
+    unit = next;
+  }
+  const digits = unit === "B" || value >= 9.95 ? 0 : 1;
+  return `${value.toFixed(digits)} ${unit}`;
+}
