@@ -1,0 +1,18 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as Stories from "./states.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# Interaction states
+
+> Interactive states are themed, never browser defaults: every interactive
+> element gets a `:hover` tint and a pressed state from the accent ramp …
+> keyboard focus is `:focus-visible { outline: 2px solid var(--color-accent);
+outline-offset: 2px; }`, never the default blue ring. `::selection` is an
+> accent tint and disabled controls drop to 45% opacity.
+
+The focus ring, selection tint and disabled opacity are in `theme.css`'s base
+layer, so every element gets them. Hover and pressed fills come with each
+component. Source: the [Rensaar Design System](https://claude.ai/code/artifact/362d7ca3-5111-4edd-8f1a-1b4d017c33d5).
+
+<Canvas of={Stories.Samples} />

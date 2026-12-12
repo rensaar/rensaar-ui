@@ -1,0 +1,32 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as Stories from "./type.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# Type
+
+Source: the [Rensaar Design System](https://claude.ai/code/artifact/362d7ca3-5111-4edd-8f1a-1b4d017c33d5).
+
+> Headings, titles and button labels are Barlow Condensed at
+> `font-heading-weight` (600) with 1.12 leading and −0.015em tracking. … Body
+> copy is `body`, Barlow 15px / 1.55.
+
+> None of the Barlows has ₹ or Devanagari, so every stack falls back to Hind for
+> those characters alone.
+
+Only the interface weights ship: Barlow Condensed 400/600, Barlow 400/500/700
+(+ italic 400), Barlow Semi Condensed 400/500/600, Hind 400/600, JetBrains Mono
+400/400 italic/600. Figures use `font-dense` with `tabular-nums`; code uses
+`font-mono`, never for prose or figures.
+
+## Families
+
+<Canvas of={Stories.FontFamilies} />
+
+## Text styles
+
+Each style is one utility carrying size, line height, weight and tracking.
+Headings step down: use `text-heading-1-mobile tablet:text-heading-1-tablet
+desktop:text-heading-1` (the `Heading` component will do this for you).
+
+<Canvas of={Stories.TextStyles} />

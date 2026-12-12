@@ -21,7 +21,9 @@
     "check:design-system-source": "node scripts/check-design-system-source.ts",
     "generate": "pnpm --filter @rensaar/tokens generate",
     "check:generated": "pnpm --filter @rensaar/tokens generate:check",
-    "check:contrast": "node scripts/check-contrast.ts"
+    "check:contrast": "node scripts/check-contrast.ts",
+    "storybook": "pnpm --filter @rensaar/storybook storybook",
+    "build-storybook": "pnpm --filter @rensaar/storybook build-storybook"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
