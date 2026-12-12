@@ -26,6 +26,7 @@ row below switches to its new token and leaves this table.
 | Radio             | checked ring `inset 4px`                                | `inset-ring-3`  | 3px, scaled to the smaller dot                       | −1px           |
 | Segmented control | `padding: 7px 12px`                                     | `py-2 px-4`     | `space-2` 6.8px, `space-4` 13.6px                    | −0.2px, +1.6px |
 | Segmented control | label to icon `gap: 6px`                                | `gap-2`         | `space-2` 6.8px                                      | +0.8px         |
+| Card              | meta icon to text `gap: 6px`                            | `gap-2`         | `space-2` 6.8px                                      | +0.8px         |
 
 Values that are already tokens, or derived from them, are used directly: the
 button's `space-2` vertical padding, the 36px icon button (`target-min`), the

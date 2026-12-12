@@ -1,0 +1,31 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Amount.stories";
+
+<Meta of={S} name="Docs" />
+
+# Amount
+
+An amount as the design system writes it: `₹ 4,82,500`, with Indian grouping (lakh, crore) and a space after the sign, in Barlow Semi Condensed with tabular numerals. Barlow has no ₹, so the font stack sets the sign in Hind.
+
+```tsx
+import { Amount, formatAmount } from "@rensaar/ui";
+
+<Amount value={482500} />                       // ₹ 4,82,500
+<Amount value={1250.5} fractionDigits={2} />    // ₹ 1,250.50
+<Amount value={1818500} strong />               // a total, in data-strong
+formatAmount(-1250);                            // "−₹ 1,250", for plain text
+```
+
+The raw value rides along in a `<data value>` element for machines.
+
+**Do** use it for every rupee amount in a table, card or sentence.
+
+**Don't** format amounts by hand, use Western grouping (4,825,00), or drop the space after ₹.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

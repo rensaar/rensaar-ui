@@ -1,0 +1,59 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Table.stories";
+
+<Meta of={S} name="Docs" />
+
+# Table
+
+A data table with a themed header and whisper-thin row rules, on a native `<table>`, inside a `TableWrap` that scrolls sideways when the table is wider than the screen.
+
+```tsx
+import {
+  Amount,
+  NumCell,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+  TableWrap,
+  Tag,
+} from "@rensaar/ui";
+
+<TableWrap label="Invoices">
+  <Table>
+    <TableHead>
+      <TableRow>
+        <TableHeaderCell>Client</TableHeaderCell>
+        <TableHeaderCell numeric>Amount</TableHeaderCell>
+      </TableRow>
+    </TableHead>
+    <TableBody>
+      <TableRow>
+        <TableCell>Acme Solar</TableCell>
+        <NumCell>
+          <Amount value={482500} />
+        </NumCell>
+      </TableRow>
+    </TableBody>
+  </Table>
+</TableWrap>;
+```
+
+- Header cells are `table-head` (uppercase 11px, 0.08em) in `text-muted` over a `divider` rule.
+- Figures go in `NumCell` (or `TableCell numeric`): Barlow Semi Condensed, tabular numerals, right-aligned. Mark their header `numeric` too.
+- Rows are ruled in ink at 8% and take a 4% ink tint on hover.
+- `TableWrap` is a named, focusable region, so keyboard users can scroll it.
+
+**Do** use tags for status and `text-muted` for dates and secondary values. On mobile keep to the three or four columns that matter.
+
+**Don't** squeeze columns to fit a phone, or set figures in the body face.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

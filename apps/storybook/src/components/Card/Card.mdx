@@ -1,0 +1,48 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Card.stories";
+
+<Meta of={S} name="Docs" />
+
+# Card
+
+A transparent, hairline-bordered card with corner registration marks: a line drawing, never a filled block.
+
+```tsx
+import {
+  Card,
+  CardBody,
+  CardKicker,
+  CardMeta,
+  CardTitle,
+  Grid,
+  GridCell,
+  Icon,
+} from "@rensaar/ui";
+
+<Grid>
+  <GridCell>
+    <Card>
+      <CardKicker>Getting started</CardKicker>
+      <CardTitle>Plant layout</CardTitle>
+      <CardBody>Draw the boundary, pick a module, get a layout.</CardBody>
+      <CardMeta>
+        <Icon icon={Calendar} size="meta" /> Updated 12 Dec 2026
+      </CardMeta>
+    </Card>
+  </GridCell>
+</Grid>;
+```
+
+The kicker is an uppercase `kicker` in `accent`; the title `title-card` (Barlow Condensed 17px); the body `body-sm` at 80% ink, growing to fill the card; the meta a 13px icon and `caption` in `text-muted`. `CardTitle` is an `h3` by default; set `level` to fit the page outline.
+
+**Do** lay cards out in a `Grid`: one per row on mobile, two on tablet, three on desktop. Add `elevation` only when a card genuinely floats.
+
+**Don't** fill or round a card, or drop its corner marks.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

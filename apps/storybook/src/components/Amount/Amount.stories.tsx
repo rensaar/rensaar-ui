@@ -1,0 +1,42 @@
+import { textStyle } from "@rensaar/tokens";
+import { Amount, Text } from "@rensaar/ui";
+import { expect } from "storybook/test";
+import preview from "../../../.storybook/preview";
+import { atDesktop, atMobile, atTablet } from "../viewports";
+
+const meta = preview.meta({
+  title: "Components/Amount",
+  component: Amount,
+  args: { value: 482500 },
+});
+
+export const Default = meta.story({
+  play: async ({ canvas }) => {
+    const el = canvas.getByText("₹ 4,82,500");
+    await expect(el).toHaveAttribute("value", "482500");
+    const s = getComputedStyle(el);
+    await expect(s.fontSize).toBe(textStyle.data.fontSize);
+    await expect(s.fontFamily).toContain("Barlow Semi Condensed");
+    await expect(s.fontFamily).toContain("Hind");
+  },
+});
+
+export const Lakhs = meta.story({ args: { value: 1240000 } });
+export const Crores = meta.story({ args: { value: 123456789 } });
+export const Decimals = meta.story({
+  args: { value: 1250.5, fractionDigits: 2 },
+});
+export const Negative = meta.story({ args: { value: -1250 } });
+export const Total = meta.story({ args: { value: 1818500, strong: true } });
+
+export const InSentence = meta.story({
+  render: () => (
+    <Text>
+      The invoice comes to <Amount value={482500} />, due on 31 Dec 2026.
+    </Text>
+  ),
+});
+
+export const Mobile = meta.story({ globals: atMobile });
+export const Tablet = meta.story({ globals: atTablet });
+export const Desktop = meta.story({ globals: atDesktop });

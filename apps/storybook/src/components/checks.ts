@@ -10,8 +10,15 @@ type ColourName = keyof (typeof color)["light"];
 export function rgb(name: ColourName): string {
   const theme =
     document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+  return computedColour(color[theme][name]);
+}
+
+/** No fill at all, as the browser reports it. */
+export const transparent = (): string => computedColour("transparent");
+
+function computedColour(value: string): string {
   const probe = document.createElement("span");
-  probe.style.color = color[theme][name];
+  probe.style.color = value;
   document.body.append(probe);
   const computed = getComputedStyle(probe).color;
   probe.remove();

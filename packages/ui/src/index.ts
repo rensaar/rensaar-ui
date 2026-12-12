@@ -4,10 +4,13 @@
 export { cn } from "./lib/cn.ts";
 export { formatAmount, type FormatAmountOptions } from "./lib/format.ts";
 
+export * from "./components/Amount/index.ts";
 export * from "./components/Blueprint/index.ts";
 export * from "./components/BrandMark/index.ts";
 export * from "./components/Button/index.ts";
+export * from "./components/Card/index.ts";
 export * from "./components/Container/index.ts";
+export * from "./components/Duotone/index.ts";
 export * from "./components/Field/index.ts";
 export * from "./components/Grid/index.ts";
 export * from "./components/Heading/index.ts";
@@ -15,6 +18,7 @@ export * from "./components/Icon/index.ts";
 export * from "./components/Input/index.ts";
 export * from "./components/RadioGroup/index.ts";
 export * from "./components/SegmentedControl/index.ts";
+export * from "./components/Table/index.ts";
 export * from "./components/Tag/index.ts";
 export * from "./components/Text/index.ts";
 export * from "./components/ThemeProvider/index.ts";

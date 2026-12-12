@@ -12,6 +12,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./amount": {
+      "types": "./dist/components/Amount/index.d.ts",
+      "import": "./dist/components/Amount/index.js"
+    },
     "./blueprint": {
       "types": "./dist/components/Blueprint/index.d.ts",
       "import": "./dist/components/Blueprint/index.js"
@@ -24,9 +28,17 @@
       "types": "./dist/components/Button/index.d.ts",
       "import": "./dist/components/Button/index.js"
     },
+    "./card": {
+      "types": "./dist/components/Card/index.d.ts",
+      "import": "./dist/components/Card/index.js"
+    },
     "./container": {
       "types": "./dist/components/Container/index.d.ts",
       "import": "./dist/components/Container/index.js"
+    },
+    "./duotone": {
+      "types": "./dist/components/Duotone/index.d.ts",
+      "import": "./dist/components/Duotone/index.js"
     },
     "./field": {
       "types": "./dist/components/Field/index.d.ts",
@@ -55,6 +67,10 @@
     "./segmented-control": {
       "types": "./dist/components/SegmentedControl/index.d.ts",
       "import": "./dist/components/SegmentedControl/index.js"
+    },
+    "./table": {
+      "types": "./dist/components/Table/index.d.ts",
+      "import": "./dist/components/Table/index.js"
     },
     "./tag": {
       "types": "./dist/components/Tag/index.d.ts",
