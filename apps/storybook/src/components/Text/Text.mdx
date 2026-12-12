@@ -1,0 +1,30 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Text.stories";
+
+<Meta of={S} name="Docs" />
+
+# Text
+
+Body copy and figures in the design system's text styles. Body is 15px on every viewport.
+
+```tsx
+import { Text } from "@rensaar/ui";
+
+<Text>Body copy.</Text>
+<Text as="span" variant="caption" tone="muted">12 Dec 2026</Text>
+<Text variant="data">₹ 4,82,500</Text>
+```
+
+`data`, `data-strong` and `data-label` use Barlow Semi Condensed with tabular numerals, for figures. `code` uses JetBrains Mono, for code, IDs, keys and commands only.
+
+**Do** use `tone="muted"` for captions and secondary text.
+
+**Don't** fade text with opacity or a lighter grey, or set prose in the data or code faces.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

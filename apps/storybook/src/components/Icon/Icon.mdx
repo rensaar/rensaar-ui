@@ -1,0 +1,38 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Icon.stories";
+
+<Meta of={S} name="Docs" />
+
+# Icon
+
+A [Lucide](https://lucide.dev) icon at the design system's stroke of 1.5, in `currentColor`.
+
+```tsx
+import { CircleAlert, Download } from "lucide-react";
+import { Icon } from "@rensaar/ui";
+
+// Decorative, next to a label: hidden from assistive technology.
+<Icon icon={Download} size="button" />
+// Carries meaning on its own: give it a label.
+<Icon icon={CircleAlert} label="Warning" />
+```
+
+| Size         | px  | Where                         |
+| ------------ | --- | ----------------------------- |
+| `meta`       | 13  | meta rows, segmented controls |
+| `button`     | 14  | inside buttons                |
+| `iconButton` | 16  | icon-only buttons             |
+| `standalone` | 20  | on its own                    |
+| `inherit`    | 1em | follows the text (default)    |
+
+**Do** let icons take their colour from the text. Give a secondary icon `text-muted` (5.9:1 or more).
+
+**Don't** set a colour value on an icon, use a lighter grey, thick strokes, filled icon sets or emoji.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

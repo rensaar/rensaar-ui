@@ -1,5 +1,13 @@
+import { fileURLToPath } from "node:url";
 import { defineMain } from "@storybook/react-vite/node";
 import tailwindcss from "@tailwindcss/vite";
+
+// Stories use the library's source, not its build: docgen reads the
+// TypeScript props and edits reload at once. The built package is exercised
+// by its own tests and by the reference app.
+const uiSource = fileURLToPath(
+  new URL("../../../packages/ui/src/", import.meta.url),
+);
 
 export default defineMain({
   framework: "@storybook/react-vite",
@@ -14,5 +22,9 @@ export default defineMain({
   viteFinal: (config) => ({
     ...config,
     plugins: [...(config.plugins ?? []), tailwindcss()],
+    resolve: {
+      ...config.resolve,
+      alias: [{ find: /^@rensaar\/ui$/, replacement: `${uiSource}index.ts` }],
+    },
   }),
 });

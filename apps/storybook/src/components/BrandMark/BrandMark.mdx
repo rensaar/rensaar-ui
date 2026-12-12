@@ -1,0 +1,32 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./BrandMark.stories";
+
+<Meta of={S} name="Docs" />
+
+# Brand mark and logo
+
+The sun mark is a plain solid disc in `accent`, the one round shape in the design system. `Logo` locks it up left of the name in Barlow Condensed 600: the disc 0.8× the name, a gap of 0.45×. Both follow the theme.
+
+```tsx
+import { BrandMark, Logo } from "@rensaar/ui";
+
+<Logo />                              // "Rensaar" at brand-nav (18px)
+<Logo className="text-heading-2" />   // size it with a text style
+<Logo asChild>
+  <a href="/" />                      // as the home link
+</Logo>
+```
+
+Outside the web (documents, slides, favicons), use the SVG files in `@rensaar/tokens/brand-mark/`.
+
+**Do** keep clear space of half the disc on every side, and keep the disc at least 12px.
+
+**Don't** stretch it, add rays or an outline, recolour it, or put it inside a blueprint frame.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />
