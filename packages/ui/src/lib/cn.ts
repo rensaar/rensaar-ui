@@ -15,11 +15,14 @@ const twMerge = extendTailwindMerge({
       breakpoint: [...themeNames.breakpoint],
       container: [...themeNames.container],
       tracking: [...themeNames.tracking],
+      ease: [...themeNames.ease],
     },
     classGroups: {
       // theme.css's @utility border-choice and border-tick: the 1.5px stroke of
       // choice controls, all round or on the tick's two sides.
       "border-w": ["border-choice", "border-tick"],
+      // theme.css's @utility transition-state: fill, edge and thumb only.
+      transition: ["transition-state"],
     },
   },
 });

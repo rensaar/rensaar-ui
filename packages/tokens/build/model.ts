@@ -38,6 +38,7 @@ export interface TokensJson {
   radius: { tokens: RawToken[] };
   blueprint: { tokens: RawToken[] };
   component: { tokens: RawToken[] };
+  motion: { tokens: RawToken[] };
   shadow: { tokens: RawToken[] };
   fontWeight: { tokens: RawToken[] };
   breakpoint: { tokens: RawToken[] };
@@ -86,6 +87,7 @@ export type ScalarFamily =
   | "radius"
   | "blueprint"
   | "component"
+  | "motion"
   | "fontWeight"
   | "breakpoint"
   | "layout";

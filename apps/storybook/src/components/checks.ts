@@ -33,27 +33,31 @@ function computedColour(value: string): string {
 }
 
 /**
- * Whether the page's CSS gives `className` a declaration under
- * `@media (pointer: coarse)`: touch sizing can't be switched on in a desktop
- * test browser, so check the rule exists instead.
+ * Whether the page's CSS gives `className` a declaration of `property` under
+ * a media query whose condition contains `condition`. Media features such as
+ * a coarse pointer or reduced motion can't be switched on in the test
+ * browser, so check the rule exists instead.
  */
-export function hasCoarseRule(className: string, property: string): boolean {
+export function hasMediaRule(
+  className: string,
+  condition: string,
+  property = "transition-property",
+): boolean {
   const escaped = CSS.escape(className);
   const walk = (
     rules: CSSRuleList,
     inSelector: boolean,
-    inCoarse: boolean,
+    inMedia: boolean,
   ): boolean => {
     for (const rule of rules) {
       if (rule instanceof CSSStyleRule) {
         const sel = inSelector || rule.selectorText.includes(`.${escaped}`);
-        if (sel && inCoarse && rule.style.getPropertyValue(property) !== "")
+        if (sel && inMedia && rule.style.getPropertyValue(property) !== "")
           return true;
-        if (walk(rule.cssRules, sel, inCoarse)) return true;
+        if (walk(rule.cssRules, sel, inMedia)) return true;
       } else if (rule instanceof CSSMediaRule) {
-        const coarse =
-          inCoarse || rule.conditionText.includes("pointer: coarse");
-        if (inSelector && coarse) {
+        const media = inMedia || rule.conditionText.includes(condition);
+        if (inSelector && media) {
           for (const inner of rule.cssRules) {
             if (
               inner instanceof CSSStyleRule &&
@@ -62,9 +66,9 @@ export function hasCoarseRule(className: string, property: string): boolean {
               return true;
           }
         }
-        if (walk(rule.cssRules, inSelector, coarse)) return true;
+        if (walk(rule.cssRules, inSelector, media)) return true;
       } else if (rule instanceof CSSGroupingRule) {
-        if (walk(rule.cssRules, inSelector, inCoarse)) return true;
+        if (walk(rule.cssRules, inSelector, inMedia)) return true;
       }
     }
     return false;
@@ -77,3 +81,7 @@ export function hasCoarseRule(className: string, property: string): boolean {
     }
   });
 }
+
+/** Whether `className` sets `property` under `@media (pointer: coarse)`. */
+export const hasCoarseRule = (className: string, property: string): boolean =>
+  hasMediaRule(className, "pointer: coarse", property);
