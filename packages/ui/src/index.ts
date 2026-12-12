@@ -6,9 +6,11 @@ export { formatAmount, type FormatAmountOptions } from "./lib/format.ts";
 
 export * from "./components/Blueprint/index.ts";
 export * from "./components/BrandMark/index.ts";
+export * from "./components/Button/index.ts";
 export * from "./components/Container/index.ts";
 export * from "./components/Grid/index.ts";
 export * from "./components/Heading/index.ts";
 export * from "./components/Icon/index.ts";
+export * from "./components/Tag/index.ts";
 export * from "./components/Text/index.ts";
 export * from "./components/ThemeProvider/index.ts";

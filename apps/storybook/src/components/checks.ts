@@ -1,0 +1,65 @@
+import { color } from "@rensaar/tokens";
+
+type ColourName = keyof (typeof color)["light"];
+
+/**
+ * A colour token in the form the browser reports computed colours, for the
+ * theme the story is running in. The browser does the conversion, so any
+ * colour the tokens hold (hex or rgba) compares exactly.
+ */
+export function rgb(name: ColourName): string {
+  const theme =
+    document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+  const probe = document.createElement("span");
+  probe.style.color = color[theme][name];
+  document.body.append(probe);
+  const computed = getComputedStyle(probe).color;
+  probe.remove();
+  return computed;
+}
+
+/**
+ * Whether the page's CSS gives `className` a declaration under
+ * `@media (pointer: coarse)`: touch sizing can't be switched on in a desktop
+ * test browser, so check the rule exists instead.
+ */
+export function hasCoarseRule(className: string, property: string): boolean {
+  const escaped = CSS.escape(className);
+  const walk = (
+    rules: CSSRuleList,
+    inSelector: boolean,
+    inCoarse: boolean,
+  ): boolean => {
+    for (const rule of rules) {
+      if (rule instanceof CSSStyleRule) {
+        const sel = inSelector || rule.selectorText.includes(`.${escaped}`);
+        if (sel && inCoarse && rule.style.getPropertyValue(property) !== "")
+          return true;
+        if (walk(rule.cssRules, sel, inCoarse)) return true;
+      } else if (rule instanceof CSSMediaRule) {
+        const coarse =
+          inCoarse || rule.conditionText.includes("pointer: coarse");
+        if (inSelector && coarse) {
+          for (const inner of rule.cssRules) {
+            if (
+              inner instanceof CSSStyleRule &&
+              inner.style.getPropertyValue(property) !== ""
+            )
+              return true;
+          }
+        }
+        if (walk(rule.cssRules, inSelector, coarse)) return true;
+      } else if (rule instanceof CSSGroupingRule) {
+        if (walk(rule.cssRules, inSelector, inCoarse)) return true;
+      }
+    }
+    return false;
+  };
+  return [...document.styleSheets].some((sheet) => {
+    try {
+      return walk(sheet.cssRules, false, false);
+    } catch {
+      return false; // a cross-origin sheet
+    }
+  });
+}

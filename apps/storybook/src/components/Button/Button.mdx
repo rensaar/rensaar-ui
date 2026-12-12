@@ -1,0 +1,46 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Button.stories";
+
+<Meta of={S} name="Docs" />
+
+# Button
+
+An action. Labels are set in `button-label` (Barlow Condensed 14px / 600). Primary, secondary and danger buttons are blueprint objects with corner marks; ghost buttons are not.
+
+```tsx
+import { ArrowRight } from "lucide-react";
+import { Button, Icon } from "@rensaar/ui";
+
+<Button variant="primary">
+  Continue <Icon icon={ArrowRight} size="button" />
+</Button>
+<Button>Cancel</Button>
+<Button variant="ghost">Learn more</Button>
+<Button size="icon" aria-label="Download">
+  <Icon icon={Download} size="iconButton" />
+</Button>
+<Button asChild variant="primary">
+  <a href="/start">Start a project</a>
+</Button>
+```
+
+| Variant               | Use                                                                                                                  |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `primary`             | The one main action of a view: the solid object on the board. Hover `accent-700`, pressed `accent-800`.              |
+| `secondary` (default) | Other actions: a control edge, ink tint on hover and press.                                                          |
+| `ghost`               | Tertiary, text-like actions in `accent`. No border, no corner marks.                                                 |
+| `danger`              | Only to confirm a destructive action, in a confirmation dialog. It takes the primary's place, never sits beside one. |
+
+`size="icon"` makes a 36px square (44px on touch screens); `block` spans the row, for the main action at the end of a mobile form. On touch screens every button is at least 44px tall.
+
+**Do** keep one primary per view, name the action ("Publish", not "OK"), and give icon-only buttons an `aria-label`.
+
+**Don't** round a button, remove its corner marks, restyle the 45% disabled state, or put a danger button beside a primary.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

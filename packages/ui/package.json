@@ -20,6 +20,10 @@
       "types": "./dist/components/BrandMark/index.d.ts",
       "import": "./dist/components/BrandMark/index.js"
     },
+    "./button": {
+      "types": "./dist/components/Button/index.d.ts",
+      "import": "./dist/components/Button/index.js"
+    },
     "./container": {
       "types": "./dist/components/Container/index.d.ts",
       "import": "./dist/components/Container/index.js"
@@ -35,6 +39,10 @@
     "./icon": {
       "types": "./dist/components/Icon/index.d.ts",
       "import": "./dist/components/Icon/index.js"
+    },
+    "./tag": {
+      "types": "./dist/components/Tag/index.d.ts",
+      "import": "./dist/components/Tag/index.js"
     },
     "./text": {
       "types": "./dist/components/Text/index.d.ts",

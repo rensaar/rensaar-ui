@@ -1,0 +1,38 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Tag.stories";
+
+<Meta of={S} name="Docs" />
+
+# Tag
+
+A small status or category label in `caption` (11px), square like everything else.
+
+```tsx
+import { Tag } from "@rensaar/ui";
+
+<Tag tone="accent">Live</Tag>
+<Tag tone="outline">In review</Tag>
+<Tag tone="neutral">Draft</Tag>
+<Tag tone="warning">Due soon</Tag>
+```
+
+| Tone                          | Use                                                |
+| ----------------------------- | -------------------------------------------------- |
+| `accent`                      | Live or positive states                            |
+| `neutral` (default)           | Drafts and inactive states                         |
+| `outline`                     | In-between states                                  |
+| `success`, `warning`, `error` | States that carry meaning: paid, due soon, overdue |
+
+Every tint holds 9:1 or more in both themes; the outline holds 5:1.
+
+**Do** say the state in words; the tint only supports it.
+
+**Don't** rely on colour alone, make tags clickable, or invent new tints.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />
