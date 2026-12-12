@@ -19,7 +19,12 @@ describe("Tooltip", () => {
     const button = screen.getByRole("button", { name: "Download" });
     expect(button).toHaveAccessibleDescription("Download CSV");
     const sheet = screen.getAllByText("Download CSV")[0];
-    expect(sheet).toHaveClass("bg-ink", "text-bg", "max-w-tooltip-max-width");
+    expect(sheet).toHaveClass(
+      "bg-ink",
+      "text-bg",
+      "text-hint",
+      "max-w-tooltip-max-width",
+    );
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("tooltip")).toBeNull();
   });

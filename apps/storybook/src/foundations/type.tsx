@@ -26,6 +26,7 @@ const classes: Record<TextStyleName, string> = {
   "input-text": "font-body text-input-text",
   "input-text-touch": "font-body text-input-text-touch",
   "field-label": "font-body text-field-label",
+  hint: "font-body text-hint",
   caption: "font-body text-caption",
   "table-head": "font-body text-table-head uppercase",
   kicker: "font-body text-kicker uppercase",
