@@ -16,6 +16,7 @@ import {
   type Theme,
   THEMES,
 } from "./model.ts";
+import { checkAll } from "./contrast.ts";
 
 export const OUTPUTS = {
   tokensCss: join(PACKAGE_ROOT, "src", "generated", "tokens.css"),
@@ -167,6 +168,18 @@ export function tokensTs(m: Model): string {
         ]),
       ),
       "Type styles: size, line height, weight and tracking.",
+    ),
+    constant(
+      "contrast",
+      checkAll(m).map((r) => ({
+        theme: r.theme,
+        fg: r.fg,
+        bg: r.bg,
+        min: r.min,
+        ratio: Number(r.ratio.toFixed(2)),
+        what: r.what,
+      })),
+      "WCAG contrast of every pair the components use, per theme. Text needs 4.5, edges and icons 3.",
     ),
     "export type Theme = keyof typeof color;",
     "export type ColorToken = keyof (typeof color)[Theme];",

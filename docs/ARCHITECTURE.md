@@ -89,7 +89,7 @@ This is a summary only. The brand book is the full text.
 | Behaviour and accessibility | Radix UI primitives | Tested focus, keyboard and ARIA behaviour; no styling of its own |
 | Variants | `class-variance-authority` + `tailwind-merge` | Typed variants; safe class overrides |
 | Icons | `lucide-react`, wrapped at stroke 1.5 | Brand rule |
-| Workshop and docs | Storybook 10 (latest stable), MDX docs | Industry standard; tests, a11y and docs in one place |
+| Workshop and docs | Storybook 11 (latest stable; ADR 0004), MDX docs, CSF factories | Industry standard; tests, a11y and docs in one place |
 | Tests | Vitest, Testing Library, Storybook Vitest addon, axe | Unit, interaction and accessibility tests in CI |
 | Visual regression | Deferred: a Storybook preview per PR until the end of Phase 4, then Chromatic before 1.0 | Catches unintended visual change once the catalogue is approved |
 | Build | ESM-only, per-component entry points, TypeScript declarations | Tree-shaking; modern bundlers |
@@ -417,8 +417,8 @@ Switch, Select, Toast, Tabs, Pagination, DatePicker…).
 | Types | `tsc --noEmit` | CI |
 | Lint and format | ESLint (flat config), Prettier, the Tailwind guards in §6.6 | CI, pre-commit |
 | Unit and logic | Vitest + Testing Library (jsdom) | CI |
-| Interaction | Storybook `play` functions via the Storybook Vitest addon (real browser, Playwright) | CI |
-| Accessibility | Storybook a11y addon (axe), set to fail on violations | CI |
+| Interaction | Storybook `play` functions via the Storybook Vitest addon (real browser, Playwright Chromium), once per theme (`storybook-light`, `storybook-dark` projects) | CI |
+| Accessibility | Storybook a11y addon (axe), `parameters.a11y.test: "error"`: any violation fails the story's test, in both themes | CI |
 | Visual regression | Storybook preview deploy per PR (human review) now; Chromatic from the end of Phase 4, before 1.0 | CI on PRs |
 | Contrast | `check-contrast.ts` on generated tokens | CI |
 | Packaging | `publint`, `@arethetypeswrong/cli`, a pack-and-install smoke test | CI |
@@ -437,7 +437,7 @@ Switch, Select, Toast, Tabs, Pagination, DatePicker…).
 - `"sideEffects": ["**/*.css"]` so JavaScript tree-shakes and CSS doesn't.
 - Build with tsup (or Vite library mode), unbundled per file so
   `"use client"` survives; check this with the directive test.
-- Node: an LTS that Storybook 10 supports (20.16+, 22.19+ or 24+). Pin it in
+- Node: an LTS that Storybook 11 supports (22.12+); the repo uses Node 26. Pin it in
   `.nvmrc` and `engines`.
 
 ---
@@ -502,7 +502,16 @@ Storybook is the documentation site.
   install and Tailwind setup, the support matrix.
 - **Foundations** (MDX, generated from `tokens.json`): colour (both
   themes, with contrast ratios), type, spacing, grid and viewports, shape and
-  blueprint, sun mark, icons, imagery, interaction states.
+  blueprint, sun mark, icons, imagery, interaction states. Each page's
+  examples are stories, so they run as tests too; the contrast table comes
+  from the generated `contrast` constant in `@rensaar/tokens`, the same
+  check CI runs. A story on the Type page proves the self-hosted fonts load
+  through the bundler.
+- **Storybook's own chrome** (manager and docs pages) is themed from the
+  token constants (`.storybook/rensaar-theme.ts`) and stays light. Every
+  story paints its own `bg-bg` ground, so it reads correctly in either theme
+  inside a docs page. The toolbar sets `data-theme` on `<html>` and the
+  viewport (360 / 768 / 1280).
 - **Components:** autodocs prop tables, usage guidance, dos and don'ts
   quoting the brand book, accessibility notes, copy-paste examples.
 - **Patterns:** forms, data tables with amounts, page layouts, dialogs.
@@ -567,3 +576,4 @@ Extensions need brand approval (§8.4).
 | Status colours and app components | Error, warning and success colours (with 100–900 ramps) and the app components (checkbox, switch, select, tabs, toast…) added to the design system itself (artifact and plugin 1.2.0), then mapped here (§6.2) |
 | Where the fonts ship | `@rensaar/tokens`, beside `tokens.css` (ADR 0003) |
 | Generated files | Committed, and regenerated and compared in CI (ADR 0003) |
+| Storybook version | 11, the latest stable when Phase 3 started, instead of the 10 originally written here (ADR 0004) |

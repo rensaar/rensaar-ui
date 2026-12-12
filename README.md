@@ -9,8 +9,8 @@ does not define the brand.
 | `@rensaar/tokens` | Design tokens generated from the design system: CSS variables, typed constants, fonts |
 | `@rensaar/ui`     | React 19 components and the Tailwind CSS v4 theme                                     |
 
-> **Status:** tokens and the Tailwind theme are in place. Storybook and the
-> components are being built in phases; see
+> **Status:** tokens, the Tailwind theme and the Storybook foundations are
+> in place. The components are being built in phases; see
 > [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Install
@@ -57,8 +57,13 @@ Tailwind CSS v4 targets modern browsers, so this library does too: Safari
 pnpm install
 pnpm build
 pnpm lint
-pnpm test
+pnpm test             # includes every story, in both themes, in Chromium
+pnpm storybook        # the workshop and docs on http://localhost:6006
+pnpm build-storybook  # static site in apps/storybook/storybook-static
 ```
+
+The first time, install the test browser:
+`pnpm --filter @rensaar/storybook exec playwright install chromium`.
 
 The design system reaches this repo only through `pnpm sync:design-system`
 (from the installed `rensaar-design-system` plugin), on a branch, with a

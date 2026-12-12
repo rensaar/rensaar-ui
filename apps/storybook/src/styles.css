@@ -1,0 +1,8 @@
+/* Exactly what a consuming app writes (ARCHITECTURE §6.5). In an app the
+   @source line points at node_modules/@rensaar/ui/dist; here it is the
+   workspace source. */
+@import "tailwindcss";
+@import "@rensaar/ui/theme.css";
+@source "../../../packages/ui/src";
+@source "./";
+@source "../.storybook";

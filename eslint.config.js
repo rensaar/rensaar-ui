@@ -47,7 +47,11 @@ export default tseslint.config(
     languageOptions: { globals: { ...globals.node } },
   },
   {
-    files: ["packages/ui/src/**/*.{ts,tsx}", "packages/ui/test/fixtures/**"],
+    files: [
+      "packages/ui/src/**/*.{ts,tsx}",
+      "apps/storybook/src/**/*.{ts,tsx}",
+      "packages/ui/test/fixtures/**",
+    ],
     ignores: ["**/*.test.{ts,tsx}"],
     plugins: { rensaar },
     rules: { "rensaar/no-off-brand-styles": "error" },

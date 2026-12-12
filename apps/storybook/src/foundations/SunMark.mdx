@@ -1,0 +1,25 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as Stories from "./sun-mark.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# Sun mark
+
+> The sun mark is a plain solid disc in `color-accent`, the one round shape in
+> the system. … lock it up left of the name "Rensaar" in Barlow Condensed 600
+> at 0.8× the name's size. … Give it clear space of half its diameter, never
+> outline it or add rays, and never put it in a blueprint frame.
+
+Minimum size 12px. Source: the [Rensaar Design System](https://claude.ai/code/artifact/362d7ca3-5111-4edd-8f1a-1b4d017c33d5).
+
+## Lockup
+
+The disc follows the theme.
+
+<Canvas of={Stories.LockupStory} />
+
+## Files
+
+From `@rensaar/tokens/brand-mark/`.
+
+<Canvas of={Stories.Files} />

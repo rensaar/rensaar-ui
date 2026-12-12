@@ -1,3 +1,7 @@
 packages:
   - packages/*
   - apps/*
+# Dependency install scripts allowed to run. esbuild's fetches its platform
+# binary, which Vite and Storybook need.
+allowBuilds:
+  esbuild: true

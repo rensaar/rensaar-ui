@@ -1,0 +1,42 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as Stories from "./colour.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# Colour
+
+Rendered from the imported `tokens.json`; the swatches follow the theme
+toolbar. Source: the [Rensaar Design System](https://claude.ai/code/artifact/362d7ca3-5111-4edd-8f1a-1b4d017c33d5).
+
+> Two themes, light first. … This is a mono scheme: no second accent was chosen.
+
+> `color-surface` is only for recessed fills (inputs, code blocks). Cards and
+> dialogs are transparent on `color-bg`.
+
+> `color-divider` (ink at 16%) draws every decorative hairline … Anything you
+> click or type into … is edged in `color-border-control` instead.
+
+> Status colours carry meaning, never decoration … Never pair status colours
+> by hue alone: always add an icon or a word.
+
+The machine-derived `color-accent-2-*` stand-in is generated but not exposed
+as a utility.
+
+## Roles
+
+<Canvas of={Stories.ColourRoles} />
+
+## Tonal ramps
+
+Light steps (100–300) for tints and hovers, 500 the base, dark steps (700–900)
+for text on tints and pressed states. Every ramp reverses in dark, so the same
+class works in both themes. Each chip shows the light value, then the dark one.
+
+<Canvas of={Stories.TonalRamps} />
+
+## Contrast
+
+Every pair the components use, checked in CI by `pnpm check:contrast` from the
+same tokens.
+
+<Canvas of={Stories.ContrastPairs} />
