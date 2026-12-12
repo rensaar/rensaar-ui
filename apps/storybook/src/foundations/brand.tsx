@@ -3,6 +3,8 @@ import ink from "@rensaar/tokens/brand-mark/sun-mark-ink.svg";
 import paper from "@rensaar/tokens/brand-mark/sun-mark-paper.svg";
 import steel from "@rensaar/tokens/brand-mark/sun-mark-steel.svg";
 import steelLight from "@rensaar/tokens/brand-mark/sun-mark-steel-light.svg";
+import { Corners } from "./layout";
+import referencePhoto from "@rensaar/tokens/photography/reference-photo.jpg";
 import {
   AlertTriangle,
   Check,
@@ -157,5 +159,35 @@ export function States() {
         <span className="font-mono text-code">::selection</span> tint.
       </p>
     </div>
+  );
+}
+
+/**
+ * The reference photograph through the duotone treatment, inside a blueprint
+ * frame: the design system's bundle.css lays the accent over the photo with
+ * mix-blend-mode: color, so it re-colours with the theme. Docs-only; the
+ * Duotone / Figure component arrives in Phase 4.
+ */
+export function DuotonePhoto() {
+  return (
+    <figure className="m-0 max-w-tablet p-3">
+      <div className="relative border border-divider">
+        <div className="relative overflow-hidden">
+          <img
+            src={referencePhoto}
+            alt="A hydroelectric dam with its spillway, a switchyard and transmission towers in front, and a reservoir and hills behind"
+            className="block h-auto w-full"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-accent mix-blend-color"
+          />
+        </div>
+        <Corners />
+      </div>
+      <figcaption className="mt-3 text-caption text-muted">
+        The design system's reference photograph, duotoned and framed.
+      </figcaption>
+    </figure>
   );
 }

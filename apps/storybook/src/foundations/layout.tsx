@@ -1,6 +1,13 @@
 // Spacing, grid and viewports, shape and elevation: values from the
 // generated constants, demonstrated with the theme utilities.
-import { breakpoint, layout, radius, space } from "@rensaar/tokens";
+import {
+  blueprint,
+  breakpoint,
+  color,
+  layout,
+  radius,
+  space,
+} from "@rensaar/tokens";
 
 const spaceClass: Record<keyof typeof space, string> = {
   "space-1": "w-1",
@@ -165,46 +172,77 @@ export function Radius() {
   );
 }
 
+const CORNERS = [
+  "-top-mark-offset -left-mark-offset",
+  "-top-mark-offset -right-mark-offset",
+  "-bottom-mark-offset -left-mark-offset",
+  "-bottom-mark-offset -right-mark-offset",
+] as const;
+
 /**
- * The blueprint frame as a drawing: a hairline box with a "+" registration
- * mark at each corner. Geometry follows the design system's bundle.css
- * reference (an 11-unit cross, centred 0.5 unit outside the corner); the
- * Blueprint component itself arrives in Phase 4.
+ * The four "+" registration marks, drawn from the design system 1.3 tokens:
+ * a size-mark box overhanging each corner by mark-offset, with a
+ * mark-stroke line through its middle each way, in color-blueprint-mark.
+ * The parent must be `relative`. Docs-only: the Blueprint component that
+ * apps use arrives in Phase 4 and is built the same way.
  */
-export function BlueprintDiagram() {
-  const w = 240;
-  const h = 120;
-  const pad = 12;
-  const cross = (x: number, y: number) => (
-    <g key={`${String(x)}-${String(y)}`}>
-      <line x1={x - 5.5} y1={y} x2={x + 5.5} y2={y} />
-      <line x1={x} y1={y - 5.5} x2={x} y2={y + 5.5} />
-    </g>
-  );
+export function Corners() {
   return (
-    <svg
-      viewBox={`0 0 ${String(w + pad * 2)} ${String(h + pad * 2)}`}
-      role="img"
-      aria-label="A square hairline frame with a plus-shaped registration mark at each corner"
-      className="block w-full max-w-page text-ink"
-    >
-      <rect
-        x={pad}
-        y={pad}
-        width={w}
-        height={h}
-        fill="none"
-        stroke="var(--rs-color-divider)"
-        strokeWidth={1}
-      />
-      <g stroke="currentColor" strokeOpacity={0.55} strokeWidth={1}>
-        {[
-          [pad - 0.5, pad - 0.5],
-          [pad + w + 0.5, pad - 0.5],
-          [pad - 0.5, pad + h + 0.5],
-          [pad + w + 0.5, pad + h + 0.5],
-        ].map(([x, y]) => cross(x ?? 0, y ?? 0))}
-      </g>
-    </svg>
+    <>
+      {CORNERS.map((position) => (
+        <span
+          key={position}
+          aria-hidden="true"
+          className={`absolute size-mark ${position}`}
+        >
+          <span className="absolute top-0 left-1/2 h-full w-mark-stroke -translate-x-1/2 bg-blueprint-mark" />
+          <span className="absolute top-1/2 left-0 h-mark-stroke w-full -translate-y-1/2 bg-blueprint-mark" />
+        </span>
+      ))}
+    </>
+  );
+}
+
+/** The blueprint frame, with the tokens that draw it. */
+export function BlueprintFrame() {
+  const rows: [token: string, value: string, use: string][] = [
+    ["blueprint-mark-size", blueprint["blueprint-mark-size"], "the mark's box"],
+    [
+      "blueprint-mark-offset",
+      blueprint["blueprint-mark-offset"],
+      "overhang past each corner",
+    ],
+    ["blueprint-mark-stroke", blueprint["blueprint-mark-stroke"], "line width"],
+    [
+      "color-blueprint-mark",
+      `${color.light["color-blueprint-mark"]} / ${color.dark["color-blueprint-mark"]}`,
+      "ink at 63%, light / dark",
+    ],
+  ];
+  return (
+    <div className="grid gap-6 p-3 tablet:grid-cols-2">
+      <div className="relative grid min-h-touch place-items-center border border-divider p-8">
+        <span className="text-caption text-muted">
+          A hairline frame with a mark at each corner
+        </span>
+        <Corners />
+      </div>
+      <table className="text-data">
+        <tbody>
+          {rows.map(([token, value, use]) => (
+            <tr key={token} className="border-b border-divider">
+              <th
+                scope="row"
+                className="py-2 pr-4 text-left font-mono font-normal"
+              >
+                {token}
+              </th>
+              <td className="py-2 pr-4">{value}</td>
+              <td className="py-2 text-muted">{use}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

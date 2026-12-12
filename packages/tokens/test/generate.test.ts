@@ -40,8 +40,14 @@ describe("tokens.css carries every value from tokens.json", () => {
     },
   );
 
-  it("every spacing, radius, layout and breakpoint token", () => {
-    for (const fam of ["spacing", "radius", "layout", "breakpoint"] as const) {
+  it("every spacing, radius, blueprint, layout and breakpoint token", () => {
+    for (const fam of [
+      "spacing",
+      "radius",
+      "blueprint",
+      "layout",
+      "breakpoint",
+    ] as const) {
       for (const t of source.tokens[fam].tokens) {
         if (typeof t.value !== "string") throw new Error(`${t.name} is themed`);
         expect(generated.tokensCss).toContain(`--rs-${t.name}: ${t.value};`);
@@ -112,6 +118,17 @@ describe("contrast", () => {
   it("matches the plugin's reference ratios", () => {
     expect(ratio("#000000", "#ffffff")).toBeCloseTo(21, 1);
     expect(Number(ratio("#496b8c", "#f2f2f3").toFixed(2))).toBe(4.99);
+  });
+
+  it("composites a translucent colour over its ground first", () => {
+    // The corner marks: ink at 63% on paper and paper at 63% on ink.
+    expect(Number(ratio("rgba(29, 31, 32, 0.63)", "#f2f2f3").toFixed(2))).toBe(
+      4.63,
+    );
+    expect(
+      Number(ratio("rgba(242, 242, 243, 0.63)", "#1d1f20").toFixed(2)),
+    ).toBe(6.63);
+    expect(() => ratio("#000", "rgba(0, 0, 0, 0.5)")).toThrow(/opaque/);
   });
 
   it("every required pair passes in both themes", () => {
