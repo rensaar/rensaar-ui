@@ -172,6 +172,14 @@ export const fontWeight = {
   "font-heading-weight": "600"
 } as const;
 
+/** Lucide icon sizes in px from the design system's Icons card (stroke 1.5). */
+export const iconSize = {
+  "meta": 13,
+  "button": 14,
+  "iconButton": 16,
+  "standalone": 20
+} as const;
+
 /** Viewport breakpoints: mobile below tablet, desktop from desktop. */
 export const breakpoint = {
   "bp-tablet": "600px",

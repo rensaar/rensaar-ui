@@ -1,0 +1,70 @@
+"use client";
+
+import {
+  type ComponentPropsWithRef,
+  type ReactNode,
+  useId,
+  useMemo,
+} from "react";
+import { cn } from "../../lib/cn.ts";
+import { FieldContext, joinIds } from "./field-context.ts";
+import { FieldError, FieldHelp } from "./FieldMessage.tsx";
+import { Label } from "./Label.tsx";
+
+export interface FieldProps extends Omit<
+  ComponentPropsWithRef<"div">,
+  "children"
+> {
+  /** The label above the control. */
+  label: ReactNode;
+  /** One Input or Textarea. It gets the field's id, description and state. */
+  children: ReactNode;
+  /** A hint below the control. */
+  help?: ReactNode;
+  /** What to fix. Marks the control invalid and replaces nothing else. */
+  error?: ReactNode;
+  disabled?: boolean;
+  required?: boolean;
+  /** The control's id (set it here, not on the control, so the label follows). Generated if left out. */
+  id?: string;
+}
+
+/**
+ * `.field`: a label above one text control, with optional help and error
+ * below it. It wires `htmlFor`, `aria-describedby` and `aria-invalid` for you.
+ */
+export function Field({
+  label,
+  children,
+  help,
+  error,
+  disabled,
+  required,
+  id,
+  className,
+  ...props
+}: FieldProps) {
+  const generated = useId();
+  const controlId = id ?? generated;
+  const helpId = help ? `${controlId}-help` : undefined;
+  const errorId = error ? `${controlId}-error` : undefined;
+  const invalid = Boolean(error);
+  const value = useMemo(
+    () => ({
+      id: controlId,
+      describedBy: joinIds(helpId, errorId),
+      invalid,
+      disabled,
+      required,
+    }),
+    [controlId, helpId, errorId, invalid, disabled, required],
+  );
+  return (
+    <div className={cn("block", className)} {...props}>
+      <Label htmlFor={controlId}>{label}</Label>
+      <FieldContext value={value}>{children}</FieldContext>
+      {help ? <FieldHelp id={helpId}>{help}</FieldHelp> : null}
+      {error ? <FieldError id={errorId}>{error}</FieldError> : null}
+    </div>
+  );
+}

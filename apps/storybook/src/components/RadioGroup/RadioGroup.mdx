@@ -1,0 +1,32 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./RadioGroup.stories";
+
+<Meta of={S} name="Docs" />
+
+# Radio group
+
+A labelled set of native radios (`role="radiogroup"`): focus, arrow keys and the checked state work without script.
+
+```tsx
+import { Radio, RadioGroup } from "@rensaar/ui";
+
+<RadioGroup label="Apply to" name="apply" defaultValue="all">
+  <Radio value="all">Every page</Radio>
+  <Radio value="new">Only new pages</Radio>
+  <Radio value="ask">Ask each time</Radio>
+</RadioGroup>;
+```
+
+Pass `value` and `onValueChange` to control it. A checked dot fills with `accent` inside a `bg` ring; the dot's edge is `control` (3:1). On touch screens each option is 44px tall.
+
+**Do** use radios for one choice from a few options that all stay visible.
+
+**Don't** replace them with a custom widget, or use them for on/off settings.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

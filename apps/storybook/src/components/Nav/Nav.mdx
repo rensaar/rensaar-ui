@@ -1,0 +1,43 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Nav.stories";
+
+<Meta of={S} name="Docs" />
+
+# Navigation
+
+The header bar: the sun-mark lockup on the left, links on the right. On mobile the links wrap to a second row that scrolls sideways.
+
+```tsx
+import Link from "next/link";
+import { Nav, NavBrand, NavLink, NavLinks } from "@rensaar/ui";
+
+<Nav>
+  <NavBrand asChild>
+    <Link href="/" />
+  </NavBrand>
+  <NavLinks>
+    <NavLink asChild current>
+      <Link href="/projects">Projects</Link>
+    </NavLink>
+    <NavLink asChild>
+      <Link href="/reports">Reports</Link>
+    </NavLink>
+  </NavLinks>
+</Nav>;
+```
+
+- `Nav` is a `<nav>` landmark named "Main"; give a second one its own `label`.
+- `NavBrand` is the `Logo` (`brand-nav`, Barlow Condensed 18px); pass an empty link through `asChild` and it supplies the mark and name.
+- Links are 14px ink, `accent` on hover and on the current page (`current` sets `aria-current="page"`), and 44px tall on touch screens.
+
+**Do** mark exactly one link `current`, and keep labels to one or two words.
+
+**Don't** underline nav links, put buttons styled as links in the bar, or replace the sun mark.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

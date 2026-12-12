@@ -2,7 +2,14 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "noEmit": true,
-    "types": ["node", "vite/client"]
+    "types": ["node", "vite/client"],
+    "declaration": false,
+    "declarationMap": false,
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "@rensaar/ui": ["../../packages/ui/src/index.ts"],
+      "@rensaar/tokens": ["../../packages/tokens/src/index.ts"]
+    }
   },
   "include": ["src", ".storybook/*.ts", ".storybook/*.tsx", "vitest.config.ts"]
 }

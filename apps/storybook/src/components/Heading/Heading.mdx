@@ -1,0 +1,27 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Heading.stories";
+
+<Meta of={S} name="Docs" />
+
+# Heading
+
+Headings in Barlow Condensed 600. Levels 1–4 step down on tablet and mobile on their own (h1 is 42px on desktop, 36px on tablet, 32px on mobile); 5 and 6 stay fixed.
+
+```tsx
+import { Heading } from "@rensaar/ui";
+
+<Heading level={1}>Plant layout in minutes</Heading>
+<Heading level={2} size={4}>An h2 that looks like an h4</Heading>
+```
+
+**Do** keep the document outline in order with `level`, and change the look with `size`.
+
+**Don't** skip levels for the look, or expect margins: space headings with the layout around them.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

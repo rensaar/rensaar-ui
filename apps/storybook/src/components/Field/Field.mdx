@@ -1,0 +1,37 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Field.stories";
+
+<Meta of={S} name="Docs" />
+
+# Field and input
+
+Text fields on native elements. `Field` puts a label above one `Input` or `Textarea` and, when given, help and an error below it; it wires `htmlFor`, `aria-describedby` and `aria-invalid` for you.
+
+```tsx
+import { Field, Input, Textarea } from "@rensaar/ui";
+
+<Field label="GSTIN" help="15 characters, as on your GST certificate.">
+  <Input name="gstin" />
+</Field>
+
+<Field label="Email" error="Enter an email like name@company.in.">
+  <Input type="email" name="email" />
+</Field>
+```
+
+- Inputs have a `surface` fill and a `control` edge (3:1 in both themes). Hover turns the edge ink; focus turns it `accent`; an error turns it, and its focus ring, `error`.
+- Labels are `field-label` (12px, ink at 70%); help is 12px `text-muted`; errors are 12px `error` after a 14px `circle-alert`.
+- On touch screens fields are 44px tall and their text 16px, so phones don't zoom the page on focus.
+- Set an id on the `Field`, not on the control, so the label follows it.
+
+**Do** say what to fix in an error, not just that something is wrong. Stack fields in one column on mobile, inside a `Grid`.
+
+**Don't** use placeholder text as the label, restyle the disabled state, or round a field.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

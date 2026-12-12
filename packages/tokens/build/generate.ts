@@ -22,6 +22,14 @@ export const OUTPUTS = {
   tokensCss: join(PACKAGE_ROOT, "src", "generated", "tokens.css"),
   tokensTs: join(PACKAGE_ROOT, "src", "generated", "tokens.ts"),
   themeCss: join(PACKAGE_ROOT, "..", "ui", "theme.css"),
+  themeNamesTs: join(
+    PACKAGE_ROOT,
+    "..",
+    "ui",
+    "src",
+    "lib",
+    "theme-names.generated.ts",
+  ),
 } as const;
 
 /**
@@ -34,6 +42,27 @@ const STATES = {
   focusRingOffset: "2px",
   selectionAccentMix: "30%",
   disabledOpacity: "0.45",
+} as const;
+
+/**
+ * Icon sizes the design system's Icons card fixes rather than tokens.json:
+ * "13px in meta rows and segmented controls, 14px in buttons, 16px in icon
+ * buttons, 20px standalone". Lucide takes them as its size prop.
+ */
+const ICON_SIZES = {
+  meta: 13,
+  button: 14,
+  iconButton: 16,
+  standalone: 20,
+} as const;
+
+/**
+ * The sun-mark lockup the brand book fixes ("the disc 0.8x the name's size, a
+ * gap of 0.45x between them"): relative to the name's font size, so em.
+ */
+const LOCKUP = {
+  discSize: "0.8em",
+  gap: "0.45em",
 } as const;
 
 const banner = (m: Model, comment: (s: string) => string): string =>
@@ -144,6 +173,11 @@ export function tokensTs(m: Model): string {
       "Geometry of the blueprint frame's corner registration marks.",
     ),
     constant("fontWeight", obj(m.scalar("fontWeight")), "Named font weights."),
+    constant(
+      "iconSize",
+      ICON_SIZES,
+      "Lucide icon sizes in px from the design system's Icons card (stroke 1.5).",
+    ),
     constant(
       "breakpoint",
       obj(m.scalar("breakpoint")),
@@ -291,6 +325,12 @@ export function themeCss(m: Model): string {
   line(`--spacing-mark-offset: var(--rs-blueprint-mark-offset);`);
   line(`--spacing-mark-stroke: var(--rs-blueprint-mark-stroke);`);
 
+  section(
+    "Sun-mark lockup from the brand book: size-sun, gap-sun-gap (em of the name).",
+  );
+  line(`--spacing-sun: ${LOCKUP.discSize};`);
+  line(`--spacing-sun-gap: ${LOCKUP.gap};`);
+
   section("Shape and elevation");
   line(`--radius-code: var(--rs-radius-sm);`);
   for (const [name] of m.shadows) line(`--${name}: var(--rs-${name});`);
@@ -351,15 +391,54 @@ export function themeCss(m: Model): string {
   ].join("\n");
 }
 
+// ─── theme-names.generated.ts (for tailwind-merge in cn()) ─────────────────
+
+/**
+ * The custom names theme.css defines, per Tailwind namespace, read back from
+ * the generated CSS so the two cannot drift. cn() hands them to
+ * tailwind-merge, which otherwise cannot tell text-body (a size) from
+ * text-ink (a colour) and would drop one of them.
+ */
+export function themeNamesTs(theme: string, m: Model): string {
+  const names = (ns: string): string[] => {
+    const re = new RegExp(`^\\s*--${ns}-([a-z0-9-]+):`, "gm");
+    const found = [...theme.matchAll(re)]
+      .map((x) => x[1] ?? "")
+      .filter((n) => n !== "" && n !== "*" && !n.includes("--"));
+    return [...new Set(found)];
+  };
+  const textSizes = names("text").filter((n) => !n.startsWith("shadow"));
+  const value = {
+    color: names("color"),
+    text: textSizes,
+    spacing: names("spacing"),
+    radius: names("radius"),
+    shadow: names("shadow"),
+    font: names("font").filter((n) => !n.startsWith("weight")),
+    "font-weight": names("font-weight"),
+    breakpoint: names("breakpoint"),
+    container: names("container"),
+  };
+  return [
+    banner(m, (s) => `// ${s.split("\n").join("\n// ")}`),
+    "",
+    "/** Custom theme names per Tailwind namespace, for tailwind-merge. */",
+    `export const themeNames = ${JSON.stringify(value, null, 2)} as const;`,
+    "",
+  ].join("\n");
+}
+
 // ─── CLI ────────────────────────────────────────────────────────────────────
 
 export function generateAll(): Record<keyof typeof OUTPUTS, string> {
   const { tokens, info, importedFonts } = readSource();
   const m = loadModel(tokens, info, importedFonts);
+  const theme = themeCss(m);
   return {
     tokensCss: tokensCss(m),
     tokensTs: tokensTs(m),
-    themeCss: themeCss(m),
+    themeCss: theme,
+    themeNamesTs: themeNamesTs(theme, m),
   };
 }
 

@@ -1,0 +1,36 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Grid.stories";
+
+<Meta of={S} name="Docs" />
+
+# Grid
+
+The modular grid: 4 columns on mobile, 8 on tablet, 12 on desktop, with the viewport's gutter. A `GridCell` spans the full row on mobile, half on tablet and a third on desktop by default.
+
+```tsx
+import { Grid, GridCell } from "@rensaar/ui";
+
+<Grid>
+  <GridCell>A third on desktop</GridCell>
+  <GridCell span={8}>Two thirds on desktop, full below</GridCell>
+</Grid>;
+```
+
+| `span`      | Mobile | Tablet | Desktop      |
+| ----------- | ------ | ------ | ------------ |
+| 3           | full   | half   | 3 of 12      |
+| 4 (default) | full   | half   | 4 of 12      |
+| 6, 8        | full   | full   | 6 or 8 of 12 |
+| 12          | full   | full   | full         |
+
+**Do** keep the grid visible at every size: equal cells, a strong rhythm.
+
+**Don't** shrink a three-up desktop row into three tiny mobile columns; let it stack.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

@@ -1,0 +1,4 @@
+# Prettier reads the ignore file in its working directory only; keep this
+# in step with the root .prettierignore.
+src/lib/theme-names.generated.ts
+dist
