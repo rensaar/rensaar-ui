@@ -22,7 +22,3 @@ exported from the package root and from its own subpath
 
 `@rensaar/tokens` adds `iconSize` and the sun-mark lockup proportions, and
 generates the theme names `cn()` uses to merge classes.
-
-A few component measurements in the design system's stylesheet are not
-tokens yet and are drawn with the nearest token; `docs/COMPONENT-METRICS.md`
-lists them until design system 1.4 makes them tokens.

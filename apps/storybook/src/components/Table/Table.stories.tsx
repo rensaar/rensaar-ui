@@ -13,7 +13,7 @@ import {
 } from "@rensaar/ui";
 import { expect } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { rgb } from "../checks";
+import { rgb, token } from "../checks";
 import { atDesktop, atMobile, atTablet } from "../viewports";
 
 const meta = preview.meta({
@@ -115,6 +115,9 @@ export const Mobile = meta.story({
       name: "Projects and invoices",
     });
     await expect(region.scrollWidth).toBeGreaterThan(region.clientWidth);
+    await expect(
+      canvas.getByRole("table").getBoundingClientRect().width,
+    ).toBeGreaterThanOrEqual(token("table-min-width"));
     await userEvent.tab();
     await expect(region).toHaveFocus();
   },

@@ -38,7 +38,7 @@ export function NavLinks({
   return (
     <div
       className={cn(
-        "order-last flex basis-full items-center gap-4 overflow-x-auto tablet:order-none tablet:basis-auto tablet:overflow-visible",
+        "order-last flex basis-full items-center gap-4 overflow-x-auto scrollbar-none tablet:order-none tablet:basis-auto tablet:overflow-visible",
         className,
       )}
       {...props}

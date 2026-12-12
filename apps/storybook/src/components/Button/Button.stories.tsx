@@ -3,7 +3,7 @@ import { Button, Icon } from "@rensaar/ui";
 import { ArrowRight, Download, Trash2 } from "lucide-react";
 import { expect, fn } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { hasCoarseRule, rgb } from "../checks";
+import { hasCoarseRule, rgb, token } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const meta = preview.meta({
@@ -32,6 +32,10 @@ export const Primary = meta.story({
     await expect(getComputedStyle(b).color).toBe(rgb("color-bg"));
     await expect(px(getComputedStyle(b).borderTopLeftRadius)).toBe(0);
     await expect(corners(b)).toBe(4);
+    await expect(px(getComputedStyle(b).paddingLeft)).toBe(
+      token("button-padding-inline"),
+    );
+    await expect(px(getComputedStyle(b).columnGap)).toBe(token("button-gap"));
     await userEvent.click(b);
     await expect(args.onClick).toHaveBeenCalledOnce();
   },

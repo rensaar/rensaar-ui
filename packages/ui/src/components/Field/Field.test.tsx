@@ -70,7 +70,7 @@ describe("Field", () => {
     const ta = screen.getByLabelText("Notes");
     expect(ta).toHaveAttribute("id", "notes");
     expect(ta).toHaveAccessibleDescription("Extra Optional.");
-    expect(ta).toHaveAttribute("rows", "3");
+    expect(ta).toHaveClass("min-h-textarea-min-height", "resize-y");
   });
 
   it("types into the input", async () => {

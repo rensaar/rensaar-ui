@@ -1,6 +1,13 @@
-import { color } from "@rensaar/tokens";
+import { color, component } from "@rensaar/tokens";
 
 type ColourName = keyof (typeof color)["light"];
+
+/** A 1.4 component token in px, for comparing with computed sizes. */
+export function token(name: keyof typeof component): number {
+  const value = component[name];
+  if (!value.endsWith("px")) throw new Error(`${name} is ${value}, not px`);
+  return Number.parseFloat(value);
+}
 
 /**
  * A colour token in the form the browser reports computed colours, for the

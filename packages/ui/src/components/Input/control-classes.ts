@@ -5,7 +5,7 @@
  * hover, accent on focus and `error` when invalid (with the focus ring).
  */
 export const controlClasses = [
-  "block w-full min-h-min border border-control bg-surface px-3 py-2",
+  "block w-full min-h-min border border-control bg-surface px-input-padding-inline py-input-padding-block",
   "font-body text-input-text text-ink caret-accent placeholder:text-muted",
   "hover:border-ink focus-visible:border-accent focus-visible:outline-offset-0",
   "aria-invalid:border-error aria-invalid:focus-visible:border-error aria-invalid:focus-visible:outline-error",

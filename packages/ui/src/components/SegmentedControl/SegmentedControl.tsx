@@ -80,7 +80,7 @@ export function Segment({
   return (
     <label
       className={cn(
-        "inline-flex cursor-pointer items-center gap-2 px-4 py-2 font-body text-body-sm whitespace-nowrap text-ink",
+        "inline-flex cursor-pointer items-center gap-segment-gap px-segment-padding-inline py-segment-padding-block font-body text-body-sm whitespace-nowrap text-ink",
         "not-first:border-l not-first:border-control",
         "has-checked:bg-accent has-checked:text-bg not-has-checked:hover:bg-ink/7",
         "has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-accent has-focus-visible:outline-solid",

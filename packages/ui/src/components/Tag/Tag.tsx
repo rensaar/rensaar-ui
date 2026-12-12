@@ -4,7 +4,7 @@ import { cn } from "../../lib/cn.ts";
 
 /** `.tag` and its tints from the design system's bundle.css, in `caption`. */
 export const tagVariants = cva(
-  "inline-flex items-center px-3 py-1 font-body text-caption whitespace-nowrap",
+  "inline-flex items-center px-tag-padding-inline py-tag-padding-block font-body text-caption tracking-tag whitespace-nowrap",
   {
     variants: {
       tone: {

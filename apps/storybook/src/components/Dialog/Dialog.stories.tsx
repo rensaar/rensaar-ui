@@ -12,7 +12,7 @@ import {
 } from "@rensaar/ui";
 import { expect, screen, userEvent } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { rgb } from "../checks";
+import { rgb, token } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const meta = preview.meta({
@@ -137,6 +137,7 @@ export const Desktop = meta.story({
   play: async () => {
     const dialog = await screen.findByRole("dialog");
     const box = dialog.getBoundingClientRect();
+    await expect(box.width).toBe(token("dialog-width"));
     // Centred, with its actions in one row at the end.
     await expect(
       Math.abs(box.left - (window.innerWidth - box.right)),

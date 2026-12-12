@@ -10,7 +10,7 @@ export function FieldHelp({ className, ...props }: FieldHelpProps) {
   return (
     <p
       className={cn(
-        "mt-1 block font-body text-field-label text-muted",
+        "mt-field-gap block font-body text-field-label text-muted",
         className,
       )}
       {...props}
@@ -28,7 +28,7 @@ export function FieldError({ className, children, ...props }: FieldErrorProps) {
   return (
     <p
       className={cn(
-        "mt-1 flex items-center gap-1 font-body text-field-label text-error",
+        "mt-field-gap flex items-center gap-field-gap font-body text-field-label text-error",
         className,
       )}
       {...props}
