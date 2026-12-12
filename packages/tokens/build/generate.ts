@@ -111,6 +111,7 @@ export function tokensCss(m: Model): string {
     "radius",
     "blueprint",
     "component",
+    "motion",
     "fontWeight",
     "breakpoint",
     "layout",
@@ -181,6 +182,11 @@ export function tokensTs(m: Model): string {
       "component",
       obj(m.scalar("component")),
       "Component measurements (design system 1.4): each sizes the component it names.",
+    ),
+    constant(
+      "motion",
+      obj(m.scalar("motion")),
+      "Durations and easings (design system 1.5). Under prefers-reduced-motion state changes do not animate and loops slow to duration-reduced.",
     ),
     constant("fontWeight", obj(m.scalar("fontWeight")), "Named font weights."),
     constant(
@@ -279,6 +285,8 @@ export function themeCss(m: Model): string {
     "text-shadow",
     "breakpoint",
     "container",
+    "ease",
+    "animate",
   ])
     line(`--${ns}-*: initial;`);
 
@@ -346,6 +354,16 @@ export function themeCss(m: Model): string {
   line(`--spacing-sun-gap: var(--rs-sun-gap);`);
   line(`--tracking-tag: var(--rs-tag-tracking);`);
 
+  section(
+    "Motion (1.5): transition utilities default to duration-state and easing-state; ease-state, ease-progress, ease-spinner. Pair them with motion-reduce:transition-none.",
+  );
+  line(`--default-transition-duration: var(--rs-duration-state);`);
+  line(`--default-transition-timing-function: var(--rs-easing-state);`);
+  for (const [name] of m.scalar("motion")) {
+    const ease = /^easing-(.+)$/.exec(name)?.[1];
+    if (ease) line(`--ease-${ease}: var(--rs-${name});`);
+  }
+
   section("Shape and elevation");
   line(`--radius-code: var(--rs-radius-sm);`);
   for (const [name] of m.shadows) line(`--${name}: var(--rs-${name});`);
@@ -385,6 +403,12 @@ export function themeCss(m: Model): string {
     "@utility border-tick {",
     "  border-style: solid;",
     "  border-width: 0 var(--rs-choice-stroke) var(--rs-choice-stroke) 0;",
+    "}",
+    "/* A control changing state (.switch): its fill, edge and thumb move; never its focus ring. */",
+    "@utility transition-state {",
+    "  transition-property: background-color, border-color, translate;",
+    "  transition-duration: var(--rs-duration-state);",
+    "  transition-timing-function: var(--rs-easing-state);",
     "}",
     "@utility scrollbar-none {",
     "  scrollbar-width: none;",
@@ -450,6 +474,7 @@ export function themeNamesTs(theme: string, m: Model): string {
     breakpoint: names("breakpoint"),
     container: names("container"),
     tracking: names("tracking"),
+    ease: names("ease"),
   };
   return [
     banner(m, (s) => `// ${s.split("\n").join("\n// ")}`),

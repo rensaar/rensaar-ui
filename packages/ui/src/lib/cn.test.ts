@@ -52,3 +52,12 @@ describe("cn with the 1.4 component names", () => {
     );
   });
 });
+
+describe("cn with the 1.5 motion names", () => {
+  it("lets motion-reduce:transition-none sit beside transition-state", () => {
+    expect(cn("transition-state", "motion-reduce:transition-none")).toBe(
+      "transition-state motion-reduce:transition-none",
+    );
+    expect(cn("transition", "transition-state")).toBe("transition-state");
+  });
+});
