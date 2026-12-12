@@ -5,3 +5,5 @@ packages:
 # binary, which Vite and Storybook need.
 allowBuilds:
   esbuild: true
+minimumReleaseAgeExclude:
+  - downshift@9.6.0

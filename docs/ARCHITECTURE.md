@@ -593,3 +593,4 @@ Extensions need brand approval (§8.4).
 | Generated files | Committed, and regenerated and compared in CI (ADR 0003) |
 | Storybook version | 11, the latest stable when Phase 3 started, instead of the 10 originally written here (ADR 0004) |
 | Stories and build | Stories and docs pages in `apps/storybook`, unit tests beside the components; the library builds per file with `tsc` (ADR 0005) |
+| Combobox and date libraries | downshift for the combobox, DayPicker (`@daypicker/react`) and date-fns for the date picker, since Radix has neither (ADR 0006) |
