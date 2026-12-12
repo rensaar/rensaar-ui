@@ -2,8 +2,8 @@
 //
 // Imports the Rensaar Design System from the installed rensaar-design-system
 // Claude plugin into packages/tokens/src/source/ (ARCHITECTURE §5): tokens.json,
-// the interface-weight WOFF2 fonts (§6.4), the four sun-mark SVGs and the
-// plugin's SNAPSHOT.json, plus IMPORTED_FROM.json with a SHA-256 per file.
+// the interface-weight WOFF2 fonts (§6.4), the four sun-mark SVGs, the
+// reference photograph for the imagery docs and the plugin's SNAPSHOT.json, plus IMPORTED_FROM.json with a SHA-256 per file.
 // The brand book, formats.md and bundle.css are deliberately not copied.
 //
 // The plugin is found from RENSAAR_DS_PATH (the skill's base directory, the
@@ -45,6 +45,9 @@ const INTERFACE_FACES: { family: string; weight: string; style: string }[] = [
   { family: "JetBrains Mono", weight: "400", style: "italic" },
   { family: "JetBrains Mono", weight: "600", style: "normal" },
 ];
+
+/** The design system's reference photograph: the imagery docs show it duotoned. */
+const PHOTOGRAPHS = ["reference-photo.jpg"];
 
 const BRAND_MARKS = [
   "sun-mark-steel.svg",
@@ -128,6 +131,10 @@ function main(): void {
     ...BRAND_MARKS.map((f): [string, string] => [
       join(assets, "brand-mark", f),
       `brand-mark/${f}`,
+    ]),
+    ...PHOTOGRAPHS.map((f): [string, string] => [
+      join(assets, "photography", f),
+      `photography/${f}`,
     ]),
   ];
   for (const face of INTERFACE_FACES) {
