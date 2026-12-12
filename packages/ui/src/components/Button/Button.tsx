@@ -11,7 +11,7 @@ import { BlueprintCorners } from "../Blueprint/Blueprint.tsx";
  */
 export const buttonVariants = cva(
   [
-    "relative inline-flex cursor-pointer items-center justify-center gap-2 border px-4 py-2",
+    "relative inline-flex cursor-pointer items-center justify-center gap-button-gap border px-button-padding-inline py-2",
     "font-heading text-button-label font-semibold text-ink no-underline select-none",
     "pointer-coarse:min-h-touch",
     "[&_svg]:block [&_svg]:shrink-0",

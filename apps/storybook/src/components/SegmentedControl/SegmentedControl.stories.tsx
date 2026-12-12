@@ -2,8 +2,8 @@ import { Icon, Segment, SegmentedControl } from "@rensaar/ui";
 import { Circle, Layers, Sparkle } from "lucide-react";
 import { expect, fn } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { rgb } from "../checks";
-import { atDesktop, atMobile, atTablet } from "../viewports";
+import { rgb, token } from "../checks";
+import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const meta = preview.meta({
   title: "Components/Forms/Segmented control",
@@ -41,6 +41,10 @@ export const Default = meta.story({
       rgb("color-accent"),
     );
     await expect(getComputedStyle(option(grid)).color).toBe(rgb("color-bg"));
+    const seg = getComputedStyle(option(grid));
+    await expect(px(seg.paddingTop)).toBe(token("segment-padding-block"));
+    await expect(px(seg.paddingLeft)).toBe(token("segment-padding-inline"));
+    await expect(px(seg.columnGap)).toBe(token("segment-gap"));
     await userEvent.click(canvas.getByText("List"));
     const list = canvas.getByRole("radio", { name: "List" });
     await expect(list).toBeChecked();

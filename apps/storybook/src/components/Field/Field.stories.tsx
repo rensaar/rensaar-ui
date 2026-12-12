@@ -2,8 +2,8 @@ import { layout, textStyle } from "@rensaar/tokens";
 import { Button, Field, Grid, GridCell, Input, Textarea } from "@rensaar/ui";
 import { expect } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { hasCoarseRule, rgb } from "../checks";
-import { atDesktop, atMobile, atTablet } from "../viewports";
+import { hasCoarseRule, rgb, token } from "../checks";
+import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const meta = preview.meta({
   title: "Components/Forms/Field and input",
@@ -83,6 +83,14 @@ export const Multiline = meta.story({
     label: "Site notes",
     help: "Access roads, shading, anything the survey should know.",
     children: <Textarea name="notes" />,
+  },
+  play: async ({ canvas }) => {
+    const ta = canvas.getByLabelText("Site notes");
+    await expect(px(getComputedStyle(ta).minHeight)).toBe(
+      token("textarea-min-height"),
+    );
+    const label = getComputedStyle(canvas.getByText("Site notes"));
+    await expect(px(label.marginBottom)).toBe(token("field-gap"));
   },
 });
 

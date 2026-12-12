@@ -33,3 +33,22 @@ describe("cn", () => {
     );
   });
 });
+
+describe("cn with the 1.4 component names", () => {
+  it("treats border-choice as a border width, not a colour", () => {
+    expect(cn("border border-control", "border-choice")).toBe(
+      "border-control border-choice",
+    );
+  });
+  it("merges component spacing names like any spacing step", () => {
+    expect(cn("gap-2", "gap-button-gap")).toBe("gap-button-gap");
+    expect(cn("min-h-min", "min-h-textarea-min-height")).toBe(
+      "min-h-textarea-min-height",
+    );
+  });
+  it("keeps a tracking name beside a text style", () => {
+    expect(cn("text-caption", "tracking-tag")).toBe(
+      "text-caption tracking-tag",
+    );
+  });
+});

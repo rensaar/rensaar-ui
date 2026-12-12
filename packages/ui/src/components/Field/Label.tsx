@@ -2,7 +2,8 @@ import type { ComponentPropsWithRef } from "react";
 import { cn } from "../../lib/cn.ts";
 
 /** `.field > label`: `field-label` (12px), ink at 70%, just above its control. */
-export const labelClasses = "mb-1 block font-body text-field-label text-ink/70";
+export const labelClasses =
+  "mb-field-gap block font-body text-field-label text-ink/70";
 
 export type LabelProps = ComponentPropsWithRef<"label">;
 

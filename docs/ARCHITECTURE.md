@@ -256,6 +256,11 @@ design system artifact ──/rensaar-design-system:sync──▶ plugin (review
 | `grid-gutter-*`, `page-margin-*` | `--rs-*` | `--spacing-gutter-<vp>`, `--spacing-margin-<vp>` | `gap-gutter-desktop`, `px-margin-mobile` |
 | `blueprint-mark-size`, `-offset`, `-stroke` | `--rs-blueprint-mark-*` | `--spacing-mark`, `--spacing-mark-offset`, `--spacing-mark-stroke` | `size-mark`, `-top-mark-offset`, `w-mark-stroke` |
 | `color-blueprint-mark` | `--rs-color-blueprint-mark` | `--color-blueprint-mark` | `bg-blueprint-mark` |
+| component tokens (1.4): `button-gap`, `choice-size`, `dialog-width`, … (lengths) | `--rs-<name>` | `--spacing-<name>` | `gap-button-gap`, `size-choice-size`, `tablet:max-w-dialog-width` |
+| `sun-size`, `sun-gap` | `--rs-sun-*` | `--spacing-sun`, `--spacing-sun-gap` | `size-sun`, `gap-sun-gap` |
+| `tag-tracking` | `--rs-tag-tracking` | `--tracking-tag` | `tracking-tag` |
+| `radio-dot-inset` | `--rs-radio-dot-inset` | `--shadow-radio-dot` (inset ring in `color-bg`) | `peer-checked:shadow-radio-dot` |
+| `choice-stroke` | `--rs-choice-stroke` | `@utility border-choice` | `border-choice` |
 | `bp-tablet`, `bp-desktop`, `container-max` | `--rs-*` | `--container-tablet`, `--container-desktop`, `--container-page` | `@tablet:`, `max-w-page` |
 
 Tailwind v4 has no `--size-*` theme namespace: sizing utilities (`w-`, `h-`,

@@ -165,7 +165,7 @@ export function Radio({
   return (
     <label
       className={cn(
-        "group inline-flex cursor-pointer items-center gap-2 font-body text-input-text text-ink",
+        "group inline-flex cursor-pointer items-center gap-choice-gap font-body text-input-text text-ink",
         "has-disabled:cursor-not-allowed has-disabled:opacity-45 pointer-coarse:min-h-touch",
         className,
       )}
@@ -178,8 +178,8 @@ export function Radio({
       <span
         aria-hidden="true"
         className={cn(
-          "size-4 shrink-0 rounded-full border border-control group-hover:border-accent",
-          "peer-checked:border-accent peer-checked:bg-accent peer-checked:inset-ring-3 peer-checked:inset-ring-bg",
+          "size-choice-size shrink-0 rounded-full border-choice border-control group-hover:border-accent",
+          "peer-checked:border-accent peer-checked:bg-accent peer-checked:shadow-radio-dot",
           "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent peer-focus-visible:outline-solid",
         )}
       />

@@ -7,11 +7,10 @@ import { controlClasses } from "./control-classes.ts";
 
 export type TextareaProps = ComponentPropsWithRef<"textarea">;
 
-/** A native multi-line input (`textarea.input`), resizable vertically. */
+/** A native multi-line input (`textarea.input`), at least `textarea-min-height` tall and resizable vertically. */
 export function Textarea({
   className,
   id,
-  rows = 3,
   "aria-describedby": describedBy,
   ...props
 }: TextareaProps) {
@@ -19,7 +18,6 @@ export function Textarea({
   return (
     <textarea
       id={id ?? field?.id}
-      rows={rows}
       aria-describedby={joinIds(describedBy, field?.describedBy)}
       aria-invalid={
         props["aria-invalid"] ?? (field?.invalid ? true : undefined)
@@ -27,7 +25,11 @@ export function Textarea({
       disabled={props.disabled ?? field?.disabled}
       required={props.required ?? field?.required}
       {...props}
-      className={cn(controlClasses, "resize-y", className)}
+      className={cn(
+        controlClasses,
+        "min-h-textarea-min-height resize-y",
+        className,
+      )}
     />
   );
 }

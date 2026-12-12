@@ -67,6 +67,7 @@ export const Mobile = meta.story({
       brand.getBoundingClientRect().bottom,
     );
     await expect(row.scrollWidth).toBeGreaterThan(row.clientWidth);
+    await expect(getComputedStyle(row).scrollbarWidth).toBe("none");
   },
 });
 

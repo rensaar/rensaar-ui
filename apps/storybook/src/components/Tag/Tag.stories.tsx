@@ -1,7 +1,8 @@
+import { component } from "@rensaar/tokens";
 import { Tag } from "@rensaar/ui";
 import { expect } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { rgb } from "../checks";
+import { rgb, token } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const meta = preview.meta({
@@ -16,7 +17,16 @@ const meta = preview.meta({
   },
 });
 
-export const Default = meta.story({});
+export const Default = meta.story({
+  play: async ({ canvas }) => {
+    const s = getComputedStyle(canvas.getByText("Draft"));
+    await expect(px(s.paddingTop)).toBe(token("tag-padding-block"));
+    await expect(px(s.paddingLeft)).toBe(token("tag-padding-inline"));
+    await expect(px(s.letterSpacing)).toBeCloseTo(
+      Number.parseFloat(component["tag-tracking"]) * px(s.fontSize),
+    );
+  },
+});
 
 const All = () => (
   <div className="flex flex-wrap items-center gap-2">

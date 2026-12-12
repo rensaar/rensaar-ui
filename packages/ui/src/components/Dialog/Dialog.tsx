@@ -31,7 +31,7 @@ export function DialogContent({
       <Primitive.Overlay className="fixed inset-0 z-50 grid items-end overflow-y-auto bg-scrim p-3 tablet:place-items-center tablet:p-4">
         <Primitive.Content
           className={cn(
-            "relative flex w-full flex-col gap-3 border border-divider bg-bg p-4 text-ink shadow-lg tablet:max-w-tablet",
+            "relative flex w-full flex-col gap-3 border border-divider bg-bg p-4 text-ink shadow-lg tablet:max-w-dialog-width",
             className,
           )}
           {...props}

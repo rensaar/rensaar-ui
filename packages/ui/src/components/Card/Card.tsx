@@ -107,7 +107,7 @@ export function CardMeta({
   return (
     <div
       className={cn(
-        "flex items-center gap-2 font-body text-caption text-muted",
+        "flex items-center gap-card-meta-gap font-body text-caption text-muted",
         className,
       )}
       {...props}

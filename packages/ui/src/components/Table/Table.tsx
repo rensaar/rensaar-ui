@@ -17,7 +17,10 @@ export function TableWrap({ label, className, ...props }: TableWrapProps) {
       role="region"
       aria-label={label}
       tabIndex={0}
-      className={cn("w-full overflow-x-auto", className)}
+      className={cn(
+        "w-full overflow-x-auto *:min-w-table-min-width",
+        className,
+      )}
       {...props}
     />
   );
