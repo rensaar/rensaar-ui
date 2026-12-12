@@ -120,6 +120,7 @@ export const themeNames = {
     "select-chevron-inset",
     "choice-gap",
     "choice-size",
+    "choice-stroke",
     "check-tick-width",
     "check-tick-height",
     "check-tick-x",

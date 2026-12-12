@@ -1,0 +1,35 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Tabs.stories";
+
+<Meta of={S} name="Docs" />
+
+# Tabs
+
+A row of tabs on a hairline (`.tabs` + `.tab`), each showing one panel. Built on Radix Tabs, so it follows the WAI tabs pattern: arrow keys, Home and End move between tabs, and Tab moves into the open panel.
+
+```tsx
+import { Tab, TabList, TabPanel, Tabs } from "@rensaar/ui";
+
+<Tabs defaultValue="details">
+  <TabList aria-label="Invoice">
+    <Tab value="details">Details</Tab>
+    <Tab value="items">Line items</Tab>
+  </TabList>
+  <TabPanel value="details">…</TabPanel>
+  <TabPanel value="items">…</TabPanel>
+</Tabs>;
+```
+
+Tabs are `muted` and turn `accent` on hover; the open tab is `ink` and carries a 2px `accent` rule on the `divider` hairline. A row wider than the screen scrolls sideways without a scrollbar. On touch screens each tab is 44px tall. Pass `value` and `onValueChange` to control it; the panels carry no padding of their own.
+
+**Do** use tabs to switch between views of one thing, such as the parts of an invoice.
+
+**Don't** use tabs for steps the user must take in order, or as site navigation: that is `Nav`.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

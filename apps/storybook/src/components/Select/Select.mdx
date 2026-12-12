@@ -1,0 +1,36 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Select.stories";
+
+<Meta of={S} name="Docs" />
+
+# Select
+
+A native `<select>` styled as an input (`.select-wrap` + `.select`), with a chevron drawn in `muted`. The browser's own picker opens it, so it works with the keyboard, screen readers and phones' wheel pickers without script.
+
+```tsx
+import { Field, Select } from "@rensaar/ui";
+
+<Field label="State" help="Where the plant is.">
+  <Select name="state" defaultValue="">
+    <option value="" disabled>
+      Choose a state
+    </option>
+    <option value="gj">Gujarat</option>
+    <option value="ka">Karnataka</option>
+  </Select>
+</Field>;
+```
+
+Inside a `Field` it takes the field's label, help, error and states, exactly as `Input` does. It shares the input's look: `surface` fill, `control` edge, square corners, ink on hover, accent on focus, `error` when invalid; 44px and 16px text on touch screens so phones don't zoom.
+
+**Do** use a select for one choice from a long list, five options or more.
+
+**Don't** use one for two to four options that fit on screen: show them as a `RadioGroup` or `SegmentedControl`. Don't build a custom dropdown to restyle the list: the native one is the accessible one.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />
