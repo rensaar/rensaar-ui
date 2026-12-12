@@ -16,7 +16,9 @@
     "lint": "eslint . --max-warnings=0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "prepare": "husky"
+    "prepare": "husky",
+    "sync:design-system": "node scripts/sync-design-system.ts",
+    "check:design-system-source": "node scripts/check-design-system-source.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
