@@ -17,8 +17,9 @@ const twMerge = extendTailwindMerge({
       tracking: [...themeNames.tracking],
     },
     classGroups: {
-      // theme.css's @utility border-choice: the 1.5px stroke of choice controls.
-      "border-w": ["border-choice"],
+      // theme.css's @utility border-choice and border-tick: the 1.5px stroke of
+      // choice controls, all round or on the tick's two sides.
+      "border-w": ["border-choice", "border-tick"],
     },
   },
 });

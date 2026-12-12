@@ -58,15 +58,15 @@ const ICON_SIZES = {
 
 /**
  * Component tokens that are not lengths for the spacing namespace: the sun
- * lockup keeps its short names, tracking and the radio's inner ring have
- * namespaces of their own, and the stroke is a border width (@utility).
+ * lockup keeps its short names, and tracking and the radio's inner ring
+ * have namespaces of their own. choice-stroke is also a border width
+ * (@utility border-choice, border-tick).
  */
 const COMPONENT_ELSEWHERE = new Set([
   "sun-size",
   "sun-gap",
   "tag-tracking",
   "radio-dot-inset",
-  "choice-stroke",
 ]);
 
 const banner = (m: Model, comment: (s: string) => string): string =>
@@ -380,6 +380,11 @@ export function themeCss(m: Model): string {
     "/* Component strokes and rows that bundle.css draws without a theme namespace. */",
     "@utility border-choice {",
     "  border-width: var(--rs-choice-stroke);",
+    "}",
+    "/* The checkbox tick and the select chevron: right and bottom strokes, turned 45°. */",
+    "@utility border-tick {",
+    "  border-style: solid;",
+    "  border-width: 0 var(--rs-choice-stroke) var(--rs-choice-stroke) 0;",
     "}",
     "@utility scrollbar-none {",
     "  scrollbar-width: none;",
