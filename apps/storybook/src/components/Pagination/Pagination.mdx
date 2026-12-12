@@ -1,0 +1,47 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Pagination.stories";
+
+<Meta of={S} name="Docs" />
+
+# Pagination
+
+Moves through pages of a long table or list (`.pagination`): square page links in `data` figures, a gap where pages are left out, and previous and next with Lucide chevrons.
+
+```tsx
+import {
+  PageGap,
+  PageLink,
+  PageNext,
+  PagePrevious,
+  Pagination,
+  pageRange,
+} from "@rensaar/ui";
+
+<Pagination>
+  <PagePrevious href={`?page=${page - 1}`} disabled={page === 1} />
+  {pageRange(page, count).map((p, i) =>
+    p === "gap" ? (
+      <PageGap key={`gap-${i}`} />
+    ) : (
+      <PageLink key={p} href={`?page=${p}`} current={p === page}>
+        {p}
+      </PageLink>
+    ),
+  )}
+  <PageNext href={`?page=${page + 1}`} disabled={page === count} />
+</Pagination>;
+```
+
+`pageRange(current, count)` gives the pages the design system asks for: the first and last, and two either side of the current one. Pages are `target-min` squares (44px on touch). Hover fills `accent-100` and deepens the number to `accent-700`; the current page fills with `accent`, its number in `bg`. At the first or last page, previous or next is `aria-disabled` and drops to 45%. Pass `asChild` to use a router link or a button.
+
+**Do** show the first and last pages and two either side of the current one.
+
+**Don't** paginate fewer than about 25 rows.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

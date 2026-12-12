@@ -1,0 +1,35 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Tooltip.stories";
+
+<Meta of={S} name="Docs" />
+
+# Tooltip
+
+A brief hint naming or explaining a control (`.tooltip`), built on Radix Tooltip.
+
+```tsx
+import { Button, Icon, Tooltip, TooltipProvider } from "@rensaar/ui";
+
+// Once, around the app:
+<TooltipProvider>{app}</TooltipProvider>;
+
+<Tooltip content="Download CSV">
+  <Button size="icon" aria-label="Download">
+    <Icon icon={Download} size="iconButton" />
+  </Button>
+</Tooltip>;
+```
+
+Ink reversed: `ink` fill with `bg` text at 12px, at most `tooltip-max-width` wide. Square, no shadow, no marks. It shows after 500ms on hover and at once on keyboard focus, describes its trigger through `aria-describedby`, and hides on Escape.
+
+**Do** label every icon-only button this way.
+
+**Don't** put links, buttons or essential information in a tooltip: touch screens can't hover. Use a `Popover` for anything interactive.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

@@ -267,12 +267,16 @@
   --spacing-sun-gap: var(--rs-sun-gap);
   --tracking-tag: var(--rs-tag-tracking);
 
-  /* Motion (1.5): transition utilities default to duration-state and easing-state; ease-state, ease-progress, ease-spinner. Pair them with motion-reduce:transition-none. */
+  /* Motion (1.5): transition utilities default to duration-state and easing-state; ease-state, ease-progress, ease-spinner, animate-progress, animate-spinner. Pair them with motion-reduce:transition-none or motion-reduce:animation-reduced. */
   --default-transition-duration: var(--rs-duration-state);
   --default-transition-timing-function: var(--rs-easing-state);
   --ease-state: var(--rs-easing-state);
   --ease-progress: var(--rs-easing-progress);
   --ease-spinner: var(--rs-easing-spinner);
+  --animate-progress: rs-slide var(--rs-duration-progress) var(--rs-easing-progress) infinite;
+  --animate-spinner: rs-turn var(--rs-duration-spinner) var(--rs-easing-spinner) infinite;
+  @keyframes rs-slide { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+  @keyframes rs-turn { to { transform: rotate(90deg); } }
 
   /* Shape and elevation */
   --radius-code: var(--rs-radius-sm);
@@ -303,6 +307,10 @@
   transition-property: background-color, border-color, translate;
   transition-duration: var(--rs-duration-state);
   transition-timing-function: var(--rs-easing-state);
+}
+/* Under prefers-reduced-motion the loops slow down: motion-reduce:animation-reduced. */
+@utility animation-reduced {
+  animation-duration: var(--rs-duration-reduced);
 }
 @utility scrollbar-none {
   scrollbar-width: none;

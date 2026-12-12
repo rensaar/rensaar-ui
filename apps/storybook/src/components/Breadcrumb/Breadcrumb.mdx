@@ -1,0 +1,34 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Breadcrumb.stories";
+
+<Meta of={S} name="Docs" />
+
+# Breadcrumb
+
+The path to the current page (`.breadcrumb`): a `nav` landmark named "Breadcrumb", holding a list of levels with `/` between them.
+
+```tsx
+import { Breadcrumb, BreadcrumbLink, BreadcrumbPage } from "@rensaar/ui";
+
+<Breadcrumb>
+  <BreadcrumbLink href="/projects">Projects</BreadcrumbLink>
+  <BreadcrumbLink asChild>
+    <Link href="/projects/bhadla">Bhadla 50 MW</Link>
+  </BreadcrumbLink>
+  <BreadcrumbPage>Layout</BreadcrumbPage>
+</Breadcrumb>;
+```
+
+Body text at `body-sm` (13px). Ancestors are `accent` links, underlined on hover; the separators are `muted` and hidden from screen readers; the current page is `ink` and carries `aria-current="page"`. The trail wraps on narrow screens.
+
+**Do** show the real hierarchy, not the visit history.
+
+**Don't** repeat the page title's styling: the breadcrumb sits quietly above it. On mobile an app may show only the parent level as a back link.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

@@ -188,5 +188,9 @@ export const themeNames = {
     "state",
     "progress",
     "spinner"
+  ],
+  "animate": [
+    "progress",
+    "spinner"
   ]
 } as const;
