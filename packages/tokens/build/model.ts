@@ -37,6 +37,7 @@ export interface TokensJson {
   spacing: { tokens: RawToken[] };
   radius: { tokens: RawToken[] };
   blueprint: { tokens: RawToken[] };
+  component: { tokens: RawToken[] };
   shadow: { tokens: RawToken[] };
   fontWeight: { tokens: RawToken[] };
   breakpoint: { tokens: RawToken[] };
@@ -81,7 +82,13 @@ export interface Model {
 }
 
 export type ScalarFamily =
-  "spacing" | "radius" | "blueprint" | "fontWeight" | "breakpoint" | "layout";
+  | "spacing"
+  | "radius"
+  | "blueprint"
+  | "component"
+  | "fontWeight"
+  | "breakpoint"
+  | "layout";
 
 const ALIAS = /^\{([a-z0-9-]+)\}$/;
 

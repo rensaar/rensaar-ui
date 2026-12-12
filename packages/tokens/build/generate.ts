@@ -57,13 +57,17 @@ const ICON_SIZES = {
 } as const;
 
 /**
- * The sun-mark lockup the brand book fixes ("the disc 0.8x the name's size, a
- * gap of 0.45x between them"): relative to the name's font size, so em.
+ * Component tokens that are not lengths for the spacing namespace: the sun
+ * lockup keeps its short names, tracking and the radio's inner ring have
+ * namespaces of their own, and the stroke is a border width (@utility).
  */
-const LOCKUP = {
-  discSize: "0.8em",
-  gap: "0.45em",
-} as const;
+const COMPONENT_ELSEWHERE = new Set([
+  "sun-size",
+  "sun-gap",
+  "tag-tracking",
+  "radio-dot-inset",
+  "choice-stroke",
+]);
 
 const banner = (m: Model, comment: (s: string) => string): string =>
   comment(
@@ -106,6 +110,7 @@ export function tokensCss(m: Model): string {
     "spacing",
     "radius",
     "blueprint",
+    "component",
     "fontWeight",
     "breakpoint",
     "layout",
@@ -171,6 +176,11 @@ export function tokensTs(m: Model): string {
       "blueprint",
       obj(m.scalar("blueprint")),
       "Geometry of the blueprint frame's corner registration marks.",
+    ),
+    constant(
+      "component",
+      obj(m.scalar("component")),
+      "Component measurements (design system 1.4): each sizes the component it names.",
     ),
     constant("fontWeight", obj(m.scalar("fontWeight")), "Named font weights."),
     constant(
@@ -326,14 +336,22 @@ export function themeCss(m: Model): string {
   line(`--spacing-mark-stroke: var(--rs-blueprint-mark-stroke);`);
 
   section(
-    "Sun-mark lockup from the brand book: size-sun, gap-sun-gap (em of the name).",
+    "Component tokens (1.4): a length is a spacing name of the same name (gap-button-gap, size-choice-size, max-w-dialog-width); the sun lockup is size-sun and gap-sun-gap.",
   );
-  line(`--spacing-sun: ${LOCKUP.discSize};`);
-  line(`--spacing-sun-gap: ${LOCKUP.gap};`);
+  for (const [name] of m.scalar("component")) {
+    if (COMPONENT_ELSEWHERE.has(name)) continue;
+    line(`--spacing-${name}: var(--rs-${name});`);
+  }
+  line(`--spacing-sun: var(--rs-sun-size);`);
+  line(`--spacing-sun-gap: var(--rs-sun-gap);`);
+  line(`--tracking-tag: var(--rs-tag-tracking);`);
 
   section("Shape and elevation");
   line(`--radius-code: var(--rs-radius-sm);`);
   for (const [name] of m.shadows) line(`--${name}: var(--rs-${name});`);
+  line(
+    `--shadow-radio-dot: inset 0 0 0 var(--rs-radio-dot-inset) var(--rs-color-bg);`,
+  );
 
   section(
     "Viewports and containers: the design system's two breakpoints only.",
@@ -357,6 +375,14 @@ export function themeCss(m: Model): string {
     "",
     "@theme inline {",
     ...t.slice(1),
+    "}",
+    "",
+    "/* Component strokes and rows that bundle.css draws without a theme namespace. */",
+    "@utility border-choice {",
+    "  border-width: var(--rs-choice-stroke);",
+    "}",
+    "@utility scrollbar-none {",
+    "  scrollbar-width: none;",
     "}",
     "",
     "/* Themed states: never browser defaults (brand book, Interaction states). */",
@@ -418,6 +444,7 @@ export function themeNamesTs(theme: string, m: Model): string {
     "font-weight": names("font-weight"),
     breakpoint: names("breakpoint"),
     container: names("container"),
+    tracking: names("tracking"),
   };
   return [
     banner(m, (s) => `// ${s.split("\n").join("\n// ")}`),

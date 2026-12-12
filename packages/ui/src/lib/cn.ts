@@ -14,6 +14,11 @@ const twMerge = extendTailwindMerge({
       "font-weight": [...themeNames["font-weight"]],
       breakpoint: [...themeNames.breakpoint],
       container: [...themeNames.container],
+      tracking: [...themeNames.tracking],
+    },
+    classGroups: {
+      // theme.css's @utility border-choice: the 1.5px stroke of choice controls.
+      "border-w": ["border-choice"],
     },
   },
 });
