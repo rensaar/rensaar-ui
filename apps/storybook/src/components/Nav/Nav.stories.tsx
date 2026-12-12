@@ -6,7 +6,7 @@ import { hasCoarseRule, rgb } from "../checks";
 import { atDesktop, atMobile, atTablet } from "../viewports";
 
 const meta = preview.meta({
-  title: "Components/Navigation",
+  title: "Components/Navigation/Top nav",
   component: Nav,
   parameters: { layout: "fullscreen" },
 });
