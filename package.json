@@ -18,7 +18,10 @@
     "format:check": "prettier --check .",
     "prepare": "husky",
     "sync:design-system": "node scripts/sync-design-system.ts",
-    "check:design-system-source": "node scripts/check-design-system-source.ts"
+    "check:design-system-source": "node scripts/check-design-system-source.ts",
+    "generate": "pnpm --filter @rensaar/tokens generate",
+    "check:generated": "pnpm --filter @rensaar/tokens generate:check",
+    "check:contrast": "node scripts/check-contrast.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

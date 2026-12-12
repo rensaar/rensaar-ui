@@ -4,12 +4,12 @@ The shared React component library for every Rensaar web app. It implements
 the **Rensaar Design System**, Rensaar's approved brand design system; it
 does not define the brand.
 
-| Package           | What it is                                                                     |
-| ----------------- | ------------------------------------------------------------------------------ |
-| `@rensaar/tokens` | Design tokens generated from the design system: CSS variables, typed constants |
-| `@rensaar/ui`     | React 19 components, the Tailwind CSS v4 theme and the fonts                   |
+| Package           | What it is                                                                            |
+| ----------------- | ------------------------------------------------------------------------------------- |
+| `@rensaar/tokens` | Design tokens generated from the design system: CSS variables, typed constants, fonts |
+| `@rensaar/ui`     | React 19 components and the Tailwind CSS v4 theme                                     |
 
-> **Status:** scaffold. Tokens, the Tailwind theme, Storybook and the
+> **Status:** tokens and the Tailwind theme are in place. Storybook and the
 > components are being built in phases; see
 > [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
@@ -22,7 +22,24 @@ follows this section word for word.
 
 ## Set up Tailwind
 
-_To be written with the theme in Phase 2 (ARCHITECTURE §6.5)._
+In the app's global stylesheet:
+
+```css
+@import "tailwindcss";
+@import "@rensaar/ui/theme.css";
+@source "../node_modules/@rensaar/ui/dist"; /* Tailwind v4 does not scan node_modules */
+```
+
+The theme replaces Tailwind's defaults with the design system's tokens only:
+`bg-bg`, `text-ink`, `text-muted`, `border-control`, `text-error`,
+`font-heading`, `text-heading-1`, `p-1`…`p-8`, `min-h-touch`, `shadow-md`,
+`rounded-code`, and the `tablet:` (600px) and `desktop:` (1024px)
+breakpoints. Default utilities such as `bg-blue-500`, `rounded-xl` or `md:`
+produce nothing. The fonts are self-hosted and load with the theme. The full
+mapping is in [ARCHITECTURE §6.2](docs/ARCHITECTURE.md).
+
+For values CSS cannot reach (charts, canvas, email), import the typed
+constants: `import { color } from "@rensaar/tokens"`.
 
 ## Theming
 
@@ -40,6 +57,11 @@ Tailwind CSS v4 targets modern browsers, so this library does too: Safari
 pnpm install
 pnpm build
 pnpm lint
+pnpm test
 ```
+
+The design system reaches this repo only through `pnpm sync:design-system`
+(from the installed `rensaar-design-system` plugin), on a branch, with a
+changeset. After a sync, run `pnpm generate` and commit what changes.
 
 Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before adding a component.
