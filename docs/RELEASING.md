@@ -170,9 +170,11 @@ run's log lists what it published, under "Successfully published". The
 newest versions must match the merged pull request. Then pull `main`
 locally: it now has the versions and changelogs.
 
-Apps pick up the new version through Renovate. The reference app
-(`rensaar-ui-ref-impl-app`) is the release smoke test: if its update fails,
-so would a real app's.
+Apps move to the new version by hand (`pnpm add @rensaar/ui@^x.y.z`); pnpm's
+one-day release age needs an exact-version exception in the app's
+`pnpm-workspace.yaml` on release day. The reference app
+(`rensaar-ui-ref-impl-app`) moves first and is the release smoke test: if its
+update fails, so would a real app's.
 
 ## When something goes wrong
 
