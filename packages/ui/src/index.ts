@@ -44,6 +44,7 @@ export * from "./components/Skeleton/index.ts";
 export * from "./components/Spinner/index.ts";
 export * from "./components/Stepper/index.ts";
 export * from "./components/Switch/index.ts";
+export * from "./components/ThemeSwitch/index.ts";
 export * from "./components/Table/index.ts";
 export * from "./components/Tabs/index.ts";
 export * from "./components/Tag/index.ts";
