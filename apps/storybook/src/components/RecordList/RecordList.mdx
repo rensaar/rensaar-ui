@@ -1,0 +1,63 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./RecordList.stories";
+
+<Meta of={S} name="Docs" />
+
+# Record list
+
+An app's main collection on a phone (design system 1.10): each record as two lines on the table's row hairlines, in place of a table that would scroll sideways. Line one is the record's name or ID and its key figure (`data-strong`); line two is a muted caption, cut with an ellipsis, and the status tag. The whole row opens the record; the checkbox sits above the link and stays its own target. A chosen record fills `accent-100`, like a chosen table row.
+
+```tsx
+import {
+  Amount,
+  RecordLink,
+  RecordList,
+  RecordListItem,
+  RecordSelect,
+  Tag,
+} from "@rensaar/ui";
+import Link from "next/link";
+
+<RecordList aria-label="Invoices" className="tablet:hidden">
+  {invoices.map((invoice) => (
+    <RecordListItem
+      key={invoice.id}
+      selected={chosen.has(invoice.id)}
+      select={
+        <RecordSelect
+          label={`Select ${invoice.id}`}
+          checked={chosen.has(invoice.id)}
+          onCheckedChange={(on) => choose(invoice.id, on)}
+        />
+      }
+      title={
+        <RecordLink asChild>
+          <Link href={`/invoices/${invoice.id}`}>
+            <code>{invoice.id}</code>
+          </Link>
+        </RecordLink>
+      }
+      figure={<Amount value={invoice.amount} strong />}
+      meta={`${invoice.client} · due ${invoice.due}`}
+      status={<Tag tone="warning">Overdue</Tag>}
+    />
+  ))}
+</RecordList>;
+```
+
+- Pass `strong` to `Amount` so the figure is `data-strong`.
+- Use it below 600px for an app's main collection (invoices, projects, layouts), and show the same records as a `Table` from tablet up (`tablet:hidden` here, `hidden tablet:block` on the table's wrap), with the same sort, selection and bulk actions.
+- Put above the list what the table's header carried: a "Sort by" `Select` in a `Field`, and a "Select all" `Checkbox` when records can be chosen. While any are chosen, the `BulkBar` stands above the list.
+- Smaller tables inside a page (an invoice's lines, a summary) stay tables and scroll sideways in `TableWrap`.
+
+**Do** keep each record to two lines and four facts, and put the rest on its page.
+
+**Don't** put buttons or menus in a row: act on records through selection and the bulk bar, or on their own page.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />
