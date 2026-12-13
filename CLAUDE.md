@@ -63,6 +63,19 @@ never defines it.
 | `pnpm check:package`           | publint, attw and `"use client"` in the built packages            |
 | `pnpm test:smoke`              | Install the packed packages into fresh Next.js and Vite apps      |
 
+## Documents to follow
+
+| Task                                         | Follow                                             |
+| -------------------------------------------- | -------------------------------------------------- |
+| Setting up a machine to install `@rensaar/*` | [`docs/PACKAGE-ACCESS.md`](docs/PACKAGE-ACCESS.md) |
+| Releasing a version                          | [`docs/RELEASING.md`](docs/RELEASING.md)           |
+
+## Package access
+
+Follow [`docs/PACKAGE-ACCESS.md`](docs/PACKAGE-ACCESS.md). The person creates
+and pastes the token; never ask for it, read it, print it or write it to a
+file. The only checks to run print `set`/`empty` and a package version.
+
 ## Releasing
 
 Follow [`docs/RELEASING.md`](docs/RELEASING.md) step by step. Ask before

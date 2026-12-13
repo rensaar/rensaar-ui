@@ -9,8 +9,14 @@ does not define the brand.
 | `@rensaar/tokens` | Design tokens generated from the design system: CSS variables, typed constants, fonts |
 | `@rensaar/ui`     | React 19 components and the Tailwind CSS v4 theme                                     |
 
-Versions follow the design system: `1.x.y` is Rensaar Design System V1. The
-architecture is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+Versions follow the design system: `1.x.y` is Rensaar Design System V1.
+
+| Document                                           | For                                                             |
+| -------------------------------------------------- | --------------------------------------------------------------- |
+| [`docs/PACKAGE-ACCESS.md`](docs/PACKAGE-ACCESS.md) | Setting up a machine to install the packages (once per machine) |
+| [`docs/RELEASING.md`](docs/RELEASING.md)           | Releasing a new version, step by step                           |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)     | How the library is built and why                                |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md)               | Adding or changing a component                                  |
 
 ## Install
 
@@ -19,17 +25,19 @@ The reference app
 [`rensaar-ui-ref-impl-app`](https://github.com/rensaar/rensaar-ui-ref-impl-app)
 follows this section word for word.
 
-1. **A token that can read the packages.** Create a GitHub personal access
-   token (classic) with only the `read:packages` scope, and put it in your
-   user `~/.npmrc`, never in a repo:
+1. **A token that can read the packages.** Once per machine, follow
+   [`docs/PACKAGE-ACCESS.md`](docs/PACKAGE-ACCESS.md): a GitHub classic
+   personal access token with only `read:packages`, kept in the macOS
+   Keychain and exposed as `NPM_TOKEN`, and one line in your user
+   `~/.npmrc`, never in a repo:
 
    ```
-   //npm.pkg.github.com/:_authToken=<your token>
+   //npm.pkg.github.com/:_authToken=${NPM_TOKEN}
    ```
 
-   In CI and on Vercel, set it as the `NPM_TOKEN` secret or environment
-   variable instead. Apps outside the `rensaar` organisation use the shared
-   machine account's token (ARCHITECTURE §11.2).
+   In CI and on Vercel, set `NPM_TOKEN` as a secret or environment variable
+   instead. Apps outside the `rensaar` organisation use the shared machine
+   account's token (ARCHITECTURE §11.2).
 
 2. **Tell the package manager where `@rensaar` lives.** In the app's
    `.npmrc` (commit this file; it holds no token):

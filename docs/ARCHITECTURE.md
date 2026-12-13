@@ -482,8 +482,10 @@ Switch, Select, Toast, Tabs, Pagination, DatePicker…).
 
 GitHub Packages needs authentication even to read.
 
-- **Developers:** a personal access token (classic, `read:packages`) in
-  `~/.npmrc`: `//npm.pkg.github.com/:_authToken=<token>`.
+- **Developers:** a personal access token (classic, `read:packages`), kept
+  in the OS secret store and exposed as `NPM_TOKEN`; `~/.npmrc` holds
+  `//npm.pkg.github.com/:_authToken=${NPM_TOKEN}`. Step by step in
+  [`PACKAGE-ACCESS.md`](PACKAGE-ACCESS.md).
 - **npm / pnpm**, in the app's `.npmrc`:
   ```
   @rensaar:registry=https://npm.pkg.github.com
