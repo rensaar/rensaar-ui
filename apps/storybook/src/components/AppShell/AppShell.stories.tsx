@@ -124,6 +124,47 @@ export const Desktop = meta.story({
   },
 });
 
+export const SkipLink = meta.story({
+  globals: atDesktop,
+  play: async ({ canvas, userEvent }) => {
+    const skip = canvas.getByRole("link", { name: "Skip to content" });
+    // Hidden until a keyboard reaches it: it is the first thing it reaches.
+    await expect(skip.getBoundingClientRect().width).toBeLessThanOrEqual(1);
+    await userEvent.tab();
+    await expect(skip).toHaveFocus();
+    const s = getComputedStyle(skip);
+    const r = skip.getBoundingClientRect();
+    await expect(r.height).toBeGreaterThanOrEqual(px(layout["target-min"]));
+    await expect(s.backgroundColor).toBe(rgb("color-bg"));
+    await expect(s.color).toBe(rgb("color-text"));
+    await expect(s.boxShadow).not.toBe("none");
+    await expect(s.outlineColor).toBe(rgb("color-accent"));
+    await expect(px(s.outlineWidth)).toBe(2);
+    // Top left, over the sidebar.
+    await expect(r.left).toBeLessThan(token("sidebar-width"));
+    await expect(r.top).toBeLessThan(px(layout["target-touch"]));
+    // It goes past the sidebar to the page, which takes focus without a ring.
+    // (Following the link would change the story frame's address, so the
+    // test focuses the target the way the browser does.)
+    const main = canvas.getByRole("main");
+    await expect(skip).toHaveAttribute("href", `#${main.id}`);
+    await expect(main).toHaveAttribute("tabindex", "-1");
+    main.focus();
+    await expect(main).toHaveFocus();
+    await expect(getComputedStyle(main).outlineStyle).toBe("none");
+  },
+});
+
+export const SkipLinkDark = meta.story({
+  globals: { ...atDesktop, theme: "dark" },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+    await expect(
+      canvas.getByRole("link", { name: "Skip to content" }),
+    ).toHaveFocus();
+  },
+});
+
 export const Collapsed = meta.story({
   args: { collapsed: true },
   globals: atDesktop,
@@ -146,7 +187,9 @@ export const Tablet = meta.story({
     await expect(nav.getBoundingClientRect().width).toBe(
       token("sidebar-rail-width"),
     );
-    // The rail's names show as tooltips on focus.
+    // The rail's names show as tooltips on focus (after the skip link and
+    // the brand).
+    await userEvent.tab();
     await userEvent.tab();
     await userEvent.tab();
     await expect(

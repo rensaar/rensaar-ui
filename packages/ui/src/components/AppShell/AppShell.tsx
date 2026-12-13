@@ -27,6 +27,7 @@ interface ShellState {
   open: boolean;
   setOpen: (open: boolean) => void;
   navLabel: string;
+  mainId: string;
 }
 
 const ShellContext = createContext<ShellState | null>(null);
@@ -66,6 +67,13 @@ export interface AppShellProps extends ComponentPropsWithRef<"div"> {
   onOpenChange?: (open: boolean) => void;
   /** Names the sidebar's landmark. Default "Main". */
   navLabel?: string;
+  /** The skip link's words. Default "Skip to content". */
+  skipLinkLabel?: string;
+  /**
+   * The id of the page's `<main>` (`AppShellBody`), where the skip link goes.
+   * Default "main".
+   */
+  mainId?: string;
 }
 
 /**
@@ -74,7 +82,9 @@ export interface AppShellProps extends ComponentPropsWithRef<"div"> {
  * single-purpose tools keep the top `Nav`, and one app never uses both.
  * From 1024px the sidebar is `sidebar-width` wide; from 600 to 1023px it is
  * the `sidebar-rail-width` rail of icons; below 600px it leaves the page and
- * the header's menu button opens it as a sheet over the scrim.
+ * the header's menu button opens it as a sheet over the scrim. Its first
+ * focusable element is a skip link to the page's `<main>` (design system
+ * 1.10), hidden until a keyboard reaches it.
  */
 export function AppShell({
   sidebar,
@@ -83,6 +93,8 @@ export function AppShell({
   open: openProp,
   onOpenChange,
   navLabel = "Main",
+  skipLinkLabel = "Skip to content",
+  mainId = "main",
   className,
   children,
   ...props
@@ -99,6 +111,7 @@ export function AppShell({
     open,
     setOpen,
     navLabel,
+    mainId,
   };
   return (
     <ShellContext.Provider value={shell}>
@@ -108,6 +121,9 @@ export function AppShell({
             className={cn("flex min-h-dvh bg-bg text-ink", className)}
             {...props}
           >
+            <a href={`#${mainId}`} className={skipLinkClasses}>
+              {skipLinkLabel}
+            </a>
             {sidebar}
             <div className="flex min-w-0 flex-1 flex-col">{children}</div>
           </div>
@@ -116,6 +132,13 @@ export function AppShell({
     </ShellContext.Provider>
   );
 }
+
+/**
+ * `.skip-link`: hidden until focused, then top left on `bg` at `shadow-md`,
+ * 14px ink with the accent focus ring, over everything but nothing else.
+ */
+const skipLinkClasses =
+  "absolute top-3 left-3 z-60 inline-flex min-h-min items-center bg-bg px-3 font-body text-input-text text-ink no-underline shadow-md not-focus:min-h-0 not-focus:sr-only";
 
 const sidebarClasses =
   "flex flex-col gap-4 overflow-y-auto bg-bg px-2 py-4 text-ink";
@@ -407,14 +430,21 @@ export function AppShellTitle({
   );
 }
 
-/** `.shell-body`: the page, the `<main>` landmark. */
+/**
+ * `.shell-body`: the page, the `<main>` landmark. The skip link moves focus
+ * here (`tabIndex` -1), which takes it without a ring.
+ */
 export function AppShellBody({
   className,
   ...props
 }: ComponentPropsWithRef<"main">) {
+  const shell = useContext(ShellContext);
   return (
     <main
+      id={shell?.mainId ?? "main"}
+      tabIndex={-1}
       className={cn(
+        "focus:outline-none",
         "flex-1 px-3 py-4 tablet:px-4 tablet:py-6 desktop:px-6",
         className,
       )}

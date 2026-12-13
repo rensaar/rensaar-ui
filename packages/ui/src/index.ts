@@ -37,6 +37,7 @@ export * from "./components/Pagination/index.ts";
 export * from "./components/Popover/index.ts";
 export * from "./components/Progress/index.ts";
 export * from "./components/RadioGroup/index.ts";
+export * from "./components/RecordList/index.ts";
 export * from "./components/SegmentedControl/index.ts";
 export * from "./components/Select/index.ts";
 export * from "./components/Skeleton/index.ts";

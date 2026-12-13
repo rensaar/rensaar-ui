@@ -164,6 +164,29 @@ describe("AppShell", () => {
     expect(link.querySelector("svg")).not.toBeNull();
   });
 
+  it("starts with a skip link to the main landmark, hidden until focused", async () => {
+    render(<App />);
+    const skip = screen.getByRole("link", { name: "Skip to content" });
+    expect(skip).toHaveAttribute("href", "#main");
+    expect(skip).toHaveClass("not-focus:sr-only", "shadow-md", "bg-bg");
+    const main = screen.getByRole("main");
+    expect(main).toHaveAttribute("id", "main");
+    expect(main).toHaveAttribute("tabindex", "-1");
+    expect(main).toHaveClass("focus:outline-none");
+    // It is the first thing a keyboard reaches.
+    await userEvent.tab();
+    expect(skip).toHaveFocus();
+  });
+
+  it("takes the skip link's words and the main id", () => {
+    render(<App skipLinkLabel="Zum Inhalt" mainId="page" />);
+    expect(screen.getByRole("link", { name: "Zum Inhalt" })).toHaveAttribute(
+      "href",
+      "#page",
+    );
+    expect(screen.getByRole("main")).toHaveAttribute("id", "page");
+  });
+
   it("refuses parts used outside the shell", () => {
     expect(() =>
       render(
