@@ -155,6 +155,34 @@ export const Multiple = meta.story({
   },
 });
 
+/**
+ * In a plain `<form>` (a Server Action, `FormData`, a post without
+ * JavaScript), give the combobox a `name`: the form sends the chosen
+ * option's `value`, not its label. A `MultiCombobox` sends one entry per value.
+ */
+export const InAForm = meta.story({
+  render: () => (
+    <form aria-label="Site" className="grid max-w-sm gap-4 pb-8">
+      <Field label="Inverter">
+        <Combobox name="inverter" options={inverters} defaultValue="pvs800" />
+      </Field>
+      <Field label="Module types">
+        <MultiCombobox
+          name="modules"
+          options={modules}
+          defaultValues={["bif580", "topcon600"]}
+        />
+      </Field>
+    </form>
+  ),
+  play: async ({ canvas }) => {
+    const form = canvas.getByRole<HTMLFormElement>("form", { name: "Site" });
+    const data = new FormData(form);
+    await expect(data.get("inverter")).toBe("pvs800");
+    await expect(data.getAll("modules")).toEqual(["bif580", "topcon600"]);
+  },
+});
+
 export const Mobile = meta.story({ globals: atMobile });
 export const Tablet = meta.story({ globals: atTablet });
 export const Desktop = meta.story({ globals: atDesktop });

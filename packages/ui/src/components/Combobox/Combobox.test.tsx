@@ -199,3 +199,56 @@ describe("MultiCombobox", () => {
     ).toBeInTheDocument();
   });
 });
+
+describe("in a form", () => {
+  const submitted = (form: HTMLFormElement) => new FormData(form);
+
+  it("Combobox sends the chosen value, not its label", async () => {
+    const user = userEvent.setup();
+    render(
+      <form aria-label="Test">
+        <Combobox aria-label="Inverter" name="inverter" options={inverters} />
+      </form>,
+    );
+    const form = screen.getByRole<HTMLFormElement>("form", { name: "Test" });
+    expect(submitted(form).get("inverter")).toBe("");
+    await user.type(screen.getByRole("combobox"), "3300");
+    await user.click(screen.getByRole("option", { name: "SG3300UD-MV" }));
+    expect(submitted(form).getAll("inverter")).toEqual(["sg3300"]);
+  });
+
+  it("MultiCombobox sends one entry per chosen value", () => {
+    render(
+      <form aria-label="Test">
+        <MultiCombobox
+          aria-label="Inverters"
+          name="inverters"
+          options={inverters}
+          defaultValues={["sg3125", "pvs800"]}
+        />
+      </form>,
+    );
+    expect(
+      submitted(
+        screen.getByRole<HTMLFormElement>("form", { name: "Test" }),
+      ).getAll("inverters"),
+    ).toEqual(["sg3125", "pvs800"]);
+  });
+
+  it("without a name, sends nothing", () => {
+    render(
+      <form aria-label="Test">
+        <Combobox
+          aria-label="Inverter"
+          options={inverters}
+          defaultValue="sg3125"
+        />
+      </form>,
+    );
+    expect([
+      ...submitted(
+        screen.getByRole<HTMLFormElement>("form", { name: "Test" }),
+      ).keys(),
+    ]).toEqual([]);
+  });
+});

@@ -46,6 +46,11 @@ interface SharedProps extends Omit<
   emptyText?: ReactNode;
   /** Which options match what was typed. Default: the label contains it. */
   filter?: (option: ComboboxOption, query: string) => boolean;
+  /**
+   * In a form, the chosen value (not its label) is sent under this name;
+   * for `MultiCombobox`, once per chosen value.
+   */
+  name?: string;
 }
 
 const chevronClasses = cn(
@@ -121,6 +126,8 @@ export function Combobox({
   "aria-describedby": describedBy,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
+  name,
+  form,
   ...props
 }: ComboboxProps) {
   const field = useField();
@@ -181,6 +188,16 @@ export function Combobox({
           className={cn(controlClasses, "pr-select-padding-end")}
         />
       </span>
+      {name ? (
+        // The form gets the chosen value, not the label shown in the input.
+        <input
+          type="hidden"
+          name={name}
+          form={form}
+          value={chosenValue ?? ""}
+          disabled={props.disabled ?? field?.disabled}
+        />
+      ) : null}
       <div className={cn(sheetPosition, !isOpen && "hidden")}>
         <ul
           {...getMenuProps(named)}
@@ -245,6 +262,8 @@ export function MultiCombobox({
   "aria-describedby": describedBy,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
+  name,
+  form,
   ...props
 }: MultiComboboxProps) {
   const field = useField();
@@ -388,6 +407,19 @@ export function MultiCombobox({
           )}
           className="min-w-min flex-1 border-0 bg-transparent px-1 py-input-padding-block font-body text-input-text text-ink caret-accent outline-none placeholder:text-muted disabled:opacity-100 pointer-coarse:text-input-text-touch"
         />
+        {name
+          ? // One entry per chosen value, as a native multiple select sends.
+            chosenValues.map((v) => (
+              <input
+                key={v}
+                type="hidden"
+                name={name}
+                form={form}
+                value={v}
+                disabled={disabled}
+              />
+            ))
+          : null}
       </div>
       <div className={cn(sheetPosition, !isOpen && "hidden")}>
         <ul
