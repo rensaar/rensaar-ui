@@ -35,16 +35,29 @@ follows this section word for word.
    //npm.pkg.github.com/:_authToken=${NPM_TOKEN}
    ```
 
-   In CI and on Vercel, set `NPM_TOKEN` as a secret or environment variable
-   instead. Apps outside the `rensaar` organisation use the shared machine
-   account's token (ARCHITECTURE §11.2).
+   In CI, set `NPM_TOKEN` as a secret and write the same line to the
+   runner's `~/.npmrc` before installing (step 2). Apps outside the
+   `rensaar` organisation use the shared machine account's token
+   (ARCHITECTURE §11.2).
 
 2. **Tell the package manager where `@rensaar` lives.** In the app's
    `.npmrc` (commit this file; it holds no token):
 
    ```
    @rensaar:registry=https://npm.pkg.github.com
-   //npm.pkg.github.com/:_authToken=${NPM_TOKEN}
+   ```
+
+   Only the registry goes here. The `_authToken` line stays in the user
+   `~/.npmrc` from step 1: pnpm ignores `${NPM_TOKEN}` in a project's
+   `.npmrc` (a cloned repo could otherwise send your token to a registry it
+   controls), so installs get 401 if the line is only here.
+
+   In GitHub Actions, add this step before `pnpm install`, with `NPM_TOKEN`
+   from a secret in the job's `env` (the file holds the variable's name):
+
+   ```yaml
+   - name: Registry token for @rensaar
+     run: echo '//npm.pkg.github.com/:_authToken=${NPM_TOKEN}' >> ~/.npmrc
    ```
 
    With Bun, in `bunfig.toml` instead:

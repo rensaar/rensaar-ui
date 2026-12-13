@@ -19,12 +19,15 @@ ARCHITECTURE §11.2.
 - One line in `~/.npmrc` that refers to `${NPM_TOKEN}` by name.
 
 Each app repo's own `.npmrc` (committed, no token in it) maps the `@rensaar`
-scope to GitHub Packages and uses the same `${NPM_TOKEN}`:
+scope to GitHub Packages, and nothing else:
 
 ```
 @rensaar:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${NPM_TOKEN}
 ```
+
+The `_authToken` line belongs in `~/.npmrc` only. pnpm ignores
+`${NPM_TOKEN}` in a project's `.npmrc`, because a cloned repo could
+otherwise send your token to a registry it controls (ADR 0008).
 
 ## Before you start
 
@@ -101,7 +104,8 @@ works.
 | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `E401 Unauthorized … unauthenticated: User cannot be authenticated with the token provided` | Most often the shell was open before step 3, so `NPM_TOKEN` is empty. Check with the `set`/`empty` line; open a new tab or `source ~/.zshrc`. If it says `set`, the token is wrong or expired: make a new one (step 1) and replace it (step 2, with `-U`). |
 | `E403 Forbidden` or `E404 Not Found` for `@rensaar/…`                                       | The token works but your account can't read the package. Ask an organisation owner for access (see "Before you start").                                                                                                                                    |
-| `E404` from `registry.npmjs.org` for `@rensaar/…`                                           | The app's `.npmrc` lacks the `@rensaar:registry=` line, so the package manager looks on npmjs.com. Add the two lines above to the app's `.npmrc`.                                                                                                          |
+| `E404` from `registry.npmjs.org` for `@rensaar/…`                                           | The app's `.npmrc` lacks the `@rensaar:registry=` line, so the package manager looks on npmjs.com. Add that line to the app's `.npmrc`.                                                                                                                    |
+| E401 in CI (or on a machine without step 3) while `NPM_TOKEN` is set                        | The `_authToken` line is only in the app's `.npmrc`, where pnpm ignores `${NPM_TOKEN}`. Put it in the user `~/.npmrc` (in CI, a step that writes it there; see "CI and Vercel").                                                                           |
 | An editor or GUI app fails to install while the terminal works                              | Apps started from the Dock don't read `~/.zshrc`. Start the editor from a terminal, or run the install in its integrated terminal.                                                                                                                         |
 | `gh api …/packages/…` returns 403 "needs read:packages"                                     | Unrelated to installing: that is your `gh` login's scopes. Only needed to inspect packages from the terminal: `gh auth refresh -h github.com -s read:packages`.                                                                                            |
 
@@ -113,8 +117,19 @@ Never a personal token from a developer machine.
   package's settings (Package settings → Manage Actions access) and use
   `GITHUB_TOKEN`.
 - **Apps in other organisations, and the reference app's CI:** the machine
-  account's classic `read:packages` token as the `NPM_TOKEN` secret.
-- **Vercel:** `NPM_TOKEN` as an environment variable of the project.
+  account's classic `read:packages` token as the `NPM_TOKEN` secret, and a
+  step before the install that writes the auth line to the runner's own
+  `~/.npmrc` (the line names `${NPM_TOKEN}`; it never holds the token):
+
+  ```yaml
+  - name: Registry token for @rensaar
+    run: echo '//npm.pkg.github.com/:_authToken=${NPM_TOKEN}' >> ~/.npmrc
+  ```
+
+- **Vercel:** `NPM_TOKEN` as an environment variable of the project, and the
+  same line written to the build's `~/.npmrc` before the install (for
+  example in the project's install command). Not yet tried on a Vercel
+  build.
 
 The details are in ARCHITECTURE §11.2.
 
