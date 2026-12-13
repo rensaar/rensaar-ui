@@ -15,8 +15,11 @@ export interface EmptyStateProps extends Omit<
   description?: ReactNode;
   /** At most one button: the way forward. */
   action?: ReactNode;
-  /** The title's heading level, to fit the page outline. Default 3. */
-  titleLevel?: 2 | 3 | 4 | 5 | 6;
+  /**
+   * The title's heading level, to fit the page outline. Default 3. Use 1
+   * when the empty state is the whole page, such as a 404; it looks the same.
+   */
+  titleLevel?: 1 | 2 | 3 | 4 | 5 | 6;
 }
 
 /**
