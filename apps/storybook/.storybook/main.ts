@@ -31,5 +31,19 @@ export default defineMain({
         { find: /^@rensaar\/tokens$/, replacement: source("tokens") },
       ],
     },
+    // Storybook is a browser-only site, so the "use client" lines in Radix
+    // and lucide-react mean nothing in its bundle; without this the bundler
+    // warns once per file. The library's own build keeps its directives, and
+    // check:package verifies them.
+    build: {
+      ...config.build,
+      rolldownOptions: {
+        ...config.build?.rolldownOptions,
+        checks: {
+          ...config.build?.rolldownOptions?.checks,
+          moduleLevelDirective: false,
+        },
+      },
+    },
   }),
 });
