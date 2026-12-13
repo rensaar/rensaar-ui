@@ -6,8 +6,17 @@ name: Storybook
 
 on:
   pull_request:
+    paths: &code
+      # Everything but Markdown and docs/: those get the Docs workflow. The
+      # design system's imported README is guarded by the source check, so it
+      # still runs CI.
+      - "**"
+      - "!**/*.md"
+      - "!docs/**"
+      - "packages/tokens/src/source/**"
   push:
     branches: [main]
+    paths: *code
 
 permissions:
   contents: read
@@ -21,11 +30,11 @@ jobs:
     name: Build Storybook
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -33,10 +42,32 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
+      # Turborepo's local cache, kept between runs: packages whose inputs
+      # haven't changed replay their typecheck, test and build. One entry per
+      # commit; a run restores the newest. Entries not written for a week are
+      # dropped before saving, so the cache doesn't grow without bound.
+      - name: Restore Turborepo cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .turbo/cache
+          key: turbo-storybook-${{ runner.os }}-${{ github.sha }}
+          restore-keys: turbo-storybook-${{ runner.os }}-
+
       - name: Build
         run: pnpm turbo run build --filter=@rensaar/storybook
 
-      - uses: actions/upload-artifact@v7
+      - name: Prune week-old Turborepo cache entries
+        if: always()
+        run: find .turbo/cache -type f -mtime +7 -delete 2>/dev/null || true
+
+      - name: Save Turborepo cache
+        if: always()
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .turbo/cache
+          key: turbo-storybook-${{ runner.os }}-${{ github.sha }}
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: storybook-static
           path: apps/storybook/storybook-static
@@ -56,7 +87,7 @@ jobs:
       VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: storybook-static
           path: storybook-static

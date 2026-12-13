@@ -115,7 +115,7 @@ codebase/
 │  ├─ eslint-rules/rensaar.js              the lint guards (§6.6)
 │  ├─ docs/                                this document, ADRs, the build prompt
 │  ├─ .changeset/
-│  ├─ .github/workflows/                   ci.yml, release.yml, storybook.yml
+│  ├─ .github/workflows/                   ci.yml, docs.yml, release.yml, storybook.yml
 │  ├─ CLAUDE.md                            standing rules for Claude Code sessions
 │  └─ turbo.json, pnpm-workspace.yaml, tsconfig.base.json, ...
 └─ rensaar-ui-ref-impl-app/            Next.js reference app (separate repo)
