@@ -12,3 +12,4 @@ consumer of the library would understand.
 
 On `main`, the release workflow opens a "Version packages" pull request
 that applies every pending changeset. Merging it publishes to GitHub Packages.
+The full process: [`docs/RELEASING.md`](../docs/RELEASING.md).
