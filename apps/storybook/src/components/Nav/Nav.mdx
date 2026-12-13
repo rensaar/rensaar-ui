@@ -31,6 +31,7 @@ import { Nav, NavBrand, NavLink, NavLinks } from "@rensaar/ui";
 - `Nav` is a `<nav>` landmark named "Main"; give a second one its own `label`.
 - `NavBrand` is the `Logo` (`brand-nav`, Barlow Condensed 18px); pass an empty link through `asChild` and it supplies the mark and name.
 - Links are 14px ink, `accent` on hover and on the current page (`current` sets `aria-current="page"`), and 44px tall on touch screens.
+- A page with the top nav starts with a [skip link](?path=/docs/components-navigation-skip-link--docs), before the header (design system 1.13): `<SkipLink />` first, then the header, then `<main id="main" tabIndex={-1}>`.
 
 **Do** mark exactly one link `current`, and keep labels to one or two words.
 
