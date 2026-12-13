@@ -486,11 +486,13 @@ GitHub Packages needs authentication even to read.
   in the OS secret store and exposed as `NPM_TOKEN`; `~/.npmrc` holds
   `//npm.pkg.github.com/:_authToken=${NPM_TOKEN}`. Step by step in
   [`PACKAGE-ACCESS.md`](PACKAGE-ACCESS.md).
-- **npm / pnpm**, in the app's `.npmrc`:
+- **npm / pnpm**, in the app's `.npmrc`, the registry only:
   ```
   @rensaar:registry=https://npm.pkg.github.com
-  //npm.pkg.github.com/:_authToken=${NPM_TOKEN}
   ```
+  The `_authToken` line lives in the user `~/.npmrc` (in CI, written there
+  by a step), because pnpm ignores `${NPM_TOKEN}` in a project `.npmrc`
+  (ADR 0008).
 - **Bun**, in `bunfig.toml`:
   ```toml
   [install.scopes]
@@ -510,8 +512,8 @@ GitHub Packages needs authentication even to read.
     `rensaar` and use their own classic `read:packages` token.
   - If cross-org token management becomes a burden, a private npmjs.com
     organisation (one token for every GitHub org) is the fallback.
-- **Vercel:** add `NPM_TOKEN` as an environment variable; the `.npmrc`
-  above picks it up.
+- **Vercel:** add `NPM_TOKEN` as an environment variable, and write the
+  `_authToken` line to the build's `~/.npmrc` before the install (ADR 0008).
 - Never commit a token.
 
 ---
