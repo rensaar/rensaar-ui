@@ -21,6 +21,20 @@ import { Icon, Segment, SegmentedControl } from "@rensaar/ui";
 
 Labels are `body-sm` (13px) with an optional 13px icon. On touch screens each segment is 44px tall; a row too wide for the screen scrolls sideways.
 
+An option can be an icon alone (`iconOnly`, design system 1.12): square and centred, a 16px (`iconButton`) icon, its word in an `sr-only` span, and at least 44px wide on touch screens. With `hideLabel` the group's label is kept for screen readers but not shown. The `ThemeSwitch` is built this way.
+
+```tsx
+<SegmentedControl label="View" hideLabel defaultValue="grid">
+  <Segment value="grid" iconOnly>
+    <Icon icon={Sparkle} size="iconButton" />
+    <span className="sr-only">Grid</span>
+  </Segment>
+  …
+</SegmentedControl>
+```
+
+**Don't** use icons alone unless each icon is plain in its place; keep the word for screen readers every time.
+
 **Do** keep to two to five short options.
 
 **Don't** use it for navigation between pages (use the nav), or for actions (use buttons).

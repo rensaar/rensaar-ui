@@ -176,6 +176,10 @@
       "types": "./dist/components/ThemeProvider/index.d.ts",
       "import": "./dist/components/ThemeProvider/index.js"
     },
+    "./theme-switch": {
+      "types": "./dist/components/ThemeSwitch/index.d.ts",
+      "import": "./dist/components/ThemeSwitch/index.js"
+    },
     "./toast": {
       "types": "./dist/components/Toast/index.d.ts",
       "import": "./dist/components/Toast/index.js"

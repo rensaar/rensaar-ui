@@ -13,7 +13,14 @@ import {
   useChoiceGroup,
 } from "../RadioGroup/RadioGroup.tsx";
 
-export type SegmentedControlProps = ChoiceGroupProps;
+export interface SegmentedControlProps extends ChoiceGroupProps {
+  /**
+   * Keep the group's label for screen readers but hide it on screen, for a
+   * control whose purpose is plain from where it sits (a footer's theme
+   * switch). Design system 1.12.
+   */
+  hideLabel?: boolean;
+}
 
 /**
  * `.seg`: a row of options on native radios, one always chosen, edged in
@@ -29,6 +36,7 @@ export function SegmentedControl({
   error,
   disabled,
   required,
+  hideLabel = false,
   className,
   children,
   ...props
@@ -45,7 +53,7 @@ export function SegmentedControl({
   });
   return (
     <div className={cn("block", className)} {...props}>
-      <span id={labelId} className={labelClasses}>
+      <span id={labelId} className={hideLabel ? "sr-only" : labelClasses}>
         {label}
       </span>
       <div
@@ -64,8 +72,16 @@ export interface SegmentProps extends Omit<
   "type" | "value" | "name"
 > {
   value: string;
-  /** The option's text, optionally after a 13px (`meta`) Icon. */
+  /**
+   * The option's text, optionally after a 13px (`meta`) Icon. With
+   * `iconOnly`: a 16px (`iconButton`) Icon and its word in an `sr-only` span.
+   */
   children: ReactNode;
+  /**
+   * `.seg-icon`: an option that is an icon alone, square and centred, at
+   * least 44px wide on touch screens. Design system 1.12.
+   */
+  iconOnly?: boolean;
 }
 
 /** `.seg-opt`: the checked option fills with `accent`, its text turns `bg`. */
@@ -74,13 +90,17 @@ export function Segment({
   children,
   className,
   disabled,
+  iconOnly = false,
   ...props
 }: SegmentProps) {
   const ctx = useChoice("Segment");
   return (
     <label
       className={cn(
-        "inline-flex cursor-pointer items-center gap-segment-gap px-segment-padding-inline py-segment-padding-block font-body text-body-sm whitespace-nowrap text-ink",
+        "inline-flex cursor-pointer items-center gap-segment-gap py-segment-padding-block font-body text-body-sm whitespace-nowrap text-ink",
+        iconOnly
+          ? "justify-center px-segment-padding-block pointer-coarse:min-w-touch"
+          : "px-segment-padding-inline",
         "not-first:border-l not-first:border-control",
         "has-checked:bg-accent has-checked:text-bg not-has-checked:hover:bg-ink/7",
         "has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-accent has-focus-visible:outline-solid",
