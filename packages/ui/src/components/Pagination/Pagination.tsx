@@ -1,4 +1,10 @@
-import type { ComponentPropsWithRef } from "react";
+import {
+  cloneElement,
+  isValidElement,
+  type ComponentPropsWithRef,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Slot } from "radix-ui";
 import { cn } from "../../lib/cn.ts";
@@ -91,18 +97,41 @@ export function PageGap({
   );
 }
 
-export type PageStepProps = Omit<PageLinkProps, "current" | "children">;
+export type PageStepProps = Omit<PageLinkProps, "current">;
+
+/**
+ * Previous and next share this. With `asChild`, the child (a router link)
+ * keeps its props and gets the chevron as its content. A disabled step is
+ * always a plain, inert link, so a router link can't make it navigable.
+ */
+function PageStep({
+  icon,
+  asChild = false,
+  disabled = false,
+  children,
+  ...props
+}: PageStepProps & { icon: typeof ChevronLeft }) {
+  const glyph = <Icon icon={icon} size="iconButton" />;
+  const slotted = asChild && !disabled && isValidElement(children);
+  return (
+    <PageLink {...props} disabled={disabled} asChild={slotted}>
+      {slotted
+        ? cloneElement(
+            children as ReactElement<{ children?: ReactNode }>,
+            undefined,
+            glyph,
+          )
+        : glyph}
+    </PageLink>
+  );
+}
 
 /** The previous page: Lucide `chevron-left`, labelled "Previous page". */
 export function PagePrevious({
   "aria-label": label = "Previous page",
   ...props
 }: PageStepProps) {
-  return (
-    <PageLink aria-label={label} {...props}>
-      <Icon icon={ChevronLeft} size="iconButton" />
-    </PageLink>
-  );
+  return <PageStep icon={ChevronLeft} aria-label={label} {...props} />;
 }
 
 /** The next page: Lucide `chevron-right`, labelled "Next page". */
@@ -110,11 +139,7 @@ export function PageNext({
   "aria-label": label = "Next page",
   ...props
 }: PageStepProps) {
-  return (
-    <PageLink aria-label={label} {...props}>
-      <Icon icon={ChevronRight} size="iconButton" />
-    </PageLink>
-  );
+  return <PageStep icon={ChevronRight} aria-label={label} {...props} />;
 }
 
 /**
