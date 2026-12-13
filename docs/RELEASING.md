@@ -164,7 +164,10 @@ gh release list --limit 4
 git fetch --tags && git tag --list '@rensaar/*' | tail -4
 ```
 
-The newest versions must match the merged pull request. Then pull `main`
+The package commands need the `read:packages` scope on `gh`
+(`gh auth refresh -h github.com -s read:packages`). Without it, the Release
+run's log lists what it published, under "Successfully published". The
+newest versions must match the merged pull request. Then pull `main`
 locally: it now has the versions and changelogs.
 
 Apps pick up the new version through Renovate. The reference app
