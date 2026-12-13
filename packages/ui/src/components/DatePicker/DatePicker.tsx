@@ -92,6 +92,8 @@ interface DateFieldProps<V> extends Omit<
   renderCalendar: (close: () => void) => ReactNode;
   /** Called each time the calendar opens. */
   onCalendarOpen?: () => void;
+  /** What a form submits: `[name, value]` pairs, sent as hidden inputs. */
+  formValues: [name: string, value: string][];
 }
 
 /** The field and its calendar button, shared by both pickers. */
@@ -106,6 +108,11 @@ function DateField<V>({
   id,
   "aria-describedby": describedBy,
   onBlur,
+  formValues,
+  form,
+  // The visible field never submits: it shows a formatted date. The hidden
+  // inputs below send the value.
+  name: _name,
   ...props
 }: DateFieldProps<V>) {
   const field = useField();
@@ -154,6 +161,16 @@ function DateField<V>({
             onBlur={handleBlur}
             className={cn(controlClasses, "pr-min pointer-coarse:pr-touch")}
           />
+          {formValues.map(([key, v]) => (
+            <input
+              key={key}
+              type="hidden"
+              name={key}
+              form={form}
+              value={v}
+              disabled={disabled}
+            />
+          ))}
           <Primitive.Trigger asChild>
             <Button
               variant="ghost"
@@ -187,9 +204,16 @@ function DateField<V>({
   );
 }
 
+/** A date as a form sends it: ISO `YYYY-MM-DD` in local time; empty for none. */
+export function toISODate(date: Date | null | undefined): string {
+  return date ? format(date, "yyyy-MM-dd") : "";
+}
+
 export interface DatePickerProps extends SharedProps {
   /** The chosen date, for a controlled picker. `null` is none. */
   value?: Date | null;
+  /** In a form, the date is sent under this name as ISO `YYYY-MM-DD`. */
+  name?: string;
   /** The starting date, for an uncontrolled picker. */
   defaultValue?: Date | null;
   /** Called with the chosen or typed date; `null` when the field is emptied. */
@@ -210,6 +234,7 @@ export function DatePicker({
   onValueChange,
   disabledDays,
   today,
+  name,
   ...props
 }: DatePickerProps) {
   const [inner, setInner] = useState(defaultValue);
@@ -224,6 +249,7 @@ export function DatePicker({
     <DateField<Date | null>
       {...props}
       display={current ? formatDate(current) : ""}
+      formValues={name ? [[name, toISODate(current)]] : []}
       parseText={parseDate}
       onCommit={commit}
       renderCalendar={(close) => (
@@ -251,6 +277,15 @@ export interface DateRangePickerProps extends SharedProps {
   defaultValue?: DateRange | null;
   /** Called as the range changes; `null` when the field is emptied. */
   onValueChange?: (value: DateRange | null) => void;
+  /**
+   * In a form, the range is sent as two ISO dates: `startName` and `endName`,
+   * by default `<name>-start` and `<name>-end`.
+   */
+  name?: string;
+  /** The form field for the first day. Default `<name>-start`. */
+  startName?: string;
+  /** The form field for the last day. Default `<name>-end`. */
+  endName?: string;
 }
 
 /**
@@ -265,6 +300,9 @@ export function DateRangePicker({
   onValueChange,
   disabledDays,
   today,
+  name,
+  startName = name ? `${name}-start` : undefined,
+  endName = name ? `${name}-end` : undefined,
   ...props
 }: DateRangePickerProps) {
   const [inner, setInner] = useState(defaultValue);
@@ -281,6 +319,14 @@ export function DateRangePicker({
     <DateField<DateRange | null>
       {...props}
       display={formatRange(current ?? undefined)}
+      formValues={[
+        ...(startName
+          ? [[startName, toISODate(current?.from)] as [string, string]]
+          : []),
+        ...(endName
+          ? [[endName, toISODate(current?.to)] as [string, string]]
+          : []),
+      ]}
       parseText={parseDateRange}
       onCommit={commit}
       onCalendarOpen={() => {

@@ -178,7 +178,7 @@ export function Radio({
       <span
         aria-hidden="true"
         className={cn(
-          "size-choice-size shrink-0 rounded-full border-choice border-control group-hover:border-accent",
+          "pointer-events-none size-choice-size shrink-0 rounded-full border-choice border-control group-hover:border-accent",
           "peer-checked:border-accent peer-checked:bg-accent peer-checked:shadow-radio-dot",
           "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent peer-focus-visible:outline-solid",
         )}

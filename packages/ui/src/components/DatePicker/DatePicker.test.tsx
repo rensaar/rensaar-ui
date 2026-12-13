@@ -9,6 +9,7 @@ import {
   formatDate,
   parseDate,
   parseDateRange,
+  toISODate,
 } from "./DatePicker.tsx";
 
 const today = new Date(2026, 11, 13);
@@ -227,5 +228,52 @@ describe("DateRangePicker", () => {
       to: day(10),
     });
     expect(screen.queryByRole("grid")).toBeNull();
+  });
+});
+
+describe("in a form", () => {
+  it("DatePicker sends an ISO date, not the formatted text", async () => {
+    const user = userEvent.setup();
+    render(
+      <form aria-label="Test">
+        <DatePicker aria-label="Due" name="due" today={today} />
+      </form>,
+    );
+    const form = screen.getByRole<HTMLFormElement>("form", { name: "Test" });
+    expect(new FormData(form).get("due")).toBe("");
+    await user.type(
+      screen.getByRole("textbox", { name: "Due" }),
+      "31 Dec 2026",
+    );
+    await user.tab();
+    expect(new FormData(form).getAll("due")).toEqual(["2026-12-31"]);
+  });
+
+  it("DateRangePicker sends the first and last day", () => {
+    render(
+      <form aria-label="Test">
+        <DateRangePicker
+          aria-label="Period"
+          name="period"
+          today={today}
+          defaultValue={{
+            from: new Date(2026, 11, 1),
+            to: new Date(2026, 11, 31),
+          }}
+        />
+      </form>,
+    );
+    const data = new FormData(
+      screen.getByRole<HTMLFormElement>("form", { name: "Test" }),
+    );
+    expect([...data.entries()]).toEqual([
+      ["period-start", "2026-12-01"],
+      ["period-end", "2026-12-31"],
+    ]);
+  });
+
+  it("toISODate keeps the local calendar day", () => {
+    expect(toISODate(new Date(2026, 0, 5, 23, 30))).toBe("2026-01-05");
+    expect(toISODate(null)).toBe("");
   });
 });

@@ -70,7 +70,7 @@ export function Checkbox({
       <span
         aria-hidden="true"
         className={cn(
-          "relative size-choice-size shrink-0 border-choice border-control group-hover:border-accent",
+          "pointer-events-none relative size-choice-size shrink-0 border-choice border-control group-hover:border-accent",
           "peer-checked:border-accent peer-checked:bg-accent peer-indeterminate:border-accent peer-indeterminate:bg-accent",
           "peer-aria-invalid:border-error peer-aria-invalid:group-hover:border-error",
           // The tick: right and bottom strokes in bg, turned 45°.

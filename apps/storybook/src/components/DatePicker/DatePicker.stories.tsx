@@ -146,6 +146,38 @@ export const Range = meta.story({
   },
 });
 
+/**
+ * In a plain `<form>`, give the picker a `name`: the form sends the date as
+ * ISO `YYYY-MM-DD`, not the text shown. A range sends `<name>-start` and
+ * `<name>-end` (or `startName` and `endName`).
+ */
+export const InAForm = meta.story({
+  render: () => (
+    <form aria-label="Invoice" className="grid max-w-xs gap-4 pb-8">
+      <Field label="Invoice date">
+        <DatePicker name="issued" today={today} defaultValue={day(13)} />
+      </Field>
+      <Field label="Service period">
+        <DateRangePicker
+          name="period"
+          today={today}
+          defaultValue={{ from: day(1), to: day(31) }}
+        />
+      </Field>
+    </form>
+  ),
+  play: async ({ canvas }) => {
+    const form = canvas.getByRole<HTMLFormElement>("form", {
+      name: "Invoice",
+    });
+    await expect([...new FormData(form).entries()]).toEqual([
+      ["issued", "2026-12-13"],
+      ["period-start", "2026-12-01"],
+      ["period-end", "2026-12-31"],
+    ]);
+  },
+});
+
 export const InlineCalendar = meta.story({
   name: "Calendar",
   render: () => (

@@ -1,7 +1,7 @@
 import { Radio, RadioGroup } from "@rensaar/ui";
 import { expect, fn } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { rgb, token } from "../checks";
+import { rgb, token, passesClicksThrough } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const meta = preview.meta({
@@ -30,6 +30,7 @@ export const Default = meta.story({
       canvas.getByRole("radiogroup", { name: "Apply to" }),
     ).toBeVisible();
     const every = canvas.getByRole("radio", { name: "Every page" });
+    await expect(passesClicksThrough(dot(every))).toBe(true);
     await expect(every).toBeChecked();
     await expect(getComputedStyle(dot(every)).backgroundColor).toBe(
       rgb("color-accent"),

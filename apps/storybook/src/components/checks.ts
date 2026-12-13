@@ -85,3 +85,14 @@ export function hasMediaRule(
 /** Whether `className` sets `property` under `@media (pointer: coarse)`. */
 export const hasCoarseRule = (className: string, property: string): boolean =>
   hasMediaRule(className, "pointer: coarse", property);
+
+/**
+ * A decorative part (the drawn box of a checkbox, radio or switch) must let
+ * clicks through to its label, so tools and tests that click the control
+ * itself land on it. True when something else is topmost at its centre.
+ */
+export function passesClicksThrough(decoration: HTMLElement): boolean {
+  const r = decoration.getBoundingClientRect();
+  const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+  return hit !== null && hit !== decoration && !decoration.contains(hit);
+}

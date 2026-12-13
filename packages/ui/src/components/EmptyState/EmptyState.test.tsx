@@ -42,4 +42,11 @@ describe("EmptyState", () => {
     ).toBeInTheDocument();
     expect(screen.queryByRole("paragraph")).toBeNull();
   });
+
+  it("can be the page's h1, when it is the whole page", () => {
+    render(<EmptyState icon={Inbox} title="Page not found" titleLevel={1} />);
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Page not found" }),
+    ).toHaveClass("text-heading-5");
+  });
 });

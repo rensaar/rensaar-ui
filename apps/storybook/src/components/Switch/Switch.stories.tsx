@@ -2,7 +2,13 @@ import { Switch } from "@rensaar/ui";
 import { expect, fn } from "storybook/test";
 import preview from "../../../.storybook/preview";
 import { motion } from "@rensaar/tokens";
-import { hasCoarseRule, hasMediaRule, rgb, token } from "../checks";
+import {
+  hasCoarseRule,
+  hasMediaRule,
+  rgb,
+  token,
+  passesClicksThrough,
+} from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const meta = preview.meta({
@@ -17,6 +23,7 @@ const thumb = (input: HTMLElement) => getComputedStyle(track(input), "::after");
 export const Default = meta.story({
   play: async ({ canvas, userEvent, args }) => {
     const sw = canvas.getByRole("switch", { name: "Autosave" });
+    await expect(passesClicksThrough(track(sw))).toBe(true);
     const t = getComputedStyle(track(sw));
     await expect(px(t.width)).toBe(token("switch-width"));
     await expect(px(t.height)).toBe(token("switch-height"));
