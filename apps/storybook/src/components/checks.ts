@@ -59,8 +59,11 @@ export function hasMediaRule(
         const media = inMedia || rule.conditionText.includes(condition);
         if (inSelector && media) {
           for (const inner of rule.cssRules) {
+            // A style rule, or (CSS nesting) the declarations a media query
+            // nested inside the class's own rule holds directly.
             if (
-              inner instanceof CSSStyleRule &&
+              (inner instanceof CSSStyleRule ||
+                inner instanceof CSSNestedDeclarations) &&
               inner.style.getPropertyValue(property) !== ""
             )
               return true;

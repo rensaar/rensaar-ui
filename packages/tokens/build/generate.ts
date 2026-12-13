@@ -365,9 +365,10 @@ export function themeCss(m: Model): string {
     const ease = /^easing-(.+)$/.exec(name)?.[1];
     if (ease) line(`--ease-${ease}: var(--rs-${name});`);
   }
-  // bundle.css's loops: the indeterminate bar's sweep, the spinner's quarter
-  // turn of the registration mark and (1.7) the skeleton's slow pulse
-  // (animate-progress, animate-spinner, animate-skeleton).
+  // bundle.css's loops: the indeterminate bar's sweep, the spinner's ring
+  // turning once a cycle (1.11) and (1.7) the skeleton's slow pulse
+  // (animate-progress, animate-spinner, animate-skeleton). The spokes' wave
+  // is the spinner-wave utility below.
   line(
     `--animate-progress: rs-slide var(--rs-duration-progress) var(--rs-easing-progress) infinite;`,
   );
@@ -380,7 +381,7 @@ export function themeCss(m: Model): string {
   line(
     `@keyframes rs-slide { from { transform: translateX(-100%); } to { transform: translateX(300%); } }`,
   );
-  line(`@keyframes rs-turn { to { transform: rotate(90deg); } }`);
+  line(`@keyframes rs-turn { to { transform: rotate(360deg); } }`);
   line(`@keyframes rs-pulse { 50% { opacity: 0.5; } }`);
 
   section("Shape and elevation");
@@ -432,6 +433,23 @@ export function themeCss(m: Model): string {
     "/* Under prefers-reduced-motion the loops slow down: motion-reduce:animation-reduced. */",
     "@utility animation-reduced {",
     "  animation-duration: var(--rs-duration-reduced);",
+    "}",
+    "/* The spinner's spokes (1.11): Lucide's loader held still while a wave of light",
+    "   runs clockwise round its eight spokes, each fading to the hairline's 16%;",
+    "   under prefers-reduced-motion the wave slows to duration-reduced. */",
+    "@keyframes rs-wave { from { opacity: 1; } to { opacity: 0.16; } }",
+    "@utility spinner-wave {",
+    "  --spinner-cycle: var(--rs-duration-spinner);",
+    "  & path {",
+    "    animation: rs-wave var(--spinner-cycle) var(--rs-easing-spinner) infinite;",
+    "  }",
+    ...[1, 2, 3, 4, 5, 6, 7, 8].map(
+      (n) =>
+        `  & path:nth-child(${String(n)}) { animation-delay: calc(var(--spinner-cycle) * ${String(-(9 - n) / 8)}); }`,
+    ),
+    "  @media (prefers-reduced-motion: reduce) {",
+    "    --spinner-cycle: var(--rs-duration-reduced);",
+    "  }",
     "}",
     "@utility scrollbar-none {",
     "  scrollbar-width: none;",
