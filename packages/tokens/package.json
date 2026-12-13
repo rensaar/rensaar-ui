@@ -1,6 +1,6 @@
 {
   "name": "@rensaar/tokens",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Design tokens generated from the Rensaar Design System.",
   "license": "UNLICENSED",
   "type": "module",
