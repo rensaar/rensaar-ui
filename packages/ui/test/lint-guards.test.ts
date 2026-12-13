@@ -15,7 +15,10 @@ async function lint(fixture: string) {
   return result.messages.filter((m) => m.ruleId === RULE);
 }
 
-describe("lint guards", () => {
+// Each test starts ESLint with type information from cold. That takes about
+// 1.5s alone but over 5s (Vitest's default limit) on a CI runner busy with the
+// other test files, so these tests get a longer limit. The checks are unchanged.
+describe("lint guards", { timeout: 30_000 }, () => {
   it("flag every off-brand style in the bad fixture", async () => {
     const messages = await lint("bad-component.ts");
     const byLine = new Map<number, string[]>();
