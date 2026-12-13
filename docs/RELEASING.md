@@ -6,24 +6,23 @@ follow the steps in order. A step marked **Ask first** means Claude Code
 stops and asks the user in chat, and acts only on a clear yes for that one
 step.
 
-The decisions behind this process are in ARCHITECTURE §11 and ADR 0007.
+The decisions behind this process are in ARCHITECTURE §11 and ADRs 0007 and 0009.
 
 ## How it works
 
-```
-change + changeset ──► main ──► Release workflow ──► "Version packages" PR
-                                                          │
-                                         merge (a person) ▼
-                               Release workflow ──► publish + tags + GitHub releases
-```
+![Release flow: you merge a feature pull request; the Release workflow creates a token for the rensaar-release App, which opens "Version packages"; CI and Storybook run on it; you merge it; the workflow publishes and the App pushes tags and creates GitHub releases.](images/release-flow.svg)
+
+Gray steps are a person, purple steps are GitHub Actions, teal steps are the
+`rensaar-release` GitHub App (ADR 0009).
 
 1. Every change to a package carries a **changeset**: a small file in
    `.changeset/` naming the packages and the bump.
 2. On every push to `main`, the **Release** workflow
-   (`.github/workflows/release.yml`) opens or updates a pull request titled
-   **"Version packages"**, from the branch `changeset-release/main`. It
-   applies every pending changeset: new versions in `package.json`, new
-   entries in each `CHANGELOG.md`, and deletes the changeset files.
+   (`.github/workflows/release.yml`) opens or updates, as the
+   `rensaar-release` App, a pull request titled **"Version packages"**,
+   from the branch `changeset-release/main`. It applies every pending
+   changeset: new versions in `package.json`, new entries in each
+   `CHANGELOG.md`, and deletes the changeset files.
 3. **Merging that pull request** is the release. The Release workflow runs
    again on `main`, finds no pending changesets, and publishes every package
    whose version is not on GitHub Packages yet. It then pushes a tag per
