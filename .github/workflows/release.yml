@@ -7,6 +7,10 @@
 #
 # Needs, in the repo's Settings > Actions > General: "Allow GitHub Actions to
 # create and approve pull requests".
+#
+# This job can write to the repo and publish packages, so its third-party
+# actions are pinned to a commit, not a movable tag. Bump the SHA and the
+# version comment together.
 name: Release
 
 on:
@@ -30,7 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - uses: actions/setup-node@v7
         with:
@@ -55,7 +59,7 @@ jobs:
           echo '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' >> "$HOME/.npmrc"
 
       - name: Version pull request, or publish
-        uses: changesets/action@v2
+        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
           publish-script: pnpm changeset publish
           commit-message: "chore: version packages"
