@@ -167,9 +167,16 @@ run's log lists what it published, under "Successfully published". The
 newest versions must match the merged pull request. Then pull `main`
 locally: it now has the versions and changelogs.
 
-Apps move to the new version by hand (`pnpm add @rensaar/ui@^x.y.z`); pnpm's
-one-day release age needs an exact-version exception in the app's
-`pnpm-workspace.yaml` on release day. The reference app
+Apps move to the new version by hand (`pnpm add @rensaar/ui@^x.y.z`). pnpm
+waits a day before installing a new version, so each app exempts our own
+packages in its `pnpm-workspace.yaml` and can take a release on its day:
+
+```yaml
+minimumReleaseAgeExclude:
+  - "@rensaar/*"
+```
+
+Every other package still waits a day. The reference app
 (`rensaar-ui-ref-impl-app`) moves first and is the release smoke test: if its
 update fails, so would a real app's.
 
