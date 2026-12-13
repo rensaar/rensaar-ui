@@ -5,8 +5,13 @@
 # pull request is merged and no changesets are left, publishes the new
 # versions, tags them and creates GitHub releases.
 #
-# Needs, in the repo's Settings > Actions > General: "Allow GitHub Actions to
-# create and approve pull requests".
+# The version pull request, its commits, the tags and the GitHub releases are
+# made as the rensaar-release GitHub App, not with GITHUB_TOKEN: GitHub starts
+# no workflows for what GITHUB_TOKEN creates, so CI would never run on the
+# version pull request. Needs the App installed on this repo (Contents and
+# Pull requests: read and write), its Client ID in the RELEASE_APP_CLIENT_ID
+# variable and its private key in the RELEASE_APP_PRIVATE_KEY secret.
+# Publishing to GitHub Packages still uses GITHUB_TOKEN.
 #
 # This job can write to the repo and publish packages, so its third-party
 # actions are pinned to a commit, not a movable tag. Bump the SHA and the
@@ -23,8 +28,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write # commit versions, push tags, create releases
-  pull-requests: write # open the "Version packages" pull request
+  contents: read # check out; the release App writes commits, tags and releases
   packages: write # publish to GitHub Packages
 
 jobs:
@@ -58,9 +62,20 @@ jobs:
           # shellcheck disable=SC2016
           echo '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' >> "$HOME/.npmrc"
 
+      # A short-lived token for this repo only, revoked when the job ends.
+      - name: Token as the release App
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
       - name: Version pull request, or publish
         uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
+          github-token: ${{ steps.app-token.outputs.token }}
           publish-script: pnpm changeset publish
           commit-message: "chore: version packages"
           pr-title: "Version packages"

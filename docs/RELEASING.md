@@ -131,14 +131,12 @@ other (they did on the first release, 13 Dec 2026):
 gh pr checks <number> --watch
 ```
 
-Every check must pass before the merge. If no checks appear after a few
-minutes, GitHub has not started workflows for the bot's pull request; a
-person (or Claude Code, with the user's `gh` login) closes and reopens it,
-which starts them:
-
-```sh
-gh pr close <number> && gh pr reopen <number>
-```
+Every check must pass before the merge. The Release workflow opens the pull
+request as the `rensaar-release` GitHub App, so its checks start by
+themselves. If none appear after a few minutes, check that the App is still
+installed on this repo and that the `RELEASE_APP_CLIENT_ID` variable and
+`RELEASE_APP_PRIVATE_KEY` secret are set (Settings > Secrets and variables >
+Actions), and look at the Release run's "Token as the release App" step.
 
 ## 5. Merge it — **Ask first**; the user decides
 
@@ -178,28 +176,29 @@ update fails, so would a real app's.
 
 ## When something goes wrong
 
-| What happened                                                                           | What to do                                                                                                                                                                                                               |
-| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Release fails with "GitHub Actions is not permitted to create or approve pull requests" | The organisation or repo setting is off: see "One-time setup".                                                                                                                                                           |
-| Release fails before publishing (install, build, `check:package`)                       | Fix it on a branch, merge, push `main`. Release runs again.                                                                                                                                                              |
-| Publish fails partway (one package out, one not)                                        | Re-run the failed Release run (`gh run rerun <run id> --failed`). Changesets skips versions already on the registry.                                                                                                     |
-| A published version is broken                                                           | Don't delete it. Fix forward: a changeset with a patch bump, then release again. Only a leaked secret or similar justifies deleting a version, and that is the user's call: apps may already have it in their lockfiles. |
-| The "Version packages" pull request has a merge conflict                                | Push `main` again (or re-run Release): it rebuilds the pull request from `main`.                                                                                                                                         |
-| No "Version packages" pull request appears                                              | `pnpm changeset status` on `main`: no pending changesets means nothing to release.                                                                                                                                       |
+| What happened                                                     | What to do                                                                                                                                                                                                               |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Release fails at "Token as the release App"                       | The App is uninstalled, or the variable or secret is missing or its key revoked: see "One-time setup". The user generates a new key on the App's page.                                                                   |
+| Release fails before publishing (install, build, `check:package`) | Fix it on a branch, merge, push `main`. Release runs again.                                                                                                                                                              |
+| Publish fails partway (one package out, one not)                  | Re-run the failed Release run (`gh run rerun <run id> --failed`). Changesets skips versions already on the registry.                                                                                                     |
+| A published version is broken                                     | Don't delete it. Fix forward: a changeset with a patch bump, then release again. Only a leaked secret or similar justifies deleting a version, and that is the user's call: apps may already have it in their lockfiles. |
+| The "Version packages" pull request has a merge conflict          | Push `main` again (or re-run Release): it rebuilds the pull request from `main`.                                                                                                                                         |
+| No "Version packages" pull request appears                        | `pnpm changeset status` on `main`: no pending changesets means nothing to release.                                                                                                                                       |
 
 ## One-time setup
 
-Done on 13 Dec 2026. Check it if Release cannot open its pull request:
+Done on 13 Dec 2026 (ADR 0009). Release acts as the `rensaar-release`
+GitHub App, owned by the organisation and installed on this repo only, with
+Contents and Pull requests set to read and write and no webhook. Its Client
+ID is the `RELEASE_APP_CLIENT_ID` variable and its private key the
+`RELEASE_APP_PRIVATE_KEY` secret (Settings > Secrets and variables >
+Actions). The user creates and rotates the key; never handle it.
+
+Check the names are set (this prints names only):
 
 ```sh
-gh api orgs/rensaar/actions/permissions/workflow
-gh api repos/rensaar/rensaar-ui/actions/permissions/workflow
+gh variable list && gh secret list
 ```
-
-Both must show `"can_approve_pull_request_reviews": true` (GitHub's name for
-"Allow GitHub Actions to create and approve pull requests") with
-`"default_workflow_permissions": "read"`. Changing the organisation setting
-needs an organisation owner and the `admin:org` scope on `gh`.
 
 Before an app outside this repo installs the packages, give its repository
 read access in each package's settings on GitHub (Package settings → Manage
