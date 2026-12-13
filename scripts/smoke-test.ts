@@ -141,7 +141,7 @@ function nextApp(dir: string, ui: string, tokens: string): void {
           "react-dom": REACT,
         },
         devDependencies: {
-          "@tailwindcss/postcss": TAILWIND,
+          "@tailwindcss/turbopack": TAILWIND,
           "@types/node": "^26.0.0",
           tailwindcss: TAILWIND,
           ...TYPES,
@@ -151,7 +151,20 @@ function nextApp(dir: string, ui: string, tokens: string): void {
       2,
     ),
     "pnpm-workspace.yaml": workspaceYaml(tokens),
-    "postcss.config.mjs": `export default { plugins: { "@tailwindcss/postcss": {} } };\n`,
+    // Tailwind through Turbopack's loader, as the README's Next.js step says.
+    "next.config.ts": `
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  turbopack: {
+    rules: {
+      "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },
+    },
+  },
+};
+
+export default nextConfig;
+`,
     "app/globals.css": `
 @import "tailwindcss";
 @import "@rensaar/ui/theme.css";

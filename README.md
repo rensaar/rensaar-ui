@@ -58,10 +58,15 @@ follows this section word for word.
    have them yet (React 19, Tailwind CSS 4.1 or later):
 
    ```sh
-   pnpm add @rensaar/ui @rensaar/tokens
+   pnpm add @rensaar/ui @rensaar/tokens lucide-react
    pnpm add react react-dom
-   pnpm add -D tailwindcss @tailwindcss/postcss   # Next.js; Vite: @tailwindcss/vite
+   pnpm add -D tailwindcss @tailwindcss/turbopack   # Next.js; Vite: @tailwindcss/vite
    ```
+
+   `lucide-react` is for the icons the app passes to components
+   (`<SidebarLink icon={FileText}>`, `<EmptyState icon={Inbox}>`, `<Icon>`):
+   the library has its own copy, but a package manager that doesn't hoist
+   (pnpm) won't let the app import it.
 
 4. **Import** from the package root or, to load less, from a component's own
    subpath:
@@ -76,11 +81,22 @@ follows this section word for word.
 
 ## Set up Tailwind
 
-Add Tailwind's build plugin. Next.js, in `postcss.config.mjs`:
+Add Tailwind's build plugin. Next.js 16.5 or later, as a Turbopack loader in
+`next.config.ts`:
 
-```js
-export default { plugins: { "@tailwindcss/postcss": {} } };
+```ts
+const nextConfig: NextConfig = {
+  turbopack: {
+    rules: {
+      "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },
+    },
+  },
+};
 ```
+
+An app that builds with webpack instead uses PostCSS: `@tailwindcss/postcss`
+and `export default { plugins: { "@tailwindcss/postcss": {} } };` in
+`postcss.config.mjs`.
 
 Vite, in `vite.config.ts`: add `tailwindcss()` from `@tailwindcss/vite` to
 `plugins`.
