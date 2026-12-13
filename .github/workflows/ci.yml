@@ -60,3 +60,9 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+      - name: Package shape (publint, attw, "use client")
+        run: pnpm check:package
+
+      - name: Pack-and-install smoke test (Next.js, Vite)
+        run: pnpm test:smoke

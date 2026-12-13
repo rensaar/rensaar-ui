@@ -23,7 +23,8 @@
 - Open a pull request into `main`. CI (lint, typecheck, test, build) must
   pass and one review is required.
 - Every change to a published package carries a changeset
-  (`pnpm changeset`, from Phase 5).
+  (`pnpm changeset`; [`.changeset/README.md`](.changeset/README.md) says
+  which bump).
 
 ## Adding a component
 
