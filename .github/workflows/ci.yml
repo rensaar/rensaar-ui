@@ -41,6 +41,11 @@ jobs:
       - name: Contrast, both themes
         run: pnpm check:contrast
 
+      # Lint is type-aware, and @rensaar/ui reads @rensaar/tokens' types from
+      # its dist/, so build the tokens first.
+      - name: Build tokens for lint
+        run: pnpm --filter @rensaar/tokens build
+
       - name: Lint
         run: pnpm lint
 
