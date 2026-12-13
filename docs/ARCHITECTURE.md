@@ -91,7 +91,7 @@ This is a summary only. The brand book is the full text.
 | Icons | `lucide-react`, wrapped at stroke 1.5 | Brand rule |
 | Workshop and docs | Storybook 11 (latest stable; ADR 0004), MDX docs, CSF factories | Industry standard; tests, a11y and docs in one place |
 | Tests | Vitest, Testing Library, Storybook Vitest addon, axe | Unit, interaction and accessibility tests in CI |
-| Visual regression | Deferred: a Storybook preview per PR until the end of Phase 4, then Chromatic before 1.0 | Catches unintended visual change once the catalogue is approved |
+| Visual regression | Deferred: a Storybook preview per PR for now; Chromatic after 1.0 (decided 13 Dec 2026, §15) | Catches unintended visual change once the catalogue is approved |
 | Build | ESM-only, per-component entry points, TypeScript declarations | Tree-shaking; modern bundlers |
 | Versioning | Changesets; major version = design system version (V1 → `1.x.y`) | Changelogs and semver handled from PRs |
 | Docs hosting | Storybook static build on Vercel with deployment protection | Private to the team |
@@ -433,7 +433,7 @@ Switch, Select, Toast, Tabs, Pagination, DatePicker…).
 | Unit and logic | Vitest + Testing Library (jsdom) | CI |
 | Interaction | Storybook `play` functions via the Storybook Vitest addon (real browser, Playwright Chromium), once per theme (`storybook-light`, `storybook-dark` projects) | CI |
 | Accessibility | Storybook a11y addon (axe), `parameters.a11y.test: "error"`: any violation fails the story's test, in both themes | CI |
-| Visual regression | Storybook preview deploy per PR (human review) now; Chromatic from the end of Phase 4, before 1.0 | CI on PRs |
+| Visual regression | Storybook preview deploy per PR (human review) now; Chromatic after 1.0 | CI on PRs |
 | Contrast | `check-contrast.ts` on generated tokens | CI |
 | Packaging | `publint`, `@arethetypeswrong/cli`, a pack-and-install smoke test | CI |
 | Directives | Test that built client components start with `"use client"` | CI |
@@ -591,7 +591,7 @@ Extensions need brand approval (§8.4).
 | Decision | Outcome |
 |---|---|
 | GitHub owner and package scope | The `rensaar` organisation; scope `@rensaar` (§3). Apps in other orgs authenticate as in §11.2 |
-| Visual regression | Deferred. Storybook preview per PR with human review until the end of Phase 4; add Chromatic (free tier first) before 1.0, so the first baseline is an approved catalogue |
+| Visual regression | Deferred. Storybook preview per PR with human review. 1.0 ships without it (decided 13 Dec 2026); add Chromatic (free tier first) after 1.0, taking the 1.0 catalogue as the first approved baseline |
 | Monospace font | JetBrains Mono, added to the Rensaar Design System itself (artifact and plugin 1.1.0), not chosen by the library |
 | Status colours and app components | Error, warning and success colours (with 100–900 ramps) and the app components (checkbox, switch, select, tabs, toast…) added to the design system itself (artifact and plugin 1.2.0), then mapped here (§6.2) |
 | Blueprint corner marks | Their size, offset, stroke and colour (ink at 63%, 4.5:1 in both themes) added to the design system itself (artifact and plugin 1.3.0), so the Blueprint component draws them from tokens |
