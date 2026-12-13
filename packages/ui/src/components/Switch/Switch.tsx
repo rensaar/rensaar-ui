@@ -42,7 +42,7 @@ export function Switch({
       <span
         aria-hidden="true"
         className={cn(
-          "relative h-switch-height w-switch-width shrink-0 border-choice border-control group-hover:border-accent",
+          "pointer-events-none relative h-switch-height w-switch-width shrink-0 border-choice border-control group-hover:border-accent",
           "after:absolute after:top-switch-thumb-inset after:left-switch-thumb-inset after:size-switch-thumb-size after:bg-control",
           "peer-checked:border-accent peer-checked:bg-accent",
           "peer-checked:after:translate-x-switch-travel peer-checked:after:bg-bg",
