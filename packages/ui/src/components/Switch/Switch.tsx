@@ -1,7 +1,9 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { cn } from "../../lib/cn.ts";
 import {
+  choiceControlClasses,
   choiceFocusClasses,
+  choiceInputClasses,
   choiceLabelClasses,
 } from "../Checkbox/Checkbox.tsx";
 
@@ -29,27 +31,29 @@ export function Switch({
 }: SwitchProps) {
   return (
     <label className={cn(choiceLabelClasses, className)}>
-      <input
-        {...props}
-        type="checkbox"
-        role="switch"
-        onChange={(event) => {
-          onChange?.(event);
-          onCheckedChange?.(event.currentTarget.checked);
-        }}
-        className="peer sr-only"
-      />
-      <span
-        aria-hidden="true"
-        className={cn(
-          "pointer-events-none relative h-switch-height w-switch-width shrink-0 border-choice border-control group-hover:border-accent",
-          "after:absolute after:top-switch-thumb-inset after:left-switch-thumb-inset after:size-switch-thumb-size after:bg-control",
-          "peer-checked:border-accent peer-checked:bg-accent",
-          "peer-checked:after:translate-x-switch-travel peer-checked:after:bg-bg",
-          "transition-state after:transition-state motion-reduce:transition-none motion-reduce:after:transition-none",
-          choiceFocusClasses,
-        )}
-      />
+      <span className={choiceControlClasses}>
+        <input
+          {...props}
+          type="checkbox"
+          role="switch"
+          onChange={(event) => {
+            onChange?.(event);
+            onCheckedChange?.(event.currentTarget.checked);
+          }}
+          className={choiceInputClasses}
+        />
+        <span
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none relative h-switch-height w-switch-width shrink-0 border-choice border-control group-hover:border-accent",
+            "after:absolute after:top-switch-thumb-inset after:left-switch-thumb-inset after:size-switch-thumb-size after:bg-control",
+            "peer-checked:border-accent peer-checked:bg-accent",
+            "peer-checked:after:translate-x-switch-travel peer-checked:after:bg-bg",
+            "transition-state after:transition-state motion-reduce:transition-none motion-reduce:after:transition-none",
+            choiceFocusClasses,
+          )}
+        />
+      </span>
       {children}
     </label>
   );

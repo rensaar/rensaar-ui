@@ -87,12 +87,13 @@ export const hasCoarseRule = (className: string, property: string): boolean =>
   hasMediaRule(className, "pointer: coarse", property);
 
 /**
- * A decorative part (the drawn box of a checkbox, radio or switch) must let
- * clicks through to its label, so tools and tests that click the control
- * itself land on it. True when something else is topmost at its centre.
+ * A choice control (checkbox, radio, switch) must take a click aimed at its
+ * drawn part itself, the way Playwright's `check()` and a pointer do: the
+ * topmost element at the centre of the drawn part is the native input.
  */
-export function passesClicksThrough(decoration: HTMLElement): boolean {
-  const r = decoration.getBoundingClientRect();
-  const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
-  return hit !== null && hit !== decoration && !decoration.contains(hit);
+export function takesClicks(input: HTMLElement, drawn: HTMLElement): boolean {
+  const r = drawn.getBoundingClientRect();
+  return (
+    document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === input
+  );
 }

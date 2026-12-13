@@ -7,7 +7,7 @@ import {
   hasMediaRule,
   rgb,
   token,
-  passesClicksThrough,
+  takesClicks,
 } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
@@ -23,7 +23,7 @@ const thumb = (input: HTMLElement) => getComputedStyle(track(input), "::after");
 export const Default = meta.story({
   play: async ({ canvas, userEvent, args }) => {
     const sw = canvas.getByRole("switch", { name: "Autosave" });
-    await expect(passesClicksThrough(track(sw))).toBe(true);
+    await expect(takesClicks(sw, track(sw))).toBe(true);
     const t = getComputedStyle(track(sw));
     await expect(px(t.width)).toBe(token("switch-width"));
     await expect(px(t.height)).toBe(token("switch-height"));

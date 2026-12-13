@@ -2,7 +2,7 @@ import { Checkbox } from "@rensaar/ui";
 import { useState } from "react";
 import { expect, fn } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { hasCoarseRule, rgb, token, passesClicksThrough } from "../checks";
+import { hasCoarseRule, rgb, token, takesClicks } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const meta = preview.meta({
@@ -32,7 +32,7 @@ export const Default = meta.story({
     await expect(s.borderTopColor).toBe(rgb("color-border-control"));
     await expect(px(s.borderTopLeftRadius)).toBe(0);
     await expect(mark(input).content).toBe("none");
-    await expect(passesClicksThrough(box(input))).toBe(true);
+    await expect(takesClicks(input, box(input))).toBe(true);
     await userEvent.click(
       canvas.getByText("Email me when the layout is ready"),
     );

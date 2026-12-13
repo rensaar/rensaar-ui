@@ -7,6 +7,10 @@ import {
   useMemo,
 } from "react";
 import { cn } from "../../lib/cn.ts";
+import {
+  choiceControlClasses,
+  choiceInputClasses,
+} from "../Checkbox/Checkbox.tsx";
 import { joinIds } from "../Field/field-context.ts";
 import { FieldError, FieldHelp } from "../Field/FieldMessage.tsx";
 import { labelClasses } from "../Field/Label.tsx";
@@ -170,19 +174,21 @@ export function Radio({
         className,
       )}
     >
-      <input
-        {...props}
-        {...radioProps(ctx, value, disabled)}
-        className="peer sr-only"
-      />
-      <span
-        aria-hidden="true"
-        className={cn(
-          "pointer-events-none size-choice-size shrink-0 rounded-full border-choice border-control group-hover:border-accent",
-          "peer-checked:border-accent peer-checked:bg-accent peer-checked:shadow-radio-dot",
-          "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent peer-focus-visible:outline-solid",
-        )}
-      />
+      <span className={choiceControlClasses}>
+        <input
+          {...props}
+          {...radioProps(ctx, value, disabled)}
+          className={choiceInputClasses}
+        />
+        <span
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none size-choice-size shrink-0 rounded-full border-choice border-control group-hover:border-accent",
+            "peer-checked:border-accent peer-checked:bg-accent peer-checked:shadow-radio-dot",
+            "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent peer-focus-visible:outline-solid",
+          )}
+        />
+      </span>
       {children}
     </label>
   );
