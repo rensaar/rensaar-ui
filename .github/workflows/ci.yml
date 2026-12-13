@@ -2,8 +2,17 @@ name: CI
 
 on:
   pull_request:
+    paths: &code
+      # Everything but Markdown and docs/: those get the Docs workflow. The
+      # design system's imported README is guarded by the source check, so it
+      # still runs CI.
+      - "**"
+      - "!**/*.md"
+      - "!docs/**"
+      - "packages/tokens/src/source/**"
   push:
     branches: [main]
+    paths: *code
 
 permissions:
   contents: read
@@ -17,11 +26,11 @@ jobs:
     name: Lint, typecheck, test, build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -29,8 +38,37 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
+      # The story tests' browser, cached per Playwright version; on a hit only
+      # its system libraries are installed.
+      - name: Playwright version
+        id: pw
+        run: echo "version=$(pnpm --filter @rensaar/storybook exec playwright --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browser
+        id: pw-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+
       - name: Browser for story tests
+        if: steps.pw-cache.outputs.cache-hit != 'true'
         run: pnpm --filter @rensaar/storybook exec playwright install --with-deps chromium
+
+      - name: Browser's system libraries
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: pnpm --filter @rensaar/storybook exec playwright install-deps chromium
+
+      # Turborepo's local cache, kept between runs: packages whose inputs
+      # haven't changed replay their typecheck, test and build. One entry per
+      # commit; a run restores the newest. Entries not written for a week are
+      # dropped before saving, so the cache doesn't grow without bound.
+      - name: Restore Turborepo cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .turbo/cache
+          key: turbo-ci-${{ runner.os }}-${{ github.sha }}
+          restore-keys: turbo-ci-${{ runner.os }}-
 
       - name: Design system import unedited
         run: pnpm check:design-system-source
@@ -66,3 +104,14 @@ jobs:
 
       - name: Pack-and-install smoke test (Next.js, Vite)
         run: pnpm test:smoke
+
+      - name: Prune week-old Turborepo cache entries
+        if: always()
+        run: find .turbo/cache -type f -mtime +7 -delete 2>/dev/null || true
+
+      - name: Save Turborepo cache
+        if: always()
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .turbo/cache
+          key: turbo-ci-${{ runner.os }}-${{ github.sha }}
