@@ -1,0 +1,64 @@
+# Releases @rensaar/tokens and @rensaar/ui to GitHub Packages (ARCHITECTURE §11.1).
+#
+# On every push to main, changesets/action either opens (or updates) a
+# "Version packages" pull request from the pending changesets, or, once that
+# pull request is merged and no changesets are left, publishes the new
+# versions, tags them and creates GitHub releases.
+#
+# Needs, in the repo's Settings > Actions > General: "Allow GitHub Actions to
+# create and approve pull requests".
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+# Never two releases at once, and never cancel one halfway through publishing.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write # commit versions, push tags, create releases
+  pull-requests: write # open the "Version packages" pull request
+  packages: write # publish to GitHub Packages
+
+jobs:
+  release:
+    name: Version or publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the packages
+        run: pnpm turbo run build --filter=./packages/*
+
+      - name: Package shape (publint, attw, "use client")
+        run: pnpm turbo run check:package --filter=./packages/*
+
+      # pnpm reads the token from the environment when it publishes; the
+      # file holds only the variable's name, never the token.
+      - name: Authenticate to GitHub Packages
+        run: |
+          # Single quotes on purpose: write the variable's name, not its value.
+          # shellcheck disable=SC2016
+          echo '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' >> "$HOME/.npmrc"
+
+      - name: Version pull request, or publish
+        uses: changesets/action@v2
+        with:
+          publish-script: pnpm changeset publish
+          commit-message: "chore: version packages"
+          pr-title: "Version packages"
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
