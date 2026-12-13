@@ -2,7 +2,7 @@ import { Icon, Segment, SegmentedControl } from "@rensaar/ui";
 import { Circle, Layers, Sparkle } from "lucide-react";
 import { expect, fn } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { rgb, token } from "../checks";
+import { hasCoarseRule, rgb, token } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const meta = preview.meta({
@@ -66,6 +66,45 @@ export const TextOnly = meta.story({
         <Segment value="year">Year</Segment>
       </>
     ),
+  },
+});
+
+export const IconsOnly = meta.story({
+  args: {
+    label: "View",
+    hideLabel: true,
+    children: (
+      <>
+        <Segment value="grid" iconOnly>
+          <Icon icon={Sparkle} size="iconButton" />
+          <span className="sr-only">Grid</span>
+        </Segment>
+        <Segment value="list" iconOnly>
+          <Icon icon={Layers} size="iconButton" />
+          <span className="sr-only">List</span>
+        </Segment>
+        <Segment value="board" iconOnly>
+          <Icon icon={Circle} size="iconButton" />
+          <span className="sr-only">Board</span>
+        </Segment>
+      </>
+    ),
+  },
+  play: async ({ canvas }) => {
+    // The label and words stay for screen readers only.
+    await expect(
+      canvas.getByRole("radiogroup", { name: "View" }),
+    ).toBeVisible();
+    await expect(canvas.getByText("View")).toHaveClass("sr-only");
+    const grid = option(canvas.getByRole("radio", { name: "Grid" }));
+    const s = getComputedStyle(grid);
+    // .seg-icon: square padding, centred.
+    await expect(px(s.paddingLeft)).toBe(token("segment-padding-block"));
+    await expect(px(s.paddingRight)).toBe(token("segment-padding-block"));
+    await expect(s.justifyContent).toBe("center");
+    await expect(hasCoarseRule("pointer-coarse:min-w-touch", "min-width")).toBe(
+      true,
+    );
   },
 });
 
