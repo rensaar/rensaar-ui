@@ -24,7 +24,8 @@
     "check:contrast": "node scripts/check-contrast.ts",
     "storybook": "pnpm --filter @rensaar/storybook storybook",
     "build-storybook": "pnpm --filter @rensaar/storybook build-storybook",
-    "check:package": "turbo run check:package"
+    "check:package": "turbo run check:package",
+    "test:smoke": "node scripts/smoke-test.ts"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.5",
