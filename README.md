@@ -161,7 +161,8 @@ pnpm test:smoke       # pack, install into fresh Next.js and Vite apps, build bo
 Every change to a package adds a changeset (`pnpm changeset`; see
 [`.changeset/README.md`](.changeset/README.md)). On `main`, the release
 workflow opens a "Version packages" pull request; merging it publishes the
-new versions to GitHub Packages and creates the GitHub releases.
+new versions to GitHub Packages and creates the GitHub releases. The whole
+process, step by step: [`docs/RELEASING.md`](docs/RELEASING.md).
 
 The design system reaches this repo only through `pnpm sync:design-system`
 (from the installed `rensaar-design-system` plugin), on a branch, with a

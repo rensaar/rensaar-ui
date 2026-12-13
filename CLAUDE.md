@@ -59,7 +59,15 @@ never defines it.
 | `pnpm lint`                    | ESLint (including the Tailwind guards) on the whole repo          |
 | `pnpm format` / `format:check` | Prettier                                                          |
 | `pnpm sync:design-system`      | Import the design system from the installed plugin (Phase 2)      |
-| `pnpm changeset`               | Record a change for the next release (Phase 5)                    |
+| `pnpm changeset`               | Record a change for the next release                              |
+| `pnpm check:package`           | publint, attw and `"use client"` in the built packages            |
+| `pnpm test:smoke`              | Install the packed packages into fresh Next.js and Vite apps      |
+
+## Releasing
+
+Follow [`docs/RELEASING.md`](docs/RELEASING.md) step by step. Ask before
+pushing `main`, merging the "Version packages" pull request or changing a
+GitHub setting; never publish from this machine.
 
 ## Definition of done (ARCHITECTURE §14)
 
