@@ -9,20 +9,75 @@ does not define the brand.
 | `@rensaar/tokens` | Design tokens generated from the design system: CSS variables, typed constants, fonts |
 | `@rensaar/ui`     | React 19 components and the Tailwind CSS v4 theme                                     |
 
-> **Status:** tokens, the Tailwind theme and the Storybook foundations are
-> in place. The components are being built in phases; see
-> [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+Versions follow the design system: `1.x.y` is Rensaar Design System V1. The
+architecture is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Install
 
-_To be written in Phase 5, when the first version is published to GitHub
-Packages._ The reference app
+The packages are private, on GitHub Packages under the `@rensaar` scope.
+The reference app
 [`rensaar-ui-ref-impl-app`](https://github.com/rensaar/rensaar-ui-ref-impl-app)
 follows this section word for word.
 
+1. **A token that can read the packages.** Create a GitHub personal access
+   token (classic) with only the `read:packages` scope, and put it in your
+   user `~/.npmrc`, never in a repo:
+
+   ```
+   //npm.pkg.github.com/:_authToken=<your token>
+   ```
+
+   In CI and on Vercel, set it as the `NPM_TOKEN` secret or environment
+   variable instead. Apps outside the `rensaar` organisation use the shared
+   machine account's token (ARCHITECTURE §11.2).
+
+2. **Tell the package manager where `@rensaar` lives.** In the app's
+   `.npmrc` (commit this file; it holds no token):
+
+   ```
+   @rensaar:registry=https://npm.pkg.github.com
+   //npm.pkg.github.com/:_authToken=${NPM_TOKEN}
+   ```
+
+   With Bun, in `bunfig.toml` instead:
+
+   ```toml
+   [install.scopes]
+   "rensaar" = { url = "https://npm.pkg.github.com", token = "$NPM_TOKEN" }
+   ```
+
+3. **Install** the library, its tokens, and its peers if the app doesn't
+   have them yet (React 19, Tailwind CSS 4.1 or later):
+
+   ```sh
+   pnpm add @rensaar/ui @rensaar/tokens
+   pnpm add react react-dom
+   pnpm add -D tailwindcss @tailwindcss/postcss   # Next.js; Vite: @tailwindcss/vite
+   ```
+
+4. **Import** from the package root or, to load less, from a component's own
+   subpath:
+
+   ```tsx
+   import { Button, Heading } from "@rensaar/ui";
+   import { Dialog, DialogContent } from "@rensaar/ui/dialog";
+   ```
+
+   Components that need the browser carry `"use client"` themselves, so a
+   Next.js server component can import any of them.
+
 ## Set up Tailwind
 
-In the app's global stylesheet:
+Add Tailwind's build plugin. Next.js, in `postcss.config.mjs`:
+
+```js
+export default { plugins: { "@tailwindcss/postcss": {} } };
+```
+
+Vite, in `vite.config.ts`: add `tailwindcss()` from `@tailwindcss/vite` to
+`plugins`.
+
+Then, in the app's global stylesheet:
 
 ```css
 @import "tailwindcss";
@@ -43,8 +98,37 @@ constants: `import { color } from "@rensaar/tokens"`.
 
 ## Theming
 
-_Light and dark themes, set with `data-theme` on `<html>` before first paint.
-To be written with `ThemeProvider` in Phase 4._
+Light and dark themes switch with `data-theme` on `<html>`. Set it before
+the first paint, so a dark-mode visitor never sees a flash of light. In
+Next.js, in the root layout:
+
+```tsx
+import { ThemeProvider, ThemeScript } from "@rensaar/ui";
+import "./globals.css";
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <ThemeScript />
+      </head>
+      <body>
+        <ThemeProvider>{children}</ThemeProvider>
+      </body>
+    </html>
+  );
+}
+```
+
+`ThemeScript` sets the theme from the visitor's choice, or their system
+setting, before React loads. `ThemeProvider` keeps it in sync and gives
+components `useTheme()` for a theme switch. In an app without server
+rendering (Vite), wrap the root in `ThemeProvider`; `ThemeScript` is not
+needed. Both take the same `storageKey` if you change it.
 
 ## Browser support
 
@@ -64,6 +148,20 @@ pnpm build-storybook  # static site in apps/storybook/storybook-static
 
 The first time, install the test browser:
 `pnpm --filter @rensaar/storybook exec playwright install chromium`.
+
+Before a release, check the packages as they would be published:
+
+```sh
+pnpm check:package    # publint, attw and "use client" in the built files
+pnpm test:smoke       # pack, install into fresh Next.js and Vite apps, build both
+```
+
+## Release
+
+Every change to a package adds a changeset (`pnpm changeset`; see
+[`.changeset/README.md`](.changeset/README.md)). On `main`, the release
+workflow opens a "Version packages" pull request; merging it publishes the
+new versions to GitHub Packages and creates the GitHub releases.
 
 The design system reaches this repo only through `pnpm sync:design-system`
 (from the installed `rensaar-design-system` plugin), on a branch, with a

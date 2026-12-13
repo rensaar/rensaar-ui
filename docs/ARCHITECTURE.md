@@ -453,6 +453,11 @@ Switch, Select, Toast, Tabs, Pagination, DatePicker…).
   survives; the directive test checks it (ADR 0005).
 - Node: an LTS that Storybook 11 supports (22.12+); the repo uses Node 26. Pin it in
   `.nvmrc` and `engines`.
+- Peers: React 19 and Tailwind CSS 4.1+ (`theme.css` needs Tailwind v4).
+- Checked in CI (ADR 0007): `pnpm check:package` (`publint --strict`,
+  `attw` with the `esm-only` profile, `"use client"` in the built files) and
+  `pnpm test:smoke`, which installs the packed tarballs into fresh Next.js
+  and Vite apps and builds both.
 
 ---
 
@@ -466,8 +471,9 @@ Switch, Select, Toast, Tabs, Pagination, DatePicker…).
 - Repo `.npmrc`: `@rensaar:registry=https://npm.pkg.github.com`.
 - **Changesets flow:** every PR that changes a package adds a changeset →
   `changesets/action` on `main` opens a "Version packages" PR → merging it
-  publishes. The workflow uses `GITHUB_TOKEN` with `packages: write` and
-  `contents: write`.
+  publishes. The workflow uses `GITHUB_TOKEN` with `packages: write`,
+  `contents: write` and `pull-requests: write`, and the repo must allow
+  Actions to create pull requests (ADR 0007).
 - Semver: the major version follows the design system (V1 → `1.x.y`). Minor
   for new components or tokens; patch for fixes. A breaking API change
   within the same design system version needs an ADR and a migration note.
@@ -594,3 +600,4 @@ Extensions need brand approval (§8.4).
 | Storybook version | 11, the latest stable when Phase 3 started, instead of the 10 originally written here (ADR 0004) |
 | Stories and build | Stories and docs pages in `apps/storybook`, unit tests beside the components; the library builds per file with `tsc` (ADR 0005) |
 | Combobox and date libraries | downshift for the combobox, DayPicker (`@daypicker/react`) and date-fns for the date picker, since Radix has neither (ADR 0006) |
+| Package checks and release | `publint`, `attw` (CSS entries excluded), a dist `"use client"` check and a Next.js + Vite smoke test; the release job also needs `pull-requests: write`; first release `1.0.0` (ADR 0007) |
