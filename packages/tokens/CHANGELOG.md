@@ -1,0 +1,111 @@
+# @rensaar/tokens
+
+## 1.0.0
+
+### Major Changes
+
+- 4515e83: First release, for Rensaar Design System V1. The major version follows the
+  design system (ARCHITECTURE §11.1), so both packages start at 1.0.0.
+
+### Minor Changes
+
+- c9da084: The rest of the design system's 1.2 components: `Breadcrumb`, `Pagination`
+  (with `pageRange`), `Alert`, `Toast`, `Tooltip`, `Menu`, `Popover`,
+  `Progress` and `Spinner`, each with its own subpath. Toast, Tooltip, Menu and
+  Popover are built on Radix; the menu is not modal, like the design system's
+  app template.
+
+  `@rensaar/tokens` adds the 18px `status` icon size from the Alert and Toast
+  cards. `@rensaar/ui/theme.css` adds `animate-progress` and `animate-spinner`
+  (the design system's two loops, on its motion tokens) and
+  `animation-reduced`, which slows them to `duration-reduced` under
+  `motion-reduce:`.
+
+- 961f6d9: Checkbox, Switch, Select and Tabs, from the design system's 1.2 components.
+  `Checkbox` (with `indeterminate`) and `Switch` (`role="switch"`) sit on native
+  checkboxes; `Select` is a native select that takes its label and states from a
+  `Field`, like `Input`; `Tabs`, `TabList`, `Tab` and `TabPanel` wrap Radix Tabs.
+  Each is also its own entry (`@rensaar/ui/checkbox`, `/switch`, `/select`,
+  `/tabs`). `theme.css` adds `border-tick` (the tick and chevron strokes) and the
+  `choice-stroke` spacing name.
+- 2509289: Import the Rensaar Design System 1.2.0 (artifact 1797106800-4814) and
+  generate from it the `--rs-` CSS variables, self-hosted interface fonts,
+  typed token constants and the Tailwind CSS v4 theme (`@rensaar/ui/theme.css`).
+- 5cbc1ec: Rensaar Design System 1.3: the blueprint frame's corner marks are tokens.
+  `@rensaar/tokens` adds `--rs-color-blueprint-mark` (ink at 63%, 4.6:1 light
+  and 6.6:1 dark), `--rs-blueprint-mark-size` / `-offset` / `-stroke` and the
+  `blueprint` constant, and exports the design system's reference photograph
+  as `@rensaar/tokens/photography/reference-photo.jpg`. The contrast table
+  composites translucent colours before measuring. `@rensaar/ui/theme.css`
+  adds `bg-blueprint-mark` and the `size-mark`, `*-mark-offset` and
+  `*-mark-stroke` utilities.
+- a92035f: Rensaar Design System 1.4: component measurements are tokens.
+  `@rensaar/tokens` adds the 45 `--rs-*` component tokens (button, tag, field,
+  input, textarea, select, radio and checkbox, switch, segmented control, card,
+  table, tabs, pagination, alert, dialog, toast, tooltip, menu, progress,
+  spinner, and the sun-mark lockup) and the `component` constant.
+  `@rensaar/ui/theme.css` exposes each length as a spacing name of the same
+  name (`gap-button-gap`, `size-choice-size`, `max-w-dialog-width`, …), plus
+  `tracking-tag`, `shadow-radio-dot`, `border-choice` and `scrollbar-none`.
+
+  Components now match `bundle.css` exactly: Button gap and side padding, Tag
+  padding and tracking, Field label and message spacing, Input padding,
+  Textarea minimum height (it no longer sets `rows`), Radio size, stroke, ring
+  and gap, Segmented control padding and gap, Card meta gap, Table minimum
+  width (480px, scrolling inside its wrap), Navigation's hidden scrollbar on
+  the mobile links row, and Dialog width (440px from tablet up, was 600px).
+
+- 3a2e481: Rensaar Design System 1.5: motion is tokens. `@rensaar/tokens` adds the
+  seven `--rs-duration-*` and `--rs-easing-*` tokens and the `motion`
+  constant. `@rensaar/ui/theme.css` makes `duration-state` and `easing-state`
+  the default for Tailwind's transition utilities, adds `ease-state`,
+  `ease-progress` and `ease-spinner` (Tailwind's own easings and animations
+  are removed, like its other defaults) and `transition-state`, which animates
+  a control's fill, edge and thumb but never its focus ring.
+
+  `Switch` now fades its track and slides its thumb over `duration-state`
+  (120ms), as in the design system's stylesheet, and changes at once when the
+  user asks for reduced motion.
+
+- edd2f5b: Rensaar Design System 1.6: the `hint` type style (Barlow 12px / 1.4) for
+  tooltips. `@rensaar/tokens` adds it to `textStyle` and `tokens.css`, and
+  `@rensaar/ui/theme.css` adds `text-hint`. `Tooltip` now uses it, so its line
+  height is the design system's 1.4 instead of `field-label`'s 1.55.
+- c26ffd2: Rensaar Design System 1.7: tokens for six new components. `@rensaar/tokens`
+  adds the component tokens `combobox-max-height`, `calendar-today-width`,
+  `calendar-today-offset`, `drawer-width`, `drawer-max-height` and
+  `empty-max-width`, and the motion tokens `duration-skeleton` and
+  `easing-skeleton`. `@rensaar/ui/theme.css` turns them into spacing utilities
+  (`max-h-combobox-max-height`, `max-w-drawer-width`, …), `ease-skeleton` and
+  `animate-skeleton` (the skeleton's slow pulse, keyframes `rs-pulse`).
+- 3874233: Rensaar Design System 1.8: tokens for four new components. `@rensaar/tokens`
+  adds the component tokens `sidebar-width` (240px), `sidebar-rail-width`
+  (56px) and `step-marker-size` (24px), and its contrast check now covers the
+  bulk-action bar (`color-bg` on `color-accent-900`) and the selected-row and
+  drag-over pairings on `color-accent-100`. `@rensaar/ui/theme.css` turns the
+  tokens into spacing utilities (`w-sidebar-width`, `w-sidebar-rail-width`,
+  `size-step-marker-size`).
+- ecf6075: Rensaar Design System 1.9: the `label-step` type style (Barlow 14px / 1.3),
+  as the `text-label-step` utility. `Stepper` sets its step names in it, so a
+  name that wraps now sits closer to its marker.
+- 0926221: Export `contrast`: the WCAG ratio of every colour pair the components use,
+  in both themes, generated from the tokens.
+- 7ed3885: The first components, built on the Rensaar Design System 1.3 tokens. Each is
+  exported from the package root and from its own subpath
+  (`@rensaar/ui/button`, `@rensaar/ui/dialog`, …):
+
+  - Layout and type: `Blueprint`, `Container`, `Grid` / `GridCell`,
+    `Heading`, `Text`, `Icon`, `BrandMark` / `Logo`.
+  - Theme: `ThemeProvider`, `useTheme` and a server-safe `ThemeScript` that
+    sets `data-theme` before first paint.
+  - Actions and labels: `Button` (primary, secondary, ghost, danger; icon and
+    block; `asChild`) and `Tag`.
+  - Forms on native controls: `Field`, `Label`, `Input`, `Textarea`,
+    `RadioGroup` / `Radio`, `SegmentedControl` / `Segment`.
+  - Content: `Card` and its parts, `Table` / `TableWrap` / `NumCell`,
+    `Amount` and `formatAmount` (Indian grouping), `Duotone`, `Figure`.
+  - Navigation and overlays: `Nav` and its parts, `Dialog` (a bottom sheet
+    on mobile).
+
+  `@rensaar/tokens` adds `iconSize` and the sun-mark lockup proportions, and
+  generates the theme names `cn()` uses to merge classes.

@@ -1,0 +1,164 @@
+# @rensaar/ui
+
+## 1.0.0
+
+### Major Changes
+
+- 4515e83: First release, for Rensaar Design System V1. The major version follows the
+  design system (ARCHITECTURE §11.1), so both packages start at 1.0.0.
+
+### Minor Changes
+
+- eb39abf: Six components from Rensaar Design System 1.7:
+
+  - `Combobox` and `MultiCombobox` (`@rensaar/ui/combobox`): a field that
+    filters a list as you type; the multiple version shows choices as
+    removable tags. Built on downshift.
+  - `DatePicker`, `DateRangePicker` and `Calendar` (`@rensaar/ui/date-picker`),
+    with `formatDate`, `parseDate` and `parseDateRange`: type a date day first
+    or choose one; today has an accent bar. Built on DayPicker and date-fns.
+  - `NumberInput` (`@rensaar/ui/number-input`) with `parseNumber`: tabular,
+    right-aligned figures with Indian grouping, a unit and optional steppers.
+  - `Drawer` and its parts (`@rensaar/ui/drawer`): a floating sheet, docked
+    right from tablet and a bottom sheet on mobile.
+  - `Skeleton` (`@rensaar/ui/skeleton`): a slowly pulsing placeholder that holds
+    still under reduced motion.
+  - `EmptyState` (`@rensaar/ui/empty-state`): plain and centred, with one
+    action.
+
+  `Field` now gives its label an id (`useField().labelId`) so a combobox's list
+  is named by the field's label.
+
+- 84f0606: Components from Rensaar Design System 1.8:
+
+  - `AppShell` and its parts (`@rensaar/ui/app-shell`): the frame of an app
+    with several sections. A sidebar on the ground behind a hairline, sticky
+    as the page scrolls, the rail of icons from 600 to 1023px (`collapsed` and
+    `expanded` change that) and a sheet over the scrim below 600px, opened
+    from the header's menu button. `AppShellHeader`, `AppShellTitle` and
+    `AppShellBody` (the `<main>` landmark) complete it.
+  - `Stepper` (`@rensaar/ui/stepper`): numbered squares joined by hairlines for
+    a task of several screens; done steps can link back.
+  - `DropZone`, `FileList` and `FileItem` (`@rensaar/ui/file-upload`), with
+    `formatFileSize`: a blueprint drop zone with a "Choose files" button, and
+    file rows with progress, done and error states.
+  - Table extras: `TableSortHeader` (sortable column headers with
+    `aria-sort`), `TableSelectCell` and `TableRow selected` (row selection),
+    `BulkBar` and `BulkBarAction` (the deep steel bar of actions for chosen
+    rows) and `TableWrap sticky` (a header that stays in view).
+
+- c9da084: The rest of the design system's 1.2 components: `Breadcrumb`, `Pagination`
+  (with `pageRange`), `Alert`, `Toast`, `Tooltip`, `Menu`, `Popover`,
+  `Progress` and `Spinner`, each with its own subpath. Toast, Tooltip, Menu and
+  Popover are built on Radix; the menu is not modal, like the design system's
+  app template.
+
+  `@rensaar/tokens` adds the 18px `status` icon size from the Alert and Toast
+  cards. `@rensaar/ui/theme.css` adds `animate-progress` and `animate-spinner`
+  (the design system's two loops, on its motion tokens) and
+  `animation-reduced`, which slows them to `duration-reduced` under
+  `motion-reduce:`.
+
+- 961f6d9: Checkbox, Switch, Select and Tabs, from the design system's 1.2 components.
+  `Checkbox` (with `indeterminate`) and `Switch` (`role="switch"`) sit on native
+  checkboxes; `Select` is a native select that takes its label and states from a
+  `Field`, like `Input`; `Tabs`, `TabList`, `Tab` and `TabPanel` wrap Radix Tabs.
+  Each is also its own entry (`@rensaar/ui/checkbox`, `/switch`, `/select`,
+  `/tabs`). `theme.css` adds `border-tick` (the tick and chevron strokes) and the
+  `choice-stroke` spacing name.
+- 2509289: Import the Rensaar Design System 1.2.0 (artifact 1797106800-4814) and
+  generate from it the `--rs-` CSS variables, self-hosted interface fonts,
+  typed token constants and the Tailwind CSS v4 theme (`@rensaar/ui/theme.css`).
+- 5cbc1ec: Rensaar Design System 1.3: the blueprint frame's corner marks are tokens.
+  `@rensaar/tokens` adds `--rs-color-blueprint-mark` (ink at 63%, 4.6:1 light
+  and 6.6:1 dark), `--rs-blueprint-mark-size` / `-offset` / `-stroke` and the
+  `blueprint` constant, and exports the design system's reference photograph
+  as `@rensaar/tokens/photography/reference-photo.jpg`. The contrast table
+  composites translucent colours before measuring. `@rensaar/ui/theme.css`
+  adds `bg-blueprint-mark` and the `size-mark`, `*-mark-offset` and
+  `*-mark-stroke` utilities.
+- a92035f: Rensaar Design System 1.4: component measurements are tokens.
+  `@rensaar/tokens` adds the 45 `--rs-*` component tokens (button, tag, field,
+  input, textarea, select, radio and checkbox, switch, segmented control, card,
+  table, tabs, pagination, alert, dialog, toast, tooltip, menu, progress,
+  spinner, and the sun-mark lockup) and the `component` constant.
+  `@rensaar/ui/theme.css` exposes each length as a spacing name of the same
+  name (`gap-button-gap`, `size-choice-size`, `max-w-dialog-width`, …), plus
+  `tracking-tag`, `shadow-radio-dot`, `border-choice` and `scrollbar-none`.
+
+  Components now match `bundle.css` exactly: Button gap and side padding, Tag
+  padding and tracking, Field label and message spacing, Input padding,
+  Textarea minimum height (it no longer sets `rows`), Radio size, stroke, ring
+  and gap, Segmented control padding and gap, Card meta gap, Table minimum
+  width (480px, scrolling inside its wrap), Navigation's hidden scrollbar on
+  the mobile links row, and Dialog width (440px from tablet up, was 600px).
+
+- 3a2e481: Rensaar Design System 1.5: motion is tokens. `@rensaar/tokens` adds the
+  seven `--rs-duration-*` and `--rs-easing-*` tokens and the `motion`
+  constant. `@rensaar/ui/theme.css` makes `duration-state` and `easing-state`
+  the default for Tailwind's transition utilities, adds `ease-state`,
+  `ease-progress` and `ease-spinner` (Tailwind's own easings and animations
+  are removed, like its other defaults) and `transition-state`, which animates
+  a control's fill, edge and thumb but never its focus ring.
+
+  `Switch` now fades its track and slides its thumb over `duration-state`
+  (120ms), as in the design system's stylesheet, and changes at once when the
+  user asks for reduced motion.
+
+- c26ffd2: Rensaar Design System 1.7: tokens for six new components. `@rensaar/tokens`
+  adds the component tokens `combobox-max-height`, `calendar-today-width`,
+  `calendar-today-offset`, `drawer-width`, `drawer-max-height` and
+  `empty-max-width`, and the motion tokens `duration-skeleton` and
+  `easing-skeleton`. `@rensaar/ui/theme.css` turns them into spacing utilities
+  (`max-h-combobox-max-height`, `max-w-drawer-width`, …), `ease-skeleton` and
+  `animate-skeleton` (the skeleton's slow pulse, keyframes `rs-pulse`).
+- 3874233: Rensaar Design System 1.8: tokens for four new components. `@rensaar/tokens`
+  adds the component tokens `sidebar-width` (240px), `sidebar-rail-width`
+  (56px) and `step-marker-size` (24px), and its contrast check now covers the
+  bulk-action bar (`color-bg` on `color-accent-900`) and the selected-row and
+  drag-over pairings on `color-accent-100`. `@rensaar/ui/theme.css` turns the
+  tokens into spacing utilities (`w-sidebar-width`, `w-sidebar-rail-width`,
+  `size-step-marker-size`).
+- 7ed3885: The first components, built on the Rensaar Design System 1.3 tokens. Each is
+  exported from the package root and from its own subpath
+  (`@rensaar/ui/button`, `@rensaar/ui/dialog`, …):
+
+  - Layout and type: `Blueprint`, `Container`, `Grid` / `GridCell`,
+    `Heading`, `Text`, `Icon`, `BrandMark` / `Logo`.
+  - Theme: `ThemeProvider`, `useTheme` and a server-safe `ThemeScript` that
+    sets `data-theme` before first paint.
+  - Actions and labels: `Button` (primary, secondary, ghost, danger; icon and
+    block; `asChild`) and `Tag`.
+  - Forms on native controls: `Field`, `Label`, `Input`, `Textarea`,
+    `RadioGroup` / `Radio`, `SegmentedControl` / `Segment`.
+  - Content: `Card` and its parts, `Table` / `TableWrap` / `NumCell`,
+    `Amount` and `formatAmount` (Indian grouping), `Duotone`, `Figure`.
+  - Navigation and overlays: `Nav` and its parts, `Dialog` (a bottom sheet
+    on mobile).
+
+  `@rensaar/tokens` adds `iconSize` and the sun-mark lockup proportions, and
+  generates the theme names `cn()` uses to merge classes.
+
+### Patch Changes
+
+- edd2f5b: Rensaar Design System 1.6: the `hint` type style (Barlow 12px / 1.4) for
+  tooltips. `@rensaar/tokens` adds it to `textStyle` and `tokens.css`, and
+  `@rensaar/ui/theme.css` adds `text-hint`. `Tooltip` now uses it, so its line
+  height is the design system's 1.4 instead of `field-label`'s 1.55.
+- ecf6075: Rensaar Design System 1.9: the `label-step` type style (Barlow 14px / 1.3),
+  as the `text-label-step` utility. `Stepper` sets its step names in it, so a
+  name that wraps now sits closer to its marker.
+- Updated dependencies [c9da084]
+- Updated dependencies [4515e83]
+- Updated dependencies [961f6d9]
+- Updated dependencies [2509289]
+- Updated dependencies [5cbc1ec]
+- Updated dependencies [a92035f]
+- Updated dependencies [3a2e481]
+- Updated dependencies [edd2f5b]
+- Updated dependencies [c26ffd2]
+- Updated dependencies [3874233]
+- Updated dependencies [ecf6075]
+- Updated dependencies [0926221]
+- Updated dependencies [7ed3885]
+  - @rensaar/tokens@1.0.0
