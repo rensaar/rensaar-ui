@@ -201,7 +201,8 @@ needs an organisation owner and the `admin:org` scope on `gh`.
 
 Before an app outside this repo installs the packages, give its repository
 read access in each package's settings on GitHub (Package settings → Manage
-Actions access), or use the token set up in ARCHITECTURE §11.2.
+Actions access), or use the token set up in ARCHITECTURE §11.2. Developer
+machines are set up as in [`PACKAGE-ACCESS.md`](PACKAGE-ACCESS.md).
 
 ## Rules for Claude Code
 
