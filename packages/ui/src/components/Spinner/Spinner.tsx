@@ -1,19 +1,30 @@
+import { Loader, LoaderCircle } from "lucide-react";
 import type { ComponentPropsWithRef } from "react";
 import { cn } from "../../lib/cn.ts";
+import { Icon } from "../Icon/Icon.tsx";
+
+export type SpinnerVariant = "ring" | "spokes";
 
 export interface SpinnerProps extends ComponentPropsWithRef<"span"> {
   /** What is loading, for screen readers. */
   label?: string;
+  /**
+   * `ring` (the default): Lucide's loader-circle, turning once every
+   * `duration-spinner`. `spokes`: Lucide's loader, held still while a wave
+   * of light runs clockwise round its eight spokes.
+   */
+  variant?: SpinnerVariant;
 }
 
 /**
- * `.spinner`: the registration mark "+" in `accent`, turning a quarter
- * every `duration-spinner` (never a ring: the sun mark is the one round
- * shape). `spinner-size` inline; pass a larger `size-*` to centre one in an
- * empty region. Pair it with text saying what is happening.
+ * `.spinner` (design system 1.11): a Lucide loader in `accent` at stroke
+ * 1.5, `spinner-size` inline; pass a larger `size-*` to centre one in an
+ * empty region. Both variants slow to `duration-reduced` under reduced
+ * motion. Pair it with text saying what is happening.
  */
 export function Spinner({
   label = "Loading",
+  variant = "ring",
   className,
   ...props
 }: SpinnerProps) {
@@ -21,14 +32,21 @@ export function Spinner({
     <span
       role="status"
       aria-label={label}
+      data-variant={variant}
       {...props}
       className={cn(
-        "relative inline-block size-spinner-size shrink-0 text-accent",
-        "animate-spinner motion-reduce:animation-reduced",
-        "before:absolute before:top-0 before:left-1/2 before:h-full before:w-choice-stroke before:-translate-x-1/2 before:bg-current",
-        "after:absolute after:top-1/2 after:left-0 after:h-choice-stroke after:w-full after:-translate-y-1/2 after:bg-current",
+        "inline-block size-spinner-size shrink-0 text-accent",
         className,
       )}
-    />
+    >
+      {variant === "spokes" ? (
+        <Icon icon={Loader} className="block size-full spinner-wave" />
+      ) : (
+        <Icon
+          icon={LoaderCircle}
+          className="block size-full animate-spinner motion-reduce:animation-reduced"
+        />
+      )}
+    </span>
   );
 }

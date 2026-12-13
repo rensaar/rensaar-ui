@@ -76,20 +76,65 @@ export const SpinnerInline = meta.story({
     const c = getComputedStyle(s);
     await expect(px(c.width)).toBe(token("spinner-size"));
     await expect(c.color).toBe(rgb("color-accent"));
-    await expect(c.animationName).toBe("rs-turn");
-    await expect(seconds(c.animationDuration)).toBe(
+    // Lucide's loader-circle at stroke 1.5 in the accent, one full turn a cycle.
+    const svg = s.querySelector("svg");
+    if (!svg) throw new Error("no loader-circle");
+    await expect(svg).toHaveClass("lucide-loader-circle");
+    await expect(svg.getAttribute("stroke-width")).toBe("1.5");
+    const a = getComputedStyle(svg);
+    await expect(a.stroke).toBe(rgb("color-accent"));
+    await expect(px(a.width)).toBe(token("spinner-size"));
+    await expect(a.animationName).toBe("rs-turn");
+    await expect(seconds(a.animationDuration)).toBe(
       seconds(motion["duration-spinner"]),
     );
-    await expect(c.animationTimingFunction).toBe(motion["easing-spinner"]);
-    // A "+" of two strokes, never a ring.
-    await expect(px(c.borderTopLeftRadius)).toBe(0);
-    const v = getComputedStyle(s, "::before");
-    const h = getComputedStyle(s, "::after");
-    await expect(px(v.width)).toBe(token("choice-stroke"));
-    await expect(px(h.height)).toBe(token("choice-stroke"));
-    await expect(v.backgroundColor).toBe(rgb("color-accent"));
+    await expect(a.animationTimingFunction).toBe(motion["easing-spinner"]);
     await expect(reducedRule()).toBe(true);
   },
+});
+
+export const SpinnerSpokes = meta.story({
+  name: "Spinner, spokes",
+  render: () => (
+    <Text as="p" className="flex items-center gap-2">
+      <Spinner variant="spokes" label="Checking the site boundary" />
+      Checking the site boundary…
+    </Text>
+  ),
+  play: async ({ canvas }) => {
+    const s = canvas.getByRole("status", {
+      name: "Checking the site boundary",
+    });
+    const svg = s.querySelector("svg");
+    if (!svg) throw new Error("no loader");
+    await expect(svg).toHaveClass("lucide-loader");
+    // The icon holds still; a wave runs clockwise round its eight spokes.
+    await expect(getComputedStyle(svg).animationName).toBe("none");
+    const spokes = [...svg.querySelectorAll("path")];
+    await expect(spokes).toHaveLength(8);
+    const delays = spokes.map((p) =>
+      seconds(getComputedStyle(p).animationDelay),
+    );
+    const cycle = seconds(motion["duration-spinner"]);
+    for (const [i, p] of spokes.entries()) {
+      const c = getComputedStyle(p);
+      await expect(c.animationName).toBe("rs-wave");
+      await expect(seconds(c.animationDuration)).toBeCloseTo(cycle);
+      await expect(delays[i]).toBeCloseTo((-(8 - i) / 8) * cycle);
+    }
+    await expect(
+      hasMediaRule("spinner-wave", "prefers-reduced-motion", "--spinner-cycle"),
+    ).toBe(true);
+  },
+});
+
+export const SpinnerCentred = meta.story({
+  name: "Spinner, centred in an empty region",
+  render: () => (
+    <div className="grid place-items-center py-8">
+      <Spinner label="Loading the plant" className="size-8" />
+    </div>
+  ),
 });
 
 export const Mobile = meta.story({ globals: atMobile });
