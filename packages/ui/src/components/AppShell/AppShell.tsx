@@ -17,6 +17,7 @@ import { cn } from "../../lib/cn.ts";
 import { BrandMark } from "../BrandMark/BrandMark.tsx";
 import { Button } from "../Button/Button.tsx";
 import { Icon } from "../Icon/Icon.tsx";
+import { SkipLink } from "../SkipLink/SkipLink.tsx";
 import { Tooltip, TooltipProvider } from "../Tooltip/Tooltip.tsx";
 
 interface ShellState {
@@ -121,9 +122,7 @@ export function AppShell({
             className={cn("flex min-h-dvh bg-bg text-ink", className)}
             {...props}
           >
-            <a href={`#${mainId}`} className={skipLinkClasses}>
-              {skipLinkLabel}
-            </a>
+            <SkipLink href={`#${mainId}`}>{skipLinkLabel}</SkipLink>
             {sidebar}
             <div className="flex min-w-0 flex-1 flex-col">{children}</div>
           </div>
@@ -132,13 +131,6 @@ export function AppShell({
     </ShellContext.Provider>
   );
 }
-
-/**
- * `.skip-link`: hidden until focused, then top left on `bg` at `shadow-md`,
- * 14px ink with the accent focus ring, over everything but nothing else.
- */
-const skipLinkClasses =
-  "absolute top-3 left-3 z-60 inline-flex min-h-min items-center bg-bg px-3 font-body text-input-text text-ink no-underline shadow-md not-focus:min-h-0 not-focus:sr-only";
 
 const sidebarClasses =
   "flex flex-col gap-4 overflow-y-auto bg-bg px-2 py-4 text-ink";

@@ -41,6 +41,7 @@ export * from "./components/RecordList/index.ts";
 export * from "./components/SegmentedControl/index.ts";
 export * from "./components/Select/index.ts";
 export * from "./components/Skeleton/index.ts";
+export * from "./components/SkipLink/index.ts";
 export * from "./components/Spinner/index.ts";
 export * from "./components/Stepper/index.ts";
 export * from "./components/Switch/index.ts";

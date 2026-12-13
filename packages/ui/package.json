@@ -144,6 +144,10 @@
       "types": "./dist/components/Skeleton/index.d.ts",
       "import": "./dist/components/Skeleton/index.js"
     },
+    "./skip-link": {
+      "types": "./dist/components/SkipLink/index.d.ts",
+      "import": "./dist/components/SkipLink/index.js"
+    },
     "./spinner": {
       "types": "./dist/components/Spinner/index.d.ts",
       "import": "./dist/components/Spinner/index.js"
