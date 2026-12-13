@@ -471,9 +471,9 @@ Switch, Select, Toast, Tabs, Pagination, DatePicker…).
 - Repo `.npmrc`: `@rensaar:registry=https://npm.pkg.github.com`.
 - **Changesets flow:** every PR that changes a package adds a changeset →
   `changesets/action` on `main` opens a "Version packages" PR → merging it
-  publishes. The workflow uses `GITHUB_TOKEN` with `packages: write`,
-  `contents: write` and `pull-requests: write`, and the repo must allow
-  Actions to create pull requests (ADR 0007).
+  publishes. The workflow publishes with `GITHUB_TOKEN`
+  (`packages: write`) and opens the pull request, pushes and tags as the
+  `rensaar-release` GitHub App, so CI runs on it (ADRs 0007 and 0009).
 - Semver: the major version follows the design system (V1 → `1.x.y`). Minor
   for new components or tokens; patch for fixes. A breaking API change
   within the same design system version needs an ADR and a migration note.
