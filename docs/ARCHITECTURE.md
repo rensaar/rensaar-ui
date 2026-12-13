@@ -564,8 +564,9 @@ protection, from `main`, with preview deploys on PRs.
   settings with the light/dark switch, at 360 / 768 / 1280px.
 - Theme set before first paint (a small inline script or `next-themes` with
   `attribute="data-theme"`), no flash.
-- Playwright smoke tests and axe checks on each page; Renovate keeps the
-  library on its latest version; deploys to Vercel with `NPM_TOKEN`.
+- Playwright smoke tests and axe checks on each page; moved to each new
+  library release by hand, on its release day; deploys to Vercel with
+  `NPM_TOKEN`.
 - It is the release smoke test: if a release breaks it, it would break real
   apps.
 
