@@ -5,7 +5,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronsLeft } from "lucide-react";
 import { Slot } from "radix-ui";
 import { cn } from "../../lib/cn.ts";
 import { Icon } from "../Icon/Icon.tsx";
@@ -18,7 +18,8 @@ export interface PaginationProps extends ComponentPropsWithRef<"nav"> {
 /**
  * `.pagination`: a row of square page links that wraps on narrow screens.
  * Hold `PagePrevious`, a `PageLink` per page (with `PageGap` for skipped
- * ranges, from `pageRange`) and `PageNext`.
+ * ranges, from `pageRange`) and `PageNext`. A list paged by cursor, which
+ * knows no page numbers, holds `PageFirst` and `PageNext` alone.
  */
 export function Pagination({
   label = "Pages",
@@ -124,6 +125,18 @@ function PageStep({
         : glyph}
     </PageLink>
   );
+}
+
+/**
+ * The first page: Lucide `chevrons-left`, labelled "First page". For a list
+ * paged by cursor, which can go forward or back to the start but not back
+ * one page. Disable it on the first page. Extension (ARCHITECTURE §8.4).
+ */
+export function PageFirst({
+  "aria-label": label = "First page",
+  ...props
+}: PageStepProps) {
+  return <PageStep icon={ChevronsLeft} aria-label={label} {...props} />;
 }
 
 /** The previous page: Lucide `chevron-left`, labelled "Previous page". */

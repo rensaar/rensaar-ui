@@ -10,6 +10,7 @@ from this list.
 | Component       | Since    | Issue                                                            | Status                                          |
 | --------------- | -------- | ---------------------------------------------------------------- | ----------------------------------------------- |
 | DescriptionList | ui 1.6.0 | [rensaar-ui#30](https://github.com/rensaar/rensaar-ui/issues/30) | Waiting for brand approval (design system 1.13) |
+| PageFirst       | ui 1.7.0 | [rensaar-ui#33](https://github.com/rensaar/rensaar-ui/issues/33) | Waiting for brand approval (design system 1.13) |
 
 ## DescriptionList
 
@@ -35,5 +36,31 @@ How it is drawn, from existing tokens only:
   `space-4` gap between columns.
 - **Overflow.** Values wrap and break unbroken strings (`overflow-wrap:
 anywhere`), so a commit hash never pushes the page sideways.
+
+No new colour pair, so no new contrast check.
+
+## PageFirst (pagination for lists paged by cursor)
+
+Some APIs page by cursor: each answer holds a page of items and the cursor of
+the next page (SolarLayout's project list, ADR 031 in solarlayout-groundmount).
+They can't say how many pages there are or which page is on screen, so the
+design system's Pagination, which links numbered pages, has nothing to number.
+A cursor list can only go to the next page, while there is one, or back to the
+first page.
+
+How it is drawn, from the existing Pagination only:
+
+- **Pattern.** The same `<nav class="pagination">` holding two steps:
+  `PageFirst`, then `PageNext`. No page numbers, no gap and no previous step.
+- **First page.** The `.page` square previous and next already use
+  (`target-min`, 44px on touch, hover in `accent-100` and `accent-700`), with
+  Lucide `chevrons-left` at stroke 1.5, the icon Lucide gives for "to the
+  start". Labelled "First page". On the first page it is `aria-disabled` and
+  drops to 45%, as previous does.
+- **Next page.** `PageNext`, unchanged. Disabled when there is no next cursor.
+
+It was chosen over a "Show more" button because it keeps one pattern for
+paged lists: the same squares, chevrons and places as numbered pagination,
+and a URL for each page.
 
 No new colour pair, so no new contrast check.
