@@ -1,5 +1,6 @@
 import { layout, textStyle } from "@rensaar/tokens";
 import {
+  PageFirst,
   PageGap,
   PageLink,
   PageNext,
@@ -111,3 +112,75 @@ export const Mobile = meta.story({
 });
 export const Tablet = meta.story({ globals: atTablet });
 export const Desktop = meta.story({ globals: atDesktop });
+
+/** A list paged by cursor: first page and next page, no numbers. */
+const Cursor = ({ first, last }: { first: boolean; last: boolean }) => (
+  <Pagination>
+    <PageFirst href="#first" disabled={first} />
+    <PageNext href="#next" disabled={last} />
+  </Pagination>
+);
+
+export const CursorFirstPage = meta.story({
+  name: "Cursor: first page",
+  tags: ["extension"],
+  render: () => <Cursor first last={false} />,
+  play: async ({ canvas }) => {
+    const first = canvas.getByRole("link", { name: "First page" });
+    await expect(first).toHaveAttribute("aria-disabled", "true");
+    await expect(getComputedStyle(first).opacity).toBe("0.45");
+    const next = canvas.getByRole("link", { name: "Next page" });
+    await expect(next).toHaveAttribute("href", "#next");
+    await expect(canvas.queryByRole("link", { name: /^\d+$/ })).toBeNull();
+  },
+});
+
+export const CursorLaterPage = meta.story({
+  name: "Cursor: later page",
+  tags: ["extension"],
+  render: () => <Cursor first={false} last={false} />,
+  play: async ({ canvas, userEvent }) => {
+    const first = canvas.getByRole("link", { name: "First page" });
+    await expect(first).toHaveAttribute("href", "#first");
+    const c = getComputedStyle(first);
+    await expect(c.height).toBe(layout["target-min"]);
+    await expect(c.minWidth).toBe(layout["target-min"]);
+    await expect(c.color).toBe(rgb("color-text"));
+    await expect(px(c.borderTopLeftRadius)).toBe(0);
+    await userEvent.tab();
+    await expect(first).toHaveFocus();
+    await expect(getComputedStyle(first).outlineColor).toBe(
+      rgb("color-accent"),
+    );
+  },
+});
+
+export const CursorLastPage = meta.story({
+  name: "Cursor: last page",
+  tags: ["extension"],
+  render: () => <Cursor first={false} last />,
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("link", { name: "Next page" }),
+    ).toHaveAttribute("aria-disabled", "true");
+  },
+});
+
+export const CursorMobile = meta.story({
+  name: "Cursor: mobile",
+  tags: ["extension"],
+  globals: atMobile,
+  render: () => <Cursor first={false} last={false} />,
+});
+export const CursorTablet = meta.story({
+  name: "Cursor: tablet",
+  tags: ["extension"],
+  globals: atTablet,
+  render: () => <Cursor first={false} last={false} />,
+});
+export const CursorDesktop = meta.story({
+  name: "Cursor: desktop",
+  tags: ["extension"],
+  globals: atDesktop,
+  render: () => <Cursor first={false} last={false} />,
+});

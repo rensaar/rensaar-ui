@@ -1,4 +1,5 @@
 export {
+  PageFirst,
   PageGap,
   PageLink,
   PageNext,

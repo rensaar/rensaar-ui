@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import type { ComponentPropsWithRef } from "react";
 import { describe, expect, it } from "vitest";
 import {
+  PageFirst,
   PageGap,
   PageLink,
   PageNext,
@@ -86,5 +87,47 @@ describe("Pagination", () => {
     expect(next).not.toHaveAttribute("href");
     expect(next).toHaveAttribute("aria-disabled", "true");
     expect(next.querySelector("svg")).not.toBeNull();
+  });
+
+  it("pages a cursor list with first and next alone", () => {
+    const RouterLink = ({
+      to,
+      ...props
+    }: { to: string } & ComponentPropsWithRef<"a">) => (
+      <a data-router="" {...props} href={to} />
+    );
+    const { rerender } = render(
+      <Pagination>
+        <PageFirst href="/projects" disabled />
+        <PageNext asChild>
+          <RouterLink to="/projects?cursor=abc" />
+        </PageNext>
+      </Pagination>,
+    );
+    const first = screen.getByRole("link", { name: "First page" });
+    expect(first).toHaveAttribute("aria-disabled", "true");
+    expect(first).not.toHaveAttribute("href");
+    expect(first).toHaveClass("inline-flex", "min-w-min");
+    expect(first.querySelector("svg")).not.toBeNull();
+    expect(screen.getByRole("link", { name: "Next page" })).toHaveAttribute(
+      "href",
+      "/projects?cursor=abc",
+    );
+    rerender(
+      <Pagination>
+        <PageFirst asChild aria-label="Erste Seite">
+          <RouterLink to="/projects" />
+        </PageFirst>
+        <PageNext disabled />
+      </Pagination>,
+    );
+    const back = screen.getByRole("link", { name: "Erste Seite" });
+    expect(back).toHaveAttribute("data-router");
+    expect(back).toHaveAttribute("href", "/projects");
+    expect(back).not.toHaveAttribute("aria-disabled");
+    expect(screen.getByRole("link", { name: "Next page" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
   });
 });

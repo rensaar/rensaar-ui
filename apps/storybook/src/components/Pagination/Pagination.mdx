@@ -34,6 +34,31 @@ import {
 
 `pageRange(current, count)` gives the pages the design system asks for: the first and last, and two either side of the current one. Pages are `target-min` squares (44px on touch). Hover fills `accent-100` and deepens the number to `accent-700`; the current page fills with `accent`, its number in `bg`. At the first or last page, previous or next is `aria-disabled` and drops to 45%. Pass `asChild` to use a router link or a button.
 
+## Lists paged by cursor
+
+> **Extension** (ARCHITECTURE §8.4). The design system has no pattern for cursor paging yet. `PageFirst` is drawn only from the existing page square and waits for brand approval and its place in the design system. See [`docs/EXTENSIONS.md`](https://github.com/rensaar/rensaar-ui/blob/main/docs/EXTENSIONS.md).
+
+An API that pages by cursor answers a page of items and the cursor of the next one. It can't say how many pages there are or which one is on screen, so there are no numbers to link. Offer only what it can do: go to the first page, once past it, and go to the next page, while there is one.
+
+```tsx
+import { PageFirst, PageNext, Pagination } from "@rensaar/ui";
+
+<Pagination>
+  <PageFirst asChild disabled={!cursor} aria-label={t("pages.first")}>
+    <Link href="/projects" />
+  </PageFirst>
+  <PageNext asChild disabled={!nextCursor} aria-label={t("pages.next")}>
+    <Link href={`/projects?cursor=${nextCursor}`} />
+  </PageNext>
+</Pagination>;
+```
+
+`PageFirst` uses Lucide `chevrons-left` and is labelled "First page"; pass the app's own words through `aria-label`. A disabled step is always an inert link, even with `asChild`.
+
+**Do** use `PageFirst` and `PageNext` alone for a cursor list.
+
+**Don't** show `PagePrevious` or page numbers for a cursor list: it has no way back one page and no numbers.
+
 **Do** show the first and last pages and two either side of the current one.
 
 **Don't** paginate fewer than about 25 rows.
