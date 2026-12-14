@@ -1,5 +1,11 @@
 # @rensaar/ui
 
+## 1.8.0
+
+### Minor Changes
+
+- 65e4b6a: AppShell takes an `account` control, shown at the right end of every `AppShellHeader`, after the page's own action, at every width. It is an extension until the design system adds it (#36).
+
 ## 1.7.0
 
 ### Minor Changes
