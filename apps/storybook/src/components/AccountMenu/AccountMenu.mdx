@@ -1,0 +1,58 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./AccountMenu.stories";
+
+<Meta of={S} name="Docs" />
+
+# AccountMenu
+
+**Extension** ([docs/EXTENSIONS.md](https://github.com/rensaar/rensaar-ui/blob/main/docs/EXTENSIONS.md)):
+waiting for brand approval.
+
+The account control for the App shell's `account` slot: the person's `Avatar`
+as the trigger of a `Menu`. The menu opens with the person's name and detail,
+then a hairline, then the app's items. The app passes the person and the
+items, and wires each item to its sign-in provider; the library knows nothing
+of the provider.
+
+```tsx
+import { AccountMenu, AppShell, MenuItem, MenuSeparator } from "@rensaar/ui";
+
+<AppShell
+  account={
+    <AccountMenu
+      label={`Account: ${user.fullName}`}
+      name={user.fullName}
+      detail={user.email}
+      src={user.imageUrl}
+      loading={!isLoaded}
+      loadingLabel="Loading account"
+    >
+      <MenuItem onSelect={openProfile}>Manage account</MenuItem>
+      {staff ? (
+        <MenuItem asChild>
+          <Link href="/admin">Admin console</Link>
+        </MenuItem>
+      ) : null}
+      <MenuSeparator />
+      <MenuItem onSelect={signOut}>Sign out</MenuItem>
+    </AccountMenu>
+  }
+/>;
+```
+
+While `loading`, a round skeleton the button's size stands in its place, read
+out as `loadingLabel`, so the header does not move when the person arrives.
+
+**Do** give the button a `label` that names the person, and put sign out
+last, after a `MenuSeparator`.
+
+**Don't** decide in the browser who sees an item that needs a permission:
+the app decides on the server and the server enforces it.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

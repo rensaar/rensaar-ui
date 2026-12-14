@@ -1,0 +1,44 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Avatar.stories";
+
+<Meta of={S} name="Docs" />
+
+# Avatar
+
+**Extension** ([docs/EXTENSIONS.md](https://github.com/rensaar/rensaar-ui/blob/main/docs/EXTENSIONS.md)):
+waiting for brand approval.
+
+The signed-in person as a circle the size of an icon button: 36px, 44px on a
+coarse pointer. It shows their picture once it loads, a round skeleton while
+it loads, and their initials with no picture or one that fails.
+
+```tsx
+import { Avatar } from "@rensaar/ui";
+
+<Avatar name={user.fullName} src={user.imageUrl} />;
+```
+
+| State      | Shows                                                                                               |
+| ---------- | --------------------------------------------------------------------------------------------------- |
+| Picture    | The picture, inside a `divider` hairline                                                            |
+| Loading    | A round skeleton in `neutral-200`, still under reduced motion                                       |
+| No picture | Initials in Barlow Condensed 600, `accent-800` on `accent-100` (9.1:1, 11.5:1), inside the hairline |
+| No name    | A person icon on the same tint                                                                      |
+
+Initials are the first letters of the first and last words, or 1 letter for 1
+word. Letters are whole graphemes: "क्षितिज शर्मा" gives "क्षिश", never a split
+conjunct.
+
+**Do** use it inside a control that names the person, such as `AccountMenu`.
+It is hidden from screen readers.
+
+**Don't** use it for anything but a person, or make other shapes round: the
+avatar is the one circle besides the sun mark.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

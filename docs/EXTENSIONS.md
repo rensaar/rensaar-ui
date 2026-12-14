@@ -12,6 +12,8 @@ from this list.
 | DescriptionList  | ui 1.6.0 | [rensaar-ui#30](https://github.com/rensaar/rensaar-ui/issues/30) | Waiting for brand approval (design system 1.13) |
 | PageFirst        | ui 1.7.0 | [rensaar-ui#33](https://github.com/rensaar/rensaar-ui/issues/33) | Waiting for brand approval (design system 1.13) |
 | AppShell account | ui 1.8.0 | [rensaar-ui#36](https://github.com/rensaar/rensaar-ui/issues/36) | Waiting for brand approval (design system 1.13) |
+| Avatar           | ui 1.9.0 | [rensaar-ui#39](https://github.com/rensaar/rensaar-ui/issues/39) | Waiting for brand approval (design system 1.13) |
+| AccountMenu      | ui 1.9.0 | [rensaar-ui#39](https://github.com/rensaar/rensaar-ui/issues/39) | Waiting for brand approval (design system 1.13) |
 
 ## DescriptionList
 
@@ -84,7 +86,56 @@ How it is drawn, from existing tokens and rules only:
 - **Look.** No frame, fill or rule of its own. The control is the app's: an
   icon `Button` (`size="icon"`, ghost), so it takes the button's focus ring
   and grows to `target-touch` on a coarse pointer. Its menu is a `Menu`,
-  aligned to its end. Avatars are square: the sun mark is the only round
-  shape.
+  aligned to its end. From ui 1.9.0 the control is `AccountMenu`, with a
+  round `Avatar` (below).
 - **Docs.** The App shell's "Do" moves account from the sidebar footer to
   this slot; settings stay in the footer.
+
+## Avatar
+
+The account control needs the person, not a generic icon: their picture
+when the sign-in provider has one, their initials when it does not.
+
+How it is drawn, from existing tokens only:
+
+- **Shape.** A circle the size of an icon button: `target-min` (36px),
+  `target-touch` (44px) on a coarse pointer. This is the exception the brand
+  is asked to approve: the brand book keeps round for the sun mark (and the
+  spinner's ring and radio dots). People find "me" by a round avatar, and a
+  square photo of a face reads as a document thumbnail.
+- **Picture.** Cropped to the circle (`object-fit: cover`), inside a
+  `divider` hairline that keeps a pale photo's edge on the ground. Photos of
+  people are shown as they are, not through the duotone: the duotone is for
+  the brand's own photography.
+- **Loading.** While the picture loads, the circle is the `Skeleton`
+  (`neutral-200`, its slow breathing, still under reduced motion), never the
+  initials, so nothing flashes from initials to a photo.
+- **Initials.** With no picture or one that fails: the first letters of the
+  first and last words (1 for 1 word), whole graphemes, in `heading-6`
+  (Barlow Condensed 600) in `accent-800` on `accent-100`, the accent tag's
+  pair (9.1:1 light, 11.5:1 dark), inside the same `divider` hairline,
+  which keeps the pale tint's edge on the ground. With no name, Lucide
+  `user-round` at stroke 1.5 on the same tint.
+- **Accessibility.** Decorative (`aria-hidden`): the control around it names
+  the person.
+
+No new colour pair, so no new contrast check.
+
+## AccountMenu
+
+The account control itself, so every app draws the same one in the App
+shell's `account` slot.
+
+- **Trigger.** A ghost icon `Button` holding the `Avatar`, so it takes the
+  button's focus ring and touch size. The button stays square; only the
+  avatar inside is round. The app gives it a label that names the person.
+- **Menu.** The existing `Menu`, aligned to the button's end. It opens with
+  the person's name in `input-text` (Barlow 14px) and `color-text`, and
+  under it their email in `hint` (12px) and `color-text-muted`, wrapping
+  long addresses; this header is a menu label, skipped by the arrow keys.
+  A `MenuSeparator`, then the app's `MenuItem`s.
+- **Loading.** While the app does not know the person, a round skeleton
+  the button's size stands in its place with `role="status"` and the app's
+  label, so the header does not move when the person arrives.
+
+No new colour pair, so no new contrast check.

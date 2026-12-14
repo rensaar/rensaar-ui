@@ -1,15 +1,13 @@
 import {
+  AccountMenu,
   AppShell,
   AppShellBody,
   AppShellHeader,
   AppShellTitle,
   Button,
   Icon,
-  Menu,
-  MenuContent,
   MenuItem,
   MenuSeparator,
-  MenuTrigger,
   Sidebar,
   SidebarBrand,
   SidebarFooter,
@@ -26,7 +24,6 @@ import {
   Map,
   Settings,
   ShieldCheck,
-  UserRound,
   Users,
 } from "lucide-react";
 import { layout } from "@rensaar/tokens";
@@ -259,34 +256,27 @@ export const MobileOpen = meta.story({
 // The account control: the app's own avatar and menu, at the right end of
 // every page's header (an extension, ARCHITECTURE §8.4).
 const account = (
-  <Menu>
-    <MenuTrigger asChild>
-      <Button variant="ghost" size="icon" aria-label="Account">
-        <Icon icon={UserRound} size="iconButton" />
-      </Button>
-    </MenuTrigger>
-    <MenuContent aria-label="Account" align="end">
-      <MenuItem>
-        <Icon icon={Settings} size="iconButton" />
-        Manage account
-      </MenuItem>
-      <MenuItem>
-        <Icon icon={ShieldCheck} size="iconButton" />
-        Admin console
-      </MenuItem>
-      <MenuSeparator />
-      <MenuItem>
-        <Icon icon={LogOut} size="iconButton" />
-        Sign out
-      </MenuItem>
-    </MenuContent>
-  </Menu>
+  <AccountMenu label="Account" name="Asha Rao" detail="asha.rao@example.com">
+    <MenuItem>
+      <Icon icon={Settings} size="iconButton" />
+      Manage account
+    </MenuItem>
+    <MenuItem>
+      <Icon icon={ShieldCheck} size="iconButton" />
+      Admin console
+    </MenuItem>
+    <MenuSeparator />
+    <MenuItem>
+      <Icon icon={LogOut} size="iconButton" />
+      Sign out
+    </MenuItem>
+  </AccountMenu>
 );
 
 /** The account control sits at the right end of the bar, after the page's action. */
 async function accountAtTheEnd(canvasElement: HTMLElement) {
   const header = within(canvasElement).getByRole("banner");
-  const control = within(header).getByRole("button", { name: "Account" });
+  const control = within(header).getByRole("button", { name: "AR, Account" });
   const bar = header.getBoundingClientRect();
   const box = control.getBoundingClientRect();
   const style = getComputedStyle(header);
