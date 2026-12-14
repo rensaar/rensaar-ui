@@ -20,6 +20,7 @@ export * from "./components/Checkbox/index.ts";
 export * from "./components/Combobox/index.ts";
 export * from "./components/Container/index.ts";
 export * from "./components/DatePicker/index.ts";
+export * from "./components/DescriptionList/index.ts";
 export * from "./components/Dialog/index.ts";
 export * from "./components/Drawer/index.ts";
 export * from "./components/Duotone/index.ts";
