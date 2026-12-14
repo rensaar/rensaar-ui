@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { DropdownMenu as Primitive } from "radix-ui";
 import { cn } from "../../lib/cn.ts";
-import { Avatar, avatarBox, avatarSkeleton } from "../Avatar/Avatar.tsx";
+import { Avatar, avatarSkeleton } from "../Avatar/Avatar.tsx";
 import { initials } from "../Avatar/initials.ts";
 import { Button } from "../Button/Button.tsx";
 import {
@@ -62,11 +62,17 @@ export function AccountMenu({
   const buttonLabel = showsInitials ? `${letters}, ${label}` : label;
   if (loading)
     return (
+      // The button's box (36px, 44px on touch), holding the avatar's circle.
       <span
         role="status"
         aria-label={loadingLabel}
-        className={cn(avatarBox, avatarSkeleton, className)}
-      />
+        className={cn(
+          "inline-flex size-min shrink-0 items-center justify-center pointer-coarse:size-touch",
+          className,
+        )}
+      >
+        <span className={cn("size-min rounded-full", avatarSkeleton)} />
+      </span>
     );
   return (
     <Menu>
@@ -75,14 +81,11 @@ export function AccountMenu({
           variant="ghost"
           size="icon"
           aria-label={buttonLabel}
-          className={className}
+          // No border: the 36px avatar fills the 36px button; on touch the
+          // button grows to 44px around it.
+          className={cn("border-0", className)}
         >
-          <Avatar
-            src={src}
-            name={name}
-            onInitialsShown={setFailed}
-            className="size-full pointer-coarse:size-full"
-          />
+          <Avatar src={src} name={name} onInitialsShown={setFailed} />
         </Button>
       </MenuTrigger>
       {/* Named by the label, not the trigger: the initials belong to the button. */}

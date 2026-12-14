@@ -380,8 +380,8 @@ export interface AppShellHeaderProps extends ComponentPropsWithRef<"header"> {
 /**
  * `.shell-header`: the page's title and its main action over a hairline.
  * Below 600px it starts with the menu button that opens the sidebar. It ends
- * with the shell's `account` control, the same on every page (an extension:
- * the design system has no account position yet).
+ * with the shell's `account` control, the same on every page (design
+ * system 1.14).
  */
 export function AppShellHeader({
   menuLabel = "Open navigation",

@@ -2,6 +2,7 @@
 
 import { useState, type ComponentPropsWithRef } from "react";
 import { Avatar as Primitive } from "radix-ui";
+import { cva, type VariantProps } from "class-variance-authority";
 import { UserRound } from "lucide-react";
 import { cn } from "../../lib/cn.ts";
 import { Icon } from "../Icon/Icon.tsx";
@@ -22,31 +23,55 @@ export interface AvatarProps extends Omit<
   name?: string | null;
   /** Whether the avatar shows initials: no picture, or one that failed. */
   onInitialsShown?: (shown: boolean) => void;
+  /**
+   * `sm` 24px for dense rows, `md` (the default) 36px like an icon button,
+   * `lg` 48px for a person's card, `xl` 64px for a profile page: the
+   * `avatar-size-*` tokens. The initials grow with the circle, 0.42 of it
+   * (`avatar-text-*`), with `sm` held at the caption size.
+   */
+  size?: AvatarSize;
 }
 
-/** A circle the size of an icon button: 36px, 44px on a coarse pointer. */
-export const avatarBox =
-  "relative inline-flex size-min shrink-0 overflow-hidden rounded-full pointer-coarse:size-touch";
+/** The circle at each size, with the initials' size to match (design system 1.14). */
+export const avatarVariants = cva(
+  "relative inline-flex shrink-0 overflow-hidden rounded-full",
+  {
+    variants: {
+      size: {
+        sm: "size-avatar-size-sm text-avatar-sm",
+        md: "size-avatar-size-md text-avatar-md",
+        lg: "size-avatar-size-lg text-avatar-lg",
+        xl: "size-avatar-size-xl text-avatar-xl",
+      },
+    },
+    defaultVariants: { size: "md" },
+  },
+);
+
+export type AvatarSize = NonNullable<
+  VariantProps<typeof avatarVariants>["size"]
+>;
 
 /** The round skeleton an avatar shows while its picture or its person loads. */
 export const avatarSkeleton =
   "animate-skeleton bg-neutral-200 motion-reduce:animate-none";
 
 /**
- * The signed-in person as a circle the size of an icon button: their
- * picture once it loads; a round skeleton while it loads; and with no
- * picture, or one that fails, their initials in Barlow Condensed 600,
- * `accent-800` on `accent-100` (the accent tag's pair), or a person icon
- * when there is no name either. Picture and initials sit inside a `divider`
- * hairline.
+ * A person as a circle: their picture once it loads, inside a `divider`
+ * hairline that keeps a pale photo's edge; a round skeleton while it loads;
+ * and with no picture, or one that fails, their initials in Barlow Condensed
+ * 600, or a person icon when there is no name either. Initials and icon sit
+ * on a solid steel fill, `color-bg` on `accent-700` (the primary button's
+ * pressed pair): dark with light text in light, reversed in dark.
  *
- * Round by exception: the brand keeps round for the sun mark, and the
- * avatar is the one other circle (an extension, docs/EXTENSIONS.md). It is
- * decorative: the control around it names the person.
+ * Round by design: the avatar is the one circle besides the sun mark
+ * (design system 1.14). It is decorative: the control around it names the
+ * person.
  */
 export function Avatar({
   src,
   name,
+  size,
   onInitialsShown,
   className,
   ...props
@@ -65,7 +90,7 @@ export function Avatar({
       data-status={status}
       {...props}
       className={cn(
-        avatarBox,
+        avatarVariants({ size }),
         status === "loading" && avatarSkeleton,
         className,
       )}
@@ -82,15 +107,15 @@ export function Avatar({
         />
       ) : null}
       {status === "error" ? (
-        <span className="flex size-full items-center justify-center bg-accent-100 font-heading text-heading-6 font-semibold tracking-normal text-accent-800">
-          {letters || <Icon icon={UserRound} size="iconButton" />}
+        <span className="flex size-full items-center justify-center bg-accent-700 font-heading font-semibold tracking-normal text-bg">
+          {/* The icon is 1em, scaled to 1.25 like bundle.css's .avatar > svg:
+              a step larger than the initials, so it reads at sm. */}
+          {letters || <Icon icon={UserRound} className="scale-125" />}
         </span>
       ) : null}
-      {status === "loading" ? null : (
-        // A hairline keeps the circle's edge on the ground: a pale photo's,
-        // and the pale tint behind initials.
+      {status === "loaded" ? (
         <span className="pointer-events-none absolute inset-0 rounded-full border border-divider" />
-      )}
+      ) : null}
     </Primitive.Root>
   );
 }

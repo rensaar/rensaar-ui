@@ -5,26 +5,34 @@ import * as S from "./Avatar.stories";
 
 # Avatar
 
-**Extension** ([docs/EXTENSIONS.md](https://github.com/rensaar/rensaar-ui/blob/main/docs/EXTENSIONS.md)):
-waiting for brand approval.
-
-The signed-in person as a circle the size of an icon button: 36px, 44px on a
-coarse pointer. It shows their picture once it loads, a round skeleton while
-it loads, and their initials with no picture or one that fails.
+A person as a circle: their picture once it loads, a round skeleton while it
+loads, and their initials with no picture or one that fails.
 
 ```tsx
 import { Avatar } from "@rensaar/ui";
 
-<Avatar name={user.fullName} src={user.imageUrl} />;
+<Avatar name={user.fullName} src={user.imageUrl} />
+<Avatar size="sm" name={member.name} />
 ```
 
-| State      | Shows                                                                                               |
-| ---------- | --------------------------------------------------------------------------------------------------- |
-| Picture    | The picture, inside a `divider` hairline                                                            |
-| Loading    | A round skeleton in `neutral-200`, still under reduced motion                                       |
-| No picture | Initials in Barlow Condensed 600, `accent-800` on `accent-100` (9.1:1, 11.5:1), inside the hairline |
-| No name    | A person icon on the same tint                                                                      |
+| Size           | Diameter (`avatar-size-*`) | Initials (`avatar-text-*`) | Use                                   |
+| -------------- | -------------------------- | -------------------------- | ------------------------------------- |
+| `sm`           | 24px                       | 11px                       | Dense rows: tables, comments, members |
+| `md` (default) | 36px                       | 15px                       | The account button, list rows         |
+| `lg`           | 48px                       | 20px                       | A person's card                       |
+| `xl`           | 64px                       | 27px                       | A profile page                        |
 
+The initials are 0.42 of the circle at every size; `sm` holds at the caption
+size so two letters stay legible.
+
+| State      | Shows                                                                          |
+| ---------- | ------------------------------------------------------------------------------ |
+| Picture    | The picture, inside a `divider` hairline                                       |
+| Loading    | A round skeleton in `neutral-200`, still under reduced motion                  |
+| No picture | Initials in Barlow Condensed 600, `color-bg` on `accent-700`, reversed in dark |
+| No name    | A person icon on the same fill                                                 |
+
+The avatar does not grow on a coarse pointer: the control around it does.
 Initials are the first letters of the first and last words, or 1 letter for 1
 word. Letters are whole graphemes: "क्षितिज शर्मा" gives "क्षिश", never a split
 conjunct.

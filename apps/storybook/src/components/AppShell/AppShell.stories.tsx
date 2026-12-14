@@ -287,7 +287,6 @@ async function accountAtTheEnd(canvasElement: HTMLElement) {
 export const Account = meta.story({
   args: { account },
   globals: atDesktop,
-  tags: ["extension"],
   play: async ({ canvas, canvasElement, userEvent }) => {
     const { header, control, box } = await accountAtTheEnd(canvasElement);
     const action = within(header).getByRole("button", { name: "New invoice" });
@@ -313,7 +312,6 @@ export const Account = meta.story({
 export const AccountDark = meta.story({
   args: { account },
   globals: { ...atDesktop, theme: "dark" },
-  tags: ["extension"],
   play: async ({ canvasElement }) => {
     await accountAtTheEnd(canvasElement);
   },
@@ -322,7 +320,6 @@ export const AccountDark = meta.story({
 export const AccountTablet = meta.story({
   args: { account },
   globals: atTablet,
-  tags: ["extension"],
   play: async ({ canvasElement }) => {
     await accountAtTheEnd(canvasElement);
   },

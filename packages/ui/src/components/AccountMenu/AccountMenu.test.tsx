@@ -70,7 +70,9 @@ describe("AccountMenu", () => {
       </AccountMenu>,
     );
     expect(screen.queryByRole("button")).toBeNull();
+    // The button's box, so the header holds still, with the round skeleton.
     const status = screen.getByRole("status", { name: "Loading account" });
-    expect(status).toHaveClass("animate-skeleton", "size-min");
+    expect(status).toHaveClass("size-min", "pointer-coarse:size-touch");
+    expect(status.firstElementChild).toHaveClass("animate-skeleton");
   });
 });

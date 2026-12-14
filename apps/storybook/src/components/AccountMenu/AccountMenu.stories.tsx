@@ -41,7 +41,6 @@ const meta = preview.meta({
     detail: "asha.rao@example.com",
     children: items,
   } satisfies AccountMenuProps,
-  tags: ["extension"],
   decorators: [
     (Story) => (
       <div className="flex justify-end">
