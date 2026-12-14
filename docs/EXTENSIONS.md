@@ -7,11 +7,10 @@ approval and a place in the design system artifact. Once the design system
 adds it, sync the design system, match the component to it, and remove it
 from this list.
 
-| Component        | Since    | Issue                                                            | Status                                          |
-| ---------------- | -------- | ---------------------------------------------------------------- | ----------------------------------------------- |
-| DescriptionList  | ui 1.6.0 | [rensaar-ui#30](https://github.com/rensaar/rensaar-ui/issues/30) | Waiting for brand approval (design system 1.13) |
-| PageFirst        | ui 1.7.0 | [rensaar-ui#33](https://github.com/rensaar/rensaar-ui/issues/33) | Waiting for brand approval (design system 1.13) |
-| AppShell account | ui 1.8.0 | [rensaar-ui#36](https://github.com/rensaar/rensaar-ui/issues/36) | Waiting for brand approval (design system 1.13) |
+| Component       | Since    | Issue                                                            | Status                                          |
+| --------------- | -------- | ---------------------------------------------------------------- | ----------------------------------------------- |
+| DescriptionList | ui 1.6.0 | [rensaar-ui#30](https://github.com/rensaar/rensaar-ui/issues/30) | Waiting for brand approval (design system 1.13) |
+| PageFirst       | ui 1.7.0 | [rensaar-ui#33](https://github.com/rensaar/rensaar-ui/issues/33) | Waiting for brand approval (design system 1.13) |
 
 ## DescriptionList
 
@@ -65,26 +64,3 @@ paged lists: the same squares, chevrons and places as numbered pagination,
 and a URL for each page.
 
 No new colour pair, so no new contrast check.
-
-## AppShell account (the account control in the header)
-
-Apps need the signed-in person's account menu in the same place on every
-screen, and it grows: managing the account, a staff admin console, signing
-out. SolarLayout opens its staff admin console from it. The design system's
-App shell has a header (`.shell-header`) with the page's title and actions,
-and a sidebar foot, but no account position. Repeating the control in every
-page's header would let pages drift apart.
-
-How it is drawn, from existing tokens and rules only:
-
-- **Place.** `AppShell`'s `account` prop. Each `AppShellHeader` renders it
-  last in the bar: right of the page's own action, in the bar's existing
-  `space-3` gap, vertically centred. Below 600px it sits opposite the
-  menu button.
-- **Look.** No frame, fill or rule of its own. The control is the app's: an
-  icon `Button` (`size="icon"`, ghost), so it takes the button's focus ring
-  and grows to `target-touch` on a coarse pointer. Its menu is a `Menu`,
-  aligned to its end. Avatars are square: the sun mark is the only round
-  shape.
-- **Docs.** The App shell's "Do" moves account from the sidebar footer to
-  this slot; settings stay in the footer.

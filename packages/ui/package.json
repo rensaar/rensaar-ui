@@ -12,6 +12,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./account-menu": {
+      "types": "./dist/components/AccountMenu/index.d.ts",
+      "import": "./dist/components/AccountMenu/index.js"
+    },
     "./alert": {
       "types": "./dist/components/Alert/index.d.ts",
       "import": "./dist/components/Alert/index.js"
@@ -23,6 +27,10 @@
     "./app-shell": {
       "types": "./dist/components/AppShell/index.d.ts",
       "import": "./dist/components/AppShell/index.js"
+    },
+    "./avatar": {
+      "types": "./dist/components/Avatar/index.d.ts",
+      "import": "./dist/components/Avatar/index.js"
     },
     "./blueprint": {
       "types": "./dist/components/Blueprint/index.d.ts",

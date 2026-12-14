@@ -8,9 +8,11 @@ export {
   type FormatAmountOptions,
 } from "./lib/format.ts";
 
+export * from "./components/AccountMenu/index.ts";
 export * from "./components/Alert/index.ts";
 export * from "./components/Amount/index.ts";
 export * from "./components/AppShell/index.ts";
+export * from "./components/Avatar/index.ts";
 export * from "./components/Blueprint/index.ts";
 export * from "./components/BrandMark/index.ts";
 export * from "./components/Breadcrumb/index.ts";

@@ -69,6 +69,10 @@ const COMPONENT_ELSEWHERE = new Set([
   "sun-gap",
   "tag-tracking",
   "radio-dot-inset",
+  "avatar-text-sm",
+  "avatar-text-md",
+  "avatar-text-lg",
+  "avatar-text-xl",
 ]);
 
 const banner = (m: Model, comment: (s: string) => string): string =>
@@ -346,7 +350,7 @@ export function themeCss(m: Model): string {
   line(`--spacing-mark-stroke: var(--rs-blueprint-mark-stroke);`);
 
   section(
-    "Component tokens (1.4): a length is a spacing name of the same name (gap-button-gap, size-choice-size, max-w-dialog-width); the sun lockup is size-sun and gap-sun-gap.",
+    "Component tokens (1.4): a length is a spacing name of the same name (gap-button-gap, size-choice-size, max-w-dialog-width); the sun lockup is size-sun and gap-sun-gap; an avatar's initials are text-avatar-sm to text-avatar-xl (1.14).",
   );
   for (const [name] of m.scalar("component")) {
     if (COMPONENT_ELSEWHERE.has(name)) continue;
@@ -355,6 +359,10 @@ export function themeCss(m: Model): string {
   line(`--spacing-sun: var(--rs-sun-size);`);
   line(`--spacing-sun-gap: var(--rs-sun-gap);`);
   line(`--tracking-tag: var(--rs-tag-tracking);`);
+  for (const size of ["sm", "md", "lg", "xl"]) {
+    line(`--text-avatar-${size}: var(--rs-avatar-text-${size});`);
+    line(`--text-avatar-${size}--line-height: 1;`);
+  }
 
   section(
     "Motion (1.5): transition utilities default to duration-state and easing-state; ease-state, ease-progress, ease-spinner, ease-skeleton, animate-progress, animate-spinner, animate-skeleton. Pair them with motion-reduce:transition-none or motion-reduce:animation-reduced (the skeleton: motion-reduce:animate-none).",
