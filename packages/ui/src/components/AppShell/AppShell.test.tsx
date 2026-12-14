@@ -187,6 +187,34 @@ describe("AppShell", () => {
     expect(screen.getByRole("main")).toHaveAttribute("id", "page");
   });
 
+  it("ends each page's header with the shell's account control", () => {
+    const shell = (title: string) => (
+      <AppShell sidebar={null} account={<button type="button">Account</button>}>
+        <AppShellHeader>
+          <AppShellTitle>{title}</AppShellTitle>
+          <button type="button">New invoice</button>
+        </AppShellHeader>
+      </AppShell>
+    );
+    const { rerender } = render(shell("Invoices"));
+    const header = screen.getByRole("banner");
+    const account = within(header).getByRole("button", { name: "Account" });
+    const action = within(header).getByRole("button", { name: "New invoice" });
+    // After the page's own action, at the end of the bar.
+    expect(
+      action.compareDocumentPosition(account) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(header.lastElementChild).toContainElement(account);
+    // Another page's header shows the same control without passing it.
+    rerender(shell("Clients"));
+    expect(
+      within(screen.getByRole("banner")).getByRole("button", {
+        name: "Account",
+      }),
+    ).toBeInTheDocument();
+  });
+
   it("refuses parts used outside the shell", () => {
     expect(() =>
       render(

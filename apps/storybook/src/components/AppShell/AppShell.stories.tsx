@@ -4,6 +4,12 @@ import {
   AppShellHeader,
   AppShellTitle,
   Button,
+  Icon,
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
   Sidebar,
   SidebarBrand,
   SidebarFooter,
@@ -16,8 +22,11 @@ import {
   FileText,
   Folder,
   LayoutDashboard,
+  LogOut,
   Map,
   Settings,
+  ShieldCheck,
+  UserRound,
   Users,
 } from "lucide-react";
 import { layout } from "@rensaar/tokens";
@@ -245,4 +254,103 @@ export const Mobile = meta.story({
 export const MobileOpen = meta.story({
   render: () => <App open onOpenChange={() => undefined} />,
   globals: atMobile,
+});
+
+// The account control: the app's own avatar and menu, at the right end of
+// every page's header (an extension, ARCHITECTURE §8.4).
+const account = (
+  <Menu>
+    <MenuTrigger asChild>
+      <Button variant="ghost" size="icon" aria-label="Account">
+        <Icon icon={UserRound} size="iconButton" />
+      </Button>
+    </MenuTrigger>
+    <MenuContent aria-label="Account" align="end">
+      <MenuItem>
+        <Icon icon={Settings} size="iconButton" />
+        Manage account
+      </MenuItem>
+      <MenuItem>
+        <Icon icon={ShieldCheck} size="iconButton" />
+        Admin console
+      </MenuItem>
+      <MenuSeparator />
+      <MenuItem>
+        <Icon icon={LogOut} size="iconButton" />
+        Sign out
+      </MenuItem>
+    </MenuContent>
+  </Menu>
+);
+
+/** The account control sits at the right end of the bar, after the page's action. */
+async function accountAtTheEnd(canvasElement: HTMLElement) {
+  const header = within(canvasElement).getByRole("banner");
+  const control = within(header).getByRole("button", { name: "Account" });
+  const bar = header.getBoundingClientRect();
+  const box = control.getBoundingClientRect();
+  const style = getComputedStyle(header);
+  await expect(bar.right - box.right).toBeCloseTo(px(style.paddingRight), 0);
+  return { header, control, box };
+}
+
+export const Account = meta.story({
+  args: { account },
+  globals: atDesktop,
+  tags: ["extension"],
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const { header, control, box } = await accountAtTheEnd(canvasElement);
+    const action = within(header).getByRole("button", { name: "New invoice" });
+    await expect(action.getBoundingClientRect().right).toBeLessThan(box.left);
+    // Vertically centred on the bar's row, as the title is.
+    const title = canvas.getByRole("heading", { level: 1 });
+    const mid = (r: DOMRect) => r.top + r.height / 2;
+    await expect(mid(box)).toBeCloseTo(mid(title.getBoundingClientRect()), 0);
+    // The menu opens below it, aligned to its end.
+    await userEvent.click(control);
+    const menu = await screen.findByRole("menu", { name: "Account" });
+    await expect(menu.getBoundingClientRect().right).toBeCloseTo(box.right, 0);
+    await expect(
+      within(menu)
+        .getAllByRole("menuitem")
+        .map((i) => i.textContent),
+    ).toEqual(["Manage account", "Admin console", "Sign out"]);
+    await userEvent.keyboard("{Escape}");
+    await expect(control).toHaveFocus();
+  },
+});
+
+export const AccountDark = meta.story({
+  args: { account },
+  globals: { ...atDesktop, theme: "dark" },
+  tags: ["extension"],
+  play: async ({ canvasElement }) => {
+    await accountAtTheEnd(canvasElement);
+  },
+});
+
+export const AccountTablet = meta.story({
+  args: { account },
+  globals: atTablet,
+  tags: ["extension"],
+  play: async ({ canvasElement }) => {
+    await accountAtTheEnd(canvasElement);
+  },
+});
+
+export const AccountMobile = meta.story({
+  args: { account },
+  globals: atMobile,
+  tags: ["extension"],
+  play: async ({ canvas, canvasElement }) => {
+    const { box } = await accountAtTheEnd(canvasElement);
+    // Opposite the menu button. The control is the app's: an icon Button
+    // already grows to the touch target on a coarse pointer.
+    const menu = canvas.getByRole("button", { name: "Open navigation" });
+    await expect(menu.getBoundingClientRect().right).toBeLessThan(box.left);
+    // No sideways scroll on a phone.
+    await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
+      window.innerWidth,
+    );
+  },
 });

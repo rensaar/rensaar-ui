@@ -29,6 +29,7 @@ interface ShellState {
   setOpen: (open: boolean) => void;
   navLabel: string;
   mainId: string;
+  account: ReactNode;
 }
 
 const ShellContext = createContext<ShellState | null>(null);
@@ -75,6 +76,11 @@ export interface AppShellProps extends ComponentPropsWithRef<"div"> {
    * Default "main".
    */
   mainId?: string;
+  /**
+   * The signed-in person's account control, usually an avatar that opens a
+   * menu. Every `AppShellHeader` shows it at the right end of its bar.
+   */
+  account?: ReactNode;
 }
 
 /**
@@ -96,6 +102,7 @@ export function AppShell({
   navLabel = "Main",
   skipLinkLabel = "Skip to content",
   mainId = "main",
+  account,
   className,
   children,
   ...props
@@ -113,6 +120,7 @@ export function AppShell({
     setOpen,
     navLabel,
     mainId,
+    account,
   };
   return (
     <ShellContext.Provider value={shell}>
@@ -371,7 +379,9 @@ export interface AppShellHeaderProps extends ComponentPropsWithRef<"header"> {
 
 /**
  * `.shell-header`: the page's title and its main action over a hairline.
- * Below 600px it starts with the menu button that opens the sidebar.
+ * Below 600px it starts with the menu button that opens the sidebar. It ends
+ * with the shell's `account` control, the same on every page (an extension:
+ * the design system has no account position yet).
  */
 export function AppShellHeader({
   menuLabel = "Open navigation",
@@ -379,7 +389,7 @@ export function AppShellHeader({
   children,
   ...props
 }: AppShellHeaderProps) {
-  useShell("AppShellHeader");
+  const shell = useShell("AppShellHeader");
   return (
     <header
       className={cn(
@@ -399,6 +409,11 @@ export function AppShellHeader({
         </Button>
       </Primitive.Trigger>
       {children}
+      {shell.account != null && (
+        <div data-shell-account="" className="flex shrink-0 items-center">
+          {shell.account}
+        </div>
+      )}
     </header>
   );
 }
