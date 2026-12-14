@@ -70,6 +70,23 @@ never defines it.
 | Setting up a machine to install `@rensaar/*` | [`docs/PACKAGE-ACCESS.md`](docs/PACKAGE-ACCESS.md) |
 | Releasing a version                          | [`docs/RELEASING.md`](docs/RELEASING.md)           |
 
+## Screenshots in pull requests
+
+A pull request that adds or changes how a component looks or behaves on
+screen is not ready for review without screenshots in its description.
+
+- **New component:** screenshots of it.
+- **Changed component:** before and after, side by side, of the same story
+  at the same width and theme.
+- **Which:** each new or changed story at 360, 768 and 1280 px in light, in
+  dark at least once, and open states (menus, dialogs, sheets) where they
+  are the change.
+- **How:** build Storybook from `main` (in a worktree) and from the branch,
+  capture each story's `iframe.html` with Playwright at the story's width,
+  and look at every image before posting it. Commit them to the
+  `pr-assets` branch under `pr-<number>/`, never to `main` or the feature
+  branch, and link them in the description by that commit's SHA.
+
 ## Package access
 
 Follow [`docs/PACKAGE-ACCESS.md`](docs/PACKAGE-ACCESS.md). The person creates
@@ -95,3 +112,4 @@ A component is done when:
 5. It has docs: autodocs plus usage and dos and don'ts.
 6. It is exported from the package entry and its own subpath.
 7. It has a changeset.
+8. Its pull request shows screenshots: new, or before and after.
