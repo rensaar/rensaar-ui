@@ -1,6 +1,8 @@
-# Rensaar Web Design System v3.5 — reference bundle
+# Rensaar Web Design System v3.6 — reference bundle
 
 The folder keeps its v3.1 name so open sessions and the build prompt still find it.
+
+**v3.6 (15 Dec 2026):** the owner's answers to the v3.4–v3.5 build review, item by item in `REVIEW-ANSWERS-v3.6.md`. Every card that disagreed with its README now matches what was built. New tokens: `color-selection-tag`, `color-selection-tag-text`, `chart-line-weight`, `chart-outline-weight`. New CSS: the "v3.6" section of `components/bundle.css`. Brand book: a "Keyboard shortcuts" section, canvas touch sizes, and the selection tag colours. Width screenshots for all 22 affected cards were re-shot and checked to be exactly 360, 768 and 1280 px wide.
 
 **v3.5 (15 Dec 2026):** the second batch of cards, approved by the owner on 15 Dec 2026. Build notes are in `REVIEW-ANSWERS-v3.5.md`.
 - New cards: **Forms** MultiSelect (mouse and touch layouts), Slider, OtpInput, InlineEdit, StickySaveBar · **Navigation** CommandPalette, WorkspaceSwitcher · **Feedback** NotificationCentre · **Data display** FilterBuilder (with saved views), Accordion, Tree, HoverCard.

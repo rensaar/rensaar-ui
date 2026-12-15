@@ -9,7 +9,8 @@ Narrow a table with conditions, and keep a combination as a named view.
 
 ## Rules
 - Conditions join with "and". "or" is a later feature; don't draw it.
-- Operators read as words: is, is not, is any of, is at least, is at most, between, contains, is empty.
+- In the builder, operators read as words: is, is not, is any of, is at least, is at most, between, contains, is empty. Chips may use ≥ and ≤ to stay short; their accessible names always use the words ("Edit filter: Capacity is at least 50 MWp").
+- Under `pointer: coarse` the builder's remove buttons are `target-touch`.
 - The count updates as people edit. The table changes only when they press Show.
 - The URL carries the filters, so a filtered table can be shared.
 - On phones the chips collapse to a "Filters · 3" button that opens the builder as a bottom sheet, with each row stacked.

@@ -45,6 +45,8 @@
   --color-canvas: #eef1f5;
   --color-canvas-grid: rgba(25, 31, 38, 0.14);
   --color-selection: #4b8ccd;
+  --color-selection-tag: #1f6db9;
+  --color-selection-tag-text: #ffffff;
   --color-selection-fill: rgba(75, 140, 205, 0.12);
   --color-surface-raised-1: #ffffff;
   --color-brand: #1f6db9;
@@ -216,6 +218,8 @@
   --color-canvas: #0b0e12;
   --color-canvas-grid: rgba(255, 255, 255, 0.08);
   --color-selection: #7baee2;
+  --color-selection-tag: #7baee2;
+  --color-selection-tag-text: #0e1217;
   --color-selection-fill: rgba(123, 174, 226, 0.14);
   --color-surface-raised-1: #1b2026;
   --color-brand-hover: #2a79c4;
@@ -381,6 +385,8 @@
   --target-min: 36px;
   --target-touch: 44px;
   --target-compact: 24px;
+  --chart-line-weight: 2px;
+  --chart-outline-weight: 1.25px;
   --tag-height: 24px;
   --slider-track: 4px;
   --slider-thumb: 20px;

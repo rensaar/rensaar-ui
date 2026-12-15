@@ -11,5 +11,6 @@ What is on the canvas, in drawing order, with visibility and locking.
 - Counts are `color-text-muted`, tabular, in the layer's own unit (tables, km).
 - Selected (`aria-selected`): `color-brand-subtle`. It follows the canvas selection both ways.
 - Hidden: the name turns `color-text-muted`, the swatch fades, and the eye-off button stays visible. Locked: the lock stays visible and the layer can't be selected on the canvas.
+- The buttons' names never change ("Hide Tables", "Lock Tables"); `aria-pressed` carries the state. Under `pointer: coarse` they are `target-touch`.
 - Keyboard: arrows move and expand or collapse, H hides, L locks, F2 renames. Drag to reorder, with a 2px `color-focus-ring` insertion line.
-- Docked at `canvas-panel-width` on desktop. Below desktop it opens from the top bar as a sheet: from the left on tablets, from the bottom on phones.
+- Docked at `canvas-panel-width` on desktop. Below desktop it opens from the top bar as a sheet (from the left on tablets, from the bottom on phones), with a close button in its header.

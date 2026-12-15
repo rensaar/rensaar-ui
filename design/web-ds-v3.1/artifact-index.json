@@ -64,8 +64,8 @@
  },
  "lastChange": {
   "by": "Arun Patra",
-  "at": "2026-12-15T10:21:19Z",
+  "at": "2026-12-15T11:46:20Z",
   "via": "Claude",
-  "note": "v3.5: MultiSelect, CommandPalette, NotificationCentre, WorkspaceSwitcher, Slider, OtpInput, FilterBuilder, InlineEdit, StickySaveBar, Accordion, Tree, HoverCard."
+  "note": "v3.6: answers to the v3.4\u2013v3.5 build review \u2014 selection tag colours, touch sizes, chart radius and weights, keyboard shortcut rule, and every card fixed where it disagreed with its README."
  }
 }

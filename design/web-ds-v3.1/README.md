@@ -98,14 +98,21 @@ Lucide, inline SVG, stroke `icon-stroke` (1.75), on `currentColor`: 16px in butt
 The layout editor is the one screen where the product's drawing, not the interface, is the subject. The chrome stays out of its way.
 
 - **Canvas:** `color-canvas`, one step below the page, with a `color-canvas-grid` dot grid every `space-5`. The site is drawn in `color-surface`, so it reads as the object. Plan colours come from the chart and status tokens — tables `color-chart-1`, inverters `color-chart-4`, AC cable `color-chart-3` dashed, DC `color-chart-2`, roads `color-border-strong`, exclusion zones hatched `color-danger-subtle` with a `color-danger-border` edge — and the legend and layer swatches use the same ones.
-- **Selection:** `color-selection` outline, 7 px square handles in `color-surface` with a `color-selection` edge, `color-selection-fill` inside and a `color-selection` name tag. The marquee is the same. Hover outlines use `color-selection` at a hairline.
+- **Selection:** `color-selection` outline, 7 px square handles in `color-surface` with a `color-selection` edge, `color-selection-fill` inside and a name tag in `color-selection-tag` with `color-selection-tag-text` (4.5:1 in both themes). The marquee is the same. Hover outlines use `color-selection` at a hairline.
 - **Chrome floats** on `.rw-chrome` (strong glass, `shadow-glass-float`, `radius-md`): tools top left, legend, north arrow and scale bottom left, zoom bottom right. Panels dock: layers left at `canvas-panel-width`, inspector right at `canvas-inspector-width`, status bar below at `canvas-statusbar-height`.
 - **Below desktop** the panels become sheets. On phones the tools become a bottom row with the drawing tools behind one flyout, and the inspector peeks from the bottom.
 - **Shortcuts are first-class:** every tool and zoom action has a key, shown in its tooltip and in its accessible name.
+- **Touch sizes in the canvas chrome** follow the general rule: under `pointer: coarse`, layer lock and hide buttons are `target-touch`, and the status bar grows to `target-touch` so its toggles do too. No exception.
 
 ## Marketing surfaces
 
 The same tokens at a larger scale: `SiteNav`, `Hero` (announcement pill, `display-2xl` headline, `lead`, two `rw-btn--xl` CTAs, the product), `LogoStrip` (monochrome customer logos at 70% opacity, with permission), `FeatureGrid` (3 or 6), an inverse `StatsBand` with dividers, `Pricing` (three plans, one featured), a `CtaBand` and a `SiteFooter`. Sections use `space-16` / `space-20` / `space-24` vertical padding by viewport, alternate `color-bg` and `color-bg-subtle`, and have one inverse band. See the LandingPage card. **Placeholders — do not ship:** its figures, prices, "Logo 1–6" marks and the sketched product render must be replaced with real, sourced content.
+
+## Keyboard shortcuts
+
+- **Caps:** one `.rw-kbd` per key. A chord's caps sit side by side (⌘ E); a sequence's caps sit side by side in a `.rw-kbds` group whose accessible name says "then" ("G then S").
+- **Platforms:** on macOS show ⌘ ⌥ ⇧ ⌃ ↵ ⌫. On Windows and Linux show the words Ctrl, Alt, Shift, Enter and Backspace (Ctrl E, Ctrl Shift Z); ⌘ maps to Ctrl, ⌥ to Alt. Letters are capitals; arrows stay as arrows; Esc and Space are words everywhere.
+- Never show a shortcut that doesn't work on the person's platform.
 
 ## Accessibility rules
 
