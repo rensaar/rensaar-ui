@@ -7,6 +7,7 @@
 //   packages/tokens/artifact/tokens.{json,css}     for the design-system artifact
 //   packages/ui/theme.css                          the Tailwind v4 theme
 //   packages/ui/src/lib/theme-names.generated.ts   names for tailwind-merge
+//   packages/eslint-config/src/tokens.generated.js names for the lint rule
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { artifactCss, artifactJson } from "./artifact.ts";
@@ -28,6 +29,13 @@ export const OUTPUTS = {
   artifactCss: join(PACKAGE_ROOT, "artifact", "tokens.css"),
   themeCss: join(UI, "theme.css"),
   themeNamesTs: join(UI, "src", "lib", "theme-names.generated.ts"),
+  lintTokensJs: join(
+    PACKAGE_ROOT,
+    "..",
+    "eslint-config",
+    "src",
+    "tokens.generated.js",
+  ),
 } as const;
 
 const NOTICE =
@@ -534,6 +542,25 @@ export function themeNamesTs(theme: string): string {
   ].join("\n");
 }
 
+// ─── tokens.generated.js (for the lint rule) ────────────────────────────────
+
+function lintTokensJs(m: Model): string {
+  const list = (name: string, values: string[]) =>
+    `export const ${name} = ${JSON.stringify(values, null, 2)};\n`;
+  return [
+    `// ${NOTICE}`,
+    "",
+    list(
+      "spacingSteps",
+      m.family("spacing").map((t) => spaceKey(t.name).replace("_", ".")),
+    ),
+    list(
+      "componentTokens",
+      m.family("component").map((t) => t.name),
+    ),
+  ].join("\n");
+}
+
 // ─── CLI ────────────────────────────────────────────────────────────────────
 
 export function generateAll(
@@ -547,6 +574,7 @@ export function generateAll(
     artifactCss: artifactCss(m),
     themeCss: theme,
     themeNamesTs: themeNamesTs(theme),
+    lintTokensJs: lintTokensJs(m),
   };
 }
 

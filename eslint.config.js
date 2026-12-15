@@ -1,13 +1,12 @@
 // @ts-check
 // Root ESLint flat config for every package, app and script in the repo.
-// The Rensaar guards (no arbitrary Tailwind values, colour or px literals,
-// or off-scale spacing; ARCHITECTURE §6.6) apply to component source.
-// React rules arrive with the first components.
+// rensaar/no-literals keeps design values in the tokens: no arbitrary
+// Tailwind values, colours, px or off-grid steps in components or stories.
 import js from "@eslint/js";
 import prettier from "eslint-config-prettier";
 import globals from "globals";
 import tseslint from "typescript-eslint";
-import rensaar from "./eslint-rules/rensaar.js";
+import { library } from "./packages/eslint-config/src/index.js";
 
 export default tseslint.config(
   {
@@ -19,8 +18,6 @@ export default tseslint.config(
       "**/.turbo/**",
       // Frozen design references, not source code.
       "design/**",
-      // Linted on purpose by packages/ui/test/lint-guards.test.ts.
-      "packages/ui/test/fixtures/**",
     ],
   },
   js.configs.recommended,
@@ -48,15 +45,9 @@ export default tseslint.config(
     files: ["**/*.{js,mjs,cjs}"],
     languageOptions: { globals: { ...globals.node } },
   },
-  {
-    files: [
-      "packages/ui/src/**/*.{ts,tsx}",
-      "apps/storybook/src/**/*.{ts,tsx}",
-      "packages/ui/test/fixtures/**",
-    ],
-    ignores: ["**/*.test.{ts,tsx}"],
-    plugins: { rensaar },
-    rules: { "rensaar/no-off-brand-styles": "error" },
-  },
+  library([
+    "packages/ui/src/**/*.{ts,tsx}",
+    "apps/storybook/src/**/*.{ts,tsx}",
+  ]),
   prettier,
 );
