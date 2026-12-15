@@ -192,7 +192,7 @@ Tailwind CSS v4 targets modern browsers, so this library does too: Safari
 pnpm install
 pnpm build
 pnpm lint
-pnpm test             # includes every story, in both themes, in Chromium
+pnpm test             # unit tests, and stories in both themes in Chromium (docs/TESTING.md)
 pnpm storybook        # the workshop and docs on http://localhost:6006
 pnpm build-storybook  # static site in apps/storybook/storybook-static
 ```

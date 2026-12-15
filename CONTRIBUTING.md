@@ -30,13 +30,17 @@
 In `packages/ui/src/components/<Name>/`:
 
 - `<Name>.tsx`, `index.ts`
-- `<Name>.test.tsx`: unit tests.
+- `<Name>.test.tsx`: unit tests for its logic.
 
 In `apps/storybook/src/components/<Name>/`:
 
 - `<Name>.stories.tsx`: a `Card` story with the same content as the design
-  card, then every variant and state, with `play` interaction tests.
+  card, then one for every variant and state, with `play` checks where
+  something can go wrong in a browser.
 - `<Name>.mdx`: when to use it, dos and don'ts.
+
+**Read [`docs/TESTING.md`](docs/TESTING.md) before you write either of them.** It
+says what to test, where, and what not to test.
 
 Compare the `Card` story with the design card in light and dark, at 360, 768
 and 1280px, and put the images in the pull request.
@@ -48,7 +52,8 @@ A component is done when:
 1. It matches its design card in light and dark, at 360, 768 and 1280px.
 2. It uses only theme utilities, with no lint exceptions.
 3. It has stories for every variant and state, and a `Card` story.
-4. Interaction and unit tests pass; axe passes; contrast passes.
+4. Its tests follow [`docs/TESTING.md`](docs/TESTING.md) and pass; axe passes;
+   contrast passes.
 5. It has docs: autodocs plus usage and dos and don'ts.
 6. It is exported from the package entry and its own subpath.
 7. It has a changeset.

@@ -30,9 +30,10 @@ and error that Clerk already handles.
 - An app sets one CSS layer order, so that our classes win over Clerk's:
   `@layer theme, base, clerk, components, utilities;`.
 - Clerk can rename an element in a new version, and nothing here would notice.
-  A unit test holds the list of keys. The reference app's browser tests check
-  that each one is on the page with the right values, and run again when Clerk
-  is upgraded there.
+  A unit test holds the list of keys. Groundmount, the app that
+  signs people in, gets a browser test that each one is on the page with the
+  right values, with its move to version 2. It runs again when Clerk is
+  upgraded there. The reference app has no sign-in.
 - Tested with `@clerk/nextjs` 7.15.0 and `@clerk/ui` 1.47.5 on 15 December 2026,
   in Chromium at 360, 768 and 1280px, light and dark. The owner decided that
   Firefox and WebKit runs are not needed. Google's own consent screen is

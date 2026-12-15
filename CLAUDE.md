@@ -57,6 +57,11 @@ implements it and never defines it ([ADR 0010](docs/adr/0010-build-from-the-web-
   packages, link Vercel projects or change GitHub settings without asking.
 - **Secrets.** Never write a token into a file. Use `${NPM_TOKEN}` /
   `GITHUB_TOKEN` references only.
+- **Tests: read [`docs/TESTING.md`](docs/TESTING.md) first.** Every time, before
+  you write, change or remove any test or story, and before you brief another
+  agent to. Test each behaviour once, in the layer that can see it; see it fail
+  before you trust it; never check class names; never copy a story for another
+  width or theme.
 - **Never weaken a check.** Don't disable a test, lint rule or a11y rule to
   make CI pass. If a check fails and can't be fixed cleanly, stop and report.
 
@@ -84,6 +89,7 @@ implements it and never defines it ([ADR 0010](docs/adr/0010-build-from-the-web-
 | Task                                            | Follow                                             |
 | ----------------------------------------------- | -------------------------------------------------- |
 | A missing design value, or a new design version | [`docs/TOKENS.md`](docs/TOKENS.md)                 |
+| Writing, changing or removing a test or story   | [`docs/TESTING.md`](docs/TESTING.md)               |
 | Adding a component                              | [`CONTRIBUTING.md`](CONTRIBUTING.md)               |
 | Setting up a machine to install `@rensaar/*`    | [`docs/PACKAGE-ACCESS.md`](docs/PACKAGE-ACCESS.md) |
 | Releasing a version                             | [`docs/RELEASING.md`](docs/RELEASING.md)           |
@@ -125,7 +131,8 @@ A component is done when:
    compared side by side.
 2. It uses only theme utilities: no arbitrary values, no literals.
 3. It has stories for every variant and state, and a `Card` story.
-4. Interaction and unit tests pass; axe passes; contrast passes.
+4. Its tests follow [`docs/TESTING.md`](docs/TESTING.md) and pass; axe passes;
+   contrast passes.
 5. It has docs: autodocs plus usage and dos and don'ts.
 6. It is exported from the package entry and its own subpath.
 7. It has a changeset.
