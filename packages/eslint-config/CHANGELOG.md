@@ -1,5 +1,12 @@
 # @rensaar/eslint-config
 
+## 2.0.1
+
+### Patch Changes
+
+- 3a00396: `rensaar/no-literals` also reports colours written with `hwb()`, and no longer
+  takes a link such as `#add-client` for a colour.
+
 ## 2.0.0
 
 ### Major Changes

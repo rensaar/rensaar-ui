@@ -1,6 +1,6 @@
 {
   "name": "@rensaar/eslint-config",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "ESLint presets that keep design values in the Rensaar Web Design System's tokens.",
   "license": "UNLICENSED",
   "type": "module",

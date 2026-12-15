@@ -1,5 +1,32 @@
 # @rensaar/ui
 
+## 2.0.1
+
+### Patch Changes
+
+- 38e070b: `BulkBar`: below 600px it is as wide as the page, the count and the clear button
+  keep the first row, and the actions go on a second row. An action that doesn't
+  fit takes a row of its own.
+- a4364cf: `clerkAppearance` (`@rensaar/ui/clerk`): text in Clerk's account window, which
+  `openUserProfile()` opens, is readable in both themes. Badges, the navigation
+  and the text buttons now have the library's own look. An app with a test that
+  lists the styled elements needs the new ones: `badge`, `button`,
+  `formButtonReset`, `profileSectionPrimaryButton`, `menuButton`,
+  `avatarImageActionsUpload`, `navbarButton` and `navbarButtonIcon`.
+- 5f7bf12: `Combobox`: typing highlights the first match that can be chosen, so Enter
+  chooses it. The arrow keys move from there: in a test that types, presses Down
+  and then Enter, Down now moves to the second match. With nothing highlighted,
+  Enter leaves the list open. Leaving the field still puts the chosen name back.
+- 021929d: `DescriptionList`: a long label wraps in its own column and keeps 12px before
+  the value at every width, also in the small size used in `Inspector` and
+  `HoverCard`. In a narrow container the values start 7px further left.
+- 1869364: `NumberInput` with a `name`: text that is not a number is sent as it was typed.
+  It was sent as an empty value, or as the last number typed, so a form with
+  `noValidate` could save the wrong figure without an error. Check the value on
+  the server.
+- eb5c112: `SiteNav`: its content lines up with `Section`, `Hero` and `SiteFooter` at every
+  width. From 1280px it started up to 32px further in than the page.
+
 ## 2.0.0
 
 ### Major Changes
