@@ -34,7 +34,8 @@ and error that Clerk already handles.
   that each one is on the page with the right values, and run again when Clerk
   is upgraded there.
 - Tested with `@clerk/nextjs` 7.15.0 and `@clerk/ui` 1.47.5 on 15 December 2026,
-  in Chromium at 360, 768 and 1280px, light and dark. Firefox and WebKit are
-  still to run. Google's own consent screen is checked by hand.
+  in Chromium at 360, 768 and 1280px, light and dark. The owner decided that
+  Firefox and WebKit runs are not needed. Google's own consent screen is
+  checked by hand.
 - Storybook has no Clerk. Its sign-in pages draw the form by hand with the same
   classes, so they show the look, not Clerk's behaviour.
