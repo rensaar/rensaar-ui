@@ -9,9 +9,9 @@ import { Icon } from "../Icon/Icon.tsx";
 // No "use client" here: these wrap Radix parts, which carry their own.
 
 /**
- * Wrap the app (once) so toasts can be shown. Success and info toasts
- * dismiss themselves after `duration` (5 seconds, as the Toast card says);
- * errors stay until dismissed.
+ * Wrap the app (once) so toasts can be shown. They leave after
+ * `duration`, 5 seconds, and stay while hovered or focused; a `danger` toast
+ * stays until dismissed.
  */
 export function ToastProvider({
   duration = 5000,
@@ -21,9 +21,9 @@ export function ToastProvider({
 }
 
 /**
- * Where toasts stack: bottom-right, `space-2` apart, newest at the bottom;
- * across the bottom of the screen on mobile. Render it once, inside the
- * provider. F8 moves focus to it.
+ * Where toasts stack: bottom-right, newest at the bottom, at most three in
+ * view; across the bottom of the screen on mobile. Render it once, inside
+ * the provider. F8 moves focus to it.
  */
 export function ToastViewport({
   className,
@@ -33,8 +33,8 @@ export function ToastViewport({
     <Primitive.Viewport
       {...props}
       className={cn(
-        "fixed inset-x-3 bottom-3 z-50 m-0 grid list-none gap-2 p-0",
-        "tablet:inset-x-auto tablet:right-4 tablet:bottom-4 tablet:w-toast-width",
+        "fixed inset-x-4 bottom-4 z-toast flex flex-col gap-2 outline-hidden *:nth-last-[n+4]:hidden",
+        "tablet:inset-x-auto tablet:right-4 tablet:w-toast-width",
         className,
       )}
     />
@@ -46,9 +46,13 @@ export interface ToastProps extends Omit<
   "type" | "title"
 > {
   tone?: StatusTone;
-  /** One sentence about what just happened. */
+  /** What just happened, in the past tense with no full stop: "Layout exported". */
   children: ReactNode;
-  /** At most one action, such as "Undo": a ghost `Button`. */
+  /** A second line naming the object: "Pavagada Phase 2, revision C". */
+  description?: ReactNode;
+  /** Inverted, for a toast with "Undo". */
+  inverse?: boolean;
+  /** At most one action, such as "Undo": a `link` `Button`. */
   action?: ReactNode;
   /** What the action does, for screen readers (Radix needs it with `action`). */
   actionAltText?: string;
@@ -57,14 +61,15 @@ export interface ToastProps extends Omit<
 }
 
 /**
- * `.toast`: a transient message on the ground, at `shadow-md`, with its
- * status icon (the only colour) and a dismiss button. Errors are announced
- * at once and stay until dismissed. Control it with `open` and
+ * A brief confirmation that leaves by itself. An error that needs action is
+ * an `Alert` or a `Dialog`, not a toast. Control it with `open` and
  * `onOpenChange`.
  */
 export function Toast({
   tone = "info",
   children,
+  description,
+  inverse = false,
   action,
   actionAltText,
   dismissLabel = "Dismiss",
@@ -73,38 +78,66 @@ export function Toast({
   ...props
 }: ToastProps) {
   const s = statusStyles[tone];
-  const error = tone === "error";
+  const error = tone === "danger";
   return (
     <Primitive.Root
       type={error ? "foreground" : "background"}
       duration={error ? Infinity : duration}
       {...props}
       className={cn(
-        "flex w-full items-start gap-x-2 border border-divider bg-bg p-3 font-body text-input-text text-ink shadow-md",
+        "flex w-full items-start gap-3 rounded-md border px-4 py-3 font-sans text-md shadow-lg",
+        "animate-toast data-[state=closed]:animate-exit motion-reduce:animate-fade",
+        inverse
+          ? "border-transparent bg-surface-inverse text-on-inverse"
+          : "border-default bg-surface-overlay text-default",
         className,
       )}
     >
-      <Icon
-        icon={s.icon}
-        size="status"
-        className={cn("mt-status-icon-offset shrink-0", s.ink)}
-      />
-      <Primitive.Description className="min-w-0 flex-1">
-        {children}
-      </Primitive.Description>
+      {inverse ? null : (
+        <Icon icon={s.icon} className={cn("mt-0.5 shrink-0", s.ink)} />
+      )}
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <Primitive.Title
+          className={cn(
+            "font-medium",
+            inverse ? "text-on-inverse" : "text-strong",
+          )}
+        >
+          {children}
+        </Primitive.Title>
+        {description ? (
+          <Primitive.Description
+            className={cn(
+              "text-sm",
+              inverse ? "text-on-inverse-muted" : "text-muted",
+            )}
+          >
+            {description}
+          </Primitive.Description>
+        ) : null}
+      </div>
       {action ? (
-        <Primitive.Action altText={actionAltText ?? ""} asChild>
+        <Primitive.Action
+          altText={actionAltText ?? ""}
+          asChild
+          className={inverse ? "text-brand-text-on-inverse" : undefined}
+        >
           {action}
         </Primitive.Action>
       ) : null}
       <Primitive.Close asChild>
         <Button
           variant="ghost"
-          size="icon"
+          size="sm"
+          iconOnly
           aria-label={dismissLabel}
-          className="-m-2 text-ink"
+          className={cn(
+            "-my-1 -mr-2",
+            inverse &&
+              "text-on-inverse-muted hover:bg-inverse-hover hover:text-on-inverse focus-visible:outline-focus-ring-on-inverse active:bg-inverse-hover",
+          )}
         >
-          <Icon icon={X} size="iconButton" />
+          <Icon icon={X} />
         </Button>
       </Primitive.Close>
     </Primitive.Root>

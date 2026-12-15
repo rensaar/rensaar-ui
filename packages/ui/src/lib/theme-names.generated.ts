@@ -65,6 +65,7 @@ export const themeNames = {
     "avatar-4-text",
     "avatar-5",
     "avatar-5-text",
+    "brand-mark",
     "illo-line",
     "illo-fill",
     "illo-fill-2",
@@ -79,6 +80,7 @@ export const themeNames = {
     "subtle",
     "muted",
     "inverse",
+    "rule-strong",
     "on-inverse",
     "on-inverse-muted",
     "strong",
@@ -88,7 +90,8 @@ export const themeNames = {
     "inverse-muted",
     "on-warning",
     "control",
-    "glass"
+    "glass",
+    "control-hover"
   ],
   "text": [
     "display-3xl",
@@ -122,6 +125,13 @@ export const themeNames = {
     "figure-lg",
     "figure",
     "code",
+    "avatar-xs",
+    "avatar-sm",
+    "avatar-md",
+    "avatar-lg",
+    "avatar-xl",
+    "avatar-2xl",
+    "avatar-3xl",
     "2xl",
     "3xl"
   ],
@@ -195,6 +205,7 @@ export const themeNames = {
     "tab-indicator",
     "menu-item-height",
     "option-height",
+    "listbox-max-height",
     "table-row-height",
     "table-row-height-compact",
     "badge-height",
@@ -202,12 +213,15 @@ export const themeNames = {
     "table-cell-check",
     "table-cell-actions",
     "table-min-width",
+    "details-label-width",
     "legend-swatch",
     "chart-min-height",
     "status-dot",
     "timeline-dot",
     "step-size",
     "empty-icon-tile",
+    "empty-art-width",
+    "brand-mark-size",
     "feature-icon-tile",
     "dialog-icon",
     "file-icon-tile",
@@ -220,7 +234,9 @@ export const themeNames = {
     "dialog-width-md",
     "dialog-width-lg",
     "drawer-width",
-    "toast-width"
+    "toast-width",
+    "switch-travel",
+    "segment-height"
   ],
   "radius": [
     "xs",
@@ -230,7 +246,10 @@ export const themeNames = {
     "xl",
     "2xl",
     "3xl",
-    "full"
+    "full",
+    "md-inner",
+    "lg-inner",
+    "segment"
   ],
   "shadow": [
     "xs",
@@ -252,7 +271,17 @@ export const themeNames = {
     "focus-danger",
     "ring-subtle",
     "glass",
-    "glass-float"
+    "glass-float",
+    "field-focus",
+    "field-focus-danger",
+    "switch-track",
+    "hairline",
+    "hairline-strong",
+    "choice-on",
+    "avatar-stack",
+    "status-live",
+    "step-current",
+    "glass-scrolled"
   ],
   "blur": [
     "glass",
@@ -323,7 +352,11 @@ export const themeNames = {
     "dialog",
     "menu",
     "toast",
-    "fade"
+    "fade",
+    "drawer",
+    "nav-sheet",
+    "sheet",
+    "exit"
   ],
   "duration": [
     "instant",

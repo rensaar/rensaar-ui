@@ -3,9 +3,10 @@
 import { useState, type ReactNode } from "react";
 import { DropdownMenu as Primitive } from "radix-ui";
 import { cn } from "../../lib/cn.ts";
-import { Avatar, avatarSkeleton } from "../Avatar/Avatar.tsx";
+import { Avatar } from "../Avatar/Avatar.tsx";
 import { initials } from "../Avatar/initials.ts";
 import { Button } from "../Button/Button.tsx";
+import { Skeleton } from "../Skeleton/Skeleton.tsx";
 import {
   Menu,
   MenuContent,
@@ -22,6 +23,8 @@ export interface AccountMenuProps {
   label: string;
   /** The person's name: the menu's first line and the avatar's initials. */
   name?: string | null;
+  /** A stable ID that picks the avatar's tint. Default: the name. */
+  id?: string;
   /** A second line under the name, usually the email address. */
   detail?: string | null;
   /** The person's picture, such as the sign-in provider's image URL. */
@@ -41,13 +44,14 @@ export interface AccountMenuProps {
 /**
  * The account control for the App shell's `account` slot: the person's
  * `Avatar` as the trigger of a `Menu`, aligned to its end. The menu opens
- * with the person's name and detail, then a hairline, then the app's items.
+ * with the person's name and detail, then the app's items.
  * The library knows nothing of the sign-in provider: the app passes the
  * person and the items, and wires each item's action.
  */
 export function AccountMenu({
   label,
   name,
+  id,
   detail,
   src,
   loading = false,
@@ -62,16 +66,16 @@ export function AccountMenu({
   const buttonLabel = showsInitials ? `${letters}, ${label}` : label;
   if (loading)
     return (
-      // The button's box (36px, 44px on touch), holding the avatar's circle.
+      // The button's box, holding the avatar's circle.
       <span
         role="status"
         aria-label={loadingLabel}
         className={cn(
-          "inline-flex size-min shrink-0 items-center justify-center pointer-coarse:size-touch",
+          "inline-flex size-control-md shrink-0 items-center justify-center pointer-coarse:size-control-lg",
           className,
         )}
       >
-        <span className={cn("size-min rounded-full", avatarSkeleton)} />
+        <Skeleton variant="circle" className="size-avatar-md" />
       </span>
     );
   return (
@@ -79,27 +83,23 @@ export function AccountMenu({
       <MenuTrigger asChild>
         <Button
           variant="ghost"
-          size="icon"
+          iconOnly
           aria-label={buttonLabel}
-          // No border: the 36px avatar fills the 36px button; on touch the
-          // button grows to 44px around it.
-          className={cn("border-0", className)}
+          className={cn("rounded-full", className)}
         >
-          <Avatar src={src} name={name} onInitialsShown={setFailed} />
+          <Avatar src={src} name={name} id={id} onInitialsShown={setFailed} />
         </Button>
       </MenuTrigger>
       {/* Named by the label, not the trigger: the initials belong to the button. */}
       <MenuContent aria-label={label} aria-labelledby={undefined}>
         {name || detail ? (
           <>
-            <Primitive.Label className="grid px-3 py-2">
+            <Primitive.Label className="grid gap-0.5 px-2 py-1.5">
               {name ? (
-                <span className="font-body text-input-text text-ink">
-                  {name}
-                </span>
+                <span className="text-md font-medium text-strong">{name}</span>
               ) : null}
               {detail ? (
-                <span className="font-body text-hint text-muted wrap-anywhere">
+                <span className="text-sm text-muted wrap-anywhere">
                   {detail}
                 </span>
               ) : null}

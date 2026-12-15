@@ -27,20 +27,20 @@ describe("Stepper", () => {
     );
     const items = screen.getAllByRole("listitem");
     expect(items[0]).toHaveTextContent("Boundary, done");
-    expect(items[0]?.querySelector("svg")).toHaveAttribute("width", "14");
+    expect(items[0]?.querySelector("svg")).not.toBeNull();
     expect(items[2]).toHaveTextContent("3");
     expect(items[3]).toHaveTextContent("4");
     // The marker is a step-marker-size square: filled accent when current.
-    const marker = items[2]?.querySelector(".size-step-marker-size");
-    expect(marker).toHaveClass("bg-accent", "text-bg", "border-accent");
-    expect(items[3]?.querySelector(".size-step-marker-size")).toHaveClass(
-      "border-control",
+    const marker = items[2]?.querySelector(".size-step-size");
+    expect(marker).toHaveClass("text-brand-text", "shadow-step-current");
+    expect(items[3]?.querySelector(".size-step-size")).toHaveClass(
+      "bg-surface-raised",
       "text-muted",
     );
     // A hairline joins each step to the next; the last has none.
     expect(container.querySelectorAll(".h-px")).toHaveLength(3);
-    expect(items[0]?.querySelector(".h-px")).toHaveClass("bg-accent");
-    expect(items[2]?.querySelector(".h-px")).toHaveClass("bg-divider");
+    expect(items[0]?.querySelector(".h-px")).toHaveClass("bg-brand");
+    expect(items[2]?.querySelector(".h-px")).toHaveClass("bg-rule-strong");
   });
 
   it("keeps only the current label on screen below 600px", () => {
@@ -50,9 +50,12 @@ describe("Stepper", () => {
       "tablet:not-sr-only",
     );
     expect(screen.getByText("Parameters")).not.toHaveClass("sr-only");
-    expect(screen.getByText("Table and inverter")).toHaveClass("text-hint");
+    expect(screen.getByText("Table and inverter")).toHaveClass("text-xs");
     // Step names are the label-step type style: 14px / 1.3.
-    expect(screen.getByText("Parameters")).toHaveClass("text-label-step");
+    expect(screen.getByText("Parameters")).toHaveClass(
+      "font-medium",
+      "text-strong",
+    );
   });
 
   it("lets people go back to a done step, and only to a done step", async () => {

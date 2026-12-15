@@ -7,7 +7,7 @@ export interface GridProps extends ComponentPropsWithRef<"div"> {
 }
 
 /**
- * The modular grid (`.grid`): 4 columns on mobile, 8 on tablet, 12 on
+ * The page grid: 4 columns on mobile, 8 on tablet, 12 on
  * desktop, with the viewport's gutter. Put `GridCell`s in it.
  */
 export function Grid({ asChild = false, className, ...props }: GridProps) {
@@ -23,11 +23,11 @@ export function Grid({ asChild = false, className, ...props }: GridProps) {
   );
 }
 
-/** Desktop column spans the design system defines (`.span-3` … `.span-12`). */
+/** Desktop column spans the design system defines. */
 export type GridSpan = 3 | 4 | 6 | 8 | 12;
 
 /**
- * How a cell spans, from bundle.css: full width on mobile; half (4 of 8) on
+ * How a cell spans: full width on mobile; half (4 of 8) on
  * tablet unless it is 6 or wider, which goes full; its own span on desktop.
  */
 const SPANS: Record<GridSpan, string> = {

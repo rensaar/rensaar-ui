@@ -1,7 +1,11 @@
 import type { ComponentPropsWithRef } from "react";
 import { Popover as Primitive } from "radix-ui";
 import { cn } from "../../lib/cn.ts";
-import { floatingOffset, sheetClasses } from "../../lib/floating.ts";
+import {
+  floatingMotion,
+  floatingOffset,
+  sheetClasses,
+} from "../../lib/floating.ts";
 
 // No "use client" here: these wrap Radix parts, which carry their own.
 
@@ -14,10 +18,7 @@ export const PopoverTrigger = Primitive.Trigger;
 /** Closes the popover from inside it. */
 export const PopoverClose = Primitive.Close;
 
-/**
- * `.popover`: a floating sheet with `space-3` padding and 14px text, at
- * least `menu-min-width`, `space-1` from its trigger.
- */
+/** The floating panel: as wide as its content, up to `popover-width`. */
 export function PopoverContent({
   className,
   sideOffset = floatingOffset,
@@ -30,7 +31,8 @@ export function PopoverContent({
         {...props}
         className={cn(
           sheetClasses,
-          "min-w-menu-min-width p-3 font-body text-input-text",
+          floatingMotion,
+          "max-w-popover-width min-w-menu-min-width bg-surface-raised p-3",
           className,
         )}
       />

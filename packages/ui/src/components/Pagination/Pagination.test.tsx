@@ -43,23 +43,26 @@ describe("Pagination", () => {
     expect(screen.getByRole("navigation", { name: "Pages" })).toBeVisible();
     const current = screen.getByRole("link", { name: "1" });
     expect(current).toHaveAttribute("aria-current", "page");
-    expect(current).toHaveClass("bg-accent", "text-bg", "min-w-min", "h-min");
-    const prev = screen.getByRole("link", { name: "Previous page" });
+    expect(current).toHaveClass(
+      "bg-brand-subtle",
+      "text-brand-text",
+      "min-w-control-sm",
+    );
+    const prev = screen.getByRole("link", { name: "Previous" });
     expect(prev).toHaveAttribute("aria-disabled", "true");
     expect(prev).not.toHaveAttribute("href");
-    expect(screen.getByRole("link", { name: "Next page" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Next" })).toHaveAttribute(
       "href",
       "/p/2",
     );
-    expect(screen.getByText("…")).toHaveClass("min-w-page-gap-width");
+    expect(screen.getByText("…")).toHaveClass("min-w-control-sm");
     expect(screen.getByRole("link", { name: "2" })).toHaveClass(
       "bg-transparent",
-      "hover:bg-accent-100",
-      "hover:text-accent-700",
+      "hover:bg-state-hover",
     );
   });
 
-  it("lets the steps wrap a router link, keeping the chevron and label", () => {
+  it("lets the steps wrap a router link, keeping the label", () => {
     const RouterLink = ({
       to,
       ...props
@@ -76,17 +79,17 @@ describe("Pagination", () => {
         </PageNext>
       </Pagination>,
     );
-    const prev = screen.getByRole("link", { name: "Previous page" });
+    const prev = screen.getByRole("link", { name: "Previous" });
     expect(prev).toHaveAttribute("data-router");
     expect(prev).toHaveAttribute("href", "/p/1");
-    expect(prev).toHaveClass("inline-flex", "min-w-min");
-    expect(prev.querySelector("svg")).not.toBeNull();
+    expect(prev).toHaveClass("shadow-button-secondary");
+    expect(prev).toHaveTextContent("Previous");
     // A disabled step stays an inert link, whatever it wraps.
-    const next = screen.getByRole("link", { name: "Next page" });
+    const next = screen.getByRole("link", { name: "Next" });
     expect(next).not.toHaveAttribute("data-router");
     expect(next).not.toHaveAttribute("href");
     expect(next).toHaveAttribute("aria-disabled", "true");
-    expect(next.querySelector("svg")).not.toBeNull();
+    expect(next).toHaveTextContent("Next");
   });
 
   it("pages a cursor list with first and next alone", () => {
@@ -107,15 +110,15 @@ describe("Pagination", () => {
     const first = screen.getByRole("link", { name: "First page" });
     expect(first).toHaveAttribute("aria-disabled", "true");
     expect(first).not.toHaveAttribute("href");
-    expect(first).toHaveClass("inline-flex", "min-w-min");
-    expect(first.querySelector("svg")).not.toBeNull();
-    expect(screen.getByRole("link", { name: "Next page" })).toHaveAttribute(
+    expect(first).toHaveClass("shadow-button-secondary");
+
+    expect(screen.getByRole("link", { name: "Next" })).toHaveAttribute(
       "href",
       "/projects?cursor=abc",
     );
     rerender(
       <Pagination>
-        <PageFirst asChild aria-label="Erste Seite">
+        <PageFirst asChild label="Erste Seite">
           <RouterLink to="/projects" />
         </PageFirst>
         <PageNext disabled />
@@ -125,7 +128,7 @@ describe("Pagination", () => {
     expect(back).toHaveAttribute("data-router");
     expect(back).toHaveAttribute("href", "/projects");
     expect(back).not.toHaveAttribute("aria-disabled");
-    expect(screen.getByRole("link", { name: "Next page" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Next" })).toHaveAttribute(
       "aria-disabled",
       "true",
     );

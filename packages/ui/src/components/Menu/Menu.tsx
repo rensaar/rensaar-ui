@@ -1,15 +1,20 @@
 import type { ComponentPropsWithRef } from "react";
 import { DropdownMenu as Primitive } from "radix-ui";
 import { cn } from "../../lib/cn.ts";
-import { floatingOffset, sheetClasses } from "../../lib/floating.ts";
+import {
+  floatingMotion,
+  floatingOffset,
+  sheetClasses,
+} from "../../lib/floating.ts";
+import { Kbd } from "../Kbd/Kbd.tsx";
 
 // No "use client" here: these wrap Radix parts, which carry their own.
 
 /**
  * A menu of actions opened from a button. Keep it to actions, one level.
- * Not modal by default, like the design system's app template: focus moves
- * into the menu and Escape or Tab closes it, but the page behind is not
- * hidden from screen readers while its trigger can still take focus.
+ * Not modal by default: focus moves into the menu and Escape or Tab closes
+ * it, but the page behind is not hidden from screen readers while its trigger
+ * can still take focus.
  */
 export function Menu({
   modal = false,
@@ -21,10 +26,10 @@ export function Menu({
 /** The button that opens the menu: pass your `Button` with `asChild`. */
 export const MenuTrigger = Primitive.Trigger;
 
-/**
- * `.menu`: a floating sheet, at least `menu-min-width`, aligned to the
- * trigger's end, `space-1` below it.
- */
+/** Groups items under a `MenuLabel`. */
+export const MenuGroup = Primitive.Group;
+
+/** The floating menu, aligned to its trigger's end. */
 export function MenuContent({
   className,
   align = "end",
@@ -37,7 +42,12 @@ export function MenuContent({
         align={align}
         sideOffset={sideOffset}
         {...props}
-        className={cn(sheetClasses, "min-w-menu-min-width py-1", className)}
+        className={cn(
+          sheetClasses,
+          floatingMotion,
+          "min-w-menu-min-width p-1",
+          className,
+        )}
       />
     </Primitive.Portal>
   );
@@ -48,35 +58,49 @@ export interface MenuItemProps extends ComponentPropsWithRef<
 > {
   /** A destructive action: last, after a `MenuSeparator`; confirm it with a Dialog. */
   danger?: boolean;
+  /** A shortcut that does the same, shown at the end: "⌘D". */
+  shortcut?: string;
 }
 
 /**
- * `.menu-item`: 14px, `menu-item-min-height` tall (44px on touch), with an
- * optional 16px icon first. The highlighted item fills `accent-100` with
- * `accent-700` text; a disabled one drops to 45%.
+ * One action, 44px tall on touch. Icons are optional, but give one to every
+ * item in the menu or to none.
  */
 export function MenuItem({
   danger = false,
+  shortcut,
+  asChild,
   className,
+  children,
   ...props
 }: MenuItemProps) {
   return (
     <Primitive.Item
+      asChild={asChild}
       {...props}
       className={cn(
-        "flex min-h-menu-item-min-height w-full cursor-pointer items-center gap-2 px-3 font-body text-input-text text-ink outline-none select-none",
-        "data-disabled:pointer-events-none data-disabled:opacity-45",
+        "flex min-h-menu-item-height w-full cursor-pointer items-center gap-2 rounded-xs px-2 text-md no-underline outline-hidden select-none",
+        "data-disabled:pointer-events-none data-disabled:text-disabled",
         "pointer-coarse:min-h-touch [&_svg]:shrink-0",
         danger
-          ? "text-error data-highlighted:bg-error-100 data-highlighted:text-error-800"
-          : "data-highlighted:bg-accent-100 data-highlighted:text-accent-700",
+          ? "text-danger data-highlighted:bg-danger-subtle"
+          : "text-default data-highlighted:bg-state-hover data-highlighted:text-strong not-data-disabled:[&_svg]:text-muted",
         className,
       )}
-    />
+    >
+      {asChild || !shortcut ? (
+        children
+      ) : (
+        <>
+          {children}
+          <Kbd className="ml-auto">{shortcut}</Kbd>
+        </>
+      )}
+    </Primitive.Item>
   );
 }
 
-/** `.menu-sep`: a hairline between groups. */
+/** A hairline between groups. */
 export function MenuSeparator({
   className,
   ...props
@@ -84,7 +108,23 @@ export function MenuSeparator({
   return (
     <Primitive.Separator
       {...props}
-      className={cn("my-1 border-t border-divider", className)}
+      className={cn("-mx-1 my-1 border-t border-default", className)}
+    />
+  );
+}
+
+/** A quiet name over a group of items. */
+export function MenuLabel({
+  className,
+  ...props
+}: ComponentPropsWithRef<typeof Primitive.Label>) {
+  return (
+    <Primitive.Label
+      {...props}
+      className={cn(
+        "px-2 pt-1.5 pb-1 text-section-label text-muted",
+        className,
+      )}
     />
   );
 }

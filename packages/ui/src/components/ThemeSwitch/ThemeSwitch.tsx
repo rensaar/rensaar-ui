@@ -47,10 +47,10 @@ export interface ThemeSwitchProps extends Omit<
 }
 
 /**
- * `ThemeSwitch`: System, Light and Dark on a segmented control (design system
- * 1.12). It reads and sets the choice through `useTheme()`, so it needs a
- * `ThemeProvider` above it. The provider shows its default until the page has
- * loaded, so the server's HTML and the first client render agree.
+ * System, Light and Dark. It reads and sets the choice through `useTheme()`,
+ * so it needs a `ThemeProvider` above it. The provider shows its default
+ * until the page has loaded, so the server's HTML and the first client
+ * render agree.
  */
 export function ThemeSwitch({
   display = "icon",
@@ -75,7 +75,7 @@ export function ThemeSwitch({
     >
       {OPTIONS.map((o) => (
         <Segment key={o.value} value={o.value} iconOnly={iconOnly}>
-          <Icon icon={o.icon} size={iconOnly ? "iconButton" : "meta"} />
+          <Icon icon={o.icon} size="sm" />
           {iconOnly ? (
             <span className="sr-only">{words[o.value]}</span>
           ) : (

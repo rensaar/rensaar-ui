@@ -1,6 +1,6 @@
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Avatar } from "./Avatar.tsx";
+import { Avatar, AvatarStack } from "./Avatar.tsx";
 import { initials } from "./initials.ts";
 
 describe("initials", () => {
@@ -93,7 +93,7 @@ describe("Avatar", () => {
   it("holds a skeleton, not initials, while the picture loads", () => {
     const { container } = render(<Avatar name="Asha Rao" src="/asha.png" />);
     expect(box(container)).toHaveAttribute("data-status", "loading");
-    expect(box(container)).toHaveClass("animate-skeleton");
+    expect(box(container)).toHaveClass("after:animate-skeleton");
     expect(box(container)).toHaveTextContent("");
   });
 
@@ -104,7 +104,7 @@ describe("Avatar", () => {
     });
     expect(box(container)).toHaveAttribute("data-status", "loaded");
     expect(container.querySelector("img")).toHaveAttribute("src", "/asha.png");
-    expect(box(container)).not.toHaveClass("animate-skeleton");
+    expect(box(container)).not.toHaveClass("after:animate-skeleton");
   });
 
   it("falls back to initials when the picture fails", () => {
@@ -132,5 +132,33 @@ describe("Avatar", () => {
     const { container } = render(<Avatar name="Asha Rao" />);
     expect(box(container)).toHaveAttribute("aria-hidden", "true");
     expect(screen.queryByRole("img")).toBeNull();
+  });
+
+  it("gives one person the same tint everywhere, by ID before name", () => {
+    const tint = (ui: React.ReactElement) =>
+      /bg-avatar-\d/.exec(render(ui).container.innerHTML)?.[0];
+    const first = tint(<Avatar name="Asha Rao" id="user_1" />);
+    expect(first).toBeDefined();
+    expect(tint(<Avatar name="Asha R." id="user_1" />)).toBe(first);
+    const tints = new Set(
+      ["a", "b", "c", "d", "e"].map((id) => tint(<Avatar name="A" id={id} />)),
+    );
+    expect(tints.size).toBe(5);
+  });
+});
+
+describe("AvatarStack", () => {
+  it("shows a few people and counts the rest, named as one picture", () => {
+    render(
+      <AvatarStack aria-label="Asha Rao, Kiran Shah and 2 more" max={2}>
+        <Avatar name="Asha Rao" />
+        <Avatar name="Kiran Shah" />
+        <Avatar name="Meera Iyer" />
+        <Avatar name="Dev Patel" />
+      </AvatarStack>,
+    );
+    const stack = screen.getByRole("img", { name: /Asha Rao/ });
+    expect(stack).toHaveTextContent("ARKS+2");
+    expect(stack.firstElementChild).toHaveClass("size-avatar-sm");
   });
 });

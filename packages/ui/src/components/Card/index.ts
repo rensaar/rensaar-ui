@@ -1,8 +1,10 @@
 export {
   Card,
   CardBody,
-  CardKicker,
-  CardMeta,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardHeading,
   CardTitle,
   cardVariants,
   type CardProps,

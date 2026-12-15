@@ -1,1 +1,6 @@
-export { Heading, type HeadingLevel, type HeadingProps } from "./Heading.tsx";
+export {
+  Heading,
+  type HeadingLevel,
+  type HeadingProps,
+  type HeadingSize,
+} from "./Heading.tsx";

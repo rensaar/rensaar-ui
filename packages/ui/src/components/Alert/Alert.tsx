@@ -1,5 +1,7 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
+import { X } from "lucide-react";
 import { cn } from "../../lib/cn.ts";
+import { Button } from "../Button/Button.tsx";
 import { Icon } from "../Icon/Icon.tsx";
 import { type StatusTone, statusStyles } from "./status.ts";
 
@@ -8,22 +10,30 @@ export interface AlertProps extends Omit<
   "title"
 > {
   tone?: StatusTone;
-  /** What happened, in the status colour. */
+  /** What happened. Only when there is also a body. */
   title?: ReactNode;
-  /** What to do next. */
+  /** What happened when there is no title, or what to do next. */
   children?: ReactNode;
+  /** One or two links under the text: "Review strings". */
+  actions?: ReactNode;
+  /** Shows a dismiss button. Leave it out while the cause remains. */
+  onDismiss?: () => void;
+  /** The dismiss button's name. Default "Dismiss". */
+  dismissLabel?: string;
 }
 
 /**
- * `.alert`: an inline message on its status tint, framed in the status
- * colour, with the status icon. It stays until the cause is gone. Give it
- * `role="alert"` for an error that appears after an action and
+ * An inline message about a page or a section, in the flow of the content.
+ * Give it `role="alert"` for an error that appears after an action and
  * `role="status"` for the rest.
  */
 export function Alert({
   tone = "info",
   title,
   children,
+  actions,
+  onDismiss,
+  dismissLabel = "Dismiss",
   className,
   ...props
 }: AlertProps) {
@@ -32,29 +42,33 @@ export function Alert({
     <div
       {...props}
       className={cn(
-        "flex items-start gap-x-2 border p-3 font-body text-input-text text-ink",
+        "flex items-start gap-3 rounded-md border px-4 py-3 font-sans text-md text-default",
         s.surface,
         className,
       )}
     >
-      <Icon
-        icon={s.icon}
-        size="status"
-        className={cn("mt-status-icon-offset shrink-0", s.ink)}
-      />
-      <div className="min-w-0 flex-1">
+      <Icon icon={s.icon} className={cn("mt-0.5 shrink-0", s.ink)} />
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         {title ? (
-          <div
-            className={cn(
-              "mb-alert-title-gap font-heading text-heading-5",
-              s.ink,
-            )}
-          >
-            {title}
-          </div>
+          <div className="font-semibold text-strong">{title}</div>
         ) : null}
         {children ? <div>{children}</div> : null}
+        {actions ? (
+          <div className="mt-2 flex flex-wrap gap-3 font-medium">{actions}</div>
+        ) : null}
       </div>
+      {onDismiss ? (
+        <Button
+          variant="ghost"
+          size="sm"
+          iconOnly
+          aria-label={dismissLabel}
+          onClick={onDismiss}
+          className="-my-1 -mr-1"
+        >
+          <Icon icon={X} />
+        </Button>
+      ) : null}
     </div>
   );
 }

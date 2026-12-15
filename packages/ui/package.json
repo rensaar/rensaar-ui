@@ -1,7 +1,7 @@
 {
   "name": "@rensaar/ui",
   "version": "1.9.0",
-  "description": "React components implementing the Rensaar Design System.",
+  "description": "React components implementing the Rensaar Web Design System.",
   "license": "UNLICENSED",
   "type": "module",
   "sideEffects": [
@@ -32,9 +32,13 @@
       "types": "./dist/components/Avatar/index.d.ts",
       "import": "./dist/components/Avatar/index.js"
     },
-    "./blueprint": {
-      "types": "./dist/components/Blueprint/index.d.ts",
-      "import": "./dist/components/Blueprint/index.js"
+    "./badge": {
+      "types": "./dist/components/Badge/index.d.ts",
+      "import": "./dist/components/Badge/index.js"
+    },
+    "./banner": {
+      "types": "./dist/components/Banner/index.d.ts",
+      "import": "./dist/components/Banner/index.js"
     },
     "./brand-mark": {
       "types": "./dist/components/BrandMark/index.d.ts",
@@ -80,10 +84,6 @@
       "types": "./dist/components/Drawer/index.d.ts",
       "import": "./dist/components/Drawer/index.js"
     },
-    "./duotone": {
-      "types": "./dist/components/Duotone/index.d.ts",
-      "import": "./dist/components/Duotone/index.js"
-    },
     "./empty-state": {
       "types": "./dist/components/EmptyState/index.d.ts",
       "import": "./dist/components/EmptyState/index.js"
@@ -111,6 +111,10 @@
     "./input": {
       "types": "./dist/components/Input/index.d.ts",
       "import": "./dist/components/Input/index.js"
+    },
+    "./kbd": {
+      "types": "./dist/components/Kbd/index.d.ts",
+      "import": "./dist/components/Kbd/index.js"
     },
     "./menu": {
       "types": "./dist/components/Menu/index.d.ts",
@@ -179,10 +183,6 @@
     "./tabs": {
       "types": "./dist/components/Tabs/index.d.ts",
       "import": "./dist/components/Tabs/index.js"
-    },
-    "./tag": {
-      "types": "./dist/components/Tag/index.d.ts",
-      "import": "./dist/components/Tag/index.js"
     },
     "./text": {
       "types": "./dist/components/Text/index.d.ts",

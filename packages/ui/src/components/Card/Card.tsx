@@ -2,86 +2,62 @@ import type { ComponentPropsWithRef } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
 import { cn } from "../../lib/cn.ts";
-import { BlueprintCorners } from "../Blueprint/Blueprint.tsx";
 import type { HeadingLevel } from "../Heading/Heading.tsx";
 
-/** `.card.blueprint`: a transparent line drawing with corner marks. */
 export const cardVariants = cva(
-  "relative flex flex-col gap-2 border border-divider bg-transparent p-3",
+  "flex min-w-0 flex-col rounded-md border border-default bg-surface font-sans text-md text-default",
   {
     variants: {
-      /** `.elev-*`: only when the card genuinely floats. Most sit flat. */
-      elevation: {
-        none: "",
-        sm: "shadow-sm",
-        md: "shadow-md",
-        lg: "shadow-lg",
+      /** `flat` drops the shadow, for a card on another surface. */
+      variant: {
+        raised: "shadow-xs",
+        flat: "",
+      },
+      /** The whole card is a link or button: it lifts on hover. Use with `asChild`. */
+      interactive: {
+        true: "cursor-pointer no-underline transition-lift hover:-translate-y-px hover:border-strong hover:shadow-md motion-reduce:hover:translate-y-0",
+        false: "",
       },
     },
-    defaultVariants: { elevation: "none" },
+    defaultVariants: { variant: "raised", interactive: false },
   },
 );
 
 export interface CardProps
   extends ComponentPropsWithRef<"div">, VariantProps<typeof cardVariants> {
-  /** Use your own element, e.g. `<article>` or `<li>`. */
+  /** Use your own element, e.g. `<article>`, `<li>` or, when interactive, `<a>`. */
   asChild?: boolean;
 }
 
 /**
- * A card: never filled, never rounded, always with its corner marks. Lay
- * cards out in a `Grid`. Compose it from `CardKicker`, `CardTitle`,
- * `CardBody` and `CardMeta`.
+ * A group of related content. Compose it from `CardHeader`, `CardBody` and
+ * `CardFooter`. Don't put a card in a card.
  */
 export function Card({
-  elevation,
+  variant,
+  interactive,
   asChild = false,
   className,
-  children,
   ...props
 }: CardProps) {
-  const classes = cn(cardVariants({ elevation }), className);
-  if (asChild) {
-    return (
-      <Slot.Root className={classes} {...props}>
-        <Slot.Slottable>{children}</Slot.Slottable>
-        <BlueprintCorners />
-      </Slot.Root>
-    );
-  }
+  const Tag = asChild ? Slot.Root : "div";
   return (
-    <div className={classes} {...props}>
-      {children}
-      <BlueprintCorners />
-    </div>
-  );
-}
-
-/** `.card-kicker`: an uppercase `kicker` in `accent`, above the title. */
-export function CardKicker({
-  className,
-  ...props
-}: ComponentPropsWithRef<"p">) {
-  return (
-    <p
-      className={cn("font-body text-kicker text-accent uppercase", className)}
+    <Tag
+      className={cn(cardVariants({ variant, interactive }), className)}
       {...props}
     />
   );
 }
 
-export interface CardTitleProps extends ComponentPropsWithRef<"h3"> {
-  /** The heading level in the page outline. Default 3. */
-  level?: HeadingLevel;
-}
-
-/** `.card-title`: `title-card`, Barlow Condensed 17px. */
-export function CardTitle({ level = 3, className, ...props }: CardTitleProps) {
-  const Tag = `h${String(level)}` as "h3";
+/** The title row: a `CardHeading`, then any actions on the right. */
+export function CardHeader({
+  className,
+  ...props
+}: ComponentPropsWithRef<"div">) {
   return (
-    <Tag
+    <div
       className={cn(
-        "font-heading text-title-card font-semibold text-ink",
+        "flex items-center gap-3 border-b border-default px-5 py-4",
         className,
       )}
       {...props}
@@ -89,25 +65,49 @@ export function CardTitle({ level = 3, className, ...props }: CardTitleProps) {
   );
 }
 
-/** `.card-body`: `body-sm` at 80% ink; it grows to fill the card. */
-export function CardBody({ className, ...props }: ComponentPropsWithRef<"p">) {
+/** Holds the title and description, and takes the space the actions leave. */
+export function CardHeading({
+  className,
+  ...props
+}: ComponentPropsWithRef<"div">) {
+  return <div className={cn("min-w-0 flex-1", className)} {...props} />;
+}
+
+export interface CardTitleProps extends ComponentPropsWithRef<"h3"> {
+  /** The heading level in the page outline. Default 3. */
+  level?: HeadingLevel;
+}
+
+export function CardTitle({ level = 3, className, ...props }: CardTitleProps) {
+  const Tag = `h${String(level)}` as "h3";
   return (
-    <p
-      className={cn("flex-1 font-body text-body-sm text-ink/80", className)}
-      {...props}
-    />
+    <Tag className={cn("text-heading-4 text-strong", className)} {...props} />
   );
 }
 
-/** `.card-meta`: a 13px icon and `caption` text in `text-muted`. */
-export function CardMeta({
+export function CardDescription({
+  className,
+  ...props
+}: ComponentPropsWithRef<"p">) {
+  return <p className={cn("text-sm text-muted", className)} {...props} />;
+}
+
+export function CardBody({
+  className,
+  ...props
+}: ComponentPropsWithRef<"div">) {
+  return <div className={cn("flex-1 p-5", className)} {...props} />;
+}
+
+/** Actions for the whole card, on the right. */
+export function CardFooter({
   className,
   ...props
 }: ComponentPropsWithRef<"div">) {
   return (
     <div
       className={cn(
-        "flex items-center gap-card-meta-gap font-body text-caption text-muted",
+        "flex items-center justify-end gap-2 rounded-b-md-inner border-t border-default bg-subtle px-5 py-3",
         className,
       )}
       {...props}

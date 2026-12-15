@@ -36,7 +36,12 @@ describe("the approved reference", () => {
       "color-switch-track",
       "color-focus-ring",
       "color-focus-ring-on-inverse",
+      "color-brand-mark",
       "shadow-focus",
+      "listbox-max-height",
+      "details-label-width",
+      "empty-art-width",
+      "brand-mark-size",
     ]);
     for (const t of changed) expect(t.changed?.why).not.toBe("");
   });
@@ -46,9 +51,9 @@ describe("the approved reference", () => {
       tokens: { name: string; value: unknown }[];
     }
     const ours = JSON.parse(out.artifactJson) as Record<string, List>;
-    for (const family of ["color", "shadow"]) {
-      const list = ours[family];
-      if (!list) throw new Error(`no ${family}`);
+    for (const list of Object.values(ours)) {
+      // Some groups are not token lists (fonts, notes).
+      if (!Array.isArray(list.tokens)) continue;
       list.tokens = list.tokens.flatMap((t) => {
         const c = m.byName.get(t.name)?.changed;
         if (!c) return [t];

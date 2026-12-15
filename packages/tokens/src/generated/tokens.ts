@@ -90,6 +90,7 @@ export const color = {
     "color-avatar-4-text": "#4e3a6f",
     "color-avatar-5": "#d8f5f4",
     "color-avatar-5-text": "#135050",
+    "color-brand-mark": "#496b8c",
     "color-illo-line": "#565b62",
     "color-illo-fill": "#e1f0ff",
     "color-illo-fill-2": "#ebeef2",
@@ -183,6 +184,7 @@ export const color = {
     "color-avatar-4-text": "#e3d7fb",
     "color-avatar-5": "rgba(29, 153, 153, 0.22)",
     "color-avatar-5-text": "#b8e9e8",
+    "color-brand-mark": "#749dc4",
     "color-illo-line": "#a5aaaf",
     "color-illo-fill": "rgba(79, 144, 209, 0.22)",
     "color-illo-fill-2": "#252a31",
@@ -391,6 +393,7 @@ export const component = {
   "tab-indicator": "2px",
   "menu-item-height": "32px",
   "option-height": "34px",
+  "listbox-max-height": "280px",
   "table-row-height": "44px",
   "table-row-height-compact": "32px",
   "badge-height": "22px",
@@ -398,12 +401,15 @@ export const component = {
   "table-cell-check": "40px",
   "table-cell-actions": "48px",
   "table-min-width": "560px",
+  "details-label-width": "160px",
   "legend-swatch": "8px",
   "chart-min-height": "220px",
   "status-dot": "8px",
   "timeline-dot": "24px",
   "step-size": "22px",
   "empty-icon-tile": "44px",
+  "empty-art-width": "160px",
+  "brand-mark-size": "28px",
   "feature-icon-tile": "40px",
   "dialog-icon": "36px",
   "file-icon-tile": "32px",
@@ -1917,6 +1923,11 @@ export const tokenInfo = {
     "family": "color",
     "usage": "Initials on avatar tint 5."
   },
+  "color-brand-mark": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "The sun mark: the print system's steel, the same as the sun-mark files. Identity only; interaction is color-brand."
+  },
   "color-illo-line": {
     "tier": "semantic",
     "family": "color",
@@ -2367,6 +2378,11 @@ export const tokenInfo = {
     "family": "component",
     "usage": "Listbox option height."
   },
+  "listbox-max-height": {
+    "tier": "component",
+    "family": "component",
+    "usage": "Combobox list before it scrolls."
+  },
   "table-row-height": {
     "tier": "component",
     "family": "component",
@@ -2402,6 +2418,11 @@ export const tokenInfo = {
     "family": "component",
     "usage": "Minimum width before a table scrolls sideways."
   },
+  "details-label-width": {
+    "tier": "component",
+    "family": "component",
+    "usage": "Label column of a description list."
+  },
   "legend-swatch": {
     "tier": "component",
     "family": "component",
@@ -2431,6 +2452,16 @@ export const tokenInfo = {
     "tier": "component",
     "family": "component",
     "usage": "Empty state icon tile."
+  },
+  "empty-art-width": {
+    "tier": "component",
+    "family": "component",
+    "usage": "Spot illustration in a first-run empty state."
+  },
+  "brand-mark-size": {
+    "tier": "component",
+    "family": "component",
+    "usage": "Sun mark in the lockup on auth pages and headers."
   },
   "feature-icon-tile": {
     "tier": "component",
@@ -2582,6 +2613,15 @@ export const changes = [
     "why": "New. In dark, color-focus-ring on color-surface-inverse measured 1.98; this measures 4.52."
   },
   {
+    "name": "color-brand-mark",
+    "from": null,
+    "to": {
+      "light": "#496b8c",
+      "dark": "#749dc4"
+    },
+    "why": "New. Names the two colours of the v3.1 sun-mark files, so one inline mark follows the theme."
+  },
+  {
     "name": "shadow-focus",
     "from": {
       "light": "0 0 0 1px #4f90d1, 0 0 0 4px rgba(79, 144, 209, 0.25)",
@@ -2592,6 +2632,42 @@ export const changes = [
       "dark": "0 0 0 1px #7baee2, 0 0 0 4px rgba(123, 174, 226, 0.25)"
     },
     "why": "Its 1px edge follows color-focus-ring."
+  },
+  {
+    "name": "listbox-max-height",
+    "from": null,
+    "to": {
+      "light": "280px",
+      "dark": "280px"
+    },
+    "why": "New. Names the 280px the v3.1 Combobox recipe writes by hand."
+  },
+  {
+    "name": "details-label-width",
+    "from": null,
+    "to": {
+      "light": "160px",
+      "dark": "160px"
+    },
+    "why": "New. Names the 160px the v3.1 DescriptionList recipe writes by hand."
+  },
+  {
+    "name": "empty-art-width",
+    "from": null,
+    "to": {
+      "light": "160px",
+      "dark": "160px"
+    },
+    "why": "New. Names the 160px the v3.1 EmptyState recipe writes by hand."
+  },
+  {
+    "name": "brand-mark-size",
+    "from": null,
+    "to": {
+      "light": "28px",
+      "dark": "28px"
+    },
+    "why": "New. Names the size the v3.1 BrandMark card draws the mark at in its larger lockup."
   }
 ] as const;
 

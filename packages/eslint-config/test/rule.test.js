@@ -23,6 +23,7 @@ describe("no-literals reports", () => {
     ['"tablet:hover:bg-[#fff]"', "arbitrary"],
     ['"h-(--btn-h)"', "arbitrary"],
     ['"[mask-type:luminance]"', "arbitrary"],
+    ['"[mask:none]"', "arbitrary"],
     ['"#1f6db9"', "colour"],
     ['"rgb(0, 0, 0)"', "colour"],
     ['"0 1px 2px"', "unit"],
@@ -53,6 +54,7 @@ describe("no-literals allows", () => {
     '"bg-surface text-muted border border-control p-4 gap-2.5 -mt-1"',
     '"h-control-md size-icon-md duration-base z-modal opacity-0 border-0"',
     '"[&_svg]:shrink-0 data-[state=open]:bg-state-pressed w-full h-1/2"',
+    '"[data-status] [aria-hidden=true]"',
     '"Issue #43 took 12 days (see p-notes)"',
     "<a style={{ padding: 0 }} />",
   ])("%s", (code) => {

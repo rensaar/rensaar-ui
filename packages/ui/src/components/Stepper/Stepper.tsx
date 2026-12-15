@@ -18,7 +18,7 @@ export interface StepperProps extends Omit<
 > {
   /** Names the task for screen readers: "New project". */
   "aria-label": string;
-  /** The steps, in order: three to six. */
+  /** The steps, in order: three to five. */
   steps: readonly StepperStep[];
   /** The index of the step someone is on. Steps before it are done. */
   current: number;
@@ -34,18 +34,15 @@ export interface StepperProps extends Omit<
 type State = "done" | "current" | "upcoming";
 
 const MARKER: Record<State, string> = {
-  done: "border-accent text-accent",
-  current: "border-accent bg-accent text-bg",
-  upcoming: "border-control text-muted",
+  done: "bg-brand text-on-brand shadow-button-primary",
+  current: "bg-surface-raised text-brand-text shadow-step-current",
+  upcoming: "bg-surface-raised text-muted shadow-button-secondary",
 };
 
 /**
- * `.stepper`: where someone is in a task of several screens in a fixed order.
- * Each step is a `step-marker-size` square like a page button, joined to the
- * next by a hairline. The current step is filled `accent` with its number in
- * `bg`; done steps keep an accent edge, an accent tick and an accent line;
- * steps to come are muted inside a control edge. Below 600px only the
- * current step keeps its label on screen.
+ * Where someone is in a task of three to five screens in a fixed order. Done
+ * steps show a check and can be gone back to; the current one has a halo. On
+ * a phone only the current step keeps its label on screen.
  */
 export function Stepper({
   steps,
@@ -57,7 +54,7 @@ export function Stepper({
 }: StepperProps) {
   return (
     <ol
-      className={cn("m-0 flex list-none items-start p-0", className)}
+      className={cn("flex items-center gap-3 font-sans text-sm", className)}
       {...props}
     >
       {steps.map((step, index) => {
@@ -66,35 +63,21 @@ export function Stepper({
         const last = index === steps.length - 1;
         const content = (
           <>
-            <span className="flex items-center gap-2">
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "grid size-step-marker-size shrink-0 place-items-center border font-dense text-body-sm tabular-nums",
-                  MARKER[state],
-                )}
-              >
-                {state === "done" ? (
-                  <Icon icon={Check} size="button" />
-                ) : (
-                  index + 1
-                )}
-              </span>
-              {last ? null : (
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    "mr-2 h-px flex-1",
-                    state === "done" ? "bg-accent" : "bg-divider",
-                  )}
-                />
+            <span
+              aria-hidden="true"
+              className={cn(
+                "flex size-step-size shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums",
+                MARKER[state],
               )}
+            >
+              {state === "done" ? <Icon icon={Check} size="xs" /> : index + 1}
             </span>
             <span
               className={cn(
-                "block pr-2 font-body text-label-step",
-                state === "upcoming" ? "text-muted" : "text-ink",
-                state === "current" ? "" : "sr-only tablet:not-sr-only",
+                "whitespace-nowrap",
+                state === "current"
+                  ? "font-medium text-strong"
+                  : "sr-only tablet:not-sr-only",
               )}
             >
               {step.label}
@@ -102,7 +85,7 @@ export function Stepper({
                 <span className="sr-only">{doneLabel}</span>
               ) : null}
               {step.hint ? (
-                <span className="block font-body text-hint text-muted">
+                <span className="block text-xs font-regular text-muted">
                   {step.hint}
                 </span>
               ) : null}
@@ -110,16 +93,18 @@ export function Stepper({
           </>
         );
         const back = state === "done" && (step.href ?? onStepSelect);
-        const linkClasses =
-          "group flex flex-col gap-2 text-left no-underline text-inherit hover:[&>span:last-child]:text-accent pointer-coarse:min-h-touch";
+        const rowClasses = "flex items-center gap-2 text-muted";
+        const linkClasses = cn(
+          rowClasses,
+          "cursor-pointer rounded-sm text-left no-underline hover:text-strong touch-area",
+        );
         return (
           <li
             key={index}
             aria-current={state === "current" ? "step" : undefined}
             className={cn(
-              "flex min-w-0 flex-col gap-2",
+              "flex min-w-0 items-center gap-3",
               last ? "flex-none" : "flex-1",
-              state === "current" && !last && "grow-2 tablet:grow",
             )}
           >
             {back && step.href ? (
@@ -133,16 +118,22 @@ export function Stepper({
             ) : back ? (
               <button
                 type="button"
-                className={cn(
-                  linkClasses,
-                  "cursor-pointer border-0 bg-transparent p-0",
-                )}
+                className={linkClasses}
                 onClick={() => onStepSelect?.(index)}
               >
                 {content}
               </button>
             ) : (
-              content
+              <span className={rowClasses}>{content}</span>
+            )}
+            {last ? null : (
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "h-px min-w-2 flex-1 tablet:min-w-6",
+                  state === "done" ? "bg-brand" : "bg-rule-strong",
+                )}
+              />
             )}
           </li>
         );

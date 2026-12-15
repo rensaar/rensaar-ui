@@ -5,7 +5,7 @@ import { Button } from "../Button/Button.tsx";
 import { EmptyState } from "./EmptyState.tsx";
 
 describe("EmptyState", () => {
-  it("centres a muted icon, a heading-5 title, one muted line and one action", () => {
+  it("centres an icon tile, a title, one muted line and one action", () => {
     const { container } = render(
       <EmptyState
         icon={Inbox}
@@ -15,20 +15,18 @@ describe("EmptyState", () => {
       />,
     );
     const region = container.firstElementChild;
-    expect(region).toHaveClass("text-center", "justify-items-center", "py-8");
+    expect(region).toHaveClass("text-center", "items-center", "py-12");
     const title = screen.getByRole("heading", {
       level: 3,
       name: "No layouts yet",
     });
-    expect(title).toHaveClass("font-heading", "text-heading-5");
+    expect(title).toHaveClass("text-lg", "font-semibold", "text-strong");
     const icon = container.querySelector("svg");
     expect(icon).toHaveAttribute("aria-hidden", "true");
-    expect(icon).toHaveClass("text-muted");
-    expect(icon).toHaveAttribute("width", "20");
+    expect(icon).toHaveClass("size-icon-lg");
     expect(screen.getByText(/Upload a site boundary/)).toHaveClass(
-      "text-body-sm",
       "text-muted",
-      "max-w-empty-max-width",
+      "max-w-lead",
     );
     expect(
       screen.getByRole("button", { name: "Upload boundary" }),
@@ -47,6 +45,6 @@ describe("EmptyState", () => {
     render(<EmptyState icon={Inbox} title="Page not found" titleLevel={1} />);
     expect(
       screen.getByRole("heading", { level: 1, name: "Page not found" }),
-    ).toHaveClass("text-heading-5");
+    ).toHaveClass("text-lg");
   });
 });

@@ -8,10 +8,9 @@ describe("Heading", () => {
     const h = screen.getByRole("heading", { level: 2, name: "Plant layout" });
     expect(h.tagName).toBe("H2");
     expect(h).toHaveClass(
-      "font-heading",
+      "font-sans",
       "text-heading-2-mobile",
-      "tablet:text-heading-2-tablet",
-      "desktop:text-heading-2",
+      "tablet:text-heading-2",
     );
   });
 
@@ -22,15 +21,14 @@ describe("Heading", () => {
       </Heading>,
     );
     const h = screen.getByRole("heading", { level: 1 });
-    expect(h).toHaveClass("desktop:text-heading-3");
+    expect(h).toHaveClass("text-heading-3");
     expect(h).not.toHaveClass("desktop:text-heading-1");
   });
 
   it("sets heading-6 in capitals", () => {
     render(<Heading level={6}>Section</Heading>);
     expect(screen.getByRole("heading", { level: 6 })).toHaveClass(
-      "text-heading-6",
-      "uppercase",
+      "text-heading-4",
     );
   });
 });

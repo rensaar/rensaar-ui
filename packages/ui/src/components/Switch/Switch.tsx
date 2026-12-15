@@ -1,11 +1,5 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { cn } from "../../lib/cn.ts";
-import {
-  choiceControlClasses,
-  choiceFocusClasses,
-  choiceInputClasses,
-  choiceLabelClasses,
-} from "../Checkbox/Checkbox.tsx";
 
 export interface SwitchProps extends Omit<
   ComponentPropsWithRef<"input">,
@@ -17,10 +11,8 @@ export interface SwitchProps extends Omit<
 }
 
 /**
- * `.switch`: an on/off setting that applies at once, on a hidden native
- * checkbox with `role="switch"`. Square track, square thumb; on fills the
- * track with `accent` and moves the thumb, in `bg`, to the right, over
- * `duration-state`; under reduced motion it changes without moving.
+ * Turns a setting on or off at once, with no Save button. In a form that has
+ * one, use a `Checkbox`. A native checkbox with `role="switch"`.
  */
 export function Switch({
   children,
@@ -30,8 +22,13 @@ export function Switch({
   ...props
 }: SwitchProps) {
   return (
-    <label className={cn(choiceLabelClasses, className)}>
-      <span className={choiceControlClasses}>
+    <label
+      className={cn(
+        "inline-flex cursor-pointer items-center gap-3 font-sans text-md text-default has-disabled:cursor-not-allowed pointer-coarse:min-h-touch",
+        className,
+      )}
+    >
+      <span className="relative inline-flex h-switch-height w-switch-width shrink-0 has-disabled:opacity-disabled">
         <input
           {...props}
           type="checkbox"
@@ -40,18 +37,11 @@ export function Switch({
             onChange?.(event);
             onCheckedChange?.(event.currentTarget.checked);
           }}
-          className={choiceInputClasses}
+          className="peer m-0 size-full cursor-pointer appearance-none rounded-full bg-switch-track shadow-switch-track transition-colors duration-base checked:bg-brand disabled:cursor-not-allowed"
         />
         <span
           aria-hidden="true"
-          className={cn(
-            "pointer-events-none relative h-switch-height w-switch-width shrink-0 border-choice border-control group-hover:border-accent",
-            "after:absolute after:top-switch-thumb-inset after:left-switch-thumb-inset after:size-switch-thumb-size after:bg-control",
-            "peer-checked:border-accent peer-checked:bg-accent",
-            "peer-checked:after:translate-x-switch-travel peer-checked:after:bg-bg",
-            "transition-state after:transition-state motion-reduce:transition-none motion-reduce:after:transition-none",
-            choiceFocusClasses,
-          )}
+          className="pointer-events-none absolute top-0.5 left-0.5 size-switch-thumb rounded-full bg-switch-thumb shadow-thumb transition-thumb peer-checked:translate-x-switch-travel peer-checked:bg-current peer-checked:text-on-brand motion-reduce:transition-none"
         />
       </span>
       {children}

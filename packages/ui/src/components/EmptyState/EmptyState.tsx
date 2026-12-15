@@ -3,17 +3,12 @@ import type { LucideIcon } from "lucide-react";
 import { cn } from "../../lib/cn.ts";
 import { Icon } from "../Icon/Icon.tsx";
 
-export interface EmptyStateProps extends Omit<
-  ComponentPropsWithRef<"div">,
-  "title"
-> {
-  /** A Lucide icon that names the content: `Inbox`, `FolderOpen`, `SearchX`. */
-  icon: LucideIcon;
-  /** What is missing: "No layouts yet". */
+interface SharedProps extends Omit<ComponentPropsWithRef<"div">, "title"> {
+  /** What is missing: "No projects yet", `No projects match "Kar"`. */
   title: ReactNode;
-  /** One sentence: what will appear here and how to get it. */
+  /** One sentence: the value of adding one, or how to find it. */
   description?: ReactNode;
-  /** At most one button: the way forward. */
+  /** One primary button, and at most one secondary. */
   action?: ReactNode;
   /**
    * The title's heading level, to fit the page outline. Default 3. Use 1
@@ -22,14 +17,24 @@ export interface EmptyStateProps extends Omit<
   titleLevel?: 1 | 2 | 3 | 4 | 5 | 6;
 }
 
-/**
- * `.empty`: what a table, list or page shows when it has nothing in it yet,
- * or when a filter matches nothing. Plain and centred in its region, which
- * keeps its own frame: a 20px muted icon, a `heading-5` title, one line of
- * muted `body-sm` at most `empty-max-width` wide, and one button.
- */
+export type EmptyStateProps = SharedProps &
+  (
+    | {
+        /** First run, when nothing exists yet: a spot illustration. */
+        art: ReactNode;
+        icon?: undefined;
+      }
+    | {
+        /** No results from a filter or a search: an icon that names the content. */
+        icon: LucideIcon;
+        art?: undefined;
+      }
+  );
+
+/** What a list or page shows when there is nothing in it. */
 export function EmptyState({
   icon,
+  art,
   title,
   description,
   action,
@@ -41,21 +46,25 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "grid justify-items-center gap-2 px-4 py-8 text-center",
+        "flex flex-col items-center gap-2 px-6 py-12 text-center font-sans text-md",
         className,
       )}
       {...props}
     >
-      <Icon icon={icon} size="standalone" className="text-muted" />
-      <Title className="m-0 font-heading text-heading-5 font-semibold text-ink">
-        {title}
-      </Title>
+      {icon ? (
+        <span className="mb-2 flex size-empty-icon-tile items-center justify-center rounded-md bg-surface-raised text-muted shadow-button-secondary">
+          <Icon icon={icon} size="lg" />
+        </span>
+      ) : (
+        <div className="mb-2 w-empty-art-width">{art}</div>
+      )}
+      <Title className="text-lg font-semibold text-strong">{title}</Title>
       {description ? (
-        <p className="m-0 max-w-empty-max-width font-body text-body-sm text-muted">
-          {description}
-        </p>
+        <p className="max-w-lead text-muted">{description}</p>
       ) : null}
-      {action ? <div className="mt-2">{action}</div> : null}
+      {action ? (
+        <div className="mt-3 flex flex-wrap justify-center gap-2">{action}</div>
+      ) : null}
     </div>
   );
 }

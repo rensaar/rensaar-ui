@@ -7,33 +7,13 @@ import {
   useRef,
 } from "react";
 import { cn } from "../../lib/cn.ts";
-
-/**
- * The label row a checkbox or switch sits in (`.check`, `.switch`): the
- * control then its text, `choice-gap` apart, 44px tall on touch screens.
- */
-export const choiceLabelClasses = cn(
-  "group inline-flex cursor-pointer items-center gap-choice-gap font-body text-input-text text-ink",
-  "has-disabled:cursor-not-allowed has-disabled:opacity-45 pointer-coarse:min-h-touch",
-);
-
-/**
- * The control's frame: the native input and the drawn box, one over the
- * other, so a click at the box lands on the input itself.
- */
-export const choiceControlClasses = "relative inline-flex shrink-0";
-
-/**
- * The native input: transparent and laid exactly over the drawn box. It
- * stays the hit target, so assistive tech, pointer clicks and tools that
- * click the control (Playwright's `check()`) all reach it.
- */
-export const choiceInputClasses =
-  "peer absolute inset-0 m-0 size-full cursor-pointer appearance-none opacity-0 disabled:cursor-not-allowed";
-
-/** The focus ring the hidden input hands to the drawn control. */
-export const choiceFocusClasses =
-  "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent peer-focus-visible:outline-solid";
+import {
+  choiceControlClasses,
+  choiceDescriptionClasses,
+  choiceGlyphClasses,
+  choiceInputClasses,
+  choiceLabelClasses,
+} from "./choice-classes.ts";
 
 export interface CheckboxProps extends Omit<
   ComponentPropsWithRef<"input">,
@@ -41,18 +21,20 @@ export interface CheckboxProps extends Omit<
 > {
   /** The label, after the box. */
   children: ReactNode;
+  /** A second line under the label. */
+  description?: ReactNode;
   /** Show a dash for "some of these": the native mixed state. */
   indeterminate?: boolean;
   onCheckedChange?: (checked: boolean) => void;
 }
 
 /**
- * `.check`: a label holding a transparent native checkbox over the square box.
- * Checked fills the box with `accent` and ticks it in `bg`; indeterminate
- * shows a dash. `aria-invalid` turns the edge `error`.
+ * An on/off choice that takes effect when the form is saved. For one that
+ * takes effect at once, use a `Switch`.
  */
 export function Checkbox({
   children,
+  description,
   indeterminate = false,
   onCheckedChange,
   onChange,
@@ -80,27 +62,42 @@ export function Checkbox({
             onChange?.(event);
             onCheckedChange?.(event.currentTarget.checked);
           }}
-          className={choiceInputClasses}
+          className={cn(choiceInputClasses, "rounded-xs")}
         />
-        <span
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeLinecap="round"
+          strokeLinejoin="round"
           aria-hidden="true"
           className={cn(
-            "pointer-events-none relative size-choice-size shrink-0 border-choice border-control group-hover:border-accent",
-            "peer-checked:border-accent peer-checked:bg-accent peer-indeterminate:border-accent peer-indeterminate:bg-accent",
-            "peer-aria-invalid:border-error peer-aria-invalid:group-hover:border-error",
-            // The tick: right and bottom strokes in bg, turned 45°.
-            "peer-checked:after:absolute peer-checked:after:top-check-tick-y peer-checked:after:left-check-tick-x",
-            "peer-checked:after:h-check-tick-height peer-checked:after:w-check-tick-width",
-            "peer-checked:after:rotate-45 peer-checked:after:border-tick peer-checked:after:border-bg",
-            // The dash, which wins over the tick.
-            "peer-indeterminate:after:absolute peer-indeterminate:after:inset-x-check-dash-inset peer-indeterminate:after:top-check-dash-y",
-            "peer-indeterminate:after:h-choice-stroke peer-indeterminate:after:w-auto peer-indeterminate:after:rotate-0",
-            "peer-indeterminate:after:border-0 peer-indeterminate:after:bg-bg",
-            choiceFocusClasses,
+            choiceGlyphClasses,
+            "peer-checked:choice-glyph-on peer-indeterminate:hidden",
           )}
-        />
+        >
+          <path strokeWidth="3.5" d="M19 7 10 16.5 5.5 12" />
+        </svg>
+        <svg
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-hidden="true"
+          className={cn(
+            choiceGlyphClasses,
+            "peer-indeterminate:choice-glyph-on",
+          )}
+        >
+          <path d="M4 10h16v4H4z" />
+        </svg>
       </span>
-      {children}
+      {description ? (
+        <span>
+          {children}
+          <span className={choiceDescriptionClasses}>{description}</span>
+        </span>
+      ) : (
+        children
+      )}
     </label>
   );
 }

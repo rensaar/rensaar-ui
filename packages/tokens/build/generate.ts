@@ -291,6 +291,10 @@ export function themeCss(m: Model): string {
 
   section("Colour: semantic only. The ramps are not utilities.");
   each("color", colorKey);
+  // A field's edge darkens to the muted text colour on hover.
+  ref("border-color-control-hover", "color-text-muted");
+  // A drawn line or handle, such as a stepper's line or a sheet's grabber.
+  ref("background-color-rule-strong", "color-border-strong");
 
   section("Type: text styles carry size, line height, weight and tracking.");
   for (const f of m.family("fontFamily")) ref(f.name, f.name);
@@ -304,6 +308,19 @@ export function themeCss(m: Model): string {
     if (s.tracking !== 0)
       set(`${k}--letter-spacing`, `${String(s.tracking)}em`);
   }
+  // Initials are 40% of the avatar, and never smaller than the smallest text.
+  for (const { name } of m
+    .family("size")
+    .filter((s) => s.name.startsWith("avatar-"))) {
+    set(
+      `text-${name}`,
+      `max(var(--rw-font-size-2xs), calc(var(--rw-${name}) * 0.4))`,
+    );
+    set(`text-${name}--line-height`, "1");
+    ref(`text-${name}--font-weight`, "font-weight-semibold");
+  }
+  set("text-avatar-xs--letter-spacing", "-0.04em");
+  ref("text-underline-offset-link", "space-0-5");
   for (const n of ["2xl", "3xl"]) {
     ref(`text-${n}`, `font-size-${n}`);
     ref(`text-${n}--line-height`, `line-height-${n}`);
@@ -329,10 +346,57 @@ export function themeCss(m: Model): string {
   for (const n of ["sidebar-width", "sheet-nav-width", "topbar-height"])
     ref(`spacing-${n}`, n);
   each("component", (n) => (NOT_SPACING.has(n) ? undefined : `spacing-${n}`));
+  // Derived lengths, so a part follows the token it depends on.
+  set(
+    "spacing-switch-travel",
+    "calc(var(--rw-switch-width) - var(--rw-switch-thumb) - var(--rw-space-1))",
+  );
+  set(
+    "spacing-segment-height",
+    "calc(var(--rw-control-sm) - 2 * var(--rw-segmented-padding) + var(--rw-space-1))",
+  );
+  set("grid-template-columns-details", "minmax(0, 2fr) minmax(0, 3fr)");
+  set(
+    "grid-template-columns-details-wide",
+    "var(--rw-details-label-width) minmax(0, 1fr)",
+  );
+  ref("opacity-disabled", "opacity-disabled");
 
   section("Shape, depth, blur and stacking.");
   each("radius", (n) => n);
   each("shadow", (n) => n);
+  // A focused field keeps its recess under the focus halo.
+  set("shadow-field-focus", "var(--rw-shadow-field), var(--rw-shadow-focus)");
+  set(
+    "shadow-field-focus-danger",
+    "var(--rw-shadow-field), var(--rw-shadow-focus-danger)",
+  );
+  set(
+    "shadow-switch-track",
+    "var(--rw-shadow-field), var(--rw-shadow-ring-subtle)",
+  );
+  // Hairlines drawn inside an element, which take no room (badges).
+  set("shadow-hairline", "inset 0 0 0 1px var(--rw-color-border)");
+  set(
+    "shadow-hairline-strong",
+    "inset 0 0 0 1px var(--rw-color-border-strong)",
+  );
+  set("shadow-choice-on", "inset 0 1px 0 var(--rw-color-sheen)");
+  set("shadow-avatar-stack", "0 0 0 2px var(--rw-color-surface)");
+  set("shadow-status-live", "0 0 0 3px var(--rw-color-success-subtle)");
+  set(
+    "shadow-step-current",
+    "0 0 0 1px var(--rw-color-brand), 0 0 0 4px var(--rw-color-brand-subtle)",
+  );
+  set("shadow-glass-scrolled", "var(--rw-shadow-glass), var(--rw-shadow-md)");
+  // Just inside a card's hairline, so a filled footer meets its corners; a dialog's likewise.
+  set("radius-md-inner", "calc(var(--rw-radius-md) - 1px)");
+  set("radius-lg-inner", "calc(var(--rw-radius-lg) - 1px)");
+  // A segment's corner is concentric with its track's.
+  set(
+    "radius-segment",
+    "calc(var(--rw-radius-sm) - var(--rw-segmented-padding))",
+  );
   ref("blur-glass", "glass-blur");
   ref("blur-glass-strong", "glass-blur-strong");
   ref("blur-scrim", "blur-scrim");
@@ -367,12 +431,31 @@ export function themeCss(m: Model): string {
     "animate-fade",
     "rw-enter-fade var(--rw-duration-base) var(--rw-ease-standard) both",
   );
+  set(
+    "animate-drawer",
+    "rw-enter-right var(--rw-duration-slow) var(--rw-ease-enter) both",
+  );
+  set(
+    "animate-nav-sheet",
+    "rw-enter-left var(--rw-duration-slower) var(--rw-ease-enter) both",
+  );
+  set(
+    "animate-sheet",
+    "rw-enter-up var(--rw-duration-slower) var(--rw-ease-enter) both",
+  );
+  set(
+    "animate-exit",
+    "rw-exit var(--rw-duration-exit) var(--rw-ease-exit) both",
+  );
   t.push(
     "  @keyframes rw-spin { to { transform: rotate(360deg); } }",
     "  @keyframes rw-shimmer { to { transform: translateX(100%); } }",
     "  @keyframes rw-enter-up { from { opacity: 0; transform: translateY(var(--rw-space-2)) scale(0.98); } }",
     "  @keyframes rw-enter-pop { from { opacity: 0; transform: scale(0.96); } }",
     "  @keyframes rw-enter-fade { from { opacity: 0; } }",
+    "  @keyframes rw-enter-right { from { transform: translateX(100%); } }",
+    "  @keyframes rw-enter-left { from { transform: translateX(-100%); } }",
+    "  @keyframes rw-exit { to { opacity: 0; } }",
   );
 
   section("Viewports, and container queries at the same widths.");
@@ -441,7 +524,7 @@ export function themeCss(m: Model): string {
     ),
     "",
     "/* The top-down sheen on solid buttons, drawn to the border box. */",
-    "@utility bg-sheen {",
+    "@utility sheen {",
     "  background-image: linear-gradient(180deg, var(--rw-color-sheen), transparent);",
     "  background-origin: border-box;",
     "  background-repeat: no-repeat;",
@@ -464,6 +547,61 @@ export function themeCss(m: Model): string {
     "@utility animation-fade-only {",
     "  animation-name: rw-enter-fade;",
     "}",
+    "/* A control changing state: colour and shadow fade, a press is instant. */",
+    "@utility transition-control {",
+    "  transition-property: background-color, border-color, box-shadow, color, translate;",
+    "  transition-duration: var(--rw-duration-fast), var(--rw-duration-fast), var(--rw-duration-fast), var(--rw-duration-fast), var(--rw-duration-instant);",
+    "  transition-timing-function: var(--rw-ease-standard);",
+    "}",
+    "/* A card lifting on hover. */",
+    "@utility transition-lift {",
+    "  transition-property: border-color, box-shadow, translate;",
+    "  transition-duration: var(--rw-duration-base);",
+    "  transition-timing-function: var(--rw-ease-standard);",
+    "}",
+    "/* An open ring in the text colour, for a spinner. */",
+    "@utility spinner-ring {",
+    "  border: var(--rw-space-0-5) solid currentcolor;",
+    "  border-right-color: transparent;",
+    "  border-radius: var(--rw-radius-full);",
+    "}",
+    "/* The loading ring: a quiet track with a brand arc. */",
+    "@utility spinner-track {",
+    "  border: var(--rw-space-0-5) solid var(--rw-color-border-strong);",
+    "  border-top-color: var(--rw-color-brand);",
+    "  border-radius: var(--rw-radius-full);",
+    "}",
+    "/* A check, dash or dot springing into its box. */",
+    "@utility choice-glyph {",
+    "  opacity: 0;",
+    "  scale: 0.6;",
+    "  transition: opacity var(--rw-duration-fast), scale var(--rw-duration-base) var(--rw-ease-spring);",
+    "}",
+    "@utility choice-glyph-on {",
+    "  opacity: 1;",
+    "  scale: 1;",
+    "}",
+    "/* A switch's thumb sliding along its track. */",
+    "@utility transition-thumb {",
+    "  transition: translate var(--rw-duration-base) var(--rw-ease-spring), background-color var(--rw-duration-base) var(--rw-ease-standard);",
+    "}",
+    "/* The focus ring for an element that shows its child's or sibling's focus. */",
+    "@utility focus-outline {",
+    "  outline: var(--rw-space-0-5) solid var(--rw-color-focus-ring);",
+    "  outline-offset: var(--rw-space-0-5);",
+    "}",
+    "/* The focus ring drawn inside, where an outside one would be cut off. */",
+    "@utility focus-inside {",
+    "  outline-offset: calc(var(--rw-space-0-5) * -1);",
+    "}",
+    "/* A floating panel grows from its trigger (Radix sets the origin). */",
+    "@utility origin-floating {",
+    "  transform-origin: var(--radix-popper-transform-origin, top left);",
+    "}",
+    "/* Bottom padding that clears a phone's home indicator. */",
+    "@utility pb-safe {",
+    "  padding-bottom: max(var(--rw-space-4), env(safe-area-inset-bottom));",
+    "}",
     "@utility scrollbar-none {",
     "  scrollbar-width: none;",
     "}",
@@ -485,6 +623,25 @@ export function themeCss(m: Model): string {
     "  }",
     "  code, kbd, samp, pre {",
     "    font-family: var(--rw-font-mono);",
+    "  }",
+    "  a {",
+    "    color: var(--rw-color-brand-text);",
+    "    text-underline-offset: var(--rw-space-0-5);",
+    "  }",
+    "  a:hover {",
+    "    text-decoration-line: underline;",
+    "  }",
+    "  code {",
+    "    border-radius: var(--rw-radius-xs);",
+    "    background-color: var(--rw-color-bg-muted);",
+    "    padding: 1px var(--rw-space-1);",
+    "    font-size: 0.92em;",
+    "    color: var(--rw-color-text-strong);",
+    "  }",
+    "  pre code {",
+    "    background-color: transparent;",
+    "    padding: 0;",
+    "    font-size: inherit;",
     "  }",
     "  :focus-visible {",
     "    outline: var(--rw-space-0-5) solid var(--rw-color-focus-ring);",
@@ -517,7 +674,7 @@ export function themeNamesTs(theme: string): string {
   ];
   const value = {
     color: names("color", "background-color", "text-color", "border-color"),
-    text: names("text").filter((n) => !n.startsWith("color-")),
+    text: names("text").filter((n) => !/^(color|underline-offset)-/.test(n)),
     spacing: names("spacing"),
     radius: names("radius"),
     shadow: names("shadow"),

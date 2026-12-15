@@ -81,6 +81,7 @@
   --color-avatar-4-text: #4e3a6f;
   --color-avatar-5: #d8f5f4;
   --color-avatar-5-text: #135050;
+  --color-brand-mark: #496b8c;
   --color-illo-line: #565b62;
   --color-illo-fill: #e1f0ff;
   --color-illo-fill-2: #ebeef2;
@@ -194,6 +195,7 @@
   --color-avatar-4-text: #e3d7fb;
   --color-avatar-5: rgba(29, 153, 153, 0.22);
   --color-avatar-5-text: #b8e9e8;
+  --color-brand-mark: #749dc4;
   --color-illo-line: #a5aaaf;
   --color-illo-fill: rgba(79, 144, 209, 0.22);
   --color-illo-fill-2: #252a31;
@@ -431,6 +433,7 @@
   --tab-indicator: 2px;
   --menu-item-height: 32px;
   --option-height: 34px;
+  --listbox-max-height: 280px;
   --table-row-height: 44px;
   --table-row-height-compact: 32px;
   --badge-height: 22px;
@@ -438,12 +441,15 @@
   --table-cell-check: 40px;
   --table-cell-actions: 48px;
   --table-min-width: 560px;
+  --details-label-width: 160px;
   --legend-swatch: 8px;
   --chart-min-height: 220px;
   --status-dot: 8px;
   --timeline-dot: 24px;
   --step-size: 22px;
   --empty-icon-tile: 44px;
+  --empty-art-width: 160px;
+  --brand-mark-size: 28px;
   --feature-icon-tile: 40px;
   --dialog-icon: 36px;
   --file-icon-tile: 32px;

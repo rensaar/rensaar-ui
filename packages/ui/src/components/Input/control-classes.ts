@@ -1,13 +1,38 @@
 /**
- * `.input` from the design system's bundle.css: `surface` fill, a `control`
- * edge, square corners, `input-text` (14px), `target-min` tall; 16px text and
- * `target-touch` on touch screens so phones don't zoom. The edge turns ink on
- * hover, accent on focus and `error` when invalid (with the focus ring).
+ * The look of every field you type into or choose from: a recessed surface
+ * with a control edge, and a ring and halo on focus. 16px text and 44px tall
+ * on touch screens, so phones don't zoom.
  */
-export const controlClasses = [
-  "block w-full min-h-min border border-control bg-surface px-input-padding-inline py-input-padding-block",
-  "font-body text-input-text text-ink caret-accent placeholder:text-muted",
-  "hover:border-ink focus-visible:border-accent focus-visible:outline-offset-0",
-  "aria-invalid:border-error aria-invalid:focus-visible:border-error aria-invalid:focus-visible:outline-error",
-  "pointer-coarse:min-h-touch pointer-coarse:text-input-text-touch",
+export const fieldClasses = [
+  "block w-full min-w-0 rounded-sm border border-control bg-surface px-input-padding shadow-field outline-hidden",
+  "font-sans text-strong transition-control placeholder:text-placeholder",
+  "hover:border-control-hover focus:border-focus-ring focus:shadow-field-focus",
+  "aria-invalid:border-danger aria-invalid:focus:shadow-field-focus-danger",
+  "disabled:border-default disabled:bg-subtle disabled:text-disabled disabled:shadow-none",
 ].join(" ");
+
+export const fieldSizes = {
+  md: "h-control-md text-input-text pointer-coarse:h-control-lg pointer-coarse:text-input-text-touch",
+  /** Toolbars and table filters only. */
+  sm: "h-control-sm px-2.5 text-sm pointer-coarse:h-control-lg pointer-coarse:text-input-text-touch",
+} as const;
+
+export type FieldSize = keyof typeof fieldSizes;
+
+/** A single-line field at the default size. */
+export const controlClasses = `${fieldClasses} ${fieldSizes.md}`;
+
+/**
+ * A field made of several parts (a number with its unit, a list of chips):
+ * the box carries the look, and the input inside it is bare.
+ */
+export const fieldBoxClasses = [
+  "rounded-sm border border-control bg-surface shadow-field font-sans text-strong transition-control",
+  "hover:border-control-hover has-[input:focus]:border-focus-ring has-[input:focus]:shadow-field-focus",
+  "has-aria-invalid:border-danger has-[input[aria-invalid=true]:focus]:shadow-field-focus-danger",
+  "has-[input:disabled]:border-default has-[input:disabled]:bg-subtle has-[input:disabled]:shadow-none",
+].join(" ");
+
+/** The input inside a `fieldBoxClasses` box. */
+export const bareInputClasses =
+  "min-w-0 flex-1 border-0 bg-transparent text-input-text text-strong outline-hidden placeholder:text-placeholder disabled:text-disabled pointer-coarse:text-input-text-touch";

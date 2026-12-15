@@ -109,6 +109,7 @@
   --color-avatar-4-text: var(--rw-color-avatar-4-text);
   --color-avatar-5: var(--rw-color-avatar-5);
   --color-avatar-5-text: var(--rw-color-avatar-5-text);
+  --color-brand-mark: var(--rw-color-brand-mark);
   --color-illo-line: var(--rw-color-illo-line);
   --color-illo-fill: var(--rw-color-illo-fill);
   --color-illo-fill-2: var(--rw-color-illo-fill-2);
@@ -119,6 +120,8 @@
   --color-chart-3: var(--rw-color-chart-3);
   --color-chart-4: var(--rw-color-chart-4);
   --color-chart-5: var(--rw-color-chart-5);
+  --border-color-control-hover: var(--rw-color-text-muted);
+  --background-color-rule-strong: var(--rw-color-border-strong);
 
   /* Type: text styles carry size, line height, weight and tracking. */
   --font-sans: var(--rw-font-sans);
@@ -237,6 +240,29 @@
   --text-code: 13px;
   --text-code--line-height: 20px;
   --text-code--font-weight: 400;
+  --text-avatar-xs: max(var(--rw-font-size-2xs), calc(var(--rw-avatar-xs) * 0.4));
+  --text-avatar-xs--line-height: 1;
+  --text-avatar-xs--font-weight: var(--rw-font-weight-semibold);
+  --text-avatar-sm: max(var(--rw-font-size-2xs), calc(var(--rw-avatar-sm) * 0.4));
+  --text-avatar-sm--line-height: 1;
+  --text-avatar-sm--font-weight: var(--rw-font-weight-semibold);
+  --text-avatar-md: max(var(--rw-font-size-2xs), calc(var(--rw-avatar-md) * 0.4));
+  --text-avatar-md--line-height: 1;
+  --text-avatar-md--font-weight: var(--rw-font-weight-semibold);
+  --text-avatar-lg: max(var(--rw-font-size-2xs), calc(var(--rw-avatar-lg) * 0.4));
+  --text-avatar-lg--line-height: 1;
+  --text-avatar-lg--font-weight: var(--rw-font-weight-semibold);
+  --text-avatar-xl: max(var(--rw-font-size-2xs), calc(var(--rw-avatar-xl) * 0.4));
+  --text-avatar-xl--line-height: 1;
+  --text-avatar-xl--font-weight: var(--rw-font-weight-semibold);
+  --text-avatar-2xl: max(var(--rw-font-size-2xs), calc(var(--rw-avatar-2xl) * 0.4));
+  --text-avatar-2xl--line-height: 1;
+  --text-avatar-2xl--font-weight: var(--rw-font-weight-semibold);
+  --text-avatar-3xl: max(var(--rw-font-size-2xs), calc(var(--rw-avatar-3xl) * 0.4));
+  --text-avatar-3xl--line-height: 1;
+  --text-avatar-3xl--font-weight: var(--rw-font-weight-semibold);
+  --text-avatar-xs--letter-spacing: -0.04em;
+  --text-underline-offset-link: var(--rw-space-0-5);
   --text-2xl: var(--rw-font-size-2xl);
   --text-2xl--line-height: var(--rw-line-height-2xl);
   --text-3xl: var(--rw-font-size-3xl);
@@ -335,6 +361,7 @@
   --spacing-tab-indicator: var(--rw-tab-indicator);
   --spacing-menu-item-height: var(--rw-menu-item-height);
   --spacing-option-height: var(--rw-option-height);
+  --spacing-listbox-max-height: var(--rw-listbox-max-height);
   --spacing-table-row-height: var(--rw-table-row-height);
   --spacing-table-row-height-compact: var(--rw-table-row-height-compact);
   --spacing-badge-height: var(--rw-badge-height);
@@ -342,12 +369,15 @@
   --spacing-table-cell-check: var(--rw-table-cell-check);
   --spacing-table-cell-actions: var(--rw-table-cell-actions);
   --spacing-table-min-width: var(--rw-table-min-width);
+  --spacing-details-label-width: var(--rw-details-label-width);
   --spacing-legend-swatch: var(--rw-legend-swatch);
   --spacing-chart-min-height: var(--rw-chart-min-height);
   --spacing-status-dot: var(--rw-status-dot);
   --spacing-timeline-dot: var(--rw-timeline-dot);
   --spacing-step-size: var(--rw-step-size);
   --spacing-empty-icon-tile: var(--rw-empty-icon-tile);
+  --spacing-empty-art-width: var(--rw-empty-art-width);
+  --spacing-brand-mark-size: var(--rw-brand-mark-size);
   --spacing-feature-icon-tile: var(--rw-feature-icon-tile);
   --spacing-dialog-icon: var(--rw-dialog-icon);
   --spacing-file-icon-tile: var(--rw-file-icon-tile);
@@ -361,6 +391,11 @@
   --spacing-dialog-width-lg: var(--rw-dialog-width-lg);
   --spacing-drawer-width: var(--rw-drawer-width);
   --spacing-toast-width: var(--rw-toast-width);
+  --spacing-switch-travel: calc(var(--rw-switch-width) - var(--rw-switch-thumb) - var(--rw-space-1));
+  --spacing-segment-height: calc(var(--rw-control-sm) - 2 * var(--rw-segmented-padding) + var(--rw-space-1));
+  --grid-template-columns-details: minmax(0, 2fr) minmax(0, 3fr);
+  --grid-template-columns-details-wide: var(--rw-details-label-width) minmax(0, 1fr);
+  --opacity-disabled: var(--rw-opacity-disabled);
 
   /* Shape, depth, blur and stacking. */
   --radius-xs: var(--rw-radius-xs);
@@ -391,6 +426,19 @@
   --shadow-ring-subtle: var(--rw-shadow-ring-subtle);
   --shadow-glass: var(--rw-shadow-glass);
   --shadow-glass-float: var(--rw-shadow-glass-float);
+  --shadow-field-focus: var(--rw-shadow-field), var(--rw-shadow-focus);
+  --shadow-field-focus-danger: var(--rw-shadow-field), var(--rw-shadow-focus-danger);
+  --shadow-switch-track: var(--rw-shadow-field), var(--rw-shadow-ring-subtle);
+  --shadow-hairline: inset 0 0 0 1px var(--rw-color-border);
+  --shadow-hairline-strong: inset 0 0 0 1px var(--rw-color-border-strong);
+  --shadow-choice-on: inset 0 1px 0 var(--rw-color-sheen);
+  --shadow-avatar-stack: 0 0 0 2px var(--rw-color-surface);
+  --shadow-status-live: 0 0 0 3px var(--rw-color-success-subtle);
+  --shadow-step-current: 0 0 0 1px var(--rw-color-brand), 0 0 0 4px var(--rw-color-brand-subtle);
+  --shadow-glass-scrolled: var(--rw-shadow-glass), var(--rw-shadow-md);
+  --radius-md-inner: calc(var(--rw-radius-md) - 1px);
+  --radius-lg-inner: calc(var(--rw-radius-lg) - 1px);
+  --radius-segment: calc(var(--rw-radius-sm) - var(--rw-segmented-padding));
   --blur-glass: var(--rw-glass-blur);
   --blur-glass-strong: var(--rw-glass-blur-strong);
   --blur-scrim: var(--rw-blur-scrim);
@@ -424,11 +472,18 @@
   --animate-menu: rw-enter-pop var(--rw-duration-base) var(--rw-ease-enter) both;
   --animate-toast: rw-enter-up var(--rw-duration-slow) var(--rw-ease-spring) both;
   --animate-fade: rw-enter-fade var(--rw-duration-base) var(--rw-ease-standard) both;
+  --animate-drawer: rw-enter-right var(--rw-duration-slow) var(--rw-ease-enter) both;
+  --animate-nav-sheet: rw-enter-left var(--rw-duration-slower) var(--rw-ease-enter) both;
+  --animate-sheet: rw-enter-up var(--rw-duration-slower) var(--rw-ease-enter) both;
+  --animate-exit: rw-exit var(--rw-duration-exit) var(--rw-ease-exit) both;
   @keyframes rw-spin { to { transform: rotate(360deg); } }
   @keyframes rw-shimmer { to { transform: translateX(100%); } }
   @keyframes rw-enter-up { from { opacity: 0; transform: translateY(var(--rw-space-2)) scale(0.98); } }
   @keyframes rw-enter-pop { from { opacity: 0; transform: scale(0.96); } }
   @keyframes rw-enter-fade { from { opacity: 0; } }
+  @keyframes rw-enter-right { from { transform: translateX(100%); } }
+  @keyframes rw-enter-left { from { transform: translateX(-100%); } }
+  @keyframes rw-exit { to { opacity: 0; } }
 
   /* Viewports, and container queries at the same widths. */
   --breakpoint-tablet: 600px;
@@ -482,7 +537,7 @@
 }
 
 /* The top-down sheen on solid buttons, drawn to the border box. */
-@utility bg-sheen {
+@utility sheen {
   background-image: linear-gradient(180deg, var(--rw-color-sheen), transparent);
   background-origin: border-box;
   background-repeat: no-repeat;
@@ -505,6 +560,61 @@
 @utility animation-fade-only {
   animation-name: rw-enter-fade;
 }
+/* A control changing state: colour and shadow fade, a press is instant. */
+@utility transition-control {
+  transition-property: background-color, border-color, box-shadow, color, translate;
+  transition-duration: var(--rw-duration-fast), var(--rw-duration-fast), var(--rw-duration-fast), var(--rw-duration-fast), var(--rw-duration-instant);
+  transition-timing-function: var(--rw-ease-standard);
+}
+/* A card lifting on hover. */
+@utility transition-lift {
+  transition-property: border-color, box-shadow, translate;
+  transition-duration: var(--rw-duration-base);
+  transition-timing-function: var(--rw-ease-standard);
+}
+/* An open ring in the text colour, for a spinner. */
+@utility spinner-ring {
+  border: var(--rw-space-0-5) solid currentcolor;
+  border-right-color: transparent;
+  border-radius: var(--rw-radius-full);
+}
+/* The loading ring: a quiet track with a brand arc. */
+@utility spinner-track {
+  border: var(--rw-space-0-5) solid var(--rw-color-border-strong);
+  border-top-color: var(--rw-color-brand);
+  border-radius: var(--rw-radius-full);
+}
+/* A check, dash or dot springing into its box. */
+@utility choice-glyph {
+  opacity: 0;
+  scale: 0.6;
+  transition: opacity var(--rw-duration-fast), scale var(--rw-duration-base) var(--rw-ease-spring);
+}
+@utility choice-glyph-on {
+  opacity: 1;
+  scale: 1;
+}
+/* A switch's thumb sliding along its track. */
+@utility transition-thumb {
+  transition: translate var(--rw-duration-base) var(--rw-ease-spring), background-color var(--rw-duration-base) var(--rw-ease-standard);
+}
+/* The focus ring for an element that shows its child's or sibling's focus. */
+@utility focus-outline {
+  outline: var(--rw-space-0-5) solid var(--rw-color-focus-ring);
+  outline-offset: var(--rw-space-0-5);
+}
+/* The focus ring drawn inside, where an outside one would be cut off. */
+@utility focus-inside {
+  outline-offset: calc(var(--rw-space-0-5) * -1);
+}
+/* A floating panel grows from its trigger (Radix sets the origin). */
+@utility origin-floating {
+  transform-origin: var(--radix-popper-transform-origin, top left);
+}
+/* Bottom padding that clears a phone's home indicator. */
+@utility pb-safe {
+  padding-bottom: max(var(--rw-space-4), env(safe-area-inset-bottom));
+}
 @utility scrollbar-none {
   scrollbar-width: none;
 }
@@ -526,6 +636,25 @@
   }
   code, kbd, samp, pre {
     font-family: var(--rw-font-mono);
+  }
+  a {
+    color: var(--rw-color-brand-text);
+    text-underline-offset: var(--rw-space-0-5);
+  }
+  a:hover {
+    text-decoration-line: underline;
+  }
+  code {
+    border-radius: var(--rw-radius-xs);
+    background-color: var(--rw-color-bg-muted);
+    padding: 1px var(--rw-space-1);
+    font-size: 0.92em;
+    color: var(--rw-color-text-strong);
+  }
+  pre code {
+    background-color: transparent;
+    padding: 0;
+    font-size: inherit;
   }
   :focus-visible {
     outline: var(--rw-space-0-5) solid var(--rw-color-focus-ring);

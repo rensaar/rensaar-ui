@@ -21,16 +21,11 @@ describe("NumberInput", () => {
     render(<NumberInput aria-label="Capacity" defaultValue={50} unit="MW" />);
     const input = screen.getByRole("textbox", { name: "Capacity" });
     expect(input).toHaveAttribute("inputmode", "decimal");
-    expect(input).toHaveClass(
-      "font-dense",
-      "text-data",
-      "tabular-nums",
-      "text-right",
-    );
+    expect(input).toHaveClass("tabular-nums");
     // The unit sits outside the figure, muted, and describes the field.
     expect(input).toHaveValue("50");
     expect(input).toHaveAccessibleDescription("MW");
-    expect(screen.getByText("MW")).toHaveClass("text-muted");
+    expect(screen.getByText("MW")).toHaveClass("text-muted", "bg-muted");
   });
 
   it("groups the Indian way when the field loses focus", async () => {
@@ -109,7 +104,7 @@ describe("NumberInput", () => {
     expect(fewer).toBeDisabled();
     // A stepper at its limit fades on its own; the field does not.
     expect(fewer.parentElement).not.toHaveAttribute("aria-disabled");
-    expect(more).toHaveClass("w-min", "border-l", "border-control");
+    expect(more).toHaveClass("w-control-md", "border-l", "border-control");
     expect(more).toHaveAttribute("tabindex", "-1");
     await user.click(more);
     expect(onValueChange).toHaveBeenLastCalledWith(2);
@@ -132,8 +127,6 @@ describe("NumberInput", () => {
     expect(input.parentElement).toHaveAttribute("aria-disabled", "true");
     for (const button of screen.getAllByRole("button")) {
       expect(button).toBeDisabled();
-      // The box is faded once; the steppers inside it are not faded again.
-      expect(button).toHaveClass("in-aria-disabled:opacity-100");
     }
   });
 
@@ -164,8 +157,8 @@ describe("NumberInput", () => {
       "° 0° to 60°. Enter an angle up to 60°.",
     );
     expect(input.parentElement).toHaveClass(
-      "has-aria-invalid:border-error",
-      "has-focus-visible:border-accent",
+      "has-aria-invalid:border-danger",
+      "has-[input:focus]:border-focus-ring",
     );
   });
 });

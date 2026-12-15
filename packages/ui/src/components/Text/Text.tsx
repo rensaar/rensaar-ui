@@ -2,27 +2,38 @@ import type { ComponentPropsWithRef, ElementType } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn.ts";
 
-/** The design system's body and data styles (type groups Body, Dense, Code). */
+/** The design system's text styles, by name. */
 export const textVariants = cva("", {
   variants: {
     variant: {
-      body: "font-body text-body",
-      "body-lg": "font-body text-body-lg",
-      "body-sm": "font-body text-body-sm",
-      caption: "font-body text-caption",
-      kicker: "font-body text-kicker uppercase",
-      data: "font-dense text-data tabular-nums",
-      "data-strong": "font-dense text-data-strong tabular-nums",
-      "data-label": "font-dense text-data-label uppercase",
+      /** The opening paragraph of a marketing or auth page. */
+      lead: "font-sans text-lead",
+      xl: "font-sans text-xl",
+      lg: "font-sans text-lg",
+      /** The app's body text. */
+      md: "font-sans text-md",
+      "md-strong": "font-sans text-md-strong",
+      /** Help text, meta and secondary lines. */
+      sm: "font-sans text-sm",
+      /** Captions and timestamps. */
+      xs: "font-sans text-xs",
+      /** A short label over a marketing heading. */
+      eyebrow: "font-sans text-eyebrow",
+      /** A number in a table, a card or a total. */
+      figure: "font-sans text-figure tabular-nums",
+      "figure-lg": "font-sans text-figure-lg tabular-nums",
+      "figure-xl": "font-sans text-figure-xl tabular-nums",
       code: "font-mono text-code",
     },
     tone: {
-      default: "text-ink",
+      default: "text-default",
+      strong: "text-strong",
       muted: "text-muted",
-      accent: "text-accent",
+      brand: "text-brand-text",
+      danger: "text-danger",
     },
   },
-  defaultVariants: { variant: "body", tone: "default" },
+  defaultVariants: { variant: "md", tone: "default" },
 });
 
 type TextElement = "p" | "span" | "div" | "small" | "strong" | "em" | "code";
@@ -34,9 +45,8 @@ export type TextProps<E extends TextElement = "p"> = {
   VariantProps<typeof textVariants>;
 
 /**
- * Body copy and data text in the design system's styles. Use `tone="muted"`
- * for captions, meta and notes rather than fading the ink with opacity;
- * `data` sets figures in Barlow Semi Condensed with tabular numerals.
+ * Text in one of the design system's styles. Use `tone="muted"` for meta and
+ * notes rather than fading text with opacity.
  */
 export function Text<E extends TextElement = "p">({
   as,

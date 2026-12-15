@@ -23,7 +23,9 @@ const twMerge = extendTailwindMerge({
     classGroups: {
       duration: [{ duration: [...themeNames.duration] }],
       z: [{ z: [...themeNames.zIndex] }],
-      "bg-image": ["bg-sheen"],
+      "bg-image": ["sheen"],
+      transition: ["transition-control", "transition-lift", "transition-thumb"],
+      pb: ["pb-safe"],
     },
   },
 });

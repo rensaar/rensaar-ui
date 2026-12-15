@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { FileText, LayoutDashboard, Settings } from "lucide-react";
 import { describe, expect, it } from "vitest";
@@ -54,64 +54,35 @@ describe("AppShell", () => {
       "sticky",
       "top-0",
       "h-dvh",
+      "w-sidebar-width",
       "border-r",
-      "border-divider",
-      "bg-bg",
+      "bg-subtle",
       "hidden",
-      "tablet:flex",
+      "desktop:flex",
     );
     expect(screen.getByRole("main")).toHaveTextContent("Rows");
     expect(
       screen.getByRole("heading", { level: 1, name: "Invoices" }),
-    ).toHaveClass("font-heading", "mr-auto", "tablet:text-heading-4");
+    ).toHaveClass("mr-auto", "text-heading-4");
   });
 
-  it("is the rail on tablets and full width on desktops by default", () => {
-    render(<App />);
-    const nav = screen.getByRole("navigation", { name: "Main" });
-    expect(nav).toHaveClass(
-      "tablet:w-sidebar-rail-width",
-      "desktop:w-sidebar-width",
-    );
-    // On the rail the names stay for screen readers.
-    const link = within(nav).getByRole("link", { name: "Overview" });
-    expect(within(link).getByText("Overview")).toHaveClass(
-      "tablet:sr-only",
-      "desktop:not-sr-only",
-    );
-  });
-
-  it("can be the rail everywhere, or full width on tablets too", () => {
-    const { unmount } = render(<App collapsed />);
-    expect(screen.getByRole("navigation", { name: "Main" })).toHaveClass(
-      "desktop:w-sidebar-rail-width",
-    );
-    unmount();
-    render(<App expanded />);
-    const nav = screen.getByRole("navigation", { name: "Main" });
-    expect(nav).toHaveClass("tablet:w-sidebar-width");
-    expect(within(nav).getByText("Overview")).not.toHaveClass("tablet:sr-only");
-  });
-
-  it("marks the current page with the accent rule, others muted", () => {
+  it("marks the current page as a raised chip", () => {
     render(<App />);
     const nav = screen.getByRole("navigation", { name: "Main" });
     const current = within(nav).getByRole("link", { name: "Invoices" });
     expect(current).toHaveAttribute("aria-current", "page");
     expect(current).toHaveClass(
-      "text-ink",
-      "before:w-tab-indicator",
-      "before:bg-accent",
-      "min-h-min",
+      "bg-surface-raised",
+      "shadow-button-secondary",
+      "text-strong",
       "pointer-coarse:min-h-touch",
     );
     expect(within(nav).getByRole("link", { name: "Overview" })).toHaveClass(
-      "text-muted",
-      "hover:text-accent",
+      "text-default",
+      "hover:bg-state-hover",
     );
     expect(within(nav).getByText("Work")).toHaveClass(
-      "text-table-head",
-      "uppercase",
+      "text-section-label",
       "text-muted",
     );
   });
@@ -119,21 +90,43 @@ describe("AppShell", () => {
   it("opens the sidebar as a sheet from the menu button and closes it on a link", async () => {
     render(<App />);
     const menu = screen.getByRole("button", { name: "Open navigation" });
-    expect(menu).toHaveClass("tablet:hidden");
+    expect(menu).toHaveClass("desktop:hidden");
     expect(menu).toHaveAttribute("aria-expanded", "false");
     await userEvent.click(menu);
     const sheet = await screen.findByRole("dialog", { name: "Main" });
-    expect(sheet).toHaveClass("shadow-lg", "w-sidebar-width", "bg-bg");
+    expect(sheet).toHaveClass("shadow-xl", "w-sheet-nav-width", "bg-subtle");
     // Focus starts on the page you are on.
     expect(within(sheet).getByRole("link", { name: "Invoices" })).toHaveFocus();
-    // Every name shows in the sheet.
-    expect(within(sheet).getByText("Overview")).not.toHaveClass(
-      "tablet:sr-only",
-    );
     await userEvent.click(
       within(sheet).getByRole("link", { name: "Overview" }),
     );
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("closes the sheet from its own button", async () => {
+    render(<App />);
+    await userEvent.click(
+      screen.getByRole("button", { name: "Open navigation" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Close navigation" }),
+    );
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("gives the bar a shadow once the page scrolls under it", () => {
+    render(<App />);
+    const bar = screen.getByRole("banner");
+    expect(bar).not.toHaveAttribute("data-scrolled");
+    act(() => {
+      Object.defineProperty(window, "scrollY", {
+        value: 40,
+        configurable: true,
+      });
+      window.dispatchEvent(new Event("scroll"));
+    });
+    expect(bar).toHaveAttribute("data-scrolled");
+    Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
   });
 
   it("closes the sheet on Escape and returns focus to the menu button", async () => {
@@ -168,11 +161,15 @@ describe("AppShell", () => {
     render(<App />);
     const skip = screen.getByRole("link", { name: "Skip to content" });
     expect(skip).toHaveAttribute("href", "#main");
-    expect(skip).toHaveClass("not-focus:sr-only", "shadow-md", "bg-bg");
+    expect(skip).toHaveClass(
+      "not-focus:sr-only",
+      "shadow-md",
+      "bg-surface-raised",
+    );
     const main = screen.getByRole("main");
     expect(main).toHaveAttribute("id", "main");
     expect(main).toHaveAttribute("tabindex", "-1");
-    expect(main).toHaveClass("focus:outline-none");
+    expect(main).toHaveClass("outline-none");
     // It is the first thing a keyboard reaches.
     await userEvent.tab();
     expect(skip).toHaveFocus();

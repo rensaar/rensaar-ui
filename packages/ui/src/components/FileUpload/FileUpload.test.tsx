@@ -18,56 +18,41 @@ const kmz = new File(["x"], "bhadla-boundary.kmz");
 const dxf = new File(["y"], "bhadla-roads.dxf");
 
 describe("DropZone", () => {
-  it("is a blueprint object with a title, a hint and a button tied to the hint", () => {
+  it("is a dashed area with a button tied to its hint", () => {
     const { container } = render(
-      <DropZone
-        onFiles={() => undefined}
-        title="Drag the site boundary here"
-        hint="KMZ or DXF, up to 50 MB"
-      />,
+      <DropZone onFiles={() => undefined} hint="KMZ or DXF, up to 50 MB" />,
     );
     const zone = container.firstElementChild;
-    expect(zone).toHaveClass("border", "border-divider", "text-center");
-    expect(container.querySelectorAll("[data-blueprint-corner]")).toHaveLength(
-      // Four on the zone, four on the secondary button.
-      8,
-    );
-    const button = screen.getByRole("button", { name: "Choose files" });
+    expect(zone).toHaveClass("border-dashed", "border-control", "text-center");
+    expect(zone).toHaveTextContent("Upload a file or drag and drop");
+    const button = screen.getByRole("button", { name: "Upload a file" });
     expect(button).toHaveAccessibleDescription("KMZ or DXF, up to 50 MB");
   });
 
   it("opens the native picker from the button and passes on what was chosen", async () => {
     const onFiles = vi.fn();
     const { container } = render(
-      <DropZone
-        onFiles={onFiles}
-        title="Drag files here"
-        hint="KMZ"
-        accept=".kmz,.dxf"
-        multiple
-      />,
+      <DropZone onFiles={onFiles} hint="KMZ" accept=".kmz,.dxf" multiple />,
     );
     const input = container.querySelector('input[type="file"]');
     if (!(input instanceof HTMLInputElement)) throw new Error("no input");
     expect(input).toHaveAttribute("accept", ".kmz,.dxf");
     expect(input.multiple).toBe(true);
     const click = vi.spyOn(input, "click");
-    await userEvent.click(screen.getByRole("button", { name: "Choose files" }));
+    await userEvent.click(screen.getByRole("button", { name: "Upload files" }));
     expect(click).toHaveBeenCalled();
     await userEvent.upload(input, [kmz, dxf]);
     expect(onFiles).toHaveBeenCalledWith([kmz, dxf]);
   });
 
-  it("turns accent while files are dragged over and takes the drop", () => {
+  it("takes the brand tint while files are dragged over and takes the drop", () => {
     const onFiles = vi.fn();
-    const { container } = render(
-      <DropZone onFiles={onFiles} title="Drag here" hint="Any" />,
-    );
+    const { container } = render(<DropZone onFiles={onFiles} hint="Any" />);
     const zone = container.firstElementChild;
     if (!(zone instanceof HTMLElement)) throw new Error("no zone");
     expect(zone).toHaveClass(
-      "data-dragover:border-accent",
-      "data-dragover:bg-accent-100",
+      "data-dragover:border-brand",
+      "data-dragover:bg-brand-subtle",
     );
     const drag = drop(zone, [kmz, dxf]);
     expect(zone).toHaveAttribute("data-dragover");
@@ -82,7 +67,7 @@ describe("DropZone", () => {
   it("ignores drags and drops when disabled", () => {
     const onFiles = vi.fn();
     const { container } = render(
-      <DropZone onFiles={onFiles} title="Drag here" hint="Any" disabled />,
+      <DropZone onFiles={onFiles} hint="Any" disabled />,
     );
     const zone = container.firstElementChild;
     if (!(zone instanceof HTMLElement)) throw new Error("no zone");
@@ -90,7 +75,9 @@ describe("DropZone", () => {
     drop(zone, [kmz]).drop();
     expect(zone).not.toHaveAttribute("data-dragover");
     expect(onFiles).not.toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: "Choose files" })).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "Upload a file" }),
+    ).toBeDisabled();
   });
 });
 
@@ -106,7 +93,7 @@ describe("FileItem", () => {
           action={
             <Button
               variant="ghost"
-              size="icon"
+              iconOnly
               aria-label="Cancel bhadla-boundary.kmz"
             >
               ×
@@ -122,23 +109,22 @@ describe("FileItem", () => {
       </FileList>,
     );
     const list = screen.getByRole("list", { name: "Files" });
-    expect(list).toHaveClass("list-none");
-    expect(screen.getByText("4.2 MB")).toHaveClass(
-      "hidden",
-      "tablet:inline",
-      "font-dense",
-      "tabular-nums",
-    );
+    expect(list).toBeVisible();
+    expect(screen.getByText("4.2 MB")).toHaveClass("tabular-nums");
     const bar = screen.getByRole("progressbar", {
       name: "Uploading bhadla-boundary.kmz",
     });
     expect(bar).toHaveAttribute("aria-valuenow", "40");
     const items = screen.getAllByRole("listitem");
-    expect(items[0]).toHaveClass("border-ink/8");
-    expect(items[1]?.querySelector("svg")).toHaveClass("text-success");
-    expect(items[2]?.querySelector("svg")).toHaveClass("text-error");
+    expect(items[0]).toHaveTextContent("40%");
+    expect(items[1]?.querySelector("svg")?.parentElement).toHaveClass(
+      "text-success",
+    );
+    expect(items[2]?.querySelector("svg")?.parentElement).toHaveClass(
+      "text-danger",
+    );
     expect(screen.getByText("Too large: the limit is 50 MB.")).toHaveClass(
-      "text-error",
+      "text-danger",
     );
     expect(screen.getByText("bhadla-boundary.kmz")).toHaveClass("truncate");
   });

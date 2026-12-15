@@ -3,11 +3,11 @@
 import type { ComponentPropsWithRef } from "react";
 import { cn } from "../../lib/cn.ts";
 import { joinIds, useField } from "../Field/field-context.ts";
-import { controlClasses } from "./control-classes.ts";
+import { fieldClasses } from "./control-classes.ts";
 
 export type TextareaProps = ComponentPropsWithRef<"textarea">;
 
-/** A native multi-line input (`textarea.input`), at least `textarea-min-height` tall and resizable vertically. */
+/** A native multi-line input, resizable vertically. */
 export function Textarea({
   className,
   id,
@@ -26,8 +26,8 @@ export function Textarea({
       required={props.required ?? field?.required}
       {...props}
       className={cn(
-        controlClasses,
-        "min-h-textarea-min-height resize-y",
+        fieldClasses,
+        "min-h-textarea-min-height resize-y py-2 text-input-text pointer-coarse:text-input-text-touch",
         className,
       )}
     />

@@ -125,6 +125,9 @@ describe("SegmentedControl", () => {
     await user.click(screen.getByText("List"));
     expect(screen.getByRole("radio", { name: "List" })).toBeChecked();
     const label = screen.getByText("List").closest("label");
-    expect(label).toHaveClass("has-checked:bg-accent", "has-checked:text-bg");
+    expect(label).toHaveClass(
+      "has-checked:bg-surface-thumb",
+      "has-checked:text-strong",
+    );
   });
 });

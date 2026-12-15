@@ -21,7 +21,12 @@ describe("Popover", () => {
     );
     await user.click(screen.getByRole("button", { name: "Filters" }));
     const sheet = screen.getByRole("dialog", { name: "Filters" });
-    expect(sheet).toHaveClass("bg-bg", "border-divider", "shadow-md", "p-3");
+    expect(sheet).toHaveClass(
+      "bg-surface-raised",
+      "border-default",
+      "shadow-lg",
+      "p-3",
+    );
     await user.click(screen.getByRole("button", { name: "Done" }));
     expect(screen.queryByRole("dialog")).toBeNull();
   });

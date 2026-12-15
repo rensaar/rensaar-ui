@@ -3,11 +3,11 @@ import { describe, expect, it } from "vitest";
 import { BrandMark, Logo } from "./BrandMark.tsx";
 
 describe("BrandMark", () => {
-  it("is a hidden accent disc sized to the text", () => {
+  it("is the steel disc, hidden from screen readers", () => {
     const { container } = render(<BrandMark />);
     const disc = container.firstElementChild;
     expect(disc).toHaveAttribute("aria-hidden", "true");
-    expect(disc).toHaveClass("size-sun", "rounded-full", "bg-accent");
+    expect(disc).toHaveClass("size-icon-xl", "fill-brand-mark");
   });
 });
 
@@ -16,8 +16,8 @@ describe("Logo", () => {
     const { container } = render(<Logo />);
     const lockup = container.firstElementChild as HTMLElement;
     expect(lockup).toHaveTextContent("Rensaar");
-    expect(lockup).toHaveClass("gap-sun-gap", "font-heading", "text-brand-nav");
-    expect(lockup.firstElementChild).toHaveClass("bg-accent");
+    expect(lockup).toHaveClass("gap-2", "font-semibold", "text-strong");
+    expect(lockup.firstElementChild).toHaveClass("fill-brand-mark");
   });
 
   it("takes a product name", () => {
@@ -33,6 +33,6 @@ describe("Logo", () => {
     );
     const link = screen.getByRole("link", { name: "Rensaar" });
     expect(link).toHaveAttribute("href", "/");
-    expect(link.querySelector("[aria-hidden]")).toHaveClass("bg-accent");
+    expect(link.querySelector("[aria-hidden]")).toHaveClass("fill-brand-mark");
   });
 });

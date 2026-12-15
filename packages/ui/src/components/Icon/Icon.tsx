@@ -1,8 +1,20 @@
 import type { LucideIcon, LucideProps } from "lucide-react";
-import { iconSize } from "@rensaar/tokens";
+import { component } from "@rensaar/tokens";
+import { cn } from "../../lib/cn.ts";
 
-/** The design system's icon sizes, or `"inherit"` to follow the text (1em). */
-export type IconSize = keyof typeof iconSize | "inherit";
+const SIZES = {
+  "2xs": "size-icon-2xs",
+  xs: "size-icon-xs",
+  sm: "size-icon-sm",
+  md: "size-icon-md",
+  lg: "size-icon-lg",
+  xl: "size-icon-xl",
+  "2xl": "size-icon-2xl",
+  "3xl": "size-icon-3xl",
+} as const;
+
+/** The design system's icon sizes: 16px is `md`. */
+export type IconSize = keyof typeof SIZES;
 
 export interface IconProps extends Omit<
   LucideProps,
@@ -10,10 +22,7 @@ export interface IconProps extends Omit<
 > {
   /** A Lucide icon, e.g. `import { Download } from "lucide-react"`. */
   icon: LucideIcon;
-  /**
-   * `meta` 13px (meta rows, segmented controls), `button` 14px, `iconButton`
-   * 16px, `standalone` 20px, or `inherit` (the default) to match the text.
-   */
+  /** `sm` 14px, `md` 16px (the default), `lg` 20px, `xl` 24px. A Button sizes its own icons. */
   size?: IconSize;
   /**
    * Text for an icon that carries meaning on its own. Leave it out for an
@@ -22,14 +31,12 @@ export interface IconProps extends Omit<
   label?: string;
 }
 
-/**
- * A Lucide icon at the design system's stroke of 1.5, in `currentColor`.
- * Give a secondary icon `text-muted`, never a lighter grey.
- */
+/** A Lucide icon at the design system's stroke, in the text colour around it. */
 export function Icon({
   icon: Glyph,
-  size = "inherit",
+  size = "md",
   label,
+  className,
   ...props
 }: IconProps) {
   const a11y = label
@@ -37,9 +44,9 @@ export function Icon({
     : { "aria-hidden": true as const };
   return (
     <Glyph
-      size={size === "inherit" ? "1em" : iconSize[size]}
-      strokeWidth={1.5}
+      strokeWidth={component["icon-stroke"]}
       focusable="false"
+      className={cn("shrink-0", SIZES[size], className)}
       {...a11y}
       {...props}
     />

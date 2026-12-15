@@ -7,7 +7,7 @@ describe("Progress", () => {
     render(<Progress value={30} max={60} aria-label="Uploading" />);
     const bar = screen.getByRole("progressbar", { name: "Uploading" });
     expect(bar).toHaveAttribute("aria-valuenow", "30");
-    expect(bar).toHaveClass("h-progress-height", "bg-neutral-200");
+    expect(bar).toHaveClass("h-1.5", "bg-muted");
     expect(bar.firstElementChild).toHaveStyle({ width: "50%" });
   });
 
@@ -18,13 +18,10 @@ describe("Progress", () => {
     });
   });
 
-  it("is indeterminate without a value", () => {
-    render(<Progress aria-label="Calculating yield" />);
-    const bar = screen.getByRole("progressbar");
-    expect(bar).not.toHaveAttribute("aria-valuenow");
-    expect(bar.firstElementChild).toHaveClass(
-      "animate-progress",
-      "motion-reduce:animation-reduced",
+  it("turns amber or red for a usage meter that runs high", () => {
+    render(<Progress value={96} tone="danger" aria-label="Storage used" />);
+    expect(screen.getByRole("progressbar").firstElementChild).toHaveClass(
+      "bg-danger",
     );
   });
 });

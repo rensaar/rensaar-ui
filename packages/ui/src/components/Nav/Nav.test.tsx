@@ -22,8 +22,8 @@ describe("Nav", () => {
   it("is a named navigation landmark", () => {
     render(<Header />);
     expect(screen.getByRole("navigation", { name: "Main" })).toHaveClass(
-      "px-4",
-      "py-3",
+      "glass",
+      "sticky",
     );
   });
 
@@ -31,13 +31,13 @@ describe("Nav", () => {
     render(<Header />);
     const current = screen.getByRole("link", { name: "Projects" });
     expect(current).toHaveAttribute("aria-current", "page");
-    expect(current).toHaveClass("text-accent");
+    expect(current).toHaveClass("text-strong");
     const other = screen.getByRole("link", { name: "Reports" });
     expect(other).not.toHaveAttribute("aria-current");
     expect(other).toHaveClass(
-      "text-ink",
-      "hover:text-accent",
-      "pointer-coarse:min-h-touch",
+      "text-muted",
+      "hover:text-strong",
+      "pointer-coarse:h-control-lg",
     );
   });
 
@@ -54,7 +54,7 @@ describe("Nav", () => {
   it("lets the brand be a link, pushing the links right", () => {
     render(<Header />);
     const brand = screen.getByRole("link", { name: "Rensaar" });
-    expect(brand).toHaveClass("mr-auto", "text-brand-nav");
+    expect(brand).toHaveClass("mr-auto");
   });
 
   it("takes a router link through asChild", () => {

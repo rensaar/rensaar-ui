@@ -34,7 +34,7 @@ describe("DescriptionList", () => {
     expect(list.querySelectorAll(":scope > div > dt + dd")).toHaveLength(2);
   });
 
-  it("sets terms muted and values in body, figures in data", () => {
+  it("sets terms muted and values strong, figures tabular", () => {
     render(
       <DescriptionList>
         <DescriptionTerm>Capacity</DescriptionTerm>
@@ -43,17 +43,13 @@ describe("DescriptionList", () => {
         <DescriptionDetails>Bhadla, Rajasthan</DescriptionDetails>
       </DescriptionList>,
     );
-    expect(screen.getByText("Capacity")).toHaveClass(
-      "text-field-label",
-      "text-muted",
-    );
+    expect(screen.getByText("Capacity")).toHaveClass("text-muted");
     expect(screen.getByText("12.4 MWp")).toHaveClass(
-      "font-dense",
-      "text-data",
+      "text-strong",
       "tabular-nums",
     );
     const site = screen.getByText("Bhadla, Rajasthan");
-    expect(site).not.toHaveClass("font-dense");
+    expect(site).not.toHaveClass("tabular-nums");
     expect(site).toHaveClass("wrap-anywhere", "min-w-0");
   });
 
@@ -61,12 +57,12 @@ describe("DescriptionList", () => {
     render(
       <DescriptionList
         className="mt-4"
-        wrapperClassName="max-w-page"
+        wrapperClassName="max-w-app"
         data-testid="dl"
       />,
     );
     const dl = screen.getByTestId("dl");
     expect(dl).toHaveClass("mt-4");
-    expect(dl.parentElement).toHaveClass("max-w-page");
+    expect(dl.parentElement).toHaveClass("max-w-app");
   });
 });

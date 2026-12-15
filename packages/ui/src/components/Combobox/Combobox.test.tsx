@@ -42,11 +42,11 @@ describe("Combobox", () => {
     const list = screen.getByRole("listbox", { name: "Inverter model" });
     expect(within(list).getAllByRole("option")).toHaveLength(5);
     // The list scrolls itself, inside its floating sheet.
-    expect(list).toHaveClass("max-h-combobox-max-height", "overflow-y-auto");
+    expect(list).toHaveClass("max-h-listbox-max-height", "overflow-y-auto");
     expect(list.parentElement).toHaveClass(
-      "shadow-md",
-      "border-divider",
-      "bg-bg",
+      "shadow-lg",
+      "border-default",
+      "bg-surface-overlay",
     );
   });
 
@@ -63,6 +63,8 @@ describe("Combobox", () => {
     const input = screen.getByRole("combobox");
     await user.type(input, "sg3");
     const options = screen.getAllByRole("option");
+    // The part that matches is picked out.
+    expect(options[0]?.querySelector("mark")).toHaveTextContent("SG3");
     expect(options.map((o) => o.textContent)).toEqual([
       "SG3125HV-MV",
       "SG3300UD-MV",
@@ -70,17 +72,14 @@ describe("Combobox", () => {
       "SG3600UD-MV (discontinued)",
     ]);
     await user.keyboard("{ArrowDown}{ArrowDown}");
-    expect(screen.getAllByRole("option")[1]).toHaveClass(
-      "bg-accent-100",
-      "text-accent-700",
-    );
+    expect(screen.getAllByRole("option")[1]).toHaveClass("bg-state-hover");
     await user.keyboard("{Enter}");
     expect(onValueChange).toHaveBeenCalledWith("sg3300");
     expect(input).toHaveValue("SG3300UD-MV");
     expect(input).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("marks the chosen option with an accent check and skips disabled ones", async () => {
+  it("marks the chosen option with a check and skips disabled ones", async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
     render(
@@ -96,7 +95,7 @@ describe("Combobox", () => {
     await user.click(input);
     const chosen = screen.getByRole("option", { name: "SG3400HV-MV" });
     expect(chosen).toHaveAttribute("aria-selected", "true");
-    expect(chosen.querySelector("svg")).toHaveClass("text-accent");
+    expect(chosen.querySelector("svg")).toHaveClass("text-brand-text");
     const retired = screen.getByRole("option", {
       name: "SG3600UD-MV (discontinued)",
     });
@@ -136,7 +135,7 @@ const modules: ComboboxOption[] = [
 ];
 
 describe("MultiCombobox", () => {
-  it("adds choices as removable neutral tags and keeps the list open", async () => {
+  it("adds choices as removable neutral badges and keeps the list open", async () => {
     const user = userEvent.setup();
     const onValuesChange = vi.fn();
     render(
@@ -161,7 +160,7 @@ describe("MultiCombobox", () => {
       "true",
     );
     const remove = screen.getByRole("button", { name: "Remove Mono 545 W" });
-    expect(remove.parentElement).toHaveClass("bg-neutral-100");
+    expect(remove.parentElement).toHaveClass("bg-muted");
     await user.click(remove);
     expect(onValuesChange).toHaveBeenLastCalledWith(["bif580"]);
   });

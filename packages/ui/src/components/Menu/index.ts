@@ -1,8 +1,10 @@
 export {
   Menu,
   MenuContent,
+  MenuGroup,
   MenuItem,
+  type MenuItemProps,
+  MenuLabel,
   MenuSeparator,
   MenuTrigger,
-  type MenuItemProps,
 } from "./Menu.tsx";

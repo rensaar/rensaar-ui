@@ -5,10 +5,9 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { ChevronLeft, ChevronRight, ChevronsLeft } from "lucide-react";
 import { Slot } from "radix-ui";
 import { cn } from "../../lib/cn.ts";
-import { Icon } from "../Icon/Icon.tsx";
+import { buttonVariants } from "../Button/button-variants.ts";
 
 export interface PaginationProps extends ComponentPropsWithRef<"nav"> {
   /** The landmark's name. */
@@ -16,10 +15,10 @@ export interface PaginationProps extends ComponentPropsWithRef<"nav"> {
 }
 
 /**
- * `.pagination`: a row of square page links that wraps on narrow screens.
- * Hold `PagePrevious`, a `PageLink` per page (with `PageGap` for skipped
- * ranges, from `pageRange`) and `PageNext`. A list paged by cursor, which
- * knows no page numbers, holds `PageFirst` and `PageNext` alone.
+ * Moves through the pages of a long list. Prefer a `PageSummary`, then
+ * `PagePrevious` and `PageNext`. Where people jump to a page by number, put a
+ * `PageLink` per page between them, with `PageGap` for skipped ranges (from
+ * `pageRange`). A list paged by cursor holds `PageFirst` and `PageNext`.
  */
 export function Pagination({
   label = "Pages",
@@ -30,13 +29,16 @@ export function Pagination({
     <nav
       aria-label={label}
       {...props}
-      className={cn("flex flex-wrap items-center gap-1", className)}
+      className={cn(
+        "flex flex-wrap items-center gap-2 font-sans text-sm text-muted",
+        className,
+      )}
     />
   );
 }
 
 export interface PageLinkProps extends ComponentPropsWithRef<"a"> {
-  /** This is the page on screen: filled in `accent`, `aria-current="page"`. */
+  /** This is the page on screen: `aria-current="page"`. */
   current?: boolean;
   /** There is no such page (previous on the first, next on the last). */
   disabled?: boolean;
@@ -44,11 +46,7 @@ export interface PageLinkProps extends ComponentPropsWithRef<"a"> {
   asChild?: boolean;
 }
 
-/**
- * `.page`: a `target-min` square (44px on touch) in `data` figures. Hover
- * fills `accent-100` with `accent-700` text; the current page fills
- * `accent` with `bg` text; a disabled one drops to 45%.
- */
+/** A page by number. */
 export function PageLink({
   current = false,
   disabled = false,
@@ -67,12 +65,9 @@ export function PageLink({
       aria-disabled={disabled ? true : undefined}
       {...props}
       className={cn(
-        "inline-flex h-min min-w-min cursor-pointer items-center justify-center border border-transparent px-2",
-        "font-dense text-data text-ink tabular-nums no-underline",
-        "pointer-coarse:h-touch pointer-coarse:min-w-touch",
-        current
-          ? "bg-accent text-bg"
-          : "bg-transparent hover:bg-accent-100 hover:text-accent-700",
+        buttonVariants({ variant: "ghost", size: "sm" }),
+        "min-w-control-sm px-2 tabular-nums pointer-coarse:min-w-control-md",
+        current && "bg-brand-subtle text-brand-text hover:bg-brand-subtle",
         disabled && "pointer-events-none",
         className,
       )}
@@ -80,83 +75,97 @@ export function PageLink({
   );
 }
 
-/** `.page-gap`: an ellipsis for the pages left out, in `muted`. */
+/** An ellipsis for the pages left out. */
 export function PageGap({
   className,
   ...props
 }: ComponentPropsWithRef<"span">) {
   return (
-    <span
-      {...props}
-      className={cn(
-        "min-w-page-gap-width text-center font-dense text-data text-muted",
-        className,
-      )}
-    >
+    <span {...props} className={cn("min-w-control-sm text-center", className)}>
       …
     </span>
   );
 }
 
+/** Where this page sits in the list, on the left: "Showing 21–40 of 128". */
+export function PageSummary({
+  className,
+  ...props
+}: ComponentPropsWithRef<"p">) {
+  return <p {...props} className={cn("mr-auto tabular-nums", className)} />;
+}
+
 export type PageStepProps = Omit<PageLinkProps, "current">;
 
 /**
- * Previous and next share this. With `asChild`, the child (a router link)
- * keeps its props and gets the chevron as its content. A disabled step is
- * always a plain, inert link, so a router link can't make it navigable.
+ * First, previous and next share this: a small secondary button that is a
+ * link. With `asChild`, the child (a router link) keeps its props and gets
+ * the label as its content. A disabled step is always a plain, inert link,
+ * so a router link can't make it navigable.
  */
 function PageStep({
-  icon,
+  label,
   asChild = false,
   disabled = false,
+  className,
+  href,
   children,
   ...props
-}: PageStepProps & { icon: typeof ChevronLeft }) {
-  const glyph = <Icon icon={icon} size="iconButton" />;
+}: PageStepProps & { label: string }) {
   const slotted = asChild && !disabled && isValidElement(children);
+  const Comp = slotted ? Slot.Root : "a";
   return (
-    <PageLink {...props} disabled={disabled} asChild={slotted}>
+    <Comp
+      href={disabled ? undefined : href}
+      // Without an href an <a> has no role; keep it a (disabled) link.
+      role={disabled ? "link" : undefined}
+      aria-disabled={disabled ? true : undefined}
+      {...props}
+      className={cn(
+        buttonVariants({ variant: "secondary", size: "sm" }),
+        disabled && "pointer-events-none",
+        className,
+      )}
+    >
       {slotted
         ? cloneElement(
             children as ReactElement<{ children?: ReactNode }>,
             undefined,
-            glyph,
+            label,
           )
-        : glyph}
-    </PageLink>
+        : label}
+    </Comp>
   );
 }
 
+export interface PageButtonProps extends PageStepProps {
+  /** The words on the button, for another language. */
+  label?: string;
+}
+
 /**
- * The first page: Lucide `chevrons-left`, labelled "First page". For a list
- * paged by cursor, which can go forward or back to the start but not back
- * one page. Disable it on the first page. Extension (ARCHITECTURE §8.4).
+ * Back to the first page, for a list paged by cursor, which can't go back
+ * one page. Disable it on the first page.
  */
-export function PageFirst({
-  "aria-label": label = "First page",
-  ...props
-}: PageStepProps) {
-  return <PageStep icon={ChevronsLeft} aria-label={label} {...props} />;
+export function PageFirst({ label = "First page", ...props }: PageButtonProps) {
+  return <PageStep label={label} {...props} />;
 }
 
-/** The previous page: Lucide `chevron-left`, labelled "Previous page". */
+/** The previous page. Disable it on the first page. */
 export function PagePrevious({
-  "aria-label": label = "Previous page",
+  label = "Previous",
   ...props
-}: PageStepProps) {
-  return <PageStep icon={ChevronLeft} aria-label={label} {...props} />;
+}: PageButtonProps) {
+  return <PageStep label={label} {...props} />;
 }
 
-/** The next page: Lucide `chevron-right`, labelled "Next page". */
-export function PageNext({
-  "aria-label": label = "Next page",
-  ...props
-}: PageStepProps) {
-  return <PageStep icon={ChevronRight} aria-label={label} {...props} />;
+/** The next page. Disable it on the last page. */
+export function PageNext({ label = "Next", ...props }: PageButtonProps) {
+  return <PageStep label={label} {...props} />;
 }
 
 /**
- * The pages to show, as the design system asks: the first and last, and
+ * The pages to show: the first and last, and
  * `siblings` (two) either side of the current one, with `"gap"` where pages
  * are left out. `pageRange(7, 20)` → 1, gap, 5, 6, 7, 8, 9, gap, 20.
  */

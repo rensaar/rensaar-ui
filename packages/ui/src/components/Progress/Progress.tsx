@@ -1,50 +1,55 @@
 import type { ComponentPropsWithRef } from "react";
 import { cn } from "../../lib/cn.ts";
 
+const BAR = {
+  brand: "bg-brand",
+  success: "bg-success",
+  warning: "bg-warning-solid",
+  danger: "bg-danger",
+} as const;
+
 export interface ProgressProps extends Omit<
   ComponentPropsWithRef<"div">,
   "children"
 > {
-  /** How far along, from 0 to `max`. Leave it out when the amount is unknown. */
-  value?: number;
+  /** How far along, from 0 to `max`. */
+  value: number;
   max?: number;
+  /** For a usage meter: `warning` past 80%, `danger` past 95%. */
+  tone?: keyof typeof BAR;
   /** What is under way, for screen readers ("Uploading invoices"). */
   "aria-label": string;
 }
 
 /**
- * `.progress`: a `progress-height` track of `neutral-200` with an `accent`
- * bar. Without a `value` it is indeterminate: a 35% bar sweeps across over
- * `duration-progress`, slowing to `duration-reduced` under reduced motion.
+ * A bar for a task whose share done you know. When you don't know it and it
+ * takes a few seconds, use a `Spinner`; for a page that is loading, use
+ * `Skeleton`.
  */
 export function Progress({
   value,
   max = 100,
+  tone = "brand",
   className,
   ...props
 }: ProgressProps) {
-  const known = value !== undefined;
-  const pct = known ? Math.min(100, Math.max(0, (value / max) * 100)) : 0;
+  const pct = Math.min(100, Math.max(0, (value / max) * 100));
   return (
     <div
       role="progressbar"
       aria-valuemin={0}
       aria-valuemax={max}
-      aria-valuenow={known ? value : undefined}
-      data-state={known ? "determinate" : "indeterminate"}
+      aria-valuenow={value}
       {...props}
       className={cn(
-        "relative h-progress-height overflow-hidden bg-neutral-200",
+        "h-1.5 overflow-hidden rounded-full bg-muted shadow-field",
         className,
       )}
     >
       <div
-        className={cn(
-          "h-full bg-accent",
-          !known && "w-7/20 animate-progress motion-reduce:animation-reduced",
-        )}
+        className={cn("sheen h-full rounded-full", BAR[tone])}
         // The one value that comes from data, not the theme: the bar's length.
-        style={known ? { width: `${String(pct)}%` } : undefined}
+        style={{ width: `${String(pct)}%` }}
       />
     </div>
   );

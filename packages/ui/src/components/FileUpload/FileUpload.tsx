@@ -8,14 +8,13 @@ import {
   useRef,
   useState,
 } from "react";
-import { Check, File as FileIcon, TriangleAlert, Upload } from "lucide-react";
+import { CircleCheck, FileText, TriangleAlert, Upload } from "lucide-react";
 import { cn } from "../../lib/cn.ts";
 import { formatFileSize } from "../../lib/format.ts";
-import { BlueprintCorners } from "../Blueprint/Blueprint.tsx";
-import { Button } from "../Button/Button.tsx";
 import { FieldError } from "../Field/FieldMessage.tsx";
 import { Icon } from "../Icon/Icon.tsx";
 import { Progress } from "../Progress/Progress.tsx";
+import { Spinner } from "../Spinner/Spinner.tsx";
 
 export interface DropZoneProps extends Omit<
   ComponentPropsWithRef<"div">,
@@ -23,34 +22,32 @@ export interface DropZoneProps extends Omit<
 > {
   /** Called with the files someone dropped or chose. Check their type and size here. */
   onFiles: (files: File[]) => void;
-  /** What to drop: "Drag the site boundary here". */
-  title: ReactNode;
-  /** The accepted types and the size limit: "KMZ or DXF, up to 50 MB". */
+  /** The words that open the file picker. Default "Upload a file", or "Upload files" for several. */
+  buttonLabel?: string;
+  /** What follows them. Default "or drag and drop". */
+  dropLabel?: ReactNode;
+  /** The accepted types and the size limit: "KML, KMZ or DXF, up to 25 MB". */
   hint: ReactNode;
   /** The native input's `accept` list, e.g. ".kmz,.dxf". */
   accept?: string;
   /** Allow several files at once. */
   multiple?: boolean;
-  /** The button's label. Default "Choose files". */
-  buttonLabel?: string;
   disabled?: boolean;
 }
 
 /**
- * `.dropzone.blueprint`: a blueprint object, a `divider` hairline with its
- * four registration marks, holding a muted upload icon, a title, a hint and
- * a "Choose files" button that opens the native file picker. While a file is
- * dragged over it the frame, marks and icon turn `accent` on an
- * `accent-100` tint. The button always works, from the keyboard too; on a
- * phone, which has nothing to drag, it carries the zone.
+ * A place to add files: a button that opens the native file picker, and a
+ * dashed area around it to drop them on. The button always works, from the
+ * keyboard and on a phone too. While files are dragged over it, the area
+ * takes the brand tint.
  */
 export function DropZone({
   onFiles,
-  title,
   hint,
   accept,
   multiple = false,
-  buttonLabel = "Choose files",
+  buttonLabel = multiple ? "Upload files" : "Upload a file",
+  dropLabel = "or drag and drop",
   disabled = false,
   className,
   ...props
@@ -94,29 +91,31 @@ export function DropZone({
         if (files.length > 0) onFiles(multiple ? files : files.slice(0, 1));
       }}
       className={cn(
-        "group/drop relative grid justify-items-center gap-2 border border-divider px-4 py-6 text-center tablet:py-8",
-        "data-dragover:border-accent data-dragover:bg-accent-100",
-        "data-dragover:[&_[data-blueprint-corner]>span]:bg-accent",
+        "group/drop flex flex-col items-center gap-2 rounded-md border border-dashed border-control bg-subtle px-6 py-8 text-center font-sans text-md text-muted transition-control",
+        "data-dragover:border-brand data-dragover:bg-brand-subtle",
         className,
       )}
     >
       <Icon
         icon={Upload}
-        size="standalone"
-        className="text-muted group-data-dragover/drop:text-accent"
+        size="lg"
+        className="group-data-dragover/drop:text-brand-text"
       />
-      <p className="m-0 font-body text-input-text text-ink">{title}</p>
-      <p id={hintId} className="m-0 font-body text-hint text-muted">
+      <p>
+        <button
+          type="button"
+          disabled={disabled}
+          aria-describedby={hintId}
+          onClick={() => input.current?.click()}
+          className="cursor-pointer rounded-xs font-medium text-brand-text underline-offset-link hover:underline disabled:cursor-not-allowed disabled:text-disabled disabled:no-underline touch-area"
+        >
+          {buttonLabel}
+        </button>{" "}
+        {dropLabel}
+      </p>
+      <p id={hintId} className="text-sm">
         {hint}
       </p>
-      <Button
-        className="mt-1"
-        disabled={disabled}
-        aria-describedby={hintId}
-        onClick={() => input.current?.click()}
-      >
-        {buttonLabel}
-      </Button>
       <input
         ref={input}
         type="file"
@@ -133,7 +132,6 @@ export function DropZone({
           if (files.length > 0) onFiles(files);
         }}
       />
-      <BlueprintCorners />
     </div>
   );
 }
@@ -143,7 +141,7 @@ export interface FileListProps extends ComponentPropsWithRef<"ul"> {
   "aria-label"?: string;
 }
 
-/** `.file-list`: the files someone added, one row each. */
+/** The files someone added, one row each. */
 export function FileList({
   className,
   "aria-label": label = "Files",
@@ -152,7 +150,7 @@ export function FileList({
   return (
     <ul
       aria-label={label}
-      className={cn("m-0 mt-3 list-none p-0", className)}
+      className={cn("mt-3 flex flex-col gap-2", className)}
       {...props}
     />
   );
@@ -183,16 +181,23 @@ export interface FileItemProps extends Omit<
 }
 
 const STATUS_ICON = {
-  uploading: { icon: FileIcon, className: "text-muted" },
-  done: { icon: Check, className: "text-success" },
-  error: { icon: TriangleAlert, className: "text-error" },
+  uploading: {
+    icon: FileText,
+    className: "bg-brand-subtle text-brand-text inset-ring-brand-border",
+  },
+  done: {
+    icon: CircleCheck,
+    className: "bg-success-subtle text-success inset-ring-success-border",
+  },
+  error: {
+    icon: TriangleAlert,
+    className: "bg-danger-subtle text-danger inset-ring-danger-border",
+  },
 } as const;
 
 /**
- * `.file`: one file on the table's 8% ink rule. A muted file icon, the name
- * (truncated), its size in the dense face and an action. Uploading carries a
- * progress bar under the name; done, a `success` tick; failed, an `error`
- * icon and the reason. Below 600px the size hides to keep names readable.
+ * One file: its name, its size and an action. While uploading it shows a
+ * progress bar; when done, a check; when it failed, the reason.
  */
 export function FileItem({
   name,
@@ -209,35 +214,49 @@ export function FileItem({
   return (
     <li
       data-status={status}
-      className={cn("flex gap-3 border-b border-ink/8 py-2", className)}
+      className={cn(
+        "flex items-center gap-3 rounded-md border border-default bg-surface p-3 font-sans shadow-xs",
+        className,
+      )}
       {...props}
     >
-      <span className="flex min-h-min items-center pointer-coarse:min-h-touch">
-        <Icon icon={glyph.icon} size="iconButton" className={glyph.className} />
+      <span
+        className={cn(
+          "flex size-file-icon-tile shrink-0 items-center justify-center rounded-sm inset-ring",
+          glyph.className,
+        )}
+      >
+        <Icon icon={glyph.icon} />
       </span>
-      <div className="min-w-0 flex-1">
-        <div className="flex min-h-min items-center gap-3 pointer-coarse:min-h-touch">
-          <span className="min-w-0 flex-1 truncate font-body text-input-text text-ink">
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex items-baseline gap-3">
+          <span className="min-w-0 flex-1 truncate text-md font-medium text-strong">
             {name}
           </span>
           {size === undefined ? null : (
-            <span className="hidden font-dense text-body-sm text-muted tabular-nums tablet:inline">
+            <span className="shrink-0 text-xs text-muted tabular-nums">
               {formatFileSize(size)}
             </span>
           )}
-          {action}
+          {status === "uploading" && progress !== undefined ? (
+            // The bar says this to screen readers.
+            <span
+              aria-hidden="true"
+              className="shrink-0 text-xs text-muted tabular-nums"
+            >
+              {Math.round(progress)}%
+            </span>
+          ) : null}
         </div>
-        {status === "uploading" ? (
-          <Progress
-            className="mt-1"
-            value={progress}
-            aria-label={`${uploadingLabel} ${name}`}
-          />
+        {status === "uploading" && progress !== undefined ? (
+          <Progress value={progress} aria-label={`${uploadingLabel} ${name}`} />
         ) : null}
-        {status === "error" && error ? (
-          <FieldError className="mt-0">{error}</FieldError>
-        ) : null}
+        {status === "error" && error ? <FieldError>{error}</FieldError> : null}
       </div>
+      {status === "uploading" && progress === undefined ? (
+        <Spinner label={`${uploadingLabel} ${name}`} />
+      ) : null}
+      {action}
     </li>
   );
 }

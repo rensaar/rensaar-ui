@@ -57,15 +57,12 @@ describe("Checkbox", () => {
 
   it("draws the box from the tokens", () => {
     render(<Checkbox aria-invalid>Terms</Checkbox>);
-    const box = screen.getByRole("checkbox").nextElementSibling;
-    expect(box).toHaveAttribute("aria-hidden", "true");
+    const box = screen.getByRole("checkbox");
+    expect(box.nextElementSibling).toHaveAttribute("aria-hidden", "true");
     expect(box).toHaveClass(
-      "size-choice-size",
-      "border-choice",
-      "peer-checked:bg-accent",
-      "peer-checked:after:border-tick",
-      "peer-indeterminate:after:h-choice-stroke",
-      "peer-aria-invalid:border-error",
+      "checked:bg-brand",
+      "indeterminate:bg-brand",
+      "aria-invalid:border-danger",
     );
   });
 
@@ -74,6 +71,8 @@ describe("Checkbox", () => {
     render(<Checkbox disabled>Locked</Checkbox>);
     await user.click(screen.getByText("Locked"));
     expect(screen.getByRole("checkbox")).not.toBeChecked();
-    expect(screen.getByText("Locked")).toHaveClass("has-disabled:opacity-45");
+    expect(screen.getByText("Locked")).toHaveClass(
+      "has-disabled:cursor-not-allowed",
+    );
   });
 });

@@ -4,28 +4,33 @@ import { describe, expect, it } from "vitest";
 import { Icon } from "./Icon.tsx";
 
 describe("Icon", () => {
-  it("draws at stroke 1.5 in currentColor and hides itself by default", () => {
+  it("draws at stroke 1.75 in currentColor and hides itself by default", () => {
     const { container } = render(<Icon icon={Download} />);
     const svg = container.querySelector("svg");
-    expect(svg).toHaveAttribute("stroke-width", "1.5");
+    expect(svg).toHaveAttribute("stroke-width", "1.75");
     expect(svg).toHaveAttribute("stroke", "currentColor");
     expect(svg).toHaveAttribute("aria-hidden", "true");
-    expect(svg).toHaveAttribute("width", "1em");
+    expect(svg).toHaveClass("size-icon-md");
   });
 
   it("uses the design system's sizes", () => {
     const { container } = render(
       <>
-        <Icon icon={Download} size="meta" />
-        <Icon icon={Download} size="button" />
-        <Icon icon={Download} size="iconButton" />
-        <Icon icon={Download} size="standalone" />
+        <Icon icon={Download} size="2xs" />
+        <Icon icon={Download} size="sm" />
+        <Icon icon={Download} size="md" />
+        <Icon icon={Download} size="lg" />
       </>,
     );
-    const widths = [...container.querySelectorAll("svg")].map((s) =>
-      s.getAttribute("width"),
+    const classes = [...container.querySelectorAll("svg")].map((svg) =>
+      [...svg.classList].find((c) => c.startsWith("size-")),
     );
-    expect(widths).toEqual(["13", "14", "16", "20"]);
+    expect(classes).toEqual([
+      "size-icon-2xs",
+      "size-icon-sm",
+      "size-icon-md",
+      "size-icon-lg",
+    ]);
   });
 
   it("is an image with a name when labelled", () => {

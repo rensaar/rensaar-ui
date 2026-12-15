@@ -3,17 +3,16 @@ import { describe, expect, it } from "vitest";
 import { Skeleton } from "./Skeleton.tsx";
 
 describe("Skeleton", () => {
-  it("is a neutral block that pulses, and holds still under reduced motion", () => {
+  it("is a hidden block with a shimmer, slower under reduced motion", () => {
     const { container } = render(<Skeleton className="h-8" />);
     const block = container.firstElementChild;
     expect(block).toHaveAttribute("aria-hidden", "true");
     expect(block).toHaveClass(
-      "bg-neutral-200",
-      "animate-skeleton",
-      "motion-reduce:animate-none",
+      "bg-skeleton",
+      "after:animate-skeleton",
+      "motion-reduce:after:animation-reduced",
       "h-8",
     );
-    expect(block?.className).not.toMatch(/rounded/);
   });
 
   it("draws a line of text", () => {

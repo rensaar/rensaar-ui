@@ -13,14 +13,18 @@ import { format, isValid, parse } from "date-fns";
 import { CalendarDays } from "lucide-react";
 import { Popover as Primitive } from "radix-ui";
 import { cn } from "../../lib/cn.ts";
-import { floatingOffset, sheetClasses } from "../../lib/floating.ts";
+import {
+  floatingMotion,
+  floatingOffset,
+  sheetClasses,
+} from "../../lib/floating.ts";
 import { Button } from "../Button/Button.tsx";
 import { joinIds, useField } from "../Field/field-context.ts";
 import { Icon } from "../Icon/Icon.tsx";
 import { controlClasses } from "../Input/control-classes.ts";
 import { Calendar } from "./Calendar.tsx";
 
-/** How the design system writes a date: day, month, year (13 Dec 2026). */
+/** How the design system writes a date: day, month, year (15 Dec 2026). */
 export function formatDate(date: Date): string {
   return format(date, "d MMM yyyy");
 }
@@ -159,7 +163,10 @@ function DateField<V>({
               setText(event.target.value);
             }}
             onBlur={handleBlur}
-            className={cn(controlClasses, "pr-min pointer-coarse:pr-touch")}
+            className={cn(
+              controlClasses,
+              "pr-control-md tabular-nums pointer-coarse:pr-control-lg",
+            )}
           />
           {formValues.map(([key, v]) => (
             <input
@@ -174,12 +181,13 @@ function DateField<V>({
           <Primitive.Trigger asChild>
             <Button
               variant="ghost"
-              size="icon"
+              size="sm"
+              iconOnly
               aria-label={calendarLabel}
               disabled={disabled}
-              className="absolute top-0 right-0 text-muted hover:text-accent-700"
+              className="absolute inset-y-0 right-1 my-auto disabled:bg-transparent"
             >
-              <Icon icon={CalendarDays} size="iconButton" />
+              <Icon icon={CalendarDays} size="md" />
             </Button>
           </Primitive.Trigger>
         </div>
@@ -193,7 +201,7 @@ function DateField<V>({
             event.preventDefault();
           }}
           aria-label={calendarLabel}
-          className={cn(sheetClasses, "p-3")}
+          className={cn(sheetClasses, floatingMotion, "p-3")}
         >
           {renderCalendar(() => {
             setOpen(false);
@@ -289,8 +297,7 @@ export interface DateRangePickerProps extends SharedProps {
 }
 
 /**
- * A date range field: `16 Dec 2026 – 20 Dec 2026`. The calendar fills the
- * two ends with `accent` and the days between with `accent-100`. The first
+ * A date range field: `16 Dec 2026 – 20 Dec 2026`. The first
  * day chosen after opening starts a new range and the second ends it (in
  * either order); then the calendar closes.
  */

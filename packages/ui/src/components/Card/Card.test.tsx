@@ -1,61 +1,56 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { Card, CardBody, CardKicker, CardMeta, CardTitle } from "./Card.tsx";
+import {
+  Card,
+  CardBody,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardHeading,
+  CardTitle,
+} from "./Card.tsx";
 
 describe("Card", () => {
-  it("is a transparent hairline frame with four marks", () => {
+  it("is a raised surface with a header, body and footer", () => {
     render(
       <Card data-testid="card">
-        <CardKicker>Getting started</CardKicker>
-        <CardTitle>Plant layout</CardTitle>
-        <CardBody>Lay out a 50 MW plant in minutes.</CardBody>
-        <CardMeta>Updated 12 Dec</CardMeta>
+        <CardHeader>
+          <CardHeading>
+            <CardTitle>Plant summary</CardTitle>
+            <CardDescription>Pavagada Phase 2</CardDescription>
+          </CardHeading>
+        </CardHeader>
+        <CardBody>50.04 MWp</CardBody>
+        <CardFooter>Open layout</CardFooter>
       </Card>,
     );
-    const card = screen.getByTestId("card");
-    expect(card).toHaveClass(
-      "border-divider",
-      "bg-transparent",
-      "p-3",
-      "gap-2",
+    expect(screen.getByTestId("card")).toHaveClass(
+      "bg-surface",
+      "border-default",
+      "rounded-md",
+      "shadow-xs",
     );
     expect(
-      card.querySelectorAll(":scope > [data-blueprint-corner]"),
-    ).toHaveLength(4);
-    expect(
-      screen.getByRole("heading", { level: 3, name: "Plant layout" }),
-    ).toHaveClass("text-title-card");
-    expect(screen.getByText("Getting started")).toHaveClass(
-      "text-kicker",
-      "uppercase",
-      "text-accent",
-    );
-    expect(screen.getByText(/Lay out/)).toHaveClass("text-body-sm", "flex-1");
-    expect(screen.getByText("Updated 12 Dec")).toHaveClass(
-      "text-caption",
-      "text-muted",
-    );
+      screen.getByRole("heading", { level: 3, name: "Plant summary" }),
+    ).toHaveClass("text-heading-4", "text-strong");
+    expect(screen.getByText("Pavagada Phase 2")).toHaveClass("text-muted");
+    expect(screen.getByText("Open layout")).toHaveClass("bg-subtle");
   });
 
-  it("floats only when asked", () => {
-    render(<Card data-testid="c" elevation="md" />);
-    expect(screen.getByTestId("c")).toHaveClass("shadow-md");
+  it("drops its shadow when flat", () => {
+    render(<Card data-testid="c" variant="flat" />);
+    expect(screen.getByTestId("c")).not.toHaveClass("shadow-xs");
   });
 
-  it("can be a list item and its title another level", () => {
+  it("can be a link, with a title at another level", () => {
     render(
-      <ul>
-        <Card asChild>
-          <li>
-            <CardTitle level={2}>Two</CardTitle>
-          </li>
-        </Card>
-      </ul>,
+      <Card interactive asChild>
+        <a href="/solar">
+          <CardTitle level={2}>SolarLayout</CardTitle>
+        </a>
+      </Card>,
     );
-    const li = screen.getByRole("listitem");
-    expect(
-      li.querySelectorAll(":scope > [data-blueprint-corner]"),
-    ).toHaveLength(4);
+    expect(screen.getByRole("link")).toHaveClass("hover:shadow-md");
     expect(screen.getByRole("heading", { level: 2 })).toBeInTheDocument();
   });
 });

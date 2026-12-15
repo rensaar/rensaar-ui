@@ -274,6 +274,7 @@
   --rw-tab-indicator: 2px;
   --rw-menu-item-height: 32px;
   --rw-option-height: 34px;
+  --rw-listbox-max-height: 280px;
   --rw-table-row-height: 44px;
   --rw-table-row-height-compact: 32px;
   --rw-badge-height: 22px;
@@ -281,12 +282,15 @@
   --rw-table-cell-check: 40px;
   --rw-table-cell-actions: 48px;
   --rw-table-min-width: 560px;
+  --rw-details-label-width: 160px;
   --rw-legend-swatch: 8px;
   --rw-chart-min-height: 220px;
   --rw-status-dot: 8px;
   --rw-timeline-dot: 24px;
   --rw-step-size: 22px;
   --rw-empty-icon-tile: 44px;
+  --rw-empty-art-width: 160px;
+  --rw-brand-mark-size: 28px;
   --rw-feature-icon-tile: 40px;
   --rw-dialog-icon: 36px;
   --rw-file-icon-tile: 32px;
@@ -393,6 +397,7 @@
   --rw-color-avatar-4-text: #4e3a6f;
   --rw-color-avatar-5: #d8f5f4;
   --rw-color-avatar-5-text: #135050;
+  --rw-color-brand-mark: #496b8c;
   --rw-color-illo-line: var(--rw-neutral-700);
   --rw-color-illo-fill: var(--rw-brand-100);
   --rw-color-illo-fill-2: var(--rw-neutral-100);
@@ -508,6 +513,7 @@
   --rw-color-avatar-4-text: #e3d7fb;
   --rw-color-avatar-5: rgba(29, 153, 153, 0.22);
   --rw-color-avatar-5-text: #b8e9e8;
+  --rw-color-brand-mark: #749dc4;
   --rw-color-illo-line: var(--rw-neutral-400);
   --rw-color-illo-fill: rgba(79, 144, 209, 0.22);
   --rw-color-illo-fill-2: #252a31;

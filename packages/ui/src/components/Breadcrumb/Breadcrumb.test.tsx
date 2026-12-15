@@ -12,12 +12,12 @@ describe("Breadcrumb", () => {
       </Breadcrumb>,
     );
     const nav = screen.getByRole("navigation", { name: "Breadcrumb" });
-    expect(nav).toHaveClass("text-body-sm");
+    expect(nav).toHaveClass("text-sm", "text-muted");
     expect(screen.getAllByRole("listitem")).toHaveLength(3);
     expect(nav.querySelectorAll('[aria-hidden="true"]')).toHaveLength(2);
     expect(screen.getByRole("link", { name: "Projects" })).toHaveClass(
-      "text-accent",
-      "hover:underline",
+      "text-muted",
+      "hover:text-strong",
     );
     expect(screen.getByText("Layout")).toHaveAttribute("aria-current", "page");
   });

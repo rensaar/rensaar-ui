@@ -15,7 +15,7 @@ describe("no design value is written by hand", () => {
     const eslint = new ESLint({ cwd: REPO_ROOT });
     const config = (await eslint.calculateConfigForFile(
       `${REPO_ROOT}${file}`,
-    )) as Linter.Config;
+    )) as Pick<Linter.Config, "rules">;
     expect(config.rules?.["rensaar/no-literals"]).toEqual([2, { app: false }]);
   });
 

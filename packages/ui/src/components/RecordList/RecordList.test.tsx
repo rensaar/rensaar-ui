@@ -31,8 +31,7 @@ function List({
             <code>INV-0142</code>
           </RecordLink>
         }
-        figure="₹ 4,82,500"
-        meta="Bhadla 50 MW · due 12 Dec"
+        meta={["Bhadla 50 MW", "₹ 4,82,500", "Due 12 Dec"]}
         status={<span>Overdue</span>}
       />
     </RecordList>
@@ -40,28 +39,23 @@ function List({
 }
 
 describe("RecordList", () => {
-  it("is a named list of records on the table's hairlines", () => {
+  it("is a named list of records divided by hairlines", () => {
     render(<List />);
     const list = screen.getByRole("list", { name: "Invoices" });
-    expect(list).toHaveClass("list-none", "border-t", "border-divider");
+    expect(list).toHaveClass("rounded-md", "border", "border-default");
     const item = within(list).getByRole("listitem");
-    expect(item).toHaveClass("relative", "border-b", "border-ink/8", "py-3");
-    expect(item).not.toHaveClass("bg-accent-100");
+    expect(item).toHaveClass("relative", "not-last:border-b", "py-3");
+    expect(item).not.toHaveClass("bg-brand-subtle");
   });
 
-  it("sets the figure in data-strong and the meta as a muted caption", () => {
+  it("puts the status beside the name and the meta under it", () => {
     render(<List />);
-    expect(screen.getByText("₹ 4,82,500")).toHaveClass(
-      "font-dense",
-      "text-data-strong",
-      "tabular-nums",
-    );
-    expect(screen.getByText("Bhadla 50 MW · due 12 Dec")).toHaveClass(
-      "text-caption",
-      "text-muted",
-      "truncate",
-    );
-    expect(screen.getByText("Overdue")).toBeInTheDocument();
+    expect(
+      screen.getByText("Overdue").previousElementSibling,
+    ).toHaveTextContent("INV-0142");
+    const figure = screen.getByText("₹ 4,82,500");
+    expect(figure.parentElement).toHaveClass("text-muted", "tabular-nums");
+    expect(figure.parentElement?.children).toHaveLength(3);
   });
 
   it("links the record's name, covering the row", () => {
@@ -93,7 +87,7 @@ describe("RecordList", () => {
     await userEvent.click(box);
     expect(onCheckedChange).toHaveBeenCalledWith(true);
     rerender(<List selected />);
-    expect(screen.getByRole("listitem")).toHaveClass("bg-accent-100");
+    expect(screen.getByRole("listitem")).toHaveClass("bg-brand-subtle");
     expect(
       screen.getByRole("checkbox", { name: "Select INV-0142" }),
     ).toBeChecked();
@@ -106,6 +100,6 @@ describe("RecordList", () => {
       </RecordList>,
     );
     const item = screen.getByRole("listitem");
-    expect(item.querySelectorAll(".items-center")).toHaveLength(0);
+    expect(item.querySelectorAll(".text-muted")).toHaveLength(0);
   });
 });

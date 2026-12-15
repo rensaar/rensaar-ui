@@ -8,52 +8,75 @@ import { Icon } from "../Icon/Icon.tsx";
 export interface TableWrapProps extends ComponentPropsWithRef<"div"> {
   /** Names the scroll area for screen readers, e.g. the table's subject. */
   label: string;
-  /**
-   * `.table-wrap.is-sticky`: keep the header in view while a long table
-   * scrolls. Give the wrap a height (e.g. `max-h-…` or `h-…`).
-   */
-  sticky?: boolean;
+  /** Search, filters and other controls above the table. */
+  toolbar?: ReactNode;
+  /** The `Pagination` below it. */
+  footer?: ReactNode;
+  /** No frame of its own, for a table inside a `Card`. */
+  plain?: boolean;
 }
 
 /**
- * `.table-wrap`: lets a wide table scroll sideways rather than squeeze its
- * columns. It can take focus, so keyboard users can scroll it too. With
- * `sticky` it scrolls both ways and the header stays on `bg` with its
- * `divider` rule as the rows pass beneath.
+ * The frame around a `Table`: a toolbar, the table and a footer. A wide
+ * table scrolls sideways rather than squeeze its columns, and the scroll area
+ * can take focus, so keyboard users can scroll it too. Give the wrap a
+ * height (`max-h-…`) and the rows scroll under the header.
  */
 export function TableWrap({
   label,
-  sticky = false,
+  toolbar,
+  footer,
+  plain = false,
   className,
+  children,
   ...props
 }: TableWrapProps) {
   return (
-    // A focusable, named region is how keyboard users reach a scroll area.
     <div
-      role="region"
-      aria-label={label}
-      tabIndex={0}
       className={cn(
-        "w-full overflow-x-auto *:min-w-table-min-width",
-        sticky && [
-          "overflow-y-auto",
-          // Separate borders, so the header keeps its rule while it sticks.
-          "*:border-separate *:border-spacing-0",
-          "[&_thead_th]:sticky [&_thead_th]:top-0 [&_thead_th]:z-1 [&_thead_th]:bg-bg",
-        ],
+        "flex w-full min-w-0 flex-col font-sans",
+        !plain && "rounded-md border border-default bg-surface shadow-xs",
         className,
       )}
       {...props}
-    />
+    >
+      {toolbar ? (
+        <div className="flex flex-wrap items-center gap-2 border-b border-default px-4 py-3">
+          {toolbar}
+        </div>
+      ) : null}
+      {/* A focusable, named region is how keyboard users reach a scroll area. */}
+      <div
+        role="region"
+        aria-label={label}
+        tabIndex={0}
+        className={cn(
+          "isolate min-h-0 overflow-auto *:min-w-table-min-width focus-visible:focus-inside",
+          !plain && "first:rounded-t-md-inner last:rounded-b-md-inner",
+        )}
+      >
+        {children}
+      </div>
+      {footer ? (
+        <div className="border-t border-default px-4 py-3">{footer}</div>
+      ) : null}
+    </div>
   );
 }
 
-/** `.table`: a data table in `input-text` (14px), full width. */
-export function Table({ className, ...props }: ComponentPropsWithRef<"table">) {
+export interface TableProps extends ComponentPropsWithRef<"table"> {
+  /** Shorter rows, for dense data. */
+  compact?: boolean;
+}
+
+/** The table itself: a header row and rows of one object each. */
+export function Table({ compact = false, className, ...props }: TableProps) {
   return (
     <table
+      data-compact={compact ? "" : undefined}
       className={cn(
-        "w-full border-collapse font-body text-input-text text-ink",
+        // Separate borders, so the header keeps its line while it sticks.
+        "group/table w-full border-separate border-spacing-0 text-md text-default",
         className,
       )}
       {...props}
@@ -65,28 +88,14 @@ export function TableHead(props: ComponentPropsWithRef<"thead">) {
   return <thead {...props} />;
 }
 
-/** Rows take a 4% ink tint on hover. */
 export function TableBody({
   className,
   ...props
 }: ComponentPropsWithRef<"tbody">) {
   return (
-    <tbody className={cn("[&>tr:hover]:bg-ink/4", className)} {...props} />
-  );
-}
-
-export interface TableRowProps extends ComponentPropsWithRef<"tr"> {
-  /** A chosen row: `aria-selected` and an `accent-100` fill. */
-  selected?: boolean;
-}
-
-/** A row. A selected one fills `accent-100`, on hover too. */
-export function TableRow({ selected, className, ...props }: TableRowProps) {
-  return (
-    <tr
-      aria-selected={selected}
+    <tbody
       className={cn(
-        "aria-selected:bg-accent-100 aria-selected:hover:bg-accent-100",
+        "[&>tr:hover]:bg-subtle [&>tr:last-child>*]:border-b-0",
         className,
       )}
       {...props}
@@ -94,12 +103,34 @@ export function TableRow({ selected, className, ...props }: TableRowProps) {
   );
 }
 
+export interface TableRowProps extends ComponentPropsWithRef<"tr"> {
+  /** A chosen row: `aria-selected`, and tinted. */
+  selected?: boolean;
+}
+
+/** A row. A selected one keeps its tint on hover. */
+export function TableRow({ selected, className, ...props }: TableRowProps) {
+  return (
+    <tr
+      aria-selected={selected}
+      className={cn(
+        "aria-selected:bg-brand-subtle aria-selected:hover:bg-brand-subtle",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+const headClasses =
+  "sticky top-0 z-1 border-b border-default bg-subtle text-left text-table-head whitespace-nowrap text-muted";
+
 export interface TableHeaderCellProps extends ComponentPropsWithRef<"th"> {
   /** Right-align it over a column of figures. */
   numeric?: boolean;
 }
 
-/** A header cell: `table-head` (uppercase 11px) in `text-muted` over a `divider` rule. */
+/** A column's name, in sentence case. It stays in view as rows scroll. */
 export function TableHeaderCell({
   numeric = false,
   scope = "col",
@@ -110,7 +141,8 @@ export function TableHeaderCell({
     <th
       scope={scope}
       className={cn(
-        "border-b border-divider p-2 text-left align-bottom font-body text-table-head font-normal text-muted uppercase",
+        headClasses,
+        "px-4 py-2",
         numeric && "text-right",
         className,
       )}
@@ -119,30 +151,51 @@ export function TableHeaderCell({
   );
 }
 
+const cellClasses =
+  "h-table-row-height border-b border-default px-4 py-2 group-data-compact/table:h-table-row-height-compact group-data-compact/table:py-1";
+
 export interface TableCellProps extends ComponentPropsWithRef<"td"> {
-  /** A figure: Barlow Semi Condensed (`data`), tabular numerals, right-aligned. */
+  /** A figure: tabular numerals, right-aligned, with its unit ("50.04 MWp"). */
   numeric?: boolean;
+  /** The row's name: the first column. */
+  main?: boolean;
+  /** A second line under the name. */
+  sub?: ReactNode;
+  /** The last column, holding one ghost icon button that opens a `Menu`. */
+  actions?: boolean;
 }
 
-/** A cell, over a whisper-thin rule (ink at 8%). */
+/** A cell. Its text stays on one line; the table scrolls sideways instead. */
 export function TableCell({
   numeric = false,
+  main = false,
+  sub,
+  actions = false,
   className,
+  children,
   ...props
 }: TableCellProps) {
   return (
     <td
       className={cn(
-        "border-b border-ink/8 p-2",
-        numeric && "text-right font-dense text-data tabular-nums",
+        cellClasses,
+        "whitespace-nowrap",
+        numeric && "text-right tabular-nums",
+        main && "font-medium text-strong",
+        actions && "w-table-cell-actions text-right",
         className,
       )}
       {...props}
-    />
+    >
+      {children}
+      {sub === undefined ? null : (
+        <span className="block text-sm font-regular text-muted">{sub}</span>
+      )}
+    </td>
   );
 }
 
-/** `td.num.dense`: shorthand for `<TableCell numeric>`. */
+/** Shorthand for `<TableCell numeric>`. */
 export function NumCell(props: Omit<TableCellProps, "numeric">) {
   return <TableCell numeric {...props} />;
 }
@@ -167,12 +220,7 @@ export interface TableSortHeaderProps extends Omit<
   numeric?: boolean;
 }
 
-/**
- * `th[aria-sort]` + `.sort`: a header cell people sort by. A button in the
- * header style with a 13px Lucide arrow (`arrow-up-down` unsorted); it turns
- * `accent` on hover, and the sorted column's name turns ink with an `accent`
- * arrow. Sort one column at a time.
- */
+/** A column's name that sorts by it. Sort one column at a time. */
 export function TableSortHeader({
   sort,
   onSort,
@@ -187,27 +235,20 @@ export function TableSortHeader({
     <th
       scope={scope}
       aria-sort={sort}
-      className={cn(
-        "border-b border-divider p-0 align-bottom font-body text-table-head font-normal uppercase",
-        className,
-      )}
+      className={cn(headClasses, "p-0", className)}
       {...props}
     >
       <button
         type="button"
         onClick={onSort}
         className={cn(
-          "flex w-full cursor-pointer items-center gap-1 border-0 bg-transparent p-2 uppercase hover:text-accent focus-visible:-outline-offset-2 pointer-coarse:min-h-touch",
-          numeric ? "justify-end text-right" : "text-left",
-          sorted ? "text-ink" : "text-muted",
+          "flex w-full cursor-pointer items-center gap-1 px-4 py-2 hover:text-strong focus-visible:focus-inside pointer-coarse:min-h-touch",
+          numeric && "justify-end",
+          sorted && "text-strong",
         )}
       >
         {children}
-        <Icon
-          icon={SORT_ICON[sort]}
-          size="meta"
-          className={sorted ? "text-accent" : undefined}
-        />
+        <Icon icon={SORT_ICON[sort]} size="xs" />
       </button>
     </th>
   );
@@ -228,9 +269,9 @@ export interface TableSelectCellProps extends Omit<
 }
 
 /**
- * `.select-cell`: the narrow first column of a table people choose rows in,
- * holding a checkbox with no visible text. In the header it selects all and
- * shows a dash when some rows are chosen.
+ * The narrow first column of a table people choose rows in, holding a
+ * checkbox with no visible text. In the header it selects all, and shows a
+ * dash when some rows are chosen.
  */
 export function TableSelectCell({
   label,
@@ -246,10 +287,8 @@ export function TableSelectCell({
     <Cell
       scope={header ? "col" : undefined}
       className={cn(
-        "w-px p-2 pr-0",
-        header
-          ? "border-b border-divider align-bottom"
-          : "border-b border-ink/8 align-middle",
+        header ? cn(headClasses, "px-4 py-2") : cellClasses,
+        "w-table-cell-check pr-0",
         className,
       )}
       {...props}
@@ -259,7 +298,7 @@ export function TableSelectCell({
         indeterminate={indeterminate}
         onCheckedChange={onCheckedChange}
         // A block, so the box sits on the row's middle, not its baseline.
-        className="flex gap-0"
+        className="flex gap-0 *:mt-0"
       >
         <span className="sr-only">{label}</span>
       </Checkbox>
@@ -281,12 +320,11 @@ export interface BulkBarProps extends ComponentPropsWithRef<"div"> {
 }
 
 /**
- * `.bulk-bar`: while rows are chosen it replaces the table's toolbar. The
- * one deep steel field in an app: `accent-900` with type reversed to `bg`
- * (it reverses in dark, like every ramp step). It says how many are chosen
- * and holds the actions that apply to every one of them, as `BulkBarAction`s,
- * then a clear button. Confirm a destructive action in a Dialog that says
- * how many rows it affects.
+ * The bar that floats at the foot of the screen while rows are chosen: how
+ * many, the actions that apply to every one of them as `BulkBarAction`s, and
+ * a clear button. It sticks to the bottom of the page when it comes after
+ * the table. Confirm a destructive action in a Dialog that says how many rows
+ * it affects.
  */
 export function BulkBar({
   count,
@@ -303,35 +341,37 @@ export function BulkBar({
       role="region"
       aria-label={label}
       className={cn(
-        "flex flex-wrap items-center gap-1 bg-accent-900 p-1 pl-3 font-body text-input-text text-bg",
+        "sticky bottom-4 z-sticky mx-auto flex w-fit max-w-full flex-wrap items-center gap-2 rounded-md bg-surface-inverse py-1.5 pr-1.5 pl-4 font-sans text-sm text-on-inverse shadow-lg",
+        "animate-toast motion-reduce:animate-fade",
         className,
       )}
       {...props}
     >
-      <span aria-live="polite" className="mr-auto font-dense tabular-nums">
+      <span aria-live="polite" className="font-medium tabular-nums">
         {countLabel ?? `${String(count)} selected`}
       </span>
+      <span
+        aria-hidden="true"
+        className="mx-1 h-icon-lg w-px bg-inverse-divider"
+      />
       {children}
-      <BulkBarAction size="icon" aria-label={clearLabel} onClick={onClear}>
-        <Icon icon={X} size="iconButton" />
+      <BulkBarAction iconOnly aria-label={clearLabel} onClick={onClear}>
+        <Icon icon={X} />
       </BulkBarAction>
     </div>
   );
 }
 
-export type BulkBarActionProps = Omit<ButtonProps, "variant">;
+export type BulkBarActionProps = Omit<ButtonProps, "variant" | "size">;
 
-/**
- * An action in the bulk bar: a ghost button reversed onto the deep steel,
- * `bg` text with a 12% `bg` tint on hover (20% pressed) and a `bg` focus
- * ring. Put a 14px icon before the words.
- */
+/** An action in the bulk bar. Put an icon before the words. */
 export function BulkBarAction({ className, ...props }: BulkBarActionProps) {
   return (
     <Button
       variant="ghost"
+      size="sm"
       className={cn(
-        "text-bg hover:bg-bg/12 active:bg-bg/20 active:text-bg focus-visible:-outline-offset-4 focus-visible:outline-bg",
+        "text-on-inverse hover:bg-inverse-hover hover:text-on-inverse focus-visible:outline-focus-ring-on-inverse active:bg-inverse-hover",
         className,
       )}
       {...props}

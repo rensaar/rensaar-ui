@@ -22,20 +22,18 @@ describe("Select", () => {
       "appearance-none",
       "bg-surface",
       "border-control",
-      "pr-select-padding-end",
+      "pr-8",
     );
-    expect(select).not.toHaveClass("pr-input-padding-inline");
+    expect(select).not.toHaveClass("pr-input-padding");
     await user.selectOptions(select, "rj");
     expect(select).toHaveValue("rj");
   });
 
   it("draws the chevron on its wrapper", () => {
     render(<Select aria-label="State">{options}</Select>);
-    expect(screen.getByRole("combobox").parentElement).toHaveClass(
-      "after:border-tick",
-      "after:border-muted",
-      "after:size-select-chevron-size",
-      "after:right-select-chevron-inset",
+    expect(screen.getByRole("combobox").nextElementSibling).toHaveClass(
+      "text-muted",
+      "pointer-events-none",
     );
   });
 

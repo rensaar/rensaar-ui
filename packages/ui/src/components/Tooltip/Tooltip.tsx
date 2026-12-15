@@ -6,11 +6,11 @@ import { floatingOffset } from "../../lib/floating.ts";
 // No "use client" here: these wrap Radix parts, which carry their own.
 
 /**
- * Wrap the app (once). Tooltips show after 500ms on hover, as the Tooltip
- * card says, and at once on keyboard focus.
+ * Wrap the app (once). Tooltips show after a short delay on hover,
+ * and at once on keyboard focus.
  */
 export function TooltipProvider({
-  delayDuration = 500,
+  delayDuration = 400,
   ...props
 }: ComponentPropsWithRef<typeof Primitive.Provider>) {
   return <Primitive.Provider delayDuration={delayDuration} {...props} />;
@@ -27,10 +27,9 @@ export interface TooltipProps extends Omit<
 }
 
 /**
- * `.tooltip`: a short hint in the `hint` type style (12px / 1.4), ink
- * reversed onto paper, at most
- * `tooltip-max-width`. Square, no shadow, no marks. Radix ties it to its
- * trigger with `aria-describedby` and hides it on Escape.
+ * A short hint that names a control or adds a detail to it, on an inverted
+ * surface. Radix ties it to its trigger with `aria-describedby` and hides it
+ * on Escape.
  */
 export function Tooltip({
   content,
@@ -47,7 +46,8 @@ export function Tooltip({
           sideOffset={sideOffset}
           {...props}
           className={cn(
-            "z-50 max-w-tooltip-max-width bg-ink px-2 py-1 font-body text-hint text-bg",
+            "z-tooltip max-w-tooltip-max-width rounded-xs bg-surface-inverse px-2 py-1 font-sans text-xs text-on-inverse shadow-md",
+            "animate-fade data-[state=closed]:animate-exit",
             className,
           )}
         >

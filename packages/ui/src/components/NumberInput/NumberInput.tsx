@@ -12,6 +12,7 @@ import { Minus, Plus } from "lucide-react";
 import { cn } from "../../lib/cn.ts";
 import { joinIds, useField } from "../Field/field-context.ts";
 import { Icon } from "../Icon/Icon.tsx";
+import { bareInputClasses, fieldBoxClasses } from "../Input/control-classes.ts";
 
 const grouping = new Map<number | undefined, Intl.NumberFormat>();
 
@@ -76,11 +77,9 @@ export interface NumberInputProps extends Omit<
 }
 
 /**
- * `.number`: a field for a quantity. Figures in `font-dense` with tabular
- * numerals, right-aligned; the unit in `muted` outside the figure; optional
- * square steppers divided by the control edge. The unit is read out with
- * the field (it describes the input). People can type with or
- * without commas; the figure is grouped the Indian way (4,82,500) when the
+ * A field for a quantity, with tabular numerals. The unit sits in its own
+ * cell beside the figure and is read out with the field (it describes the
+ * input); − and + buttons are optional. People can type with or without commas; the figure is grouped the Indian way (4,82,500) when the
  * field loses focus. Arrow Up and Down step the value within `min`–`max`.
  * Inside a `Field` it takes the field's id, description and states.
  */
@@ -162,28 +161,24 @@ export function NumberInput({
     }
   }
 
-  const unitClasses = "flex items-center font-body text-input-text text-muted";
+  const unitClasses =
+    "flex shrink-0 items-center border-control bg-muted px-3 text-md text-muted";
   const stepperClasses =
-    "flex w-min shrink-0 cursor-pointer items-center justify-center border-l border-control text-ink hover:bg-ink/7 active:bg-ink/14 focus-visible:-outline-offset-2 in-aria-disabled:opacity-100 pointer-coarse:w-touch";
+    "flex w-control-md shrink-0 cursor-pointer items-center justify-center border-l border-control text-muted transition-control last:rounded-r-xs hover:bg-state-hover hover:text-strong active:bg-state-pressed focus-visible:focus-inside disabled:cursor-not-allowed disabled:bg-transparent disabled:text-disabled pointer-coarse:w-control-lg";
 
   return (
     <div
-      // The whole box is the control: when it is disabled, the base layer
-      // fades it, and its unit and steppers count as part of an inactive control.
+      // The whole box is the control, so its unit and steppers count as part
+      // of an inactive control when it is disabled.
       aria-disabled={disabled ? true : undefined}
       className={cn(
-        "flex min-h-min items-stretch border border-control bg-surface hover:border-ink",
-        "has-focus-visible:border-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-0 has-focus-visible:outline-accent has-focus-visible:outline-solid",
-        "has-aria-invalid:border-error has-aria-invalid:outline-error",
-        "pointer-coarse:min-h-touch",
+        fieldBoxClasses,
+        "flex h-control-md items-stretch pointer-coarse:h-control-lg",
         className,
       )}
     >
       {unit && unitPosition === "start" ? (
-        <span
-          id={unitId}
-          className={cn(unitClasses, "pl-input-padding-inline")}
-        >
+        <span id={unitId} className={cn(unitClasses, "rounded-l-xs border-r")}>
           {unit}
         </span>
       ) : null}
@@ -212,12 +207,12 @@ export function NumberInput({
         onFocus={handleFocus}
         onBlur={handleBlur}
         onKeyDown={handleKeyDown}
-        className="min-w-0 flex-1 border-0 bg-transparent px-input-padding-inline py-input-padding-block text-right font-dense text-data text-ink tabular-nums caret-accent outline-none disabled:opacity-100 pointer-coarse:text-input-text-touch"
+        className={cn(bareInputClasses, "px-input-padding tabular-nums")}
       />
       {unit && unitPosition === "end" ? (
         <span
           id={unitId}
-          className={cn(unitClasses, "pr-input-padding-inline")}
+          className={cn(unitClasses, "border-l last:rounded-r-xs")}
         >
           {unit}
         </span>
@@ -238,7 +233,7 @@ export function NumberInput({
             }}
             className={stepperClasses}
           >
-            <Icon icon={Minus} size="button" />
+            <Icon icon={Minus} size="sm" />
           </button>
           <button
             type="button"
@@ -254,7 +249,7 @@ export function NumberInput({
             }}
             className={stepperClasses}
           >
-            <Icon icon={Plus} size="button" />
+            <Icon icon={Plus} size="sm" />
           </button>
         </>
       ) : null}
