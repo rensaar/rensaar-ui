@@ -41,7 +41,7 @@ export function AuthPanel({
     <aside
       aria-label={label}
       className={cn(
-        "relative hidden overflow-hidden bg-inverse font-sans text-inverse desktop:block",
+        "relative hidden focus-on-band overflow-hidden bg-inverse font-sans text-inverse desktop:block",
         className,
       )}
       {...props}

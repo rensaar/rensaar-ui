@@ -9,8 +9,9 @@ const TOP = 6;
 const BOTTOM = 30;
 
 /** The shape of the last few periods, under a stat. The number says the rest. */
-export function Sparkline({ values }: { values: number[] }) {
+export function Sparkline({ values: all }: { values: number[] }) {
   const id = useId();
+  const values = all.filter(Number.isFinite);
   if (values.length < 2) return null;
   const low = Math.min(...values);
   const range = Math.max(...values) - low;

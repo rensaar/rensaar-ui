@@ -13,6 +13,7 @@ describe("clerkAppearance", () => {
       {
         "elements": [
           "formButtonPrimary",
+          "buttonArrowIcon",
           "socialButtonsRoot",
           "socialButtons",
           "socialButtonsBlockButton",
@@ -28,6 +29,7 @@ describe("clerkAppearance", () => {
           "formFieldErrorText",
           "formFieldSuccessText",
           "formFieldHintText",
+          "otpCodeField",
           "otpCodeFieldInputs",
           "otpCodeFieldInput",
           "otpCodeFieldErrorText",
@@ -48,6 +50,7 @@ describe("clerkAppearance", () => {
           "cardBox",
           "card",
           "header",
+          "logoBox",
           "headerTitle",
           "headerSubtitle",
           "main",
@@ -79,6 +82,8 @@ describe("clerkAppearance", () => {
           "colorWarning",
           "colorModalBackdrop",
           "borderRadius",
+          "fontSize",
+          "spacing",
           "fontFamily",
           "fontFamilyButtons",
           "fontFamilyMono",

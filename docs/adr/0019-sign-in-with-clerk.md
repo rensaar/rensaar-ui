@@ -33,7 +33,8 @@ and error that Clerk already handles.
   A unit test holds the list of keys. The reference app's browser tests check
   that each one is on the page with the right values, and run again when Clerk
   is upgraded there.
-- Written against `@clerk/ui` 1.47.5. The version the browser tests passed on
-  is added here before 2.0.0 is released.
+- Tested with `@clerk/nextjs` 7.15.0 and `@clerk/ui` 1.47.5 on 15 December 2026,
+  in Chromium at 360, 768 and 1280px, light and dark. Firefox and WebKit are
+  still to run. Google's own consent screen is checked by hand.
 - Storybook has no Clerk. Its sign-in pages draw the form by hand with the same
   classes, so they show the look, not Clerk's behaviour.

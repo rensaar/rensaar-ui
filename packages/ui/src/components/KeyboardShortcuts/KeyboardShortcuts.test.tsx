@@ -63,6 +63,22 @@ describe("KeyboardShortcuts", () => {
     );
   });
 
+  it("opens with every shortcut again, however it is opened", async () => {
+    const shortcuts = (open: boolean) => (
+      <KeyboardShortcuts
+        open={open}
+        onOpenChange={() => undefined}
+        groups={groups}
+      />
+    );
+    const { rerender } = render(shortcuts(true));
+    await userEvent.type(screen.getByRole("searchbox"), "nope");
+    rerender(shortcuts(false));
+    rerender(shortcuts(true));
+    expect(screen.getByRole("searchbox")).toHaveValue("");
+    expect(screen.getAllByRole("term")).toHaveLength(2);
+  });
+
   it("shows one platform's keys, and the other's on request", async () => {
     render(<App />);
     await userEvent.keyboard("?");

@@ -76,9 +76,13 @@ export function ConnectionBanner({
   }, [offline]);
   const shown = unsaved > 0 || (offline && late);
   const [before, setBefore] = useState(shown);
+  // A save can fail with the connection up: then nothing is "back".
+  const [dropped, setDropped] = useState(offline);
+  if (offline && !dropped) setDropped(true);
   if (shown !== before) {
     setBefore(shown);
-    setBack(!shown);
+    setBack(!shown && dropped);
+    if (!shown) setDropped(offline);
   }
   return (
     <>

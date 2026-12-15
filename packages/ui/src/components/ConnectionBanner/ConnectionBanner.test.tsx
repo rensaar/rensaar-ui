@@ -62,6 +62,29 @@ describe("ConnectionBanner", () => {
     rerender(page({ offline: false, unsaved: 0 }));
     await wait(0);
     expect(screen.queryByRole("alert")).toBeNull();
+    // The connection never went, so it isn't back.
+    expect(screen.queryByText("Back online")).toBeNull();
+  });
+
+  it("confirms after unsaved changes from a lost connection are saved", async () => {
+    const { rerender } = render(page({}));
+    await wait(2000);
+    rerender(page({ offline: false, unsaved: 1 }));
+    await wait(0);
+    rerender(page({ offline: false, unsaved: 0 }));
+    await wait(0);
+    expect(screen.getByText("Back online")).toBeVisible();
+  });
+
+  it("gives up on a try that never ends, and tries again", async () => {
+    onRetry.mockReturnValue(new Promise(() => undefined));
+    render(page({}));
+    await wait(2000);
+    await wait(2000);
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    await wait(30_000);
+    fireEvent.click(screen.getByRole("button", { name: "Retry now" }));
+    expect(onRetry).toHaveBeenCalledTimes(2);
   });
 });
 

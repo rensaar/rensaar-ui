@@ -114,9 +114,7 @@ export function ChartFrame({
   const { active } = point;
   const row = active === null ? undefined : data[active];
   const shown = styled.filter((s) => !hiddenSeries.includes(s.key));
-  const present = row
-    ? shown.filter((s) => typeof row[s.key] === "number")
-    : [];
+  const present = row ? shown.filter((s) => Number.isFinite(row[s.key])) : [];
   const values = present.map((s) => Number(row?.[s.key]));
   const sum = values.reduce((a, b) => a + b, 0);
   return (
@@ -144,7 +142,9 @@ export function ChartFrame({
                 const value = r[s.key];
                 return (
                   <td key={s.key}>
-                    {typeof value === "number" ? format(value) : "–"}
+                    {typeof value === "number" && Number.isFinite(value)
+                      ? format(value)
+                      : "–"}
                   </td>
                 );
               })}

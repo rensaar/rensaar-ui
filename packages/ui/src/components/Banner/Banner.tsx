@@ -89,7 +89,7 @@ export function Banner({
           iconOnly
           aria-label={dismissLabel}
           onClick={onDismiss}
-          className="text-inherit"
+          className="text-inherit hover:text-inherit"
         >
           <Icon icon={X} />
         </Button>

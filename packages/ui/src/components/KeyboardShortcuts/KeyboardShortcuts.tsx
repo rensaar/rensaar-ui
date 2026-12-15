@@ -97,7 +97,6 @@ export function KeyboardShortcuts({
       )
         return;
       event.preventDefault();
-      setQuery("");
       onOpenChange(true);
     };
     document.addEventListener("keydown", onKeyDown);
@@ -105,6 +104,13 @@ export function KeyboardShortcuts({
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [hotkey, onOpenChange]);
+
+  // However it was opened, it opens with every shortcut.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setQuery("");
+  }
 
   const q = squash(query);
   const shown = groups
@@ -121,13 +127,7 @@ export function KeyboardShortcuts({
     .filter((g) => g.shortcuts.length > 0);
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        if (next) setQuery("");
-        onOpenChange(next);
-      }}
-    >
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         size="lg"
         aria-describedby={undefined}
@@ -177,7 +177,7 @@ export function KeyboardShortcuts({
               </dl>
             </section>
           ))}
-          <p role="status" className="text-muted empty:hidden">
+          <p role="status" className="text-muted">
             {shown.length === 0 ? emptyLabel(query.trim()) : null}
           </p>
         </div>

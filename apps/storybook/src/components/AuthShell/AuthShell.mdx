@@ -51,6 +51,8 @@ Put Clerk's styles under Tailwind's, at the top of the app's CSS:
 ```
 
 - The title and the line under it are Clerk's, so that they follow its steps. Change the words through `localization`.
+- Clerk names your Clerk application under "Check your email". To say where the code went, set the code step's subtitle to "We sent a 6-digit code to": the address follows it.
+- Pin `@clerk/ui` and pass its `ui` to `ClerkProvider`, so that the version you tested is the one people get.
 - The ways to sign in are whatever the Clerk instance has on.
 - Clerk's card disappears only on sign-in, sign-up and the choice of a workspace. Its dialogs and menus keep theirs.
 

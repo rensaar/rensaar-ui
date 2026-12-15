@@ -17,17 +17,25 @@ const page = {
       "w-full max-w-none overflow-visible rounded-none border-0 bg-transparent shadow-none",
     card: "m-0 w-full gap-5 rounded-none border-0 bg-transparent bg-none p-0 text-start shadow-none",
     header: "gap-2 text-start",
+    // The shell has the lockup.
+    logoBox: "hidden",
     headerTitle:
       "text-start font-sans text-2xl font-semibold tracking-tight text-strong",
     headerSubtitle: "text-start font-sans text-md text-muted",
     main: "gap-5",
     footer:
-      "mt-2 bg-transparent bg-none p-0 first-of-type:*:border-0 first-of-type:*:p-0",
+      "mt-2 bg-transparent bg-none p-0 *:first-of-type:border-0 *:first-of-type:p-0",
   },
 } as const;
 
 const link =
   "touch-area font-sans font-regular text-brand-text underline-offset-link hover:underline";
+
+// Clerk's own layer comes after Tailwind's base, so it drops our focus ring and
+// adds a border, a height limit and a fade for anything disabled.
+const button =
+  "border-0 before:hidden after:hidden focus-visible:focus-outline disabled:opacity-100";
+const input = "max-h-none disabled:opacity-100";
 
 /**
  * The look of Clerk's forms. Pass it to the app's provider:
@@ -58,6 +66,8 @@ export const clerkAppearance = {
     colorWarning: "var(--rw-color-warning-solid)",
     colorModalBackdrop: "var(--rw-color-scrim)",
     borderRadius: "var(--rw-radius-sm)",
+    fontSize: "var(--rw-font-size-md)",
+    spacing: "var(--rw-space-4)",
     fontFamily: "var(--rw-font-sans)",
     fontFamilyButtons: "var(--rw-font-sans)",
     fontFamilyMono: "var(--rw-font-mono)",
@@ -65,14 +75,14 @@ export const clerkAppearance = {
   elements: {
     formButtonPrimary: cn(
       buttonVariants({ variant: "primary", size: "lg", block: true }),
-      // Clerk draws its own shine with these.
-      "before:hidden after:hidden",
+      button,
     ),
+    buttonArrowIcon: "hidden",
     socialButtonsRoot: "gap-2",
     socialButtons: "gap-2",
     socialButtonsBlockButton: cn(
       buttonVariants({ variant: "secondary", size: "lg", block: true }),
-      "border-0 before:hidden after:hidden",
+      button,
     ),
     socialButtonsBlockButtonText: "font-sans text-lg font-medium text-strong",
     socialButtonsProviderIcon: "size-icon-lg",
@@ -82,21 +92,23 @@ export const clerkAppearance = {
     form: "gap-4",
     formField: "gap-field-gap",
     formFieldLabel: labelClasses,
-    formFieldInput: cn(fieldClasses, fieldSizes.lg),
+    formFieldInput: cn(fieldClasses, fieldSizes.lg, input),
     formFieldErrorText:
       "m-0 items-center gap-1.5 font-sans text-sm text-danger",
     formFieldSuccessText: "m-0 font-sans text-sm text-success-text",
     formFieldHintText: "font-sans text-sm text-muted",
+    otpCodeField: "self-start",
     otpCodeFieldInputs: "justify-start gap-1 tablet:gap-2",
     otpCodeFieldInput: cn(
       fieldClasses,
+      input,
       "flex h-otp-cell-height w-otp-cell-width p-0 text-2xl leading-none font-semibold tabular-nums",
       // Clerk's boxes are drawn over one hidden input, so they never have the focus.
       "data-[focus-within=true]:border-focus-ring data-[focus-within=true]:shadow-field-focus",
       "aria-invalid:data-[focus-within=true]:border-danger aria-invalid:data-[focus-within=true]:shadow-field-focus-danger",
     ),
     otpCodeFieldErrorText: "m-0 font-sans text-sm text-danger",
-    formResendCodeLink: cn(link, "text-sm"),
+    formResendCodeLink: cn(link, "self-start text-sm"),
     identityPreview: "justify-start gap-2",
     identityPreviewText: "font-sans text-md font-medium text-strong",
     identityPreviewEditButton: "touch-area text-brand-text",

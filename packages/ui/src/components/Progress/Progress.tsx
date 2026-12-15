@@ -50,7 +50,7 @@ export function Progress({
       <div
         className={cn("sheen h-full rounded-full", BAR[tone])}
         // The one value that comes from data, not the theme: the bar's length.
-        style={{ width: `${String((now / max) * 100)}%` }}
+        style={{ width: `${String(max > 0 ? (now / max) * 100 : 0)}%` }}
       />
     </div>
   );

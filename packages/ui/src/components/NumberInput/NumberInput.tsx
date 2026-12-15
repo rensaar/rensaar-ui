@@ -82,7 +82,7 @@ export interface NumberInputProps extends Omit<
    */
   onValueCommit?: (value: number | null) => void;
   /** `sm` only in toolbars, filters and an `Inspector`. */
-  size?: FieldSize;
+  size?: Exclude<FieldSize, "lg">;
   /**
    * Several things are selected and their values differ: the empty field says
    * "Mixed" (or your `placeholder`). Pass `value={null}` with it.
