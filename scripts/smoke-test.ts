@@ -5,7 +5,8 @@
 // this repo, sets each up as the README's "Install" and "Set up Tailwind"
 // sections say, and builds both. Then checks that each build's CSS carries the
 // theme, a utility that only the library's own files use (so Tailwind scanned
-// node_modules/@rensaar/ui/dist), and the self-hosted fonts.
+// node_modules/@rensaar/ui/dist), and the self-hosted fonts. Last, it serves
+// each app and opens every Storybook page in it (apps/storybook/scripts/smoke-pages.ts).
 //
 // Run after `pnpm build`. Needs the network: it installs Next.js, Vite and
 // Tailwind from npm. On failure the apps are kept and their folder printed.
@@ -20,6 +21,12 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import {
+  openPages,
+  pageDependencies,
+  pageFiles,
+  pages,
+} from "../apps/storybook/scripts/smoke-pages.ts";
 
 const repo = join(import.meta.dirname, "..");
 const work = mkdtempSync(join(tmpdir(), "rensaar-ui-smoke-"));
@@ -143,6 +150,7 @@ function nextApp(dir: string, ui: string, tokens: string): void {
           "@rensaar/tokens": `file:${tokens}`,
           "@rensaar/ui": `file:${ui}`,
           next: "^16.5.0",
+          ...pageDependencies,
           react: REACT,
           "react-dom": REACT,
         },
@@ -204,6 +212,24 @@ export default function Page() {
   return <Showcase />;
 }
 `,
+    "app/pages/[name]/page.tsx": `
+import { StoryPage } from "../../../storybook/all-pages";
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return ${JSON.stringify(pages.map((name) => ({ name })))};
+}
+
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ name: string }>;
+}) {
+  return <StoryPage name={(await params).name} />;
+}
+`,
+    ...pageFiles(),
   });
 }
 
@@ -218,6 +244,7 @@ function viteApp(dir: string, ui: string, tokens: string): void {
         dependencies: {
           "@rensaar/tokens": `file:${tokens}`,
           "@rensaar/ui": `file:${ui}`,
+          ...pageDependencies,
           react: REACT,
           "react-dom": REACT,
         },
@@ -280,19 +307,23 @@ export default defineConfig({ plugins: [react(), tailwindcss()] });
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { ThemeProvider } from "@rensaar/ui";
+import { StoryPage } from "../storybook/all-pages";
 import { Showcase } from "./showcase";
 import "./index.css";
+
+const name = new URLSearchParams(location.search).get("page");
 
 const root = document.getElementById("root");
 if (!root) throw new Error("no #root");
 createRoot(root).render(
   <StrictMode>
     <ThemeProvider>
-      <Showcase />
+      {name ? <StoryPage name={name} /> : <Showcase />}
     </ThemeProvider>
   </StrictMode>,
 );
 `,
+    ...pageFiles(),
   });
 }
 
@@ -338,15 +369,29 @@ try {
   run("pnpm", ["install"], next);
   run("pnpm", ["build"], next);
   checkBuild("Next.js", join(next, ".next", "static"));
+  await openPages(
+    "Next.js",
+    next,
+    (port) => ["node_modules/next/dist/bin/next", "start", "-p", port],
+    (page) => `/pages/${page}`,
+  );
 
   const vite = join(work, "vite");
   viteApp(vite, ui, tokens);
   run("pnpm", ["install"], vite);
   run("pnpm", ["build"], vite);
   checkBuild("Vite", join(vite, "dist"));
+  await openPages(
+    "Vite",
+    vite,
+    (port) => ["node_modules/vite/bin/vite.js", "preview", "--port", port],
+    (page) => `/?page=${page}`,
+  );
 
   ok = true;
-  console.log("\nSmoke test passed: both apps built from the packed tarballs.");
+  console.log(
+    "\nSmoke test passed: both apps built from the packed tarballs, and show every page.",
+  );
 } finally {
   if (ok) rmSync(work, { recursive: true, force: true });
   else console.error(`\nSmoke test failed. The apps are in ${work}`);
