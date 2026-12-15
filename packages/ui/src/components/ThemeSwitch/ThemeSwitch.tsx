@@ -1,7 +1,7 @@
 "use client";
 
 import { type LucideIcon, Monitor, Moon, Sun } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 import { Icon } from "../Icon/Icon.tsx";
 import {
   Segment,
@@ -56,9 +56,12 @@ export function ThemeSwitch({
   display = "icon",
   label = "Theme",
   labels,
-  name = "theme",
+  name,
   ...props
 }: ThemeSwitchProps) {
+  // Two on a page, such as the sidebar and its sheet, must not share a name:
+  // the browser would let only one of them show a choice.
+  const generated = useId();
   const { theme, setTheme } = useTheme();
   const words = { ...DEFAULT_LABELS, ...labels };
   const iconOnly = display === "icon";
@@ -67,7 +70,7 @@ export function ThemeSwitch({
       {...props}
       label={label}
       hideLabel={iconOnly}
-      name={name}
+      name={name ?? generated}
       value={theme}
       onValueChange={(v) => {
         setTheme(v as ThemePreference);

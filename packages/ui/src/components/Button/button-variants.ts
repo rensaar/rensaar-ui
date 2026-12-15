@@ -6,7 +6,7 @@ const PRESS =
 /** Button's classes, for an element that only needs to look like one. */
 export const buttonVariants = cva(
   [
-    "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-button-gap rounded-sm",
+    "relative inline-flex shrink-0 cursor-pointer disabled:cursor-not-allowed aria-disabled:cursor-not-allowed items-center justify-center gap-button-gap rounded-sm",
     "font-sans font-medium whitespace-nowrap no-underline select-none transition-control",
     "disabled:translate-y-0 disabled:bg-muted disabled:bg-none disabled:text-disabled disabled:shadow-none",
     "aria-disabled:translate-y-0 aria-disabled:bg-muted aria-disabled:bg-none aria-disabled:text-disabled aria-disabled:shadow-none",
@@ -51,8 +51,8 @@ export const buttonVariants = cva(
       },
       // One size up on touch screens, or a wider touch area.
       size: {
-        xs: "h-control-xs touch-area gap-1 rounded-xs px-button-padding-xs text-xs pointer-coarse:h-control-md [&_svg]:size-icon-xs",
-        sm: "h-control-sm touch-area gap-1.5 px-button-padding-sm text-sm pointer-coarse:h-control-md [&_svg]:size-icon-sm",
+        xs: "h-control-xs gap-1 rounded-xs px-button-padding-xs text-xs pointer-coarse:h-control-md [&_svg]:size-icon-xs",
+        sm: "h-control-sm gap-1.5 px-button-padding-sm text-sm pointer-coarse:h-control-md [&_svg]:size-icon-sm",
         md: "h-control-md px-button-padding-md text-md pointer-coarse:h-control-lg [&_svg]:size-icon-md",
         lg: "h-control-lg px-button-padding-lg text-lg [&_svg]:size-icon-md",
         xl: "h-control-xl rounded-md px-button-padding-xl text-lg [&_svg]:size-icon-lg",
@@ -71,7 +71,16 @@ export const buttonVariants = cva(
         false: "",
       },
     },
-    compoundVariants: [{ variant: "link", class: "h-auto px-0" }],
+    compoundVariants: [
+      { variant: "link", class: "h-auto px-0" },
+      { size: ["xs", "sm"], grouped: false, class: "touch-area" },
+      // Grouped buttons touch, so each grows itself, not into its neighbour.
+      {
+        size: ["xs", "sm"],
+        grouped: true,
+        class: "touch-area-y pointer-coarse:min-w-touch",
+      },
+    ],
     defaultVariants: {
       variant: "secondary",
       size: "md",

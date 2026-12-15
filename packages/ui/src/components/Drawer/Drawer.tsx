@@ -1,10 +1,8 @@
 import type { ComponentPropsWithRef } from "react";
 import { Dialog as Primitive } from "radix-ui";
-import { X } from "lucide-react";
 import { cn } from "../../lib/cn.ts";
 import { scrimClasses } from "../../lib/floating.ts";
-import { Button } from "../Button/Button.tsx";
-import { Icon } from "../Icon/Icon.tsx";
+import { HintedButton } from "../../lib/hinted-button.tsx";
 
 // No "use client" here: these wrap Radix parts, which carry their own.
 
@@ -73,9 +71,7 @@ export function DrawerHeader({
     >
       <div className="min-w-0 flex-1">{children}</div>
       <Primitive.Close asChild>
-        <Button variant="ghost" size="sm" iconOnly aria-label={closeLabel}>
-          <Icon icon={X} />
-        </Button>
+        <HintedButton label={closeLabel} />
       </Primitive.Close>
     </div>
   );

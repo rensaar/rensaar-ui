@@ -2,6 +2,7 @@ import {
   cloneElement,
   isValidElement,
   type ComponentPropsWithRef,
+  type PropsWithChildren,
   type ReactElement,
   type ReactNode,
 } from "react";
@@ -55,9 +56,13 @@ export function PageLink({
   asChild = false,
   className,
   href,
+  children,
   ...props
 }: PageLinkProps) {
-  const Comp = asChild ? Slot.Root : "a";
+  // A disabled page is a plain, inert link, so a router link can't be followed.
+  const inert =
+    asChild && disabled && isValidElement<PropsWithChildren>(children);
+  const Comp = asChild && !inert ? Slot.Root : "a";
   return (
     <Comp
       href={disabled ? undefined : href}
@@ -73,7 +78,9 @@ export function PageLink({
         disabled && "pointer-events-none",
         className,
       )}
-    />
+    >
+      {inert ? children.props.children : children}
+    </Comp>
   );
 }
 

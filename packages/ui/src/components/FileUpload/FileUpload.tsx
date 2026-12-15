@@ -49,6 +49,9 @@ export function DropZone({
   buttonLabel = multiple ? "Upload files" : "Upload a file",
   dropLabel = "or drag and drop",
   disabled = false,
+  onDragEnter,
+  onDragOver,
+  onDragLeave,
   className,
   ...props
 }: DropZoneProps) {
@@ -67,24 +70,28 @@ export function DropZone({
       data-dragover={over ? "" : undefined}
       aria-disabled={disabled ? true : undefined}
       onDragEnter={(event) => {
+        onDragEnter?.(event);
         if (disabled || !hasFiles(event)) return;
         event.preventDefault();
         depth.current += 1;
         setOver(true);
       }}
       onDragOver={(event) => {
-        if (disabled || !hasFiles(event)) return;
+        onDragOver?.(event);
+        if (!hasFiles(event)) return;
+        // Disabled too: otherwise the browser opens the file in place of the app.
         event.preventDefault();
-        event.dataTransfer.dropEffect = "copy";
+        event.dataTransfer.dropEffect = disabled ? "none" : "copy";
       }}
-      onDragLeave={() => {
+      onDragLeave={(event) => {
+        onDragLeave?.(event);
         if (disabled) return;
         depth.current = Math.max(0, depth.current - 1);
         if (depth.current === 0) setOver(false);
       }}
       onDrop={(event) => {
-        if (disabled) return;
         event.preventDefault();
+        if (disabled) return;
         depth.current = 0;
         setOver(false);
         const files = Array.from(event.dataTransfer.files);

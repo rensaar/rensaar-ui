@@ -6,11 +6,15 @@ import {
   type KeyboardEvent,
   type ReactNode,
   useId,
+  useLayoutEffect,
+  useRef,
   useState,
 } from "react";
 import { Minus, Plus } from "lucide-react";
 import { cn } from "../../lib/cn.ts";
-import { joinIds, useField } from "../Field/field-context.ts";
+import { useMergedRefs } from "../../lib/refs.ts";
+import { useValidity } from "../../lib/use-validity.ts";
+import { fieldProps, joinIds, useField } from "../Field/field-context.ts";
 import { Icon } from "../Icon/Icon.tsx";
 import { bareInputClasses, fieldBoxClasses } from "../Input/control-classes.ts";
 
@@ -42,10 +46,12 @@ export function parseNumber(text: string): number | null {
   return Number(plain);
 }
 
-/** Round away floating-point noise from stepping (0.1 + 0.2). */
-function roundToStep(value: number, step: number): number {
-  const decimals = (String(step).split(".")[1] ?? "").length;
-  return Number(value.toFixed(decimals));
+const decimals = (n: number) => (String(n).split(".")[1] ?? "").length;
+
+/** One step on, without floating-point noise (0.1 + 0.2) and without losing the figure's own decimals. */
+function addStep(value: number, step: number): number {
+  const places = Math.max(decimals(value), decimals(step));
+  return Number((value + step).toFixed(places));
 }
 
 export interface NumberInputProps extends Omit<
@@ -70,10 +76,26 @@ export interface NumberInputProps extends Omit<
   fractionDigits?: number;
   /** Show the − and + buttons. For small counts and settings, not amounts. */
   steppers?: boolean;
+  /** In a form, the plain number is sent under this name: `482500`. */
+  name?: string;
+  /**
+   * What the browser says when a form is sent with text that is not a number,
+   * or a number outside `min` and `max`. Default, in English, names the limits.
+   */
+  invalidMessage?: string;
   /** The − button's name. Name the field: "Decrease capacity". */
   decrementLabel?: string;
   /** The + button's name. Name the field: "Increase capacity". */
   incrementLabel?: string;
+}
+
+function rangeMessage(min: number | undefined, max: number | undefined) {
+  const limit = (n: number) => format(n, undefined);
+  if (min !== undefined && max !== undefined)
+    return `Enter a number from ${limit(min)} to ${limit(max)}.`;
+  if (min !== undefined) return `Enter a number, ${limit(min)} or more.`;
+  if (max !== undefined) return `Enter a number, ${limit(max)} or less.`;
+  return "Enter a number.";
 }
 
 /**
@@ -81,7 +103,8 @@ export interface NumberInputProps extends Omit<
  * cell beside the figure and is read out with the field (it describes the
  * input); − and + buttons are optional. People can type with or without commas; the figure is grouped the Indian way (4,82,500) when the
  * field loses focus. Arrow Up and Down step the value within `min`–`max`.
- * Inside a `Field` it takes the field's id, description and states.
+ * Text that is not a number, or a number out of range, marks the field invalid
+ * when it loses focus. Inside a `Field` it takes the field's id, description and states.
  */
 export function NumberInput({
   value,
@@ -97,8 +120,11 @@ export function NumberInput({
   decrementLabel = "Decrease",
   incrementLabel = "Increase",
   className,
-  id,
-  "aria-describedby": describedBy,
+  name,
+  form,
+  invalidMessage,
+  ref,
+  onPointerDown,
   onBlur,
   onFocus,
   onKeyDown,
@@ -106,7 +132,8 @@ export function NumberInput({
 }: NumberInputProps) {
   const field = useField();
   const generated = useId();
-  const inputId = id ?? field?.id ?? generated;
+  const state = fieldProps(field, props);
+  const inputId = state.id ?? generated;
   const unitId = `${inputId}-unit`;
   const controlled = value !== undefined;
   const [inner, setInner] = useState<number | null>(defaultValue);
@@ -115,9 +142,28 @@ export function NumberInput({
     n === null ? "" : format(n, fractionDigits);
   const [text, setText] = useState(() => shown(current));
   const [editing, setEditing] = useState(false);
+  // What was typed is not a number; known once the field is left.
+  const [unreadable, setUnreadable] = useState(false);
   // Follow a controlled value while the person is not typing.
-  const display = editing ? text : shown(current);
-  const disabled = props.disabled ?? field?.disabled;
+  const display = editing || unreadable ? text : shown(current);
+  const disabled = state.disabled;
+  const input = useRef<HTMLInputElement>(null);
+  const mergedRef = useMergedRefs(input, ref);
+  const outOfRange =
+    current !== null &&
+    (current < (min ?? -Infinity) || current > (max ?? Infinity));
+  useValidity(
+    input,
+    unreadable || outOfRange ? (invalidMessage ?? rangeMessage(min, max)) : "",
+  );
+
+  // Showing the plain figure drops the browser's selection of the whole text,
+  // so typing after Tab would add to the figure instead of replacing it.
+  const pressed = useRef(false);
+  useLayoutEffect(() => {
+    if (editing && !pressed.current) input.current?.select();
+    pressed.current = false;
+  }, [editing]);
 
   function commit(next: number | null) {
     if (!controlled) setInner(next);
@@ -133,38 +179,58 @@ export function NumberInput({
     const base =
       editing && parsed !== null && !Number.isNaN(parsed)
         ? parsed
-        : (current ?? min ?? 0);
-    const next = clamp(roundToStep(base + direction * step, step));
+        : (current ?? 0);
+    const next = clamp(addStep(base, direction * step));
     commit(next);
+    setUnreadable(false);
     setText(editing ? String(next) : shown(next));
   }
 
   function handleFocus(event: FocusEvent<HTMLInputElement>) {
     setEditing(true);
-    setText(current === null ? "" : String(current));
+    // Text that could not be read stays, to be corrected.
+    if (!unreadable) setText(current === null ? "" : String(current));
     onFocus?.(event);
   }
 
   function handleBlur(event: FocusEvent<HTMLInputElement>) {
     setEditing(false);
-    const parsed = parseNumber(text);
-    if (parsed === null || !Number.isNaN(parsed)) commit(parsed);
+    pressed.current = false;
+    settle();
     onBlur?.(event);
+  }
+
+  /** Take what was typed, or mark it. */
+  function settle() {
+    const parsed = parseNumber(text);
+    const readable = parsed === null || !Number.isNaN(parsed);
+    setUnreadable(!readable);
+    if (readable) commit(parsed);
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     onKeyDown?.(event);
     if (event.defaultPrevented) return;
+    // Enter sends the form.
+    if (event.key === "Enter") settle();
     if (event.key === "ArrowUp" || event.key === "ArrowDown") {
       event.preventDefault();
       stepBy(event.key === "ArrowUp" ? 1 : -1);
     }
   }
 
-  const unitClasses =
-    "flex shrink-0 items-center border-control bg-muted px-3 text-md text-muted";
-  const stepperClasses =
-    "flex w-control-md shrink-0 cursor-pointer items-center justify-center border-l border-control text-muted transition-control last:rounded-r-xs hover:bg-state-hover hover:text-strong active:bg-state-pressed focus-visible:focus-inside disabled:cursor-not-allowed disabled:bg-transparent disabled:text-disabled pointer-coarse:w-control-lg";
+  // The parts of one field darken together.
+  const edge = disabled
+    ? "border-default"
+    : "border-field group-hover/field:border-control";
+  const unitClasses = cn(
+    "flex shrink-0 items-center bg-muted px-3 text-md text-muted transition-control",
+    edge,
+  );
+  const stepperClasses = cn(
+    edge,
+    "flex w-control-md shrink-0 cursor-pointer items-center justify-center border-l text-muted transition-control last:rounded-r-xs hover:bg-state-hover hover:text-strong active:bg-state-pressed focus-visible:focus-inside disabled:cursor-not-allowed disabled:bg-transparent disabled:text-disabled pointer-coarse:w-control-lg",
+  );
 
   return (
     <div
@@ -186,21 +252,26 @@ export function NumberInput({
         type="text"
         inputMode="decimal"
         autoComplete="off"
+        {...props}
+        {...state}
+        ref={mergedRef}
         id={inputId}
         aria-describedby={joinIds(
           unit ? unitId : undefined,
-          describedBy,
-          field?.describedBy,
+          state["aria-describedby"],
         )}
         aria-invalid={
-          props["aria-invalid"] ?? (field?.invalid ? true : undefined)
+          unreadable || (outOfRange && !editing) ? true : state["aria-invalid"]
         }
-        required={props.required ?? field?.required}
-        {...props}
-        disabled={disabled}
+        form={form}
+        onPointerDown={(event) => {
+          pressed.current = event.currentTarget !== document.activeElement;
+          onPointerDown?.(event);
+        }}
         value={display}
         onChange={(event) => {
           setText(event.target.value);
+          setUnreadable(false);
           const parsed = parseNumber(event.target.value);
           if (parsed === null || !Number.isNaN(parsed)) commit(parsed);
         }}
@@ -209,6 +280,16 @@ export function NumberInput({
         onKeyDown={handleKeyDown}
         className={cn(bareInputClasses, "px-input-padding tabular-nums")}
       />
+      {name ? (
+        // The form gets the number, not the grouped text.
+        <input
+          type="hidden"
+          name={name}
+          form={form}
+          value={unreadable ? "" : (current ?? "")}
+          disabled={disabled}
+        />
+      ) : null}
       {unit && unitPosition === "end" ? (
         <span
           id={unitId}

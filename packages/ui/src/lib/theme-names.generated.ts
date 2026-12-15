@@ -19,6 +19,8 @@ export const themeNames = {
     "inverse-band-divider",
     "switch-track",
     "switch-thumb",
+    "scrollbar-thumb",
+    "scrollbar-thumb-hover",
     "surface-raised-1",
     "brand",
     "brand-hover",
@@ -66,6 +68,7 @@ export const themeNames = {
     "avatar-5",
     "avatar-5-text",
     "brand-mark",
+    "brand-mark-inverse",
     "illo-line",
     "illo-fill",
     "illo-fill-2",
@@ -89,6 +92,7 @@ export const themeNames = {
     "on-brand",
     "inverse-muted",
     "on-warning",
+    "field",
     "control",
     "glass",
     "control-hover"
@@ -221,7 +225,6 @@ export const themeNames = {
     "step-size",
     "empty-icon-tile",
     "empty-art-width",
-    "brand-mark-size",
     "feature-icon-tile",
     "dialog-icon",
     "file-icon-tile",
@@ -235,6 +238,8 @@ export const themeNames = {
     "dialog-width-lg",
     "drawer-width",
     "toast-width",
+    "scrollbar-size",
+    "scrollbar-thumb-inset",
     "input-icon-inset",
     "switch-travel",
     "segment-height"
@@ -268,6 +273,7 @@ export const themeNames = {
     "button-secondary-pressed",
     "thumb",
     "field",
+    "field-rest",
     "focus",
     "focus-danger",
     "ring-subtle",
@@ -297,7 +303,8 @@ export const themeNames = {
   "font-weight": [
     "regular",
     "medium",
-    "semibold"
+    "semibold",
+    "weight-display"
   ],
   "leading": [
     "2xs",

@@ -3,24 +3,30 @@
 import {
   type ComponentPropsWithRef,
   type FocusEvent,
+  type KeyboardEvent,
   type ReactNode,
   useId,
   useRef,
   useState,
 } from "react";
-import type { DateRange, Matcher } from "@daypicker/react";
+import {
+  type DateRange,
+  dateMatchModifiers,
+  type Matcher,
+} from "@daypicker/react";
 import { format, isValid, parse } from "date-fns";
 import { CalendarDays } from "lucide-react";
 import { Popover as Primitive } from "radix-ui";
 import { cn } from "../../lib/cn.ts";
+import { HintedButton } from "../../lib/hinted-button.tsx";
 import {
   floatingMotion,
   floatingOffset,
   sheetClasses,
 } from "../../lib/floating.ts";
-import { Button } from "../Button/Button.tsx";
-import { joinIds, useField } from "../Field/field-context.ts";
-import { Icon } from "../Icon/Icon.tsx";
+import { useMergedRefs } from "../../lib/refs.ts";
+import { useValidity } from "../../lib/use-validity.ts";
+import { fieldProps, useField } from "../Field/field-context.ts";
 import { controlClasses } from "../Input/control-classes.ts";
 import { Calendar } from "./Calendar.tsx";
 
@@ -84,6 +90,11 @@ interface SharedProps extends Omit<
   today?: Date;
   /** The calendar button's name. Default "Choose date". */
   calendarLabel?: string;
+  /**
+   * What the browser says when a form is sent with text that is not a date, or
+   * a day that can't be chosen.
+   */
+  invalidMessage?: string;
 }
 
 interface DateFieldProps<V> extends Omit<
@@ -109,9 +120,10 @@ function DateField<V>({
   onCalendarOpen,
   calendarLabel = "Choose date",
   className,
-  id,
-  "aria-describedby": describedBy,
+  invalidMessage = "Enter a date that can be chosen, such as 15 Dec 2026.",
+  ref,
   onBlur,
+  onKeyDown,
   formValues,
   form,
   // The visible field never submits: it shows a formatted date. The hidden
@@ -121,20 +133,36 @@ function DateField<V>({
 }: DateFieldProps<V>) {
   const field = useField();
   const generated = useId();
-  const inputId = id ?? field?.id ?? generated;
+  const state = fieldProps(field, props);
+  const inputId = state.id ?? generated;
+  const input = useRef<HTMLInputElement>(null);
+  const mergedRef = useMergedRefs(input, ref);
   const [open, setOpen] = useState(false);
   const [text, setText] = useState<string | null>(null);
-  const disabled = props.disabled ?? field?.disabled;
+  // What was typed is not a date that can be chosen; known once it is entered.
+  const [refused, setRefused] = useState(false);
+  const disabled = state.disabled;
+  useValidity(input, refused ? invalidMessage : "");
+
+  /** Take what was typed, or mark it. */
+  function settle() {
+    if (text === null) return;
+    const parsed = parseText(text);
+    setRefused(parsed === undefined);
+    if (parsed === undefined) return;
+    onCommit(parsed);
+    setText(null);
+  }
 
   function handleBlur(event: FocusEvent<HTMLInputElement>) {
-    if (text !== null) {
-      const parsed = parseText(text);
-      if (parsed !== undefined) {
-        onCommit(parsed);
-        setText(null);
-      }
-    }
+    settle();
     onBlur?.(event);
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    onKeyDown?.(event);
+    // Enter sends the form.
+    if (!event.defaultPrevented && event.key === "Enter") settle();
   }
 
   return (
@@ -150,19 +178,19 @@ function DateField<V>({
           <input
             type="text"
             autoComplete="off"
-            id={inputId}
-            aria-describedby={joinIds(describedBy, field?.describedBy)}
-            aria-invalid={
-              props["aria-invalid"] ?? (field?.invalid ? true : undefined)
-            }
-            required={props.required ?? field?.required}
             {...props}
-            disabled={disabled}
+            {...state}
+            ref={mergedRef}
+            id={inputId}
+            aria-invalid={refused ? true : state["aria-invalid"]}
+            form={form}
             value={text ?? display}
             onChange={(event) => {
               setText(event.target.value);
+              setRefused(false);
             }}
             onBlur={handleBlur}
+            onKeyDown={handleKeyDown}
             className={cn(
               controlClasses,
               "pl-control-md tabular-nums pointer-coarse:pl-control-lg",
@@ -174,21 +202,17 @@ function DateField<V>({
               type="hidden"
               name={key}
               form={form}
-              value={v}
+              value={refused ? "" : v}
               disabled={disabled}
             />
           ))}
           <Primitive.Trigger asChild>
-            <Button
-              variant="ghost"
-              size="sm"
-              iconOnly
-              aria-label={calendarLabel}
+            <HintedButton
+              label={calendarLabel}
+              icon={CalendarDays}
               disabled={disabled}
               className="absolute inset-y-0 left-1.5 my-auto disabled:bg-transparent [&_svg]:size-icon-md"
-            >
-              <Icon icon={CalendarDays} size="md" />
-            </Button>
+            />
           </Primitive.Trigger>
         </div>
       </Primitive.Anchor>
@@ -196,9 +220,14 @@ function DateField<V>({
         <Primitive.Content
           align="start"
           sideOffset={floatingOffset}
-          // The calendar focuses the chosen day, or today, itself.
+          // Focus the chosen day, or today. Not with the calendar's own
+          // `autoFocus`: it runs before a dialog around this field has let go
+          // of the focus, and the dialog would take it back.
           onOpenAutoFocus={(event) => {
             event.preventDefault();
+            (event.currentTarget as HTMLElement)
+              .querySelector<HTMLElement>("[role=grid] button[tabindex='0']")
+              ?.focus();
           }}
           aria-label={calendarLabel}
           className={cn(
@@ -214,6 +243,13 @@ function DateField<V>({
       </Primitive.Portal>
     </Primitive.Root>
   );
+}
+
+function canChoose(
+  date: Date,
+  disabledDays: Matcher | Matcher[] | undefined,
+): boolean {
+  return !disabledDays || !dateMatchModifiers(date, disabledDays);
 }
 
 /** A date as a form sends it: ISO `YYYY-MM-DD` in local time; empty for none. */
@@ -262,19 +298,23 @@ export function DatePicker({
       {...props}
       display={current ? formatDate(current) : ""}
       formValues={name ? [[name, toISODate(current)]] : []}
-      parseText={parseDate}
+      parseText={(text) => {
+        const date = parseDate(text);
+        return date && !canChoose(date, disabledDays) ? undefined : date;
+      }}
       onCommit={commit}
       renderCalendar={(close) => (
         <Calendar
           mode="single"
+          // Choosing the chosen day keeps it; emptying the field clears it.
+          required
           className="w-full"
-          autoFocus
           today={today}
           disabled={disabledDays}
           defaultMonth={current ?? today}
           selected={current ?? undefined}
           onSelect={(date) => {
-            commit(date ?? null);
+            commit(date);
             close();
           }}
         />
@@ -339,7 +379,13 @@ export function DateRangePicker({
           ? [[endName, toISODate(current?.to)] as [string, string]]
           : []),
       ]}
-      parseText={parseDateRange}
+      parseText={(text) => {
+        const range = parseDateRange(text);
+        const ends = [range?.from, range?.to].filter((d) => d !== undefined);
+        return ends.every((d) => canChoose(d, disabledDays))
+          ? range
+          : undefined;
+      }}
       onCommit={commit}
       onCalendarOpen={() => {
         picking.current = false;
@@ -348,7 +394,6 @@ export function DateRangePicker({
         <Calendar
           mode="range"
           className="w-full"
-          autoFocus
           today={today}
           disabled={disabledDays}
           defaultMonth={current?.from ?? today}

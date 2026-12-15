@@ -258,9 +258,12 @@ export const WithMenuAndCalendar = meta.story({
     await userEvent.click(
       within(dialog).getByRole("button", { name: /calendar|date/i }),
     );
-    await onTop(
-      await screen.findByRole("button", { name: /15 December|December 15/ }),
-    );
+    const day = await screen.findByRole("button", {
+      name: /15 December|December 15/,
+    });
+    await onTop(day);
+    // The focus is in the calendar; the dialog doesn't take it back.
+    await waitFor(() => expect(day).toHaveFocus());
     // Escape closes the calendar, not the dialog under it.
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.getAllByRole("dialog")).toHaveLength(1));

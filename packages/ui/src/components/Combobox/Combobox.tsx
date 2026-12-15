@@ -3,6 +3,7 @@
 import {
   type ComponentPropsWithRef,
   type ReactNode,
+  useEffect,
   useId,
   useMemo,
   useRef,
@@ -17,7 +18,8 @@ import {
 import { Check, type LucideIcon, Search, X } from "lucide-react";
 import { cn } from "../../lib/cn.ts";
 import { sheetClasses } from "../../lib/floating.ts";
-import { joinIds, useField } from "../Field/field-context.ts";
+import { useMergedRefs } from "../../lib/refs.ts";
+import { fieldProps, useField } from "../Field/field-context.ts";
 import {
   bareInputClasses,
   controlClasses,
@@ -172,6 +174,29 @@ function optionClasses(highlighted: boolean) {
 
 const emptyClasses = "px-3 py-2 text-md text-muted";
 
+/**
+ * One Escape closes the list and nothing else. A dialog around the field
+ * listens on the document, so this has to hear the key first, on the window.
+ */
+function useEscapeToClose(isOpen: boolean, closeMenu: () => void) {
+  const close = useRef(closeMenu);
+  useEffect(() => {
+    close.current = closeMenu;
+  });
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.isComposing) return;
+      event.stopPropagation();
+      close.current();
+    };
+    window.addEventListener("keydown", onKeyDown, { capture: true });
+    return () => {
+      window.removeEventListener("keydown", onKeyDown, { capture: true });
+    };
+  }, [isOpen]);
+}
+
 /** The props that name the list: by the Field's label, or by the input's own `aria-label`. */
 function naming(
   labelId: string | undefined,
@@ -209,8 +234,6 @@ export function Combobox({
   emptyText = "No matches",
   filter = matchesLabel,
   className,
-  id,
-  "aria-describedby": describedBy,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
   name,
@@ -227,6 +250,7 @@ export function Combobox({
     () => (query === null ? options : options.filter((o) => filter(o, query))),
     [options, query, filter],
   );
+  const state = fieldProps(field, props);
   const named = naming(field?.labelId, ariaLabel, ariaLabelledBy);
 
   const {
@@ -235,18 +259,25 @@ export function Combobox({
     getInputProps,
     getMenuProps,
     getItemProps,
+    closeMenu,
   } = useCombobox<ComboboxOption>({
     items: shown,
     itemToString: (o) => o?.label ?? "",
     itemToKey: (o) => o?.value,
     isItemDisabled: (o) => Boolean(o.disabled),
     selectedItem: chosen,
-    inputId: id ?? field?.id ?? `${generated}-input`,
+    inputId: state.id ?? `${generated}-input`,
     menuId: `${generated}-list`,
     stateReducer: (
       state: UseComboboxState<ComboboxOption>,
       { changes, type }: UseComboboxStateChangeOptions<ComboboxOption>,
     ) => {
+      // Escape only closes the list. (downshift would clear the choice.)
+      if (
+        type === useCombobox.stateChangeTypes.InputKeyDownEscape &&
+        !state.isOpen
+      )
+        return state;
       // Leaving the field settles its text, so that it always shows what is
       // chosen: emptied, nothing is; otherwise the chosen option's name.
       if (type !== useCombobox.stateChangeTypes.InputBlur) return changes;
@@ -273,23 +304,21 @@ export function Combobox({
     },
   });
 
+  useEscapeToClose(isOpen, closeMenu);
+
   return (
     <div className={cn("relative", className)}>
       <span className="relative block">
         <input
           {...getInputProps({
-            "aria-describedby": joinIds(describedBy, field?.describedBy),
-            "aria-invalid":
-              props["aria-invalid"] ?? (field?.invalid ? true : undefined),
-            disabled: props.disabled ?? field?.disabled,
-            required: props.required ?? field?.required,
             ...props,
+            ...state,
             ...named,
           })}
           className={cn(controlClasses, "pl-input-icon-inset")}
         />
         <SearchIcon
-          disabled={props.disabled ?? field?.disabled}
+          disabled={state.disabled}
           className="absolute inset-y-0 left-2.5 my-auto"
         />
       </span>
@@ -300,7 +329,7 @@ export function Combobox({
           name={name}
           form={form}
           value={chosenValue ?? ""}
-          disabled={props.disabled ?? field?.disabled}
+          disabled={state.disabled}
         />
       ) : null}
       <div className={cn(sheetPosition, !isOpen && "hidden")}>
@@ -364,12 +393,11 @@ export function MultiCombobox({
   removeLabel = (label) => `Remove ${label}`,
   placeholder,
   className,
-  id,
-  "aria-describedby": describedBy,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
   name,
   form,
+  ref,
   ...props
 }: MultiComboboxProps) {
   const field = useField();
@@ -386,8 +414,10 @@ export function MultiCombobox({
     () => (query === "" ? options : options.filter((o) => filter(o, query))),
     [options, query, filter],
   );
+  const state = fieldProps(field, props);
   const named = naming(field?.labelId, ariaLabel, ariaLabelledBy);
-  const disabled = props.disabled ?? field?.disabled;
+  const disabled = state.disabled;
+  const mergedRef = useMergedRefs(inputRef, ref);
 
   function commit(next: ComboboxOption[]) {
     const nextValues = next.map((o) => o.value);
@@ -418,6 +448,7 @@ export function MultiCombobox({
     getInputProps,
     getMenuProps,
     getItemProps,
+    closeMenu,
   } = useCombobox<ComboboxOption>({
     items: shown,
     itemToString: (o) => o?.label ?? "",
@@ -425,7 +456,7 @@ export function MultiCombobox({
     isItemDisabled: (o) => Boolean(o.disabled),
     selectedItem: null,
     inputValue: query,
-    inputId: id ?? field?.id ?? `${generated}-input`,
+    inputId: state.id ?? `${generated}-input`,
     menuId: `${generated}-list`,
     stateReducer: (
       state: UseComboboxState<ComboboxOption>,
@@ -460,6 +491,8 @@ export function MultiCombobox({
       }
     },
   });
+
+  useEscapeToClose(isOpen, closeMenu);
 
   return (
     <div className={cn("relative", className)}>
@@ -497,14 +530,14 @@ export function MultiCombobox({
           {...getInputProps(
             getDropdownProps({
               preventKeyAction: isOpen,
-              ref: inputRef,
-              placeholder: chosen.length === 0 ? placeholder : undefined,
-              "aria-describedby": joinIds(describedBy, field?.describedBy),
-              "aria-invalid":
-                props["aria-invalid"] ?? (field?.invalid ? true : undefined),
-              required: props.required ?? field?.required,
               ...props,
-              disabled,
+              ...state,
+              ref: mergedRef,
+              placeholder: chosen.length === 0 ? placeholder : undefined,
+              // The text is empty after a choice, so the browser would keep
+              // asking for one. Screen readers still hear "required".
+              required: state.required && chosen.length === 0,
+              "aria-required": state.required ? true : undefined,
               ...named,
             }),
           )}

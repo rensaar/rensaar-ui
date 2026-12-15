@@ -52,6 +52,7 @@
   --text-color-inverse-muted: var(--rw-color-text-inverse-muted);
   --border-color-default: var(--rw-color-border);
   --border-color-strong: var(--rw-color-border-strong);
+  --border-color-field: var(--rw-color-border-field);
   --border-color-control: var(--rw-color-border-control);
   --color-state-hover: var(--rw-color-state-hover);
   --color-state-pressed: var(--rw-color-state-pressed);
@@ -61,6 +62,8 @@
   --color-inverse-band-divider: var(--rw-color-inverse-band-divider);
   --color-switch-track: var(--rw-color-switch-track);
   --color-switch-thumb: var(--rw-color-switch-thumb);
+  --color-scrollbar-thumb: var(--rw-color-scrollbar-thumb);
+  --color-scrollbar-thumb-hover: var(--rw-color-scrollbar-thumb-hover);
   --color-surface-raised-1: var(--rw-color-surface-raised-1);
   --color-brand: var(--rw-color-brand);
   --color-brand-hover: var(--rw-color-brand-hover);
@@ -110,6 +113,7 @@
   --color-avatar-5: var(--rw-color-avatar-5);
   --color-avatar-5-text: var(--rw-color-avatar-5-text);
   --color-brand-mark: var(--rw-color-brand-mark);
+  --color-brand-mark-inverse: var(--rw-color-brand-mark-inverse);
   --color-illo-line: var(--rw-color-illo-line);
   --color-illo-fill: var(--rw-color-illo-fill);
   --color-illo-fill-2: var(--rw-color-illo-fill-2);
@@ -130,6 +134,7 @@
   --font-weight-regular: var(--rw-font-weight-regular);
   --font-weight-medium: var(--rw-font-weight-medium);
   --font-weight-semibold: var(--rw-font-weight-semibold);
+  --font-weight-weight-display: var(--rw-font-weight-display);
   --text-display-3xl: 88px;
   --text-display-3xl--line-height: 92px;
   --text-display-3xl--font-weight: 620;
@@ -377,7 +382,6 @@
   --spacing-step-size: var(--rw-step-size);
   --spacing-empty-icon-tile: var(--rw-empty-icon-tile);
   --spacing-empty-art-width: var(--rw-empty-art-width);
-  --spacing-brand-mark-size: var(--rw-brand-mark-size);
   --spacing-feature-icon-tile: var(--rw-feature-icon-tile);
   --spacing-dialog-icon: var(--rw-dialog-icon);
   --spacing-file-icon-tile: var(--rw-file-icon-tile);
@@ -391,6 +395,8 @@
   --spacing-dialog-width-lg: var(--rw-dialog-width-lg);
   --spacing-drawer-width: var(--rw-drawer-width);
   --spacing-toast-width: var(--rw-toast-width);
+  --spacing-scrollbar-size: var(--rw-scrollbar-size);
+  --spacing-scrollbar-thumb-inset: var(--rw-scrollbar-thumb-inset);
   --spacing-input-icon-inset: calc(var(--rw-space-2-5) + var(--rw-icon-md) + var(--rw-space-2));
   --spacing-switch-travel: calc(var(--rw-switch-width) - var(--rw-switch-thumb) - var(--rw-space-1));
   --spacing-segment-height: calc(var(--rw-control-sm) - 2 * var(--rw-segmented-padding) + var(--rw-space-1));
@@ -422,13 +428,14 @@
   --shadow-button-secondary-pressed: var(--rw-shadow-button-secondary-pressed);
   --shadow-thumb: var(--rw-shadow-thumb);
   --shadow-field: var(--rw-shadow-field);
+  --shadow-field-rest: var(--rw-shadow-field-rest);
   --shadow-focus: var(--rw-shadow-focus);
   --shadow-focus-danger: var(--rw-shadow-focus-danger);
   --shadow-ring-subtle: var(--rw-shadow-ring-subtle);
   --shadow-glass: var(--rw-shadow-glass);
   --shadow-glass-float: var(--rw-shadow-glass-float);
-  --shadow-field-focus: var(--rw-shadow-field), var(--rw-shadow-focus);
-  --shadow-field-focus-danger: var(--rw-shadow-field), var(--rw-shadow-focus-danger);
+  --shadow-field-focus: var(--rw-shadow-field-rest), var(--rw-shadow-focus);
+  --shadow-field-focus-danger: var(--rw-shadow-field-rest), var(--rw-shadow-focus-danger);
   --shadow-switch-track: var(--rw-shadow-field), var(--rw-shadow-ring-subtle);
   --shadow-hairline: inset 0 0 0 1px var(--rw-color-border);
   --shadow-hairline-strong: inset 0 0 0 1px var(--rw-color-border-strong);
@@ -558,6 +565,20 @@
     }
   }
 }
+/* The same, upwards and downwards only: for controls that touch side by side. */
+@utility touch-area-y {
+  @media (pointer: coarse) {
+    position: relative;
+    &::before {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      top: 50%;
+      height: max(100%, var(--rw-target-touch));
+      translate: 0 -50%;
+    }
+  }
+}
 /* For controls packed closer than 44px, where that would cover a neighbour. */
 @utility touch-area-tight {
   @media (pointer: coarse) {
@@ -633,12 +654,35 @@
 }
 @utility scrollbar-none {
   scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
 }
 
 @layer base {
   /* A bare `border` or `divide-y` draws a hairline, not a line in the text colour. */
   *, ::before, ::after {
     border-color: var(--rw-color-border);
+  }
+  /* Thin, token-coloured scrollbars inside the page; color-scheme handles the page's own. */
+  :where(body, body *) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--rw-color-scrollbar-thumb) transparent;
+  }
+  /* For browsers without the two properties above. */
+  :where(body, body *)::-webkit-scrollbar {
+    width: var(--rw-scrollbar-size);
+    height: var(--rw-scrollbar-size);
+    background: transparent;
+  }
+  :where(body, body *)::-webkit-scrollbar-track, :where(body, body *)::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  :where(body, body *)::-webkit-scrollbar-thumb {
+    border: var(--rw-scrollbar-thumb-inset) solid transparent;
+    border-radius: var(--rw-radius-full);
+    background: var(--rw-color-scrollbar-thumb) padding-box;
+  }
+  :where(body, body *)::-webkit-scrollbar-thumb:hover {
+    background-color: var(--rw-color-scrollbar-thumb-hover);
   }
   html {
     background-color: var(--rw-color-bg);

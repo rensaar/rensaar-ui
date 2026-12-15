@@ -1,9 +1,8 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
-import { X } from "lucide-react";
 import { Toast as Primitive } from "radix-ui";
 import { cn } from "../../lib/cn.ts";
+import { HintedButton } from "../../lib/hinted-button.tsx";
 import { type StatusTone, statusStyles } from "../Alert/status.ts";
-import { Button } from "../Button/Button.tsx";
 import { Icon } from "../Icon/Icon.tsx";
 
 // No "use client" here: these wrap Radix parts, which carry their own.
@@ -41,7 +40,7 @@ export function ToastViewport({
   );
 }
 
-export interface ToastProps extends Omit<
+interface ToastBaseProps extends Omit<
   ComponentPropsWithRef<typeof Primitive.Root>,
   "type" | "title"
 > {
@@ -52,13 +51,21 @@ export interface ToastProps extends Omit<
   description?: ReactNode;
   /** Inverted, for a toast with "Undo". */
   inverse?: boolean;
-  /** At most one action, such as "Undo": a `link` `Button`. */
-  action?: ReactNode;
-  /** What the action does, for screen readers (Radix needs it with `action`). */
-  actionAltText?: string;
   /** The dismiss button's label. */
   dismissLabel?: string;
 }
+
+/** An action needs its words for screen readers, or Radix leaves it out. */
+export type ToastProps = ToastBaseProps &
+  (
+    | {
+        /** At most one action, such as "Undo": a `link` `Button`. */
+        action: ReactNode;
+        /** What the action does, for someone who can't reach it in time: "Undo from the project's menu". */
+        actionAltText: string;
+      }
+    | { action?: undefined; actionAltText?: undefined }
+  );
 
 /**
  * A brief confirmation that leaves by itself. An error that needs action is
@@ -116,7 +123,7 @@ export function Toast({
       </div>
       {action ? (
         <Primitive.Action
-          altText={actionAltText ?? ""}
+          altText={actionAltText}
           asChild
           className={inverse ? "text-brand-text-on-inverse" : undefined}
         >
@@ -124,20 +131,15 @@ export function Toast({
         </Primitive.Action>
       ) : null}
       <Primitive.Close asChild>
-        <Button
-          variant="ghost"
-          size="sm"
-          iconOnly
-          aria-label={dismissLabel}
+        <HintedButton
+          label={dismissLabel}
           className={cn(
             // Beside one line, the button doesn't make the toast taller.
             !description && "-my-1",
             inverse &&
               "text-on-inverse-muted hover:bg-inverse-hover hover:text-on-inverse focus-visible:outline-focus-ring-on-inverse active:bg-inverse-hover",
           )}
-        >
-          <Icon icon={X} />
-        </Button>
+        />
       </Primitive.Close>
     </Primitive.Root>
   );

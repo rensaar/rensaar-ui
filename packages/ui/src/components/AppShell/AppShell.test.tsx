@@ -1,7 +1,7 @@
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { FileText, LayoutDashboard, Settings } from "lucide-react";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   AppShell,
   AppShellBody,
@@ -14,6 +14,34 @@ import {
   SidebarLink,
   type AppShellProps,
 } from "./AppShell.tsx";
+
+/** The window's width, as the shell asks about it. */
+let wide = false;
+const listeners = new Set<() => void>();
+function widen(next: boolean) {
+  wide = next;
+  act(() => {
+    for (const tell of listeners) tell();
+  });
+}
+
+beforeEach(() => {
+  wide = false;
+  listeners.clear();
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    get matches() {
+      return wide;
+    },
+    media: query,
+    addEventListener: (_: string, tell: () => void) => listeners.add(tell),
+    removeEventListener: (_: string, tell: () => void) =>
+      listeners.delete(tell),
+  }));
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 function App(props: Partial<AppShellProps>) {
   return (
@@ -112,6 +140,16 @@ describe("AppShell", () => {
       await screen.findByRole("button", { name: "Close navigation" }),
     );
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("closes the sheet when the window grows past it, so the page works", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole("button", { name: "Open navigation" }));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    widen(true);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.body).not.toHaveStyle({ pointerEvents: "none" });
   });
 
   it("gives the bar a shadow once the page scrolls under it", () => {

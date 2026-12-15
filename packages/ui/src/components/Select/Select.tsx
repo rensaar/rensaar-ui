@@ -3,7 +3,7 @@
 import type { ComponentPropsWithRef } from "react";
 import { ChevronsUpDown } from "lucide-react";
 import { cn } from "../../lib/cn.ts";
-import { joinIds, useField } from "../Field/field-context.ts";
+import { fieldProps, useField } from "../Field/field-context.ts";
 import { Icon } from "../Icon/Icon.tsx";
 import {
   fieldClasses,
@@ -23,32 +23,20 @@ export interface SelectProps extends Omit<
  * A native select, for a list of fewer than about eight known options. For a
  * long list use a `Combobox`; for two to four options worth seeing at once, a
  * `SegmentedControl` or `RadioGroup`. Inside a `Field` it takes the field's
- * id, description and states, like `Input`.
+ * id, description and states, like `Input`. `className` sizes the whole
+ * control, arrows included.
  */
-export function Select({
-  className,
-  id,
-  size = "md",
-  "aria-describedby": describedBy,
-  ...props
-}: SelectProps) {
+export function Select({ className, size = "md", ...props }: SelectProps) {
   const field = useField();
   return (
-    <span className="relative block">
+    <span className={cn("relative block", className)}>
       <select
-        id={id ?? field?.id}
-        aria-describedby={joinIds(describedBy, field?.describedBy)}
-        aria-invalid={
-          props["aria-invalid"] ?? (field?.invalid ? true : undefined)
-        }
-        disabled={props.disabled ?? field?.disabled}
-        required={props.required ?? field?.required}
         {...props}
+        {...fieldProps(field, props)}
         className={cn(
           fieldClasses,
           fieldSizes[size],
           "peer cursor-pointer appearance-none truncate pr-8",
-          className,
         )}
       />
       <Icon

@@ -27,7 +27,7 @@ reports:
 
 The plan also named Stylelint. Neither the library nor the stories contain
 handwritten CSS, so it would have nothing to check. Two tests cover the rest:
-a known-bad file proves the rule fails, and another proves that every class
+known-bad code in the rule's own tests proves that it fails, and another proves that every class
 used in a component exists in the theme. The second catches misspelt names,
 which Tailwind ignores silently.
 

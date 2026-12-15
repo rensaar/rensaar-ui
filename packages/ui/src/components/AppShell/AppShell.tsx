@@ -8,13 +8,17 @@ import {
   createContext,
   isValidElement,
   useContext,
+  useEffect,
+  useRef,
   useState,
   useSyncExternalStore,
 } from "react";
 import { Dialog as Primitive, Slot } from "radix-ui";
-import { ChevronDown, Menu, X } from "lucide-react";
+import { ChevronDown, Menu } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "../../lib/cn.ts";
+import { desktopQuery } from "../../lib/media.ts";
+import { HintedButton } from "../../lib/hinted-button.tsx";
 import { scrimClasses } from "../../lib/floating.ts";
 import { Count, type CountProps } from "../Badge/Badge.tsx";
 import { BrandMark } from "../BrandMark/BrandMark.tsx";
@@ -92,6 +96,24 @@ export function AppShell({
     if (openProp === undefined) setOpenState(next);
     onOpenChange?.(next);
   };
+  // The sheet is for narrow windows. Left open in a wide one it would be
+  // hidden but still block the page, so it closes as the sidebar appears.
+  const close = useRef(setOpen);
+  useEffect(() => {
+    close.current = setOpen;
+  });
+  useEffect(() => {
+    if (!open) return;
+    const wide = window.matchMedia(desktopQuery);
+    const closeIfWide = () => {
+      if (wide.matches) close.current(false);
+    };
+    closeIfWide();
+    wide.addEventListener("change", closeIfWide);
+    return () => {
+      wide.removeEventListener("change", closeIfWide);
+    };
+  }, [open]);
   return (
     <ShellContext.Provider
       value={{ open, setOpen, navLabel, closeLabel, mainId, account }}
@@ -177,14 +199,7 @@ export function Sidebar({ className, children, ...props }: SidebarProps) {
             {/* Centred on the brand's row. */}
             <div className="absolute top-3 right-3 flex h-avatar-lg items-center">
               <Primitive.Close asChild>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  iconOnly
-                  aria-label={shell.closeLabel}
-                >
-                  <Icon icon={X} />
-                </Button>
+                <HintedButton label={shell.closeLabel} />
               </Primitive.Close>
             </div>
           </Primitive.Content>
@@ -220,7 +235,7 @@ export function SidebarBrand({
   return (
     <Comp
       className={cn(
-        "mb-2 flex h-avatar-lg shrink-0 items-center gap-2 rounded-sm px-2 text-md font-semibold text-strong no-underline",
+        "mb-2 flex h-avatar-lg shrink-0 items-center gap-2 rounded-sm px-2 text-md font-weight-display text-strong no-underline",
         asChild && "cursor-pointer hover:bg-state-hover",
         // Clear of the sheet's close button.
         inSheet && "mr-8",

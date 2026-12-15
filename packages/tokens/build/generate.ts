@@ -298,8 +298,12 @@ export function themeCss(m: Model): string {
 
   section("Type: text styles carry size, line height, weight and tracking.");
   for (const f of m.family("fontFamily")) ref(f.name, f.name);
-  for (const n of ["regular", "medium", "semibold"])
-    ref(`font-weight-${n}`, `font-weight-${n}`);
+  for (const n of ["regular", "medium", "semibold", "display"])
+    // `font-display` is the display family, so this weight goes by its full name.
+    ref(
+      `font-weight-${n === "display" ? "weight-display" : n}`,
+      `font-weight-${n}`,
+    );
   for (const s of m.textStyles) {
     const k = `text-${s.name.replace(/^text-/, "")}`;
     set(k, `${String(s.fontSize)}px`);
@@ -370,11 +374,14 @@ export function themeCss(m: Model): string {
   section("Shape, depth, blur and stacking.");
   each("radius", (n) => n);
   each("shadow", (n) => n);
-  // A focused field keeps its recess under the focus halo.
-  set("shadow-field-focus", "var(--rw-shadow-field), var(--rw-shadow-focus)");
+  // A focused field keeps its lift under the focus halo.
+  set(
+    "shadow-field-focus",
+    "var(--rw-shadow-field-rest), var(--rw-shadow-focus)",
+  );
   set(
     "shadow-field-focus-danger",
-    "var(--rw-shadow-field), var(--rw-shadow-focus-danger)",
+    "var(--rw-shadow-field-rest), var(--rw-shadow-focus-danger)",
   );
   set(
     "shadow-switch-track",
@@ -549,6 +556,20 @@ export function themeCss(m: Model): string {
     "    }",
     "  }",
     "}",
+    "/* The same, upwards and downwards only: for controls that touch side by side. */",
+    "@utility touch-area-y {",
+    "  @media (pointer: coarse) {",
+    "    position: relative;",
+    "    &::before {",
+    '      content: "";',
+    "      position: absolute;",
+    "      inset-inline: 0;",
+    "      top: 50%;",
+    "      height: max(100%, var(--rw-target-touch));",
+    "      translate: 0 -50%;",
+    "    }",
+    "  }",
+    "}",
     "/* For controls packed closer than 44px, where that would cover a neighbour. */",
     "@utility touch-area-tight {",
     "  @media (pointer: coarse) {",
@@ -624,12 +645,35 @@ export function themeCss(m: Model): string {
     "}",
     "@utility scrollbar-none {",
     "  scrollbar-width: none;",
+    "  &::-webkit-scrollbar { display: none; }",
     "}",
     "",
     "@layer base {",
     "  /* A bare `border` or `divide-y` draws a hairline, not a line in the text colour. */",
     "  *, ::before, ::after {",
     "    border-color: var(--rw-color-border);",
+    "  }",
+    "  /* Thin, token-coloured scrollbars inside the page; color-scheme handles the page's own. */",
+    "  :where(body, body *) {",
+    "    scrollbar-width: thin;",
+    "    scrollbar-color: var(--rw-color-scrollbar-thumb) transparent;",
+    "  }",
+    "  /* For browsers without the two properties above. */",
+    "  :where(body, body *)::-webkit-scrollbar {",
+    "    width: var(--rw-scrollbar-size);",
+    "    height: var(--rw-scrollbar-size);",
+    "    background: transparent;",
+    "  }",
+    "  :where(body, body *)::-webkit-scrollbar-track, :where(body, body *)::-webkit-scrollbar-corner {",
+    "    background: transparent;",
+    "  }",
+    "  :where(body, body *)::-webkit-scrollbar-thumb {",
+    "    border: var(--rw-scrollbar-thumb-inset) solid transparent;",
+    "    border-radius: var(--rw-radius-full);",
+    "    background: var(--rw-color-scrollbar-thumb) padding-box;",
+    "  }",
+    "  :where(body, body *)::-webkit-scrollbar-thumb:hover {",
+    "    background-color: var(--rw-color-scrollbar-thumb-hover);",
     "  }",
     "  html {",
     "    background-color: var(--rw-color-bg);",

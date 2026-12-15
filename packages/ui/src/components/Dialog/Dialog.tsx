@@ -1,10 +1,10 @@
 import type { ComponentPropsWithRef } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Dialog as Primitive } from "radix-ui";
-import { type LucideIcon, X } from "lucide-react";
+import { type LucideIcon } from "lucide-react";
 import { cn } from "../../lib/cn.ts";
 import { scrimClasses } from "../../lib/floating.ts";
-import { Button } from "../Button/Button.tsx";
+import { HintedButton } from "../../lib/hinted-button.tsx";
 import { Icon } from "../Icon/Icon.tsx";
 
 // No "use client" here: these wrap Radix parts, which carry their own.
@@ -106,9 +106,7 @@ export function DialogHeader({
       ) : null}
       <div className="min-w-0 flex-1 pt-0.5">{children}</div>
       <Primitive.Close asChild>
-        <Button variant="ghost" size="sm" iconOnly aria-label={closeLabel}>
-          <Icon icon={X} />
-        </Button>
+        <HintedButton label={closeLabel} />
       </Primitive.Close>
     </div>
   );
