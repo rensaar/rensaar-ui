@@ -1,5 +1,12 @@
-import { Button, Text, Timeline, TimelineItem } from "@rensaar/ui";
-import { Check, Pencil, Upload, X } from "lucide-react";
+import {
+  Button,
+  Card as Surface,
+  Text,
+  Timeline,
+  TimelineDay,
+  TimelineItem,
+} from "@rensaar/ui";
+import { Check, MessageSquare, Pencil, Upload, X } from "lucide-react";
 import { expect } from "storybook/test";
 import preview from "../../../.storybook/preview";
 import { rgb, token } from "../checks";
@@ -41,7 +48,7 @@ const Activity = () => (
 const meta = preview.meta({
   title: "Components/Timeline",
   component: Timeline,
-  subcomponents: { TimelineItem },
+  subcomponents: { TimelineDay, TimelineItem },
   render: Activity,
 });
 
@@ -86,6 +93,84 @@ export const WithMore = meta.story({
       </Button>
     </div>
   ),
+});
+
+const Days = () => (
+  <Timeline aria-label="Activity">
+    <TimelineDay label="Today">
+      <TimelineItem icon={Check} tone="success" time="11:20">
+        <strong>Layout exported</strong> as DXF and PDF
+      </TimelineItem>
+      <TimelineItem icon={Pencil} time="10:52">
+        <strong>Arun Patra</strong> changed row pitch to 5.8 m
+      </TimelineItem>
+    </TimelineDay>
+    <TimelineDay label="Yesterday">
+      <TimelineItem icon={MessageSquare} time="18:40">
+        <strong>Kavya Shetty</strong> commented on Block B
+      </TimelineItem>
+    </TimelineDay>
+    <TimelineDay label="12 Dec 2026">
+      <TimelineItem icon={Upload} time="17:03">
+        Site boundary{" "}
+        <Text as="code" variant="code" tone="strong">
+          pavagada-boundary.kmz
+        </Text>{" "}
+        uploaded
+      </TimelineItem>
+    </TimelineDay>
+  </Timeline>
+);
+
+/** The approved TimelineGrouped card. The line between events breaks at each day. */
+export const Grouped = meta.story({
+  render: () => (
+    <div className="max-w-dialog-width-md">
+      <Days />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getAllByRole("heading", { level: 3 }).map((h) => h.textContent),
+    ).toEqual(["Today", "Yesterday", "12 Dec 2026"]);
+    const line = (time: string) =>
+      canvas.getByText(time).closest("li")?.querySelector("svg")?.parentElement
+        ?.nextElementSibling;
+    await expect(line("11:20")).toBeVisible();
+    await expect(line("10:52")).not.toBeVisible();
+    // Events scroll under it, so it needs the page's own background.
+    await expect(
+      getComputedStyle(canvas.getByRole("heading", { name: "Today" }))
+        .backgroundColor,
+    ).toBe(rgb("color-bg"));
+  },
+});
+
+/** In a scrolling feed the day stays at the top, on the card's own background. */
+export const GroupedScrolling = meta.story({
+  render: () => (
+    <Surface className="max-w-dialog-width-md">
+      <div
+        role="region"
+        aria-label="Feed"
+        tabIndex={0}
+        className="max-h-32 overflow-y-auto px-5"
+      >
+        <Days />
+      </div>
+    </Surface>
+  ),
+  play: async ({ canvas }) => {
+    const feed = canvas.getByRole("region", { name: "Feed" });
+    const today = canvas.getByRole("heading", { name: "Today" });
+    feed.scrollTop = 40;
+    await expect(today.getBoundingClientRect().top).toBeCloseTo(
+      feed.getBoundingClientRect().top,
+    );
+    await expect(getComputedStyle(today).backgroundColor).toBe(
+      rgb("color-surface"),
+    );
+  },
 });
 
 export const Mobile = meta.story({ globals: atMobile });

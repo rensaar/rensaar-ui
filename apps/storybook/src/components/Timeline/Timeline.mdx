@@ -26,6 +26,31 @@ import { Pencil } from "lucide-react";
 - `formatActivityTime` gives "Today, 11:20", then "14 Dec, 17:03". It uses the machine's time zone, so call it in the browser.
 - Tint the dot only for an outcome: `success` when something finished, `danger` when it failed.
 
+## A heading for each day
+
+For a longer feed, put each day's events in a `TimelineDay`. Its heading stays at the top while that day scrolls past, so each event needs only its time.
+
+```tsx
+<Timeline aria-label="Activity">
+  {days.map((day) => (
+    <TimelineDay key={day.key} label={formatActivityDay(day.date)}>
+      {day.events.map((event) => (
+        <TimelineItem
+          key={event.id}
+          icon={event.icon}
+          time={formatActivityClock(event.at)}
+          dateTime={event.at.toISOString()}
+        >
+          {event.sentence}
+        </TimelineItem>
+      ))}
+    </TimelineDay>
+  ))}
+</Timeline>
+```
+
+`formatActivityDay` gives "Today", "Yesterday", then "12 Dec 2026". Set `level` when the page's outline needs another heading level than 3.
+
 **Do** put a "Show older activity" button below a long list.
 
 **Don't** use it for steps still to come. That is a [Stepper](?path=/docs/components-navigation-stepper--docs).

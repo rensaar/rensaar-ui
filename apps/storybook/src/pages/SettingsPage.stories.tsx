@@ -5,11 +5,11 @@ import {
   BreadcrumbLink,
   BreadcrumbPage,
   Button,
-  CardBody,
-  CardFooter,
   Count,
   Field,
   FieldHelp,
+  FormRow,
+  FormSection,
   Icon,
   Input,
   InputAddon,
@@ -29,7 +29,7 @@ import { Check } from "lucide-react";
 import { expect } from "storybook/test";
 import preview from "../../.storybook/preview";
 import { atDesktop, atMobile, atTablet } from "../components/viewports";
-import { DemoApp, SettingsSection } from "./app-demo";
+import { DemoApp } from "./app-demo";
 
 const Meter = ({
   label,
@@ -58,67 +58,79 @@ const Meter = ({
 
 const Workspace = () => (
   <>
-    <SettingsSection
+    <FormSection
+      card
       title="Workspace details"
-      about="Shown on exported layouts, invoices and reports."
+      description="Shown on exported layouts, invoices and reports."
+      footer={
+        <>
+          <FieldHelp className="mr-auto">
+            Last saved 15 Dec 2026, 11:02
+          </FieldHelp>
+          <Button variant="ghost" size="sm">
+            Discard
+          </Button>
+          <Button variant="primary" size="sm">
+            Save changes
+          </Button>
+        </>
+      }
     >
-      <CardBody className="flex flex-col gap-5">
-        <div className="flex items-center gap-4">
-          <span className="flex size-avatar-xl shrink-0 items-center justify-center rounded-md bg-muted border border-default">
-            <BrandMark name="" />
-          </span>
-          <div className="flex flex-col gap-1">
-            <div className="flex gap-2">
-              <Button size="sm">Upload logo</Button>
-              <Button variant="ghost" size="sm">
-                Remove
-              </Button>
-            </div>
-            <FieldHelp>SVG or PNG, at least 256 × 256 px.</FieldHelp>
+      <div className="flex items-center gap-4">
+        <span className="flex size-avatar-xl shrink-0 items-center justify-center rounded-md bg-muted border border-default">
+          <BrandMark name="" />
+        </span>
+        <div className="flex flex-col gap-1">
+          <div className="flex gap-2">
+            <Button size="sm">Upload logo</Button>
+            <Button variant="ghost" size="sm">
+              Remove
+            </Button>
           </div>
+          <FieldHelp>SVG or PNG, at least 256 × 256 px.</FieldHelp>
         </div>
-        <div className="grid gap-4 tablet:grid-cols-2">
-          <Field label="Company name">
-            <Input defaultValue="Rensaar Private Limited" />
-          </Field>
-          <Field label="GSTIN">
-            <Input defaultValue="29ABCDE1234F1Z5" className="font-mono" />
-          </Field>
-        </div>
-        <Field label="Workspace URL">
-          <InputGroup>
-            <InputAddon>app.solarlayout.in/</InputAddon>
-            <Input defaultValue="rensaar" />
-          </InputGroup>
+      </div>
+      <FormRow>
+        <Field label="Company name">
+          <Input defaultValue="Rensaar Private Limited" />
         </Field>
-        <div className="grid gap-4 tablet:grid-cols-2">
-          <SegmentedControl label="Default units" defaultValue="metric">
-            <Segment value="metric">Metric</Segment>
-            <Segment value="imperial">Imperial</Segment>
-          </SegmentedControl>
-          <Field label="Time zone">
-            <Select defaultValue="ist">
-              <option value="ist">(UTC+05:30) India Standard Time</option>
-              <option value="utc">(UTC+00:00) UTC</option>
-            </Select>
-          </Field>
-        </div>
-      </CardBody>
-      <CardFooter>
-        <FieldHelp className="mr-auto">Last saved 15 Dec 2026, 11:02</FieldHelp>
-        <Button variant="ghost" size="sm">
-          Discard
-        </Button>
-        <Button variant="primary" size="sm">
-          Save changes
-        </Button>
-      </CardFooter>
-    </SettingsSection>
-    <SettingsSection
+        <Field label="GSTIN">
+          <Input defaultValue="29ABCDE1234F1Z5" className="font-mono" />
+        </Field>
+      </FormRow>
+      <Field label="Workspace URL">
+        <InputGroup>
+          <InputAddon>app.solarlayout.in/</InputAddon>
+          <Input defaultValue="rensaar" />
+        </InputGroup>
+      </Field>
+      <FormRow>
+        <SegmentedControl label="Default units" defaultValue="metric">
+          <Segment value="metric">Metric</Segment>
+          <Segment value="imperial">Imperial</Segment>
+        </SegmentedControl>
+        <Field label="Time zone">
+          <Select defaultValue="ist">
+            <option value="ist">(UTC+05:30) India Standard Time</option>
+            <option value="utc">(UTC+00:00) UTC</option>
+          </Select>
+        </Field>
+      </FormRow>
+    </FormSection>
+    <FormSection
+      card
       title="Plan"
-      about="You're on the Pro plan, billed yearly."
+      description="You're on the Pro plan, billed yearly."
+      footer={
+        <>
+          <Button size="sm">View invoices</Button>
+          <Button variant="primary" size="sm">
+            Upgrade plan
+          </Button>
+        </>
+      }
     >
-      <CardBody className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center gap-2">
           <div className="mr-auto">
             <p className="text-heading-4 text-strong">Pro · 50 seats</p>
@@ -138,36 +150,32 @@ const Workspace = () => (
           value={92}
           tone="warning"
         />
-      </CardBody>
-      <CardFooter>
-        <Button size="sm">View invoices</Button>
-        <Button variant="primary" size="sm">
-          Upgrade plan
-        </Button>
-      </CardFooter>
-    </SettingsSection>
-    <SettingsSection
+      </div>
+    </FormSection>
+    <FormSection
+      card
       title="Notifications"
-      about="Email goes to arun@example.com."
+      description="Email goes to arun@example.com."
     >
-      <CardBody className="flex flex-col items-start gap-3">
+      <div className="flex flex-col items-start gap-3">
         <Switch defaultChecked>When an export finishes</Switch>
         <Switch defaultChecked>When someone comments on a layout</Switch>
         <Switch>Weekly usage summary</Switch>
-      </CardBody>
-    </SettingsSection>
-    <SettingsSection
+      </div>
+    </FormSection>
+    <FormSection
+      card
       title="Danger zone"
-      about="Deleting the workspace removes every project for all members."
+      description="Deleting the workspace removes every project for all members."
     >
-      <CardBody className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <div className="mr-auto">
           <p className="font-medium text-strong">Delete workspace</p>
           <p className="text-muted">This can&apos;t be undone.</p>
         </div>
         <Button variant="danger-secondary">Delete workspace</Button>
-      </CardBody>
-    </SettingsSection>
+      </div>
+    </FormSection>
   </>
 );
 

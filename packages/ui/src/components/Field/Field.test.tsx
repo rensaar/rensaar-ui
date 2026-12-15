@@ -48,6 +48,17 @@ describe("Field", () => {
     expect(screen.getByText(/Enter an email/)).toHaveClass("text-danger");
   });
 
+  it("says an optional field is optional in the app's own words", () => {
+    render(
+      <Field label="Notizen" optional optionalLabel="Freiwillig">
+        <Input />
+      </Field>,
+    );
+    expect(
+      screen.getByRole("textbox", { name: /Notizen/ }),
+    ).toHaveAccessibleName(/Freiwillig/);
+  });
+
   it("passes disabled and required down", () => {
     render(
       <Field label="Name" disabled required>

@@ -71,6 +71,24 @@ const dayMonth = new Intl.DateTimeFormat("en-GB", {
 });
 
 /**
+ * The day something happened, for a heading in an activity list: "Today",
+ * "Yesterday", then "12 Dec 2026". It uses the time zone of the machine it runs
+ * on, so call it in the browser.
+ */
+export function formatActivityDay(date: Date, now = new Date()): string {
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  if (date.toDateString() === now.toDateString()) return "Today";
+  if (date.toDateString() === yesterday.toDateString()) return "Yesterday";
+  return `${dayMonth.format(date)} ${String(date.getFullYear())}`;
+}
+
+/** Only the time something happened, "11:20", for an event under its day's heading. */
+export function formatActivityClock(date: Date): string {
+  return clock.format(date);
+}
+
+/**
  * When something happened, for an activity list: "Today, 11:20", then
  * "14 Dec, 17:03", with the year when it isn't this one. It uses the time zone of
  * the machine it runs on, so call it in the browser, not while rendering on a

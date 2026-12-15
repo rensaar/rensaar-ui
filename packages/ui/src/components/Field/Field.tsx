@@ -27,6 +27,8 @@ export interface FieldProps extends Omit<
   required?: boolean;
   /** Mark the label "Optional". Required fields carry no mark. */
   optional?: boolean;
+  /** The word for it, in another language or from your catalogue. Default "Optional". */
+  optionalLabel?: ReactNode;
   /** The control's id (set it here, not on the control, so the label follows). Generated if left out. */
   id?: string;
 }
@@ -43,6 +45,7 @@ export function Field({
   disabled,
   required,
   optional,
+  optionalLabel,
   id,
   className,
   ...props
@@ -69,7 +72,12 @@ export function Field({
       className={cn("flex min-w-0 flex-col gap-field-gap", className)}
       {...props}
     >
-      <Label id={`${controlId}-label`} htmlFor={controlId} optional={optional}>
+      <Label
+        id={`${controlId}-label`}
+        htmlFor={controlId}
+        optional={optional}
+        optionalLabel={optionalLabel}
+      >
         {label}
       </Label>
       <FieldContext value={value}>{children}</FieldContext>

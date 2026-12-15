@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { formatActivityTime, formatAmount, formatFileSize } from "./format.ts";
+import {
+  formatActivityDay,
+  formatActivityTime,
+  formatAmount,
+  formatFileSize,
+} from "./format.ts";
 
 describe("formatAmount", () => {
   it("groups in lakhs and crores with ₹ and a space", () => {
@@ -57,5 +62,17 @@ describe("formatActivityTime", () => {
     [new Date(2025, 11, 15, 17, 3), "15 Dec 2025, 17:03"],
   ])("%s reads %s", (date, expected) => {
     expect(formatActivityTime(date, now)).toBe(expected);
+  });
+});
+
+describe("formatActivityDay", () => {
+  // Just after midnight on the first of a month, where counting hours goes wrong.
+  const now = new Date(2026, 11, 1, 0, 5);
+  it.each([
+    [new Date(2026, 11, 1, 0, 1), "Today"],
+    [new Date(2026, 10, 30, 0, 1), "Yesterday"],
+    [new Date(2026, 10, 29, 23, 59), "29 Nov 2026"],
+  ])("%s reads %s", (date, expected) => {
+    expect(formatActivityDay(date, now)).toBe(expected);
   });
 });
