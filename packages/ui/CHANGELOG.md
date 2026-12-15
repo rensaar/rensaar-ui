@@ -1,5 +1,41 @@
 # @rensaar/ui
 
+## 2.1.0
+
+### Minor Changes
+
+- 893fdf1: `FormSection` and `FormRow`: a group of fields with a heading and a line about
+  it, and two fields side by side. `card` and `footer` give the settings page
+  layout.
+
+  `Field` and `Label` take `optionalLabel`, the word that marks an optional field.
+
+- 45643a1: `MultiSelect` can do three more things, each off by default:
+
+  - `creatable` adds a value that isn't in the list.
+  - `max` limits how many can be chosen. The label counts them, and the list says
+    what to do at the limit.
+  - `loadOptions` searches a server, and shows that it is searching, that it failed,
+    or that nothing matches. `emptyText` can now be a function of what was typed.
+
+- b5105a7: `CommandPalette` can show that a group's results are on their way from a server:
+  `loading`, `error` and `onRetry` on the group. The last results stay, dimmed and
+  usable. `Spinner` has a `sm` size.
+- bfa6b65: `TableWrap` lets people change a wide table's columns, each part off by default:
+  `resizable` (drag a header's edge, or use the keyboard), `columnChooser` (a
+  "Columns" button in the toolbar) and `pinFirstColumn`. Pass it the `columns`, and
+  each cell its `column`. `storageKey` remembers what they chose.
+- 893fdf1: `TimelineDay` groups a `Timeline` under a heading for each day, which stays at
+  the top as the day scrolls past. `formatActivityDay` and `formatActivityClock`
+  write the heading and the times.
+
+### Patch Changes
+
+- d3c175a: `MultiSelect` no longer loses letters when someone types fast.
+- Updated dependencies [37115ce]
+- Updated dependencies [bfa6b65]
+  - @rensaar/tokens@2.1.0
+
 ## 2.0.1
 
 ### Patch Changes

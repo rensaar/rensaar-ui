@@ -1,5 +1,13 @@
 # @rensaar/eslint-config
 
+## 2.1.0
+
+### Minor Changes
+
+- 7697ed8: The new `css()` preset runs `rensaar/no-literals` on an app's CSS files: colours,
+  sizes, durations and layers written by hand, in values, `@apply` and media queries.
+  Nothing changes until you add it.
+
 ## 2.0.1
 
 ### Patch Changes
