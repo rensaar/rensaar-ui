@@ -1,6 +1,6 @@
 # 0020. Each behaviour is tested once, in the layer that can see it
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-16
 
 ## Context

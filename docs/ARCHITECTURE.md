@@ -506,4 +506,4 @@ Vercel, behind deployment protection, waits for a linked project.
 | [0017](adr/0017-recharts-for-charts.md)                   | Recharts for charts                                             | Accepted           |
 | [0018](adr/0018-marketing-subpath.md)                     | Marketing blocks in their own subpath                           | Accepted           |
 | [0019](adr/0019-sign-in-with-clerk.md)                    | Clerk's forms, with our look and no Clerk dependency            | Accepted           |
-| [0020](adr/0020-test-each-behaviour-once.md)              | Each behaviour tested once, in the layer that can see it        | Proposed           |
+| [0020](adr/0020-test-each-behaviour-once.md)              | Each behaviour tested once, in the layer that can see it        | Accepted           |
