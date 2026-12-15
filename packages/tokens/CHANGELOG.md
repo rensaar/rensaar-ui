@@ -1,5 +1,16 @@
 # @rensaar/tokens
 
+## 2.1.0
+
+### Minor Changes
+
+- 37115ce: Design system 3.17. One new token, `table-col-min-width` (80px): the narrowest a
+  resizable table column can be. No other value changes.
+- bfa6b65: `TableWrap` lets people change a wide table's columns, each part off by default:
+  `resizable` (drag a header's edge, or use the keyboard), `columnChooser` (a
+  "Columns" button in the toolbar) and `pinFirstColumn`. Pass it the `columns`, and
+  each cell its `column`. `storageKey` remembers what they chose.
+
 ## 2.0.0
 
 ### Major Changes
