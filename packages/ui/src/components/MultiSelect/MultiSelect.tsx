@@ -5,6 +5,7 @@ import {
   type FocusEvent,
   type ReactNode,
   type Ref,
+  useEffect,
   useId,
   useLayoutEffect,
   useMemo,
@@ -16,7 +17,7 @@ import {
   type UseComboboxState,
   type UseComboboxStateChangeOptions,
 } from "downshift";
-import { ChevronsUpDown } from "lucide-react";
+import { ChevronsUpDown, CircleAlert, Plus } from "lucide-react";
 import { Dialog, Popover } from "radix-ui";
 import { cn } from "../../lib/cn.ts";
 import { useEscapeToClose } from "../../lib/use-escape-to-close.ts";
@@ -31,6 +32,7 @@ import { useMergedRefs } from "../../lib/refs.ts";
 import { RemoveButton } from "../../lib/remove-button.tsx";
 import { SheetContent, SheetFooter, SheetHeader } from "../../lib/sheet.tsx";
 import { useMedia } from "../../lib/use-media.ts";
+import { buttonVariants } from "../Button/button-variants.ts";
 import { Button } from "../Button/Button.tsx";
 import { CheckboxMark } from "../Checkbox/CheckboxMark.tsx";
 import { type ComboboxOption, matchesLabel } from "../Combobox/Combobox.tsx";
@@ -51,6 +53,8 @@ import {
 } from "../Input/control-classes.ts";
 import { Shortcut } from "../Kbd/Shortcut.tsx";
 import { OptionChecklist } from "./OptionChecklist.tsx";
+import { type ListNews, ListStatus } from "./parts.tsx";
+import { type LoadOptions, useServerOptions } from "./use-server-options.ts";
 
 /** One choice: a value and its name, as in a `Combobox`. */
 export interface MultiSelectOption extends ComboboxOption {
@@ -59,7 +63,10 @@ export interface MultiSelectOption extends ComboboxOption {
 }
 
 export interface MultiSelectProps {
-  /** Every choice, in the order to list them. */
+  /**
+   * Every choice, in the order to list them. With `loadOptions`: the ones to
+   * show before anything is typed, and those of the values already chosen.
+   */
   options: MultiSelectOption[];
   /** The chosen values, for a controlled field. */
   values?: string[];
@@ -69,9 +76,32 @@ export interface MultiSelectProps {
   onValuesChange?: (values: string[]) => void;
   /**
    * Shows a first row that chooses everything, or clears it, under this name:
-   * "All regions". With a mouse and keyboard only.
+   * "All regions". With a mouse and keyboard only, and not with `max` or
+   * `loadOptions`.
    */
   allLabel?: string;
+  /**
+   * People can add a value that isn't in the list: what they type becomes the
+   * value and its label.
+   */
+  creatable?: boolean;
+  /** The row that adds it. Default "Create “<text>”". */
+  createLabel?: (text: string) => ReactNode;
+  /** How many can be chosen. At the limit the other options are disabled, and the list says why. */
+  max?: number;
+  /** What to do at the limit. Default "You can choose up to <max>. Remove one to choose another." */
+  limitText?: (max: number) => ReactNode;
+  /**
+   * Finds the options on a server, from two letters on, once typing stops. The
+   * choices stay, whatever a later search finds.
+   */
+  loadOptions?: LoadOptions;
+  /** Shown while it looks. Default "Searching…". */
+  loadingText?: ReactNode;
+  /** Shown when it fails: "Couldn't load people." Default "Couldn't load options." */
+  errorText?: ReactNode;
+  /** Searches again after that. Default "Try again". */
+  retryLabel?: string;
   /**
    * `tags` (the default) shows each choice in the field; `summary` only says
    * how many, in one line, for a toolbar or a filter. On touch it is always
@@ -84,8 +114,8 @@ export interface MultiSelectProps {
   placeholder?: string;
   /** Names the search in the sheet or popover: "Find a region". */
   searchLabel?: string;
-  /** Shown when nothing matches what was typed. Default "No matches". */
-  emptyText?: ReactNode;
+  /** Shown when nothing matches what was typed; say what to try. Default "No matches". */
+  emptyText?: ReactNode | ((query: string) => ReactNode);
   /** Which options match what was typed. Default: the label contains it. */
   filter?: (option: MultiSelectOption, query: string) => boolean;
   /** Each tag's remove button name. Default "Remove <label>". */
@@ -94,7 +124,7 @@ export interface MultiSelectProps {
   countLabel?: (count: number) => string;
   /** What stands for the tags that don't fit on two lines. Default "+<count> more". */
   moreLabel?: (count: number) => string;
-  /** The `allLabel` row's count. Default "<count> of <total>". */
+  /** The `allLabel` row's count, and the label's with `max`. Default "<count> of <total>". */
   ofTotalLabel?: (count: number, total: number) => string;
   /** The sheet's button that clears the choices. Default "Clear". */
   clearLabel?: string;
@@ -119,10 +149,32 @@ export interface MultiSelectProps {
 
 /** What both layouts need, already worked out. */
 interface LayoutProps {
-  own: MultiSelectProps;
+  own: Omit<MultiSelectProps, "emptyText"> & { emptyText: ReactNode };
   chosen: MultiSelectOption[];
   commit: (next: MultiSelectOption[]) => void;
+  query: string;
+  setQuery: (query: string) => void;
+  news: ListNews;
+  /** Too little is typed to search for, so an empty list is no news. */
+  quiet: boolean;
+  /** The value that can be added now, if any. */
+  creating: string | undefined;
+  retry: () => void;
 }
+
+const sameText = (a: string, b: string) =>
+  a.trim().toLowerCase() === b.trim().toLowerCase();
+
+const everything = () => true;
+
+const ofTotal = (count: number, total: number) =>
+  `${String(count)} of ${String(total)}`;
+
+const defaultCreate = (text: string) => (
+  <>
+    Create <span className="font-medium text-strong">“{text}”</span>
+  </>
+);
 
 /**
  * Several values from a list: regions, owners, statuses. With a mouse the
@@ -133,20 +185,69 @@ interface LayoutProps {
  * `aria-label`.
  */
 export function MultiSelect(props: MultiSelectProps) {
-  const { options, values, defaultValues = [], onValuesChange } = props;
+  const {
+    options,
+    values,
+    defaultValues = [],
+    onValuesChange,
+    creatable = false,
+    max,
+    limitText = (n: number) =>
+      `You can choose up to ${String(n)}. Remove one to choose another.`,
+    loadOptions,
+    loadingText = "Searching…",
+    errorText = "Couldn't load options.",
+    emptyText = "No matches",
+    ofTotalLabel = ofTotal,
+  } = props;
   const touch = useMedia(touchQuery);
   const [inner, setInner] = useState(defaultValues);
+  const [query, setQuery] = useState("");
+  // What a server found and someone chose, for when it no longer finds it.
+  const [remembered, setRemembered] = useState<MultiSelectOption[]>([]);
   const chosenValues = values ?? inner;
   const chosen = useMemo(
-    () => chosenValues.flatMap((v) => options.filter((o) => o.value === v)),
-    [chosenValues, options],
+    () =>
+      chosenValues.flatMap((v) => {
+        const listed = options.filter((o) => o.value === v);
+        if (listed.length > 0) return listed;
+        const picked = remembered.find((o) => o.value === v);
+        if (picked) return [picked];
+        return creatable ? [{ value: v, label: v }] : [];
+      }),
+    [chosenValues, options, remembered, creatable],
   );
+  const full = max !== undefined && chosen.length >= max;
+  const text = query.trim();
+  const server = useServerOptions(loadOptions, text);
+  const { status } = server;
+  const answered = status !== "idle" && server.found !== undefined;
+  const listed = useMemo(() => {
+    // The chosen ones the app has no option for come last, to be unticked.
+    const all = answered
+      ? (server.found ?? []).map(
+          (o) => chosen.find((c) => c.value === o.value) ?? o,
+        )
+      : [...options, ...chosen.filter((o) => !options.includes(o))];
+    return full
+      ? all.map((o) => (chosen.includes(o) ? o : { ...o, disabled: true }))
+      : all;
+  }, [answered, server.found, options, chosen, full]);
+  const creating =
+    creatable &&
+    text !== "" &&
+    !full &&
+    (status === "idle" ? loadOptions === undefined : status === "done") &&
+    ![...listed, ...chosen].some((o) => sameText(o.label, text))
+      ? text
+      : undefined;
   const commit = (next: MultiSelectOption[]) => {
     const picked = next.map((o) => o.value);
     // Values without an option, which may still be loading, stay.
     const kept = chosenValues.filter(
-      (v) => picked.includes(v) || !options.some((o) => o.value === v),
+      (v) => picked.includes(v) || !chosen.some((o) => o.value === v),
     );
+    if (loadOptions) setRemembered(next.filter((o) => !options.includes(o)));
     const nextValues = [...kept, ...picked.filter((v) => !kept.includes(v))];
     if (values === undefined) setInner(nextValues);
     onValuesChange?.(nextValues);
@@ -155,17 +256,45 @@ export function MultiSelect(props: MultiSelectProps) {
   const { name, form, className } = props;
   const field = useField();
   const disabled = props.disabled ?? field?.disabled;
+  const setCount = field?.setCount;
+  const count =
+    max !== undefined && chosen.length > 0
+      ? ofTotalLabel(chosen.length, max)
+      : undefined;
+  useLayoutEffect(() => {
+    setCount?.(count);
+    return () => setCount?.(undefined);
+  }, [setCount, count]);
+  const layout: LayoutProps = {
+    own: {
+      ...props,
+      options: listed,
+      filter: answered ? everything : props.filter,
+      allLabel:
+        max === undefined && loadOptions === undefined
+          ? props.allLabel
+          : undefined,
+      emptyText: typeof emptyText === "function" ? emptyText(text) : emptyText,
+    },
+    chosen,
+    commit,
+    query,
+    setQuery,
+    news: {
+      note: full ? limitText(max) : undefined,
+      searching: status === "loading" ? loadingText : undefined,
+      error: status === "failed" ? errorText : undefined,
+    },
+    quiet: loadOptions !== undefined && status === "idle",
+    creating,
+    retry: server.retry,
+  };
   return (
     <div className={cn("relative", className)}>
       {summary ? (
-        <SummaryField
-          own={props}
-          chosen={chosen}
-          commit={commit}
-          touch={touch}
-        />
+        <SummaryField {...layout} touch={touch} />
       ) : (
-        <TagsField own={props} chosen={chosen} commit={commit} />
+        <TagsField {...layout} />
       )}
       {name
         ? // One entry per chosen value, as a native multiple select sends.
@@ -194,18 +323,35 @@ const defaultCount = (count: number) => `${String(count)} selected`;
 /** The row that stands for every option. No real value is this. */
 const ALL = "\u0000all";
 
+/** The rows that add what is typed, and search again. */
+const CREATE = "\u0000create";
+const RETRY = "\u0000retry";
+
 /** Tags in the field, then an input that filters the list under it. */
-function TagsField({ own, chosen, commit }: LayoutProps) {
+function TagsField({
+  own,
+  chosen,
+  commit,
+  query,
+  setQuery,
+  news,
+  quiet,
+  creating,
+  retry,
+}: LayoutProps) {
   const {
     options,
     allLabel,
     placeholder,
-    emptyText = "No matches",
+    createLabel = defaultCreate,
+    loadOptions,
+    retryLabel = "Try again",
     filter = matchesLabel,
     removeLabel = (label: string) => `Remove ${label}`,
     countLabel = defaultCount,
+    emptyText,
     moreLabel = (count) => `+${String(count)} more`,
-    ofTotalLabel = (count, total) => `${String(count)} of ${String(total)}`,
+    ofTotalLabel = ofTotal,
     id,
     required,
     onFocus,
@@ -217,7 +363,6 @@ function TagsField({ own, chosen, commit }: LayoutProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const mergedRef = useMergedRefs(inputRef, ref as Ref<HTMLInputElement>);
   const box = useRef<HTMLDivElement>(null);
-  const [query, setQuery] = useState("");
   const state = fieldProps(field, {
     id,
     disabled: own.disabled,
@@ -242,13 +387,32 @@ function TagsField({ own, chosen, commit }: LayoutProps) {
     () => (allLabel ? [{ value: ALL, label: allLabel }, ...options] : options),
     [options, allLabel],
   );
-  const shown = useMemo(
-    () => (query === "" ? unfiltered : options.filter((o) => filter(o, query))),
-    [options, unfiltered, query, filter],
-  );
+  const failed = news.error !== undefined;
+  const shown = useMemo(() => {
+    if (failed) return [{ value: RETRY, label: "" }];
+    if (query === "") return unfiltered;
+    const found = options.filter((o) => filter(o, query));
+    return creating === undefined
+      ? found
+      : [{ value: CREATE, label: creating }, ...found];
+  }, [options, unfiltered, query, filter, creating, failed]);
+  // What Enter does for someone who only types: add the text, choose the option
+  // it names, or search again.
+  const offered =
+    creating !== undefined || failed
+      ? 0
+      : own.creatable && query.trim() !== ""
+        ? shown.findIndex(
+            (o) =>
+              !o.disabled && !chosen.includes(o) && sameText(o.label, query),
+          )
+        : -1;
 
   const choose = (option: MultiSelectOption) => {
-    if (option.value !== ALL) commit(toggled(chosen, option));
+    if (option.value === RETRY) retry();
+    else if (option.value === CREATE)
+      commit([...chosen, { value: option.label, label: option.label }]);
+    else if (option.value !== ALL) commit(toggled(chosen, option));
     else if (allChosen) commit(chosen.filter((o) => o.disabled));
     else commit([...chosen, ...enabled.filter((o) => !chosen.includes(o))]);
   };
@@ -261,6 +425,7 @@ function TagsField({ own, chosen, commit }: LayoutProps) {
     getItemProps,
     openMenu,
     closeMenu,
+    setHighlightedIndex,
   } = useCombobox<MultiSelectOption>({
     items: shown,
     itemToString: (o) => o?.label ?? "",
@@ -273,31 +438,42 @@ function TagsField({ own, chosen, commit }: LayoutProps) {
     stateReducer: (
       before: UseComboboxState<MultiSelectOption>,
       { changes, type }: UseComboboxStateChangeOptions<MultiSelectOption>,
-    ) =>
-      type === useCombobox.stateChangeTypes.InputKeyDownEnter ||
-      type === useCombobox.stateChangeTypes.ItemClick
-        ? // Stay open, on the same option, with the query cleared.
-          {
-            ...changes,
-            isOpen: true,
-            highlightedIndex: unfiltered.findIndex(
+    ) => {
+      const enter = type === useCombobox.stateChangeTypes.InputKeyDownEnter;
+      if (!enter && type !== useCombobox.stateChangeTypes.ItemClick)
+        return changes;
+      // Pressed before the answer came: what was typed stays.
+      if (enter && loadOptions && before.highlightedIndex < 0) return before;
+      // Stay open, on the same option, with the query cleared.
+      return {
+        ...changes,
+        isOpen: true,
+        highlightedIndex: loadOptions
+          ? -1
+          : unfiltered.findIndex(
               (o) => o.value === shown[before.highlightedIndex]?.value,
             ),
-            inputValue: "",
-          }
-        : changes,
+        inputValue: "",
+      };
+    },
     onStateChange: ({ inputValue, type, selectedItem }) => {
       if (
         type === useCombobox.stateChangeTypes.InputKeyDownEnter ||
         type === useCombobox.stateChangeTypes.ItemClick
       ) {
         if (selectedItem) choose(selectedItem);
-        setQuery("");
+        if (selectedItem?.value !== RETRY) setQuery("");
       } else if (type === useCombobox.stateChangeTypes.InputChange)
         setQuery(inputValue ?? "");
     },
   });
   useEscapeToClose(isOpen, closeMenu);
+  useEffect(() => {
+    if (offered >= 0) setHighlightedIndex(offered);
+  }, [offered, query, setHighlightedIndex]);
+  // Before a search there may be nothing to show, and nothing wrong.
+  const isShown =
+    isOpen && !(quiet && shown.length === 0 && news.note === undefined);
 
   return (
     <>
@@ -362,7 +538,14 @@ function TagsField({ own, chosen, commit }: LayoutProps) {
             },
             onKeyDown: (event) => {
               const active = shown[highlightedIndex];
-              if (event.key === " " && isOpen && active && !active.disabled) {
+              if (
+                event.key === " " &&
+                isOpen &&
+                active &&
+                !active.disabled &&
+                // Highlighted by typing: the space is part of the text.
+                highlightedIndex !== offered
+              ) {
                 event.preventDefault();
                 choose(active);
               }
@@ -381,6 +564,8 @@ function TagsField({ own, chosen, commit }: LayoutProps) {
             // The text is empty after a choice, so the browser would keep
             // asking for one. Screen readers still hear "required".
             required: state.required && chosenCount === 0,
+            "aria-expanded": isShown,
+            "aria-busy": news.searching !== undefined || undefined,
             "aria-required": state.required ? true : undefined,
           })}
           className={cn(
@@ -397,15 +582,59 @@ function TagsField({ own, chosen, commit }: LayoutProps) {
         />
       </div>
       <span id={countId} aria-live="polite" className="sr-only">
-        {chosenCount > 0 ? countLabel(chosenCount) : null}
+        {chosenCount === 0
+          ? null
+          : own.max === undefined
+            ? countLabel(chosenCount)
+            : ofTotalLabel(chosenCount, own.max)}
       </span>
-      <div className={cn(sheetPosition, !isOpen && "hidden")}>
+      <div className={cn(sheetPosition, !isShown && "hidden")}>
+        {loadOptions || own.max !== undefined ? <ListStatus {...news} /> : null}
         <ul
           {...getMenuProps({ ...named, "aria-multiselectable": true })}
           className={listClasses(isOpen && shown.length > 0)}
         >
           {isOpen
             ? shown.flatMap((option, index) => {
+                if (option.value === RETRY)
+                  return [
+                    <li
+                      key={RETRY}
+                      {...getItemProps({ item: option, index })}
+                      className={cn(
+                        "flex min-h-option-height cursor-pointer items-center gap-2 rounded-xs px-2 text-sm text-danger select-none",
+                        highlightedIndex === index && "bg-state-hover",
+                      )}
+                    >
+                      <Icon icon={CircleAlert} size="sm" className="shrink-0" />
+                      <span className="min-w-0 flex-1">{news.error}</span>{" "}
+                      <span
+                        className={buttonVariants({
+                          variant: "ghost",
+                          size: "sm",
+                        })}
+                      >
+                        {retryLabel}
+                      </span>
+                    </li>,
+                  ];
+                if (option.value === CREATE)
+                  return [
+                    <li
+                      key={CREATE}
+                      {...getItemProps({ item: option, index })}
+                      className={cn(
+                        "flex min-h-option-height cursor-pointer items-center gap-2 rounded-xs px-2 text-md text-brand-text select-none",
+                        highlightedIndex === index && "bg-brand-subtle",
+                      )}
+                    >
+                      <Icon icon={Plus} className="shrink-0" />
+                      <span className="min-w-0 flex-1 truncate">
+                        {createLabel(option.label)}
+                      </span>
+                    </li>,
+                    ...(shown.length > 1 ? [rule] : []),
+                  ];
                 const all = option.value === ALL;
                 const on = all ? allChosen : chosen.includes(option);
                 const row = (
@@ -445,20 +674,11 @@ function TagsField({ own, chosen, commit }: LayoutProps) {
                     ) : null}
                   </li>
                 );
-                return all
-                  ? [
-                      row,
-                      <li
-                        key="rule"
-                        role="presentation"
-                        className="-mx-1 my-1 border-t border-default"
-                      />,
-                    ]
-                  : [row];
+                return all ? [row, rule] : [row];
               })
             : null}
         </ul>
-        {isOpen && shown.length === 0 ? (
+        {isShown && shown.length === 0 && news.searching === undefined ? (
           <p className={emptyClasses}>{emptyText}</p>
         ) : null}
         {isOpen && shown.length > 0 ? <KeyHints /> : null}
@@ -466,6 +686,15 @@ function TagsField({ own, chosen, commit }: LayoutProps) {
     </>
   );
 }
+
+/** A line between the first row and the options. */
+const rule = (
+  <li
+    key="rule"
+    role="presentation"
+    className="-mx-1 my-1 border-t border-default"
+  />
+);
 
 /** The keys that work in the list, for people looking at it. */
 function KeyHints() {
@@ -540,13 +769,20 @@ function SummaryField({
   own,
   chosen,
   commit,
+  query,
+  setQuery,
+  news,
+  creating,
+  retry,
   touch,
 }: LayoutProps & { touch: boolean }) {
   const {
     options,
     placeholder,
     size = "md",
-    emptyText = "No matches",
+    emptyText,
+    createLabel = defaultCreate,
+    retryLabel = "Try again",
     filter = matchesLabel,
     countLabel = defaultCount,
     searchLabel = "Find an option",
@@ -559,7 +795,11 @@ function SummaryField({
   } = own;
   const field = useField();
   const generated = useId();
-  const [open, setOpen] = useState(false);
+  const [open, setOpenState] = useState(false);
+  const setOpen = (next: boolean) => {
+    setOpenState(next);
+    setQuery("");
+  };
   const button = useRef<HTMLButtonElement>(null);
   const mergedRef = useMergedRefs(button, ref as Ref<HTMLButtonElement>);
   const { required, ...state } = fieldProps(field, {
@@ -636,7 +876,22 @@ function SummaryField({
       }}
       filter={filter}
       // A short list in a popover is quicker to scan than to search.
-      searchLabel={touch || options.length > 8 ? searchLabel : undefined}
+      searchLabel={
+        touch || own.creatable || own.loadOptions || options.length > 8
+          ? searchLabel
+          : undefined
+      }
+      query={query}
+      onQueryChange={setQuery}
+      news={own.loadOptions || own.max !== undefined ? news : undefined}
+      onRetry={retry}
+      retryLabel={retryLabel}
+      createLabel={creating === undefined ? undefined : createLabel(creating)}
+      onCreate={() => {
+        if (creating === undefined) return;
+        commit([...chosen, { value: creating, label: creating }]);
+        setQuery("");
+      }}
       emptyText={emptyText}
       touch={touch}
     />

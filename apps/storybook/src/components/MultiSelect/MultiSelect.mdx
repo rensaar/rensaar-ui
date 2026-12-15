@@ -30,6 +30,53 @@ import { Field, MultiSelect } from "@rensaar/ui";
 - `allLabel` adds a first row that chooses everything.
 - Arrow keys move and Space chooses; in the text, Space is a space. Backspace in an empty field removes the last choice.
 
+## Add a value that isn't in the list
+
+With `creatable`, what people type can become a value. The first row offers it, and Enter adds it. Text that names an option in the list chooses that option instead, in capitals or not.
+
+```tsx
+<MultiSelect creatable options={tags} values={chosen} onValuesChange={save} />
+```
+
+The new value is the text itself. If your server gives it an id, swap it in `values` once you have it, and add the option.
+
+## Limit how many
+
+`max` sets the limit. The label counts, as in "3 of 3", and at the limit the list says what to do. Say why in your own words with `limitText`.
+
+```tsx
+<MultiSelect
+  max={3}
+  limitText={(max) =>
+    `You can compare up to ${max}. Remove one to choose another.`
+  }
+  options={layouts}
+/>
+```
+
+## Search a server
+
+For a list too long to send, pass `loadOptions`. It is asked from two letters on, once typing stops.
+
+```tsx
+<MultiSelect
+  options={team} // shown before a search, and the names of those already chosen
+  loadOptions={async (query, { signal }) => {
+    const answer = await fetch(`/api/people?q=${encodeURIComponent(query)}`, {
+      signal,
+    });
+    if (!answer.ok) throw new Error("people");
+    return answer.json();
+  }}
+  errorText="Couldn't load people."
+  emptyText={(query) => `No one matches “${query}”. Try a name or an email.`}
+/>
+```
+
+- Throw when the request fails, so that the list can say so and offer to try again.
+- Choices stay, even when a later search doesn't find them.
+- `allLabel` does nothing with `max` or `loadOptions`.
+
 **Do** give the number of items behind each choice in `meta` when people choose by it.
 
 **Don't** use it for five choices or fewer. Show [checkboxes](?path=/docs/components-forms-checkbox--docs).

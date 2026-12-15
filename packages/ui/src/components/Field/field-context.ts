@@ -19,6 +19,8 @@ export interface FieldContextValue {
   invalid: boolean;
   disabled: boolean | undefined;
   required: boolean | undefined;
+  /** Shows a count after the label, such as "3 of 3". */
+  setCount?: (count: string | undefined) => void;
 }
 
 export const FieldContext = createContext<FieldContextValue | null>(null);

@@ -5,6 +5,7 @@ import {
   type ReactNode,
   useId,
   useMemo,
+  useState,
 } from "react";
 import { cn } from "../../lib/cn.ts";
 import { FieldContext, joinIds } from "./field-context.ts";
@@ -55,6 +56,7 @@ export function Field({
   const helpId = help ? `${controlId}-help` : undefined;
   const errorId = error ? `${controlId}-error` : undefined;
   const invalid = Boolean(error);
+  const [count, setCount] = useState<string>();
   const value = useMemo(
     () => ({
       id: controlId,
@@ -64,6 +66,7 @@ export function Field({
       invalid,
       disabled,
       required,
+      setCount,
     }),
     [controlId, label, helpId, errorId, invalid, disabled, required],
   );
@@ -79,6 +82,15 @@ export function Field({
         optionalLabel={optionalLabel}
       >
         {label}
+        {count ? (
+          // The control describes itself with it, so the name stays the label.
+          <span
+            aria-hidden="true"
+            className="font-regular text-muted tabular-nums"
+          >
+            {count}
+          </span>
+        ) : null}
       </Label>
       <FieldContext value={value}>{children}</FieldContext>
       {help ? <FieldHelp id={helpId}>{help}</FieldHelp> : null}
