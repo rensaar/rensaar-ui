@@ -104,6 +104,16 @@ is rendered and checked with axe in both themes.
   Never use `!test` to get past a failure. It is only for a story whose content
   and checks are already tested by another one.
 
+## What `pnpm lint` checks for you
+
+- `testing/no-class-checks` fails a component test or story that checks a class
+  name.
+- `testing/no-story-copies` fails a tested story that repeats another one or pins
+  a theme, and a `!test` story that no other tested story covers. A story at one
+  width never stands in for the story at the normal width.
+
+Neither can tell whether a test is worth having. That is still your job.
+
 ## Speed
 
 - If a test needs more than a second, find out why before you merge it.
