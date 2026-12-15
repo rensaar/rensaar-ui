@@ -43,9 +43,9 @@ export function DescriptionItem({
   return (
     <div
       className={cn(
-        "grid grid-cols-details gap-x-3 gap-y-1 py-2.5 not-last:border-b not-last:border-default @tablet:grid-cols-details-wide @tablet:gap-x-0",
+        "grid grid-cols-details gap-y-1 py-2.5 not-last:border-b not-last:border-default @tablet:grid-cols-details-wide",
         // A narrow panel keeps the fixed column, so values line up panel to panel.
-        "group-data-[size=sm]/details:py-1.5 tablet:group-data-[size=sm]/details:grid-cols-details-wide tablet:group-data-[size=sm]/details:gap-x-0",
+        "group-data-[size=sm]/details:py-1.5 tablet:group-data-[size=sm]/details:grid-cols-details-wide",
         className,
       )}
       {...props}
@@ -53,12 +53,14 @@ export function DescriptionItem({
   );
 }
 
-/** The label (`<dt>`): one to three words. */
+/** The label (`<dt>`): one to three words. A longer one wraps in its column. */
 export function DescriptionTerm({
   className,
   ...props
 }: ComponentPropsWithRef<"dt">) {
-  return <dt className={cn("text-muted", className)} {...props} />;
+  return (
+    <dt className={cn("pr-3 wrap-anywhere text-muted", className)} {...props} />
+  );
 }
 
 export interface DescriptionDetailsProps extends ComponentPropsWithRef<"dd"> {

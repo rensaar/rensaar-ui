@@ -129,6 +129,44 @@ export const LongValues = meta.story({
   },
 });
 
+/** A long label wraps in its own column and keeps its distance from the value. */
+export const LongLabels = meta.story({
+  globals: atTablet,
+  render: (args) => (
+    <div className="flex flex-col gap-6">
+      {(["md", "sm"] as const).map((size) => (
+        <DescriptionList
+          key={size}
+          aria-label={`Module, ${size}`}
+          {...args}
+          size={size}
+        >
+          <DescriptionItem>
+            <DescriptionTerm>
+              Temperature coefficient of current
+            </DescriptionTerm>
+            <DescriptionDetails numeric>5.9 mA/°C</DescriptionDetails>
+          </DescriptionItem>
+          <DescriptionItem>
+            <DescriptionTerm>Maximum system voltage</DescriptionTerm>
+            <DescriptionDetails numeric>1,500 V</DescriptionDetails>
+          </DescriptionItem>
+        </DescriptionList>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    for (const term of canvas.getAllByRole("term")) {
+      const value = term.nextElementSibling?.getBoundingClientRect();
+      const textEnd =
+        term.getBoundingClientRect().right -
+        px(getComputedStyle(term).paddingRight);
+      await expect(value && value.left - textEnd).toBe(token("space-3"));
+      await expect(term.scrollWidth).toBeLessThanOrEqual(term.clientWidth);
+    }
+  },
+});
+
 /** A term with two values: the second sits under the first. */
 export const SeveralValues = meta.story({
   render: (args) => (
