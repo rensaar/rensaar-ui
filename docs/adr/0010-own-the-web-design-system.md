@@ -7,7 +7,7 @@
 
 Version 1 implemented Rensaar's print design system on the web: square
 corners, corner marks and a condensed typeface. It suited letterheads better
-than product screens. Rensaar now has a separate Web Design System, v3.6, for
+than product screens. Rensaar now has a separate Web Design System, v3.7, for
 apps and the marketing site. Version 1 also imported its values from a Claude
 plugin, so a colour could only change outside the repo that used it.
 
@@ -23,7 +23,7 @@ plugin, so a colour could only change outside the repo that used it.
 - The print system and its plugin are out of scope. Decks, documents and
   stationery still use them.
 - When sources disagree: brand book, then tokens, then the component's
-  reference card, then ARCHITECTURE. A value may differ from v3.6 only with
+  reference card, then ARCHITECTURE. A value may differ from v3.7 only with
   the owner's approval, and the reason is recorded in the token itself
   (`com.rensaar.changed`).
 

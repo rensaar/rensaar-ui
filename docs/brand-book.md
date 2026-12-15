@@ -2,7 +2,7 @@
 
 > This is the living copy of the design system's rules. It began as
 > [`design/web-ds-v3.1/README.md`](../design/web-ds-v3.1/README.md), which stays
-> frozen. A value that differs from v3.6 is listed in Storybook, "Differences
+> frozen. A value that differs from v3.7 is listed in Storybook, "Differences
 > from the design system"; none does today.
 > A test checks that every token named here exists.
 

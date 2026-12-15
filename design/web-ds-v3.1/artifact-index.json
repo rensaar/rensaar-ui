@@ -64,8 +64,8 @@
  },
  "lastChange": {
   "by": "Arun Patra",
-  "at": "2026-12-15T11:46:20Z",
+  "at": "2026-12-15T12:28:22Z",
   "via": "Claude",
-  "note": "v3.6: answers to the v3.4\u2013v3.5 build review \u2014 selection tag colours, touch sizes, chart radius and weights, keyboard shortcut rule, and every card fixed where it disagreed with its README."
+  "note": "v3.7: one cap per key everywhere, Esc and Space, zoom order on phones, layer rows on touch, and narrow-width fixes (data table toolbar and bulk bar, stepper, card headers, empty states, phone frames)."
  }
 }

@@ -1,6 +1,19 @@
-# Rensaar Web Design System v3.6 — reference bundle
+# Rensaar Web Design System v3.7 — reference bundle
 
 The folder keeps its v3.1 name so open sessions and the build prompt still find it.
+
+**v3.7 (15 Dec 2026):** the cards now match the v3.6 text.
+- **Key caps:** one cap per key on every card (⇧ 0, ⌘ K, ⌘ ↵, ⌘ D, ↑ ↓), grouped in `.rw-kbds`. Esc and Space are capitalised. Topbar, Sidebar, Menu, Select, CommandPalette, ZoomControls, MultiSelect and the Dashboard, ProjectDetail and Settings pages are updated.
+- **Zoom on phones:** in, out, fit, in that order.
+- **Layer rows on touch:** your 6 px gap (`space-1-5`) and no right padding are adopted, in the CSS and the LayerPanel README.
+- **Narrow-width fixes found by checking every card at 360 px:**
+  - the data table toolbar and the bulk-action bar wrap;
+  - the stepper shows only the current step's label on phones;
+  - card headers wrap, and grid items can shrink (`min-width: 0`), which stopped the dashboard overflowing at 360;
+  - the empty-state pair stacks;
+  - the record-list and sheet phone frames fit.
+- **Fixed-width specimens:** the marketing section cards, Cover, Responsive and Motion are still drawn at desktop width. LandingPage shows the marketing sections responsive.
+- No token changes.
 
 **v3.6 (15 Dec 2026):** the owner's answers to the v3.4–v3.5 build review, item by item in `REVIEW-ANSWERS-v3.6.md`. Every card that disagreed with its README now matches what was built. New tokens: `color-selection-tag`, `color-selection-tag-text`, `chart-line-weight`, `chart-outline-weight`. New CSS: the "v3.6" section of `components/bundle.css`. Brand book: a "Keyboard shortcuts" section, canvas touch sizes, and the selection tag colours. Width screenshots for all 22 affected cards were re-shot and checked to be exactly 360, 768 and 1280 px wide.
 
