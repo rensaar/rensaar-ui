@@ -45,7 +45,7 @@ function SignUpPage() {
 }
 
 const meta = preview.meta({
-  title: "Pages/Sign up",
+  title: "Pages/SignUpPage",
   component: SignUpPage,
   parameters: { bleed: true },
 });

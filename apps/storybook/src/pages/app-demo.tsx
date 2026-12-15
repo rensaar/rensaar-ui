@@ -7,6 +7,8 @@ import {
   Avatar,
   Breadcrumb,
   Button,
+  Card as Surface,
+  Heading,
   Icon,
   SearchInput,
   Sidebar,
@@ -14,6 +16,7 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarLink,
+  Text,
 } from "@rensaar/ui";
 import {
   BatteryCharging,
@@ -123,4 +126,27 @@ export const DemoApp = ({ current, trail, children }: DemoAppProps) => (
     </AppShellHeader>
     <AppShellBody className="flex flex-col gap-6">{children}</AppShellBody>
   </AppShell>
+);
+
+/** What a section is about on the left, its card on the right. */
+export const SettingsSection = ({
+  title,
+  about,
+  children,
+}: {
+  title: string;
+  about: string;
+  children: ReactNode;
+}) => (
+  <section className="flex flex-col gap-4 border-t border-default py-8 first:border-t-0 first:pt-0 desktop:flex-row desktop:gap-8">
+    <div className="flex flex-col gap-1 desktop:w-settings-aside-width desktop:shrink-0">
+      <Heading level={2} size={4}>
+        {title}
+      </Heading>
+      <Text variant="sm" tone="muted">
+        {about}
+      </Text>
+    </div>
+    <Surface className="min-w-0 flex-1 desktop:self-start">{children}</Surface>
+  </section>
 );

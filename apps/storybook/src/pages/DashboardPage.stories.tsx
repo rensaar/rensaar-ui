@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useState } from "react";
 import {
   Alert,
   Amount,
@@ -82,35 +82,6 @@ const series: ChartSeries[] = [
   { key: "actual", label: "Actual" },
   { key: "forecast", label: "P50 forecast", forecast: true },
 ];
-
-/** The trend under a figure. Decoration: the change beside it says it in words. */
-const Spark = ({ points }: { points: number[] }) => {
-  const id = useId();
-  const line = points.map((y, i) => `${String(i * 20)},${String(y)}`).join(" ");
-  return (
-    <svg
-      viewBox={`0 0 ${String((points.length - 1) * 20)} 40`}
-      preserveAspectRatio="none"
-      aria-hidden="true"
-      className="h-10 w-full overflow-visible text-chart-area"
-    >
-      <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="currentColor" />
-        <stop offset="1" stopColor="transparent" />
-      </linearGradient>
-      <polygon
-        points={`0,40 ${line} ${String((points.length - 1) * 20)},40`}
-        fill={`url(#${id})`}
-      />
-      <polyline
-        points={line}
-        vectorEffect="non-scaling-stroke"
-        strokeWidth="2"
-        className="fill-none stroke-chart-1"
-      />
-    </svg>
-  );
-};
 
 const PROJECTS: {
   name: string;
@@ -356,33 +327,29 @@ const DashboardPage = () => {
           value="1.84 GWp"
           delta={<Delta direction="up">12.4%</Delta>}
           period="vs November"
-        >
-          <Spark points={[30, 26, 28, 22, 23, 18, 16, 17, 12, 9, 10, 6]} />
-        </StatCard>
+          trend={[10, 14, 12, 18, 17, 22, 24, 23, 28, 31, 30, 34]}
+        />
         <StatCard
           label="Layouts exported"
           value="318"
           delta={<Delta direction="down">3.1%</Delta>}
           period="vs November"
-        >
-          <Spark points={[10, 12, 9, 14, 13, 16, 15, 18, 16, 19, 18, 20]} />
-        </StatCard>
+          trend={[30, 28, 31, 26, 27, 24, 25, 22, 24, 21, 22, 20]}
+        />
         <StatCard
           label="Revenue this month"
           value={<Amount value={482500} />}
           delta={<Delta direction="up">8.0%</Delta>}
           period="vs November"
-        >
-          <Spark points={[32, 30, 31, 26, 27, 25, 21, 22, 19, 20, 16, 14]} />
-        </StatCard>
+          trend={[8, 10, 9, 14, 13, 15, 19, 18, 21, 20, 24, 26]}
+        />
         <StatCard
           label="Active seats"
           value="42 / 50"
           delta={<Delta direction="up">4 new</Delta>}
           period="this month"
-        >
-          <Spark points={[28, 28, 26, 25, 25, 22, 20, 20, 18, 16, 15, 12]} />
-        </StatCard>
+          trend={[12, 12, 14, 15, 15, 18, 20, 20, 22, 24, 25, 28]}
+        />
       </StatGrid>
       <Grid>
         <GridCell span={8}>

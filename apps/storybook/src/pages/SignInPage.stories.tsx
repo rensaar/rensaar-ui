@@ -33,7 +33,7 @@ function SignInPage() {
 }
 
 const meta = preview.meta({
-  title: "Pages/Sign in",
+  title: "Pages/SignInPage",
   component: SignInPage,
   parameters: { bleed: true },
 });

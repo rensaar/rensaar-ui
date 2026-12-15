@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import {
   Amount,
   Badge,
@@ -6,13 +5,11 @@ import {
   BreadcrumbLink,
   BreadcrumbPage,
   Button,
-  Card as Surface,
   CardBody,
   CardFooter,
   Count,
   Field,
   FieldHelp,
-  Heading,
   Icon,
   Input,
   InputAddon,
@@ -27,36 +24,12 @@ import {
   TabList,
   TabPanel,
   Tabs,
-  Text,
 } from "@rensaar/ui";
 import { Check } from "lucide-react";
 import { expect } from "storybook/test";
 import preview from "../../.storybook/preview";
 import { atDesktop, atMobile, atTablet } from "../components/viewports";
-import { DemoApp } from "./app-demo";
-
-/** What a section is about on the left, its card on the right. */
-const SettingsSection = ({
-  title,
-  about,
-  children,
-}: {
-  title: string;
-  about: string;
-  children: ReactNode;
-}) => (
-  <section className="flex flex-col gap-4 border-t border-default py-8 first:border-t-0 first:pt-0 desktop:flex-row desktop:gap-8">
-    <div className="flex flex-col gap-1 desktop:w-settings-aside-width desktop:shrink-0">
-      <Heading level={2} size={4}>
-        {title}
-      </Heading>
-      <Text variant="sm" tone="muted">
-        {about}
-      </Text>
-    </div>
-    <Surface className="min-w-0 flex-1 desktop:self-start">{children}</Surface>
-  </section>
-);
+import { DemoApp, SettingsSection } from "./app-demo";
 
 const Meter = ({
   label,

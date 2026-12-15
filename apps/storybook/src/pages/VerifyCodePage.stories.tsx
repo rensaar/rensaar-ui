@@ -37,7 +37,7 @@ function VerifyCodePage({ wrong = false }: { wrong?: boolean }) {
 }
 
 const meta = preview.meta({
-  title: "Pages/Verify code",
+  title: "Pages/VerifyCodePage",
   component: VerifyCodePage,
   parameters: { bleed: true },
 });
