@@ -13,14 +13,14 @@ components.
 Version 2 is the first on the Web Design System. Apps on version 1 follow
 [`docs/MIGRATING-2.0.md`](docs/MIGRATING-2.0.md).
 
-| Document                                           | For                                                             |
-| -------------------------------------------------- | --------------------------------------------------------------- |
-| [`docs/PACKAGE-ACCESS.md`](docs/PACKAGE-ACCESS.md) | Setting up a machine to install the packages (once per machine) |
-| [`docs/brand-book.md`](docs/brand-book.md)         | The design rules                                                |
-| [`docs/TOKENS.md`](docs/TOKENS.md)                 | Changing a colour, size or other value                          |
-| [`docs/RELEASING.md`](docs/RELEASING.md)           | Releasing a new version, step by step                           |
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)     | How the library is built and why                                |
-| [`CONTRIBUTING.md`](CONTRIBUTING.md)               | Adding or changing a component                                  |
+| Document                                             | For                                                             |
+| ---------------------------------------------------- | --------------------------------------------------------------- |
+| [`docs/PACKAGE-ACCESS.md`](docs/PACKAGE-ACCESS.md)   | Setting up a machine to install the packages (once per machine) |
+| [`design/web-ds/README.md`](design/web-ds/README.md) | The brand book: the design rules                                |
+| [`docs/TOKENS.md`](docs/TOKENS.md)                   | Where values come from, and bringing in a new design version    |
+| [`docs/RELEASING.md`](docs/RELEASING.md)             | Releasing a new version, step by step                           |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)       | How the library is built and why                                |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md)                 | Adding or changing a component                                  |
 
 ## Install
 

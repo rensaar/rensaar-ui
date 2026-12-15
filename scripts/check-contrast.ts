@@ -1,5 +1,5 @@
 // pnpm check:contrast: WCAG contrast of every pair the design system
-// documents, in both themes, read from packages/tokens/src/tokens.json.
+// documents, in both themes, read from the pinned design system.
 import { checkAll } from "../packages/tokens/build/contrast.ts";
 import { loadModel } from "../packages/tokens/build/model.ts";
 

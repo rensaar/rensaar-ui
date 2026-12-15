@@ -8,28 +8,29 @@ reference Next.js app that consumes it.
 | Library repo       | `rensaar-ui` (this repo)                              |
 | Reference app repo | `rensaar-ui-ref-impl-app` (sibling folder)            |
 | Package registry   | GitHub Packages (private, npm protocol)               |
-| Design             | The **Rensaar Web Design System**, owned by this repo |
+| Design             | The **Rensaar Web Design System**, from a pinned copy |
 | Version            | 2                                                     |
 
 ---
 
-## 1. This repo owns the Web Design System
+## 1. The Web Design System is the source of truth
 
 The **Rensaar Web Design System** covers the apps (SolarLayout, BESS,
-SubstationLayout) and the marketing site. It lives here (ADR 0010):
+SubstationLayout) and the marketing site. It is kept outside this repo, as an
+artifact owned by Arun Patra. This repo builds from a pinned copy of it and never
+defines it (ADR 0010):
 
-| What                                          | Where                                                                |
-| --------------------------------------------- | -------------------------------------------------------------------- |
-| Every value: colours, sizes, shadows, timings | `packages/tokens/src/tokens.json`                                    |
-| The rules: what each is for, what not to do   | [`brand-book.md`](brand-book.md)                                     |
-| What each component should look like          | `design/web-ds-v3.1/components/<Name>/`, a frozen approved reference |
+| What                                          | Where                                        |
+| --------------------------------------------- | -------------------------------------------- |
+| Every value: colours, sizes, shadows, timings | `design/web-ds/tokens.json`                  |
+| The rules: what each is for, what not to do   | [the brand book](../design/web-ds/README.md) |
+| What each component should look like          | `design/web-ds/components/<Name>/`           |
 
 **When they disagree:** brand book, then tokens, then the component's card,
-then this document, then the code. A value differs from v3.7 only with the
-owner's approval; the token records why, and Storybook lists every difference.
+then this document, then the code. No value here differs from the design system.
 
-**Nothing invented.** If the system has no answer, add a token or a component
-as §8.4 describes.
+**Nothing invented.** If the design system has no answer, stop and ask for a
+design change, as §8.4 describes.
 
 Decks, documents, letterheads and other printed work use a separate design
 system that this library has nothing to do with.
@@ -71,7 +72,7 @@ A summary; the brand book is the full text.
 | Package manager (apps)      | Any: npm, pnpm or Bun                                                         | The registry speaks the npm protocol; only the scope config differs          |
 | Framework target            | React 19; Next.js App Router first, but no `next/*` imports in the library    | Works in Next.js and in Vite, Remix and other React setups                   |
 | Styling                     | Tailwind CSS v4 (latest stable), CSS-first `@theme`, default theme removed    | Semantic tokens only; the build enforces the design rules                    |
-| Tokens                      | One file in the W3C format; everything else generated (ADR 0011)              | A value is written once                                                      |
+| Tokens                      | Generated from the pinned design system, in the W3C format (ADR 0011)         | A value is written once                                                      |
 | Behaviour and accessibility | Radix UI primitives                                                           | Tested focus, keyboard and ARIA behaviour; no styling of its own             |
 | Variants                    | `class-variance-authority` + `tailwind-merge`                                 | Typed variants; safe class overrides                                         |
 | Icons                       | `lucide-react`, stroke 1.75 from a token                                      | Brand rule                                                                   |
@@ -95,9 +96,9 @@ codebase/
 │  │  └─ eslint-config/ @rensaar/eslint-config  the lint rule, for this repo and the apps
 │  ├─ apps/
 │  │  └─ storybook/                        workshop, tests and documentation site
-│  ├─ design/web-ds-v3.1/                  approved reference, never edited
-│  ├─ scripts/                             contrast check, install smoke test
-│  ├─ docs/                                this document, brand book, ADRs, guides
+│  ├─ design/web-ds/                       the pinned design system, never edited
+│  ├─ scripts/                             design import, contrast check, install smoke test
+│  ├─ docs/                                this document, ADRs, guides
 │  ├─ .changeset/
 │  ├─ .github/workflows/                   ci.yml, docs.yml, release.yml, storybook.yml
 │  ├─ CLAUDE.md                            standing rules for Claude Code sessions
@@ -118,11 +119,10 @@ the repo owner, and both repos live in the **`rensaar`** GitHub organisation:
 
 Framework-free design values. [`TOKENS.md`](TOKENS.md) says how to change them.
 
-- `src/tokens.json`: the source, in the W3C Design Tokens format.
+- `src/tokens.json`: the values in the W3C Design Tokens format, generated.
 - `src/fonts/`, `src/brand-mark/`: Inter, JetBrains Mono and Hind as WOFF2, and
   the four sun marks.
 - `build/`: the generator and the contrast logic.
-- `artifact/`: files for republishing the design-system artifact. Not shipped.
 - Exports: `.` (typed constants, for charts, canvas and email),
   `./tokens.css`, `./tokens.json`, `./fonts/*`, `./brand-mark/*`.
 
@@ -151,14 +151,14 @@ The `rensaar/no-literals` rule and its two presets (§6.5). Apps use `app()`.
 ## 5. From a token to the screen
 
 ```
-packages/tokens/src/tokens.json
+the design system  ── pnpm design:import ─▶  design/web-ds/tokens.json
    │  pnpm tokens
+   ├─▶ packages/tokens/src/tokens.json                 the W3C format
    ├─▶ packages/tokens/src/generated/tokens.css        --rw-* variables, fonts
    ├─▶ packages/tokens/src/generated/tokens.ts         typed constants
    ├─▶ packages/ui/theme.css                           Tailwind theme
    ├─▶ packages/ui/src/lib/theme-names.generated.ts    names for tailwind-merge
-   ├─▶ packages/eslint-config/src/tokens.generated.js  names for the lint rule
-   └─▶ packages/tokens/artifact/                       files for the artifact
+   └─▶ packages/eslint-config/src/tokens.generated.js  names for the lint rule
 ```
 
 There are three tiers. Components use the second and their own part of the
@@ -171,7 +171,8 @@ third; apps use only the second.
 | Component | One component's measurements | `dialog-width-md`                |
 
 Generated files are committed, so a pull request shows every effect of a token
-change. `pnpm tokens:check` fails CI if one is out of date. Storybook's
+change. `pnpm tokens:check` fails CI if one is out of date, and a test fails if a
+file in the pinned copy was changed by hand. Storybook's
 Foundations pages read the same files.
 
 ---
@@ -288,7 +289,7 @@ Tailwind v4 sets the browser support: Safari 16.4+, Chrome 111+, Firefox 128+.
 | Marketing (subpath)   | SiteNav, SiteLogo, Hero, LogoStrip, FeatureGrid, StatsBand, Pricing, CtaBand, SiteFooter, Section, Reveal                                                                                                                          |
 | Setup                 | ThemeProvider, ThemeScript                                                                                                                                                                                                         |
 
-Most have a card in `design/web-ds-v3.1/components/`. The rest follow the
+Most have a card in `design/web-ds/components/`. The rest follow the
 nearest card and the brand book.
 
 ### 8.3 States and accessibility
@@ -301,12 +302,12 @@ nearest card and the brand book.
 
 ### 8.4 Adding a token or a component
 
-- **A missing value:** add a token by pull request ([`TOKENS.md`](TOKENS.md)).
+- **A missing value, look, variant or component:** stop and ask the design
+  system's owner. It comes back as a new version, which
+  [`TOKENS.md`](TOKENS.md) says how to import.
 - **A component the design system has a card for:** match the card.
-- **A component made of existing parts:** follow the nearest card, and say in
-  the pull request which one.
-- **A new look:** draw it first, as a static card in the same format, using
-  only tokens. The owner approves the card before anyone builds it.
+- **Keyboard behaviour, screen-reader text, prop names, and fixes that don't
+  change the look:** decide here, and say so in the pull request.
 
 ---
 
@@ -410,8 +411,7 @@ Storybook is the documentation site.
 
 - **Introduction:** what the library is, install, Tailwind setup, theming.
 - **Foundations:** every token with its sample, utility, value and use, read
-  from the generated files so the pages can't go stale. "Differences from
-  the design system" lists what changed from the approved reference, and why.
+  from the generated files so the pages can't go stale.
 - **Components:** a `Card` story matching the design card, every variant and
   state, prop tables, and when to use what.
 - **Marketing** and **Pages:** the marketing blocks, and whole pages composed
@@ -421,16 +421,16 @@ Storybook is the documentation site.
 
 In the repo:
 
-| File                                          | For                                         |
-| --------------------------------------------- | ------------------------------------------- |
-| `README.md`                                   | Installing and setting up                   |
-| `CONTRIBUTING.md`                             | Adding or changing a component              |
-| `docs/brand-book.md`                          | The design rules                            |
-| `docs/TOKENS.md`                              | Adding or changing a value                  |
-| `docs/MIGRATING-2.0.md`                       | Moving an app from version 1                |
-| `docs/RELEASING.md`, `docs/PACKAGE-ACCESS.md` | Publishing; installing from GitHub Packages |
-| `docs/adr/`                                   | Why things are as they are                  |
-| `docs/archive/`                               | Superseded documents                        |
+| File                                          | For                                          |
+| --------------------------------------------- | -------------------------------------------- |
+| `README.md`                                   | Installing and setting up                    |
+| `CONTRIBUTING.md`                             | Adding or changing a component               |
+| `design/web-ds/README.md`                     | The brand book: the design rules             |
+| `docs/TOKENS.md`                              | Where values come from; a new design version |
+| `docs/MIGRATING-2.0.md`                       | Moving an app from version 1                 |
+| `docs/RELEASING.md`, `docs/PACKAGE-ACCESS.md` | Publishing; installing from GitHub Packages  |
+| `docs/adr/`                                   | Why things are as they are                   |
+| `docs/archive/`                               | Superseded documents                         |
 
 Storybook is built for `main` and for every pull request. Deploying it to
 Vercel, behind deployment protection, waits for a linked project.
@@ -488,8 +488,8 @@ Vercel, behind deployment protection, waits for a linked project.
 | [0007](adr/0007-packaging-and-release.md)                 | Package checks and the release workflow                         | Amended by 0012    |
 | [0008](adr/0008-registry-token-in-user-npmrc.md)          | The registry token stays in the user's `~/.npmrc`               | Accepted           |
 | [0009](adr/0009-release-app-token.md)                     | Releases act as a GitHub App                                    | Accepted           |
-| [0010](adr/0010-own-the-web-design-system.md)             | This repo owns the Web Design System                            | Accepted           |
-| [0011](adr/0011-token-source-and-generation.md)           | One token file, everything else generated                       | Accepted           |
+| [0010](adr/0010-build-from-the-web-design-system.md)      | Build from a pinned copy of the Web Design System               | Accepted           |
+| [0011](adr/0011-token-source-and-generation.md)           | Tokens generated from the pinned copy                           | Accepted           |
 | [0012](adr/0012-versions-follow-the-web-design-system.md) | Version 2 in one release, no aliases                            | Accepted           |
 | [0013](adr/0013-no-design-literals.md)                    | A lint rule against handwritten values                          | Accepted           |
 | [0014](adr/0014-compare-components-with-their-cards.md)   | Compare with the design cards by eye                            | Accepted           |

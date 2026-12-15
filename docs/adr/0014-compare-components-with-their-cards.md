@@ -6,7 +6,7 @@
 ## Context
 
 Each component has an approved card: a static HTML preview in
-`design/web-ds-v3.1/components/`. We need to know that the React component
+`design/web-ds/components/`. We need to know that the React component
 looks the same. A pixel threshold was considered.
 
 ## Decision

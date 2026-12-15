@@ -1,6 +1,8 @@
 > **How this brief was carried out.** The owner simplified its process in December 2026:
 > one issue (#50) and one branch (`v2`) instead of seven, and no aliases or
-> pre-releases (ADR 0012). The design rules below stand.
+> pre-releases (ADR 0012). The design system is not owned by this repo, as this
+> brief says: the repo builds from a pinned copy of it (ADR 0010). The design
+> rules below stand.
 
 # Rensaar UI 2.0 — build brief for Claude Code
 

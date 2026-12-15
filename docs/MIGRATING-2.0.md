@@ -85,13 +85,13 @@ layouts become slightly roomier without a change.
 
 ## `@rensaar/tokens`
 
-| Version 1                                         | Version 2                                                      |
-| ------------------------------------------------- | -------------------------------------------------------------- |
-| `--rs-*` CSS variables                            | `--rw-*`                                                       |
-| `color.light["color-accent"]`                     | `color.light["color-brand"]`                                   |
-| `color.light["color-accent-600"]` and other steps | A purpose, such as `color-chart-1`                             |
-| `motion`                                          | `duration`, `easing`                                           |
-| `fontWeight`                                      | `typography`                                                   |
-| `iconSize`                                        | `size`                                                         |
-| `blueprint`, `@rensaar/tokens/photography/*`      | Removed                                                        |
-| `designSystem.pluginVersion`                      | Removed. `designSystem.reference` names the approved reference |
+| Version 1                                         | Version 2                                                                             |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `--rs-*` CSS variables                            | `--rw-*`                                                                              |
+| `color.light["color-accent"]`                     | `color.light["color-brand"]`                                                          |
+| `color.light["color-accent-600"]` and other steps | A purpose, such as `color-chart-1`                                                    |
+| `motion`                                          | `duration`, `easing`                                                                  |
+| `fontWeight`                                      | `typography`                                                                          |
+| `iconSize`                                        | `size`                                                                                |
+| `blueprint`, `@rensaar/tokens/photography/*`      | Removed                                                                               |
+| `designSystem.pluginVersion`                      | Removed. `designSystem.version` says which design system version the values come from |

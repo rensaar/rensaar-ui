@@ -1,4 +1,4 @@
-/* GENERATED from packages/tokens/src/tokens.json by `pnpm tokens`. Do not edit. */
+/* GENERATED from design/web-ds/tokens.json by `pnpm tokens`. Do not edit. */
 
 @import "@rensaar/tokens/tokens.css";
 
@@ -353,6 +353,7 @@
   --spacing-target-compact: var(--rw-target-compact);
   --spacing-chart-line-weight: var(--rw-chart-line-weight);
   --spacing-chart-outline-weight: var(--rw-chart-outline-weight);
+  --spacing-sparkline-height: var(--rw-sparkline-height);
   --spacing-tag-height: var(--rw-tag-height);
   --spacing-slider-track: var(--rw-slider-track);
   --spacing-slider-thumb: var(--rw-slider-thumb);
@@ -377,6 +378,11 @@
   --spacing-notifications-width: var(--rw-notifications-width);
   --spacing-workspace-menu-width: var(--rw-workspace-menu-width);
   --spacing-save-bar-width: var(--rw-save-bar-width);
+  --spacing-hero-headline-measure: var(--rw-hero-headline-measure);
+  --spacing-section-head-measure: var(--rw-section-head-measure);
+  --spacing-auth-form-width: var(--rw-auth-form-width);
+  --spacing-chart-hint-min-width: var(--rw-chart-hint-min-width);
+  --spacing-checklist-width: var(--rw-checklist-width);
   --spacing-button-padding-xs: var(--rw-button-padding-xs);
   --spacing-button-padding-sm: var(--rw-button-padding-sm);
   --spacing-button-padding-md: var(--rw-button-padding-md);
@@ -428,6 +434,7 @@
   --spacing-settings-aside-width: var(--rw-settings-aside-width);
   --spacing-scrollbar-size: var(--rw-scrollbar-size);
   --spacing-scrollbar-thumb-inset: var(--rw-scrollbar-thumb-inset);
+  --spacing-card-hover-lift: var(--rw-card-hover-lift);
   --spacing-input-icon-inset: calc(var(--rw-space-2-5) + var(--rw-icon-md) + var(--rw-space-2));
   --spacing-switch-travel: calc(var(--rw-switch-width) - var(--rw-switch-thumb) - var(--rw-space-1));
   --spacing-segment-height: calc(var(--rw-control-sm) - 2 * var(--rw-segmented-padding) + var(--rw-space-1));
@@ -443,9 +450,10 @@
   --grid-template-columns-details-wide: var(--rw-details-label-width) minmax(0, 1fr);
   --grid-template-columns-footer: 2fr repeat(3, minmax(0, 1fr));
   --opacity-disabled: var(--rw-opacity-disabled);
-  --opacity-logo: 70%;
-  --opacity-band-pattern: 25%;
-  --opacity-illo-dash: 60%;
+  --opacity-logo-strip: var(--rw-opacity-logo-strip);
+  --opacity-band-pattern: var(--rw-opacity-band-pattern);
+  --opacity-illo-dash: var(--rw-opacity-illo-dash);
+  --opacity-chart-area: var(--rw-opacity-chart-area);
 
   /* Shape, depth, blur and stacking. */
   --radius-xs: var(--rw-radius-xs);
@@ -537,9 +545,9 @@
   --animate-exit: rw-exit var(--rw-duration-exit) var(--rw-ease-exit) both;
   @keyframes rw-spin { to { transform: rotate(360deg); } }
   @keyframes rw-shimmer { to { transform: translateX(100%); } }
-  @keyframes rw-enter-up { from { opacity: 0; transform: translateY(var(--rw-space-2)) scale(0.98); } }
-  @keyframes rw-reveal { from { opacity: 0; transform: translateY(var(--rw-space-3)); } }
-  @keyframes rw-enter-pop { from { opacity: 0; transform: scale(0.96); } }
+  @keyframes rw-enter-up { from { opacity: 0; transform: translateY(var(--rw-motion-enter-offset)) scale(var(--rw-motion-enter-scale)); } }
+  @keyframes rw-reveal { from { opacity: 0; transform: translateY(var(--rw-motion-reveal-offset)); } }
+  @keyframes rw-enter-pop { from { opacity: 0; transform: scale(var(--rw-motion-pop-scale)); } }
   @keyframes rw-enter-fade { from { opacity: 0; } }
   @keyframes rw-enter-right { from { transform: translateX(100%); } }
   @keyframes rw-enter-left { from { transform: translateX(-100%); } }
@@ -787,7 +795,7 @@
 /* A check, dash or dot springing into its box. */
 @utility choice-glyph {
   opacity: 0;
-  scale: 0.6;
+  scale: var(--rw-motion-check-scale);
   transition: opacity var(--rw-duration-fast), scale var(--rw-duration-base) var(--rw-ease-spring);
 }
 @utility choice-glyph-on {

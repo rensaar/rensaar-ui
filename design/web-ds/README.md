@@ -1,0 +1,170 @@
+The Rensaar Web Design System is for software and the web: the SolarLayout, BESS and SubstationLayout apps, their dashboards, settings and auth screens, and Rensaar's marketing site. It keeps the company's steel-blue hue and sun mark, and otherwise follows the calm, precise look of premium product UI: white surfaces, crisp hairlines, blue-tinted layered depth, rounded corners, one sans-serif and generous space.
+
+Decks, documents, letterheads, invoices, stationery and other print or presentation work use the separate **Rensaar Design System** (the blueprint style). Don't mix them: no blueprint corner marks, duotone photos or Barlow in a web surface; no rounded cards or Inter in a deck. Rules written for the print system — such as "no rounded corners" — do not apply here.
+
+**This design system is the single source of truth for `@rensaar/ui`.** The library implements it and never defines it: nothing is built into the library that isn't drawn here first. Design changes are made here, in a versioned release of this artifact, and handed to the library as a build prompt that names the version. The rensaar-ui repository keeps a pinned copy of each version it builds from and generates its token file (W3C design-token format), CSS variables, Tailwind theme and Storybook Foundations from that copy; it never edits tokens on its own. The owner of the design system is Arun Patra; changes need his approval.
+
+`tokens.json` carries the full version (`"version": "3.11"`) so an import can check it, and each semantic colour that equals a ramp step names that step in `ref` (per theme). Colours not on a ramp, such as the dark elevation steps and translucent borders, have no `ref`.
+
+`@rensaar/ui` 2.x is the React implementation.
+
+## Principles
+
+- **Content first.** Quiet chrome, neutral surfaces, one accent; colour only where it means something.
+- **One primary action per view.** Everything else is secondary, soft or ghost.
+- **Precise, not decorative.** Numbers line up, units are always shown, nothing is ornamental in the app.
+- **Physical, not flat.** Things you press are raised, with a lit top edge, and sink when pressed; things you type into are recessed. Depth comes from light, never from thick borders.
+- **Light comes from above, and it is blue.** Shadows are tinted with the brand's dark steel, gradients fade from white at the top, glows are brand blue with a warm sun note.
+- **Responsive by construction.** Every screen is designed mobile first and reflows.
+- **Accessible by default.** WCAG AA text contrast in both themes; a visible focus ring on everything focusable.
+
+## Tokens: three tiers, one rule
+
+1. **Primitives** — raw scales: `brand-*`, `neutral-*`, `success-*`, `warning-*`, `danger-*` (50–950, OKLCH), plus `space-*`, `radius-*`, the type ladder, sizes, durations and easings.
+2. **Semantic** — what a value is for: `color-bg`, `color-text-muted`, `color-border-control`, `color-brand`, `color-state-hover`, `shadow-md`, `duration-base`, `control-md`, `page-margin-tablet`… Apps and `@rensaar/ui` use these.
+3. **Component** — fixed measurements of one component: `button-padding-md`, `field-gap`, `switch-width`, `menu-item-height`, `dialog-width-md`, `glass-blur`… Only that component uses them.
+
+**The rule: no literal values outside the token file.** No hex, rgb, px or ms values and no arbitrary Tailwind values (`-[…]`) in component or app code, and no primitive (`brand-600`) where a semantic token exists. In consuming apps, Tailwind exposes only semantic utilities and lint fails anything else. If a value is missing, add a semantic or component token in rensaar-ui (a normal pull request) and use it.
+
+## Colour
+
+Two themes, light first; set `data-theme="dark"` on `<html>`.
+
+- **Grounds and elevation:** `color-bg` content area · `color-bg-subtle` sidebar, table headers, card footers · `color-bg-muted` tracks, addons · `color-surface` cards and inputs · `color-surface-raised` popovers, secondary buttons · `color-surface-overlay` menus, dialogs, toasts · `color-surface-thumb` the selected segment. In dark each step is visibly lighter than the one below (#0e1217 → #161a1f → #20252c → #252a31), because dark interfaces show elevation with lightness, not shadow.
+- **Inverse:** `color-bg-inverse` for marketing bands (a deep steel #172330 in dark, lighter than the page so the band still reads) with `color-text-inverse` (+ `-muted`), `color-brand-text-inverse`, `color-inverse-ring`, `-band-hover`, `-band-divider`. `color-surface-inverse` is a true inversion in both themes — dark ink in light, pale steel in dark — for the inverse toast, tooltips and the bulk-action bar, with `color-text-on-inverse` (+ `-muted`), `color-brand-text-on-inverse`, `color-inverse-hover` and `color-inverse-divider`.
+- **Controls:** `color-switch-track`, `color-switch-thumb`; `color-surface-raised-1` is the level-3 surface in dark.
+- **Text:** `color-text` · `color-text-strong` headings and figures · `color-text-muted` meta and help · `color-text-placeholder` placeholders only · `color-text-disabled` disabled only. Readable text passes 4.5:1 on every ground in both themes; placeholder and disabled text are exempt.
+- **Borders:** `color-border` hairlines · `color-border-strong` emphasis · `color-border-field` text fields at rest (soft, about 1.7:1) · `color-border-control` checkboxes, radios and every field on hover (3:1). Buttons and pills have no border: they use ring shadows.
+- **State layers:** `color-state-hover` and `color-state-pressed` (ink or white at 5–10%) for ghost buttons, menu items, nav items and rows.
+- **Brand:** `color-brand` #1f6db9 is Rensaar's steel hue lifted in chroma so it reads as interactive. It is used for the primary button, selected states, links (`color-brand-text`), the first chart series — nowhere else. Hover is one small step (`color-brand-hover`), pressed `color-brand-active`. `color-brand-subtle` / `-border` tint selection, soft buttons, info alerts and brand badges.
+- **Status:** `color-success`, `color-warning`, `color-danger` with `-subtle`, `-border` and `-text`; `color-warning-solid` amber for bars and dots (text on it: `color-text-on-warning`); `color-danger-solid` for destructive buttons. Always with a word or icon.
+- **Focus:** `color-focus-ring`; on tooltips, the inverse toast and the bulk-action bar use `color-focus-ring-on-inverse`, on marketing bands `color-focus-ring-on-band` (components set this for their children); fields show a 1px edge plus a 3px halo (`shadow-focus`, `shadow-focus-danger` when invalid).
+- **Gradient stops:** `color-sheen` (filled buttons), `color-glow-brand` / `-teal` / `-sun` (hero and inverse bands), `color-chart-area` (sparklines and area charts).
+- **Avatars:** `color-avatar-1…5` with `-text`, picked by a hash of the person's id, so initials aren't all blue.
+- **Charts:** `color-chart-1…4` (brand, teal, amber, violet), `color-chart-5` slate for forecasts — drawn outlined or dashed, never as solid bars beside actuals. All pass 3:1 on white.
+- **Illustration:** `color-illo-line`, `-fill`, `-fill-2`, `-accent`, `-sun`; `color-pattern`.
+
+## Gradients
+
+Gradients are light, not decoration. Allowed: the top-down sheen on filled buttons, feature icon tiles and progress bars (`color-sheen` → transparent); fading area fills under lines (`color-chart-area` → transparent); the hero "dawn" backdrop (three soft radial glows: brand at the top centre, teal top-right, sun top-left); the brand glow at the top of inverse bands and the CTA band; the featured pricing card (brand-subtle → surface). Never on text, tables, inputs, app cards, the sidebar or anything a person reads.
+
+## Type
+
+**Inter** (variable, weight and optical-size axes) for everything, **JetBrains Mono** for code, Hind as the Devanagari fallback. Display sizes automatically take Inter's Display cut through optical sizing, so tracking stays light — the optical size already tightens it. Barlow is not used on the web.
+
+- **One ladder** (`font-size-*` with matching `line-height-*`): 2xs 11 · xs 12 · sm 13 · **md 14** · lg 16 · xl 18 · 2xl 20 · 3xl 24, then `display-sm` 32 · `display-md` 40 · `display-lg` 48 · `display-xl` 60 · `display-2xl` 72 · `display-3xl` 88. Weights `font-weight-regular` 400, `-medium` 500, `-semibold` 600, `-display` 620.
+- **App:** `heading-1` 28 (26 tablet, 24 mobile), `heading-2` 22, `heading-3` 18 card and dialog titles, `heading-4` 16. `text-md` 14 is the default; `text-sm` 13 help and meta; `text-xs` 12 captions; `field-label`; `table-head`; `section-label` 12 medium sentence case for sidebar and menu groups (no uppercase labels).
+- **Marketing:** hero `display-2xl` (desktop) → `display-xl` (tablet) → `display-lg` (mobile); `display-3xl` only for a one-line hero; section titles `display-md` (`display-sm` on mobile); `eyebrow`; `lead` 20 at most 56ch (`measure-lead`).
+- **Figures:** `.rw-num` (tabular numerals) on every number; right-align in tables; stat cards at `figure-xl` 28 (24 on mobile). Indian grouping: `₹ 4,82,500`.
+- Sentence case everywhere.
+
+## Sizes
+
+One `xs`–`3xl` scale per kind: controls 24 · 28 · **36** · 44 · 52 · 60 · 68; icons 12 · 14 · **16** · 20 · 24 · 32 · 40; avatars 20 · 24 · **32** · 40 · 56 · 80 · 96; radius 4 · 6 · 8 · 12 · 16 · 24 · 32 · full; shadows `xs`–`2xl`; text as above. Dense tables use sm, screens md, touch and auth lg, marketing xl–2xl.
+
+## Layout and responsive design
+
+- **Viewports:** mobile below `bp-tablet` (600px; 4 columns; 16px gutter and margin), tablet from 600 (8; 20 / 24), desktop from `bp-desktop` (1024; 12; 24 / 32), `bp-wide` (1280) for four stat cards across. `.rw-cols` lays out on the 4/8/12 grid. App content stops at `container-app` (1200), forms and long text at `container-prose` (680), body lines at `measure-body` (68ch).
+- **Mobile first, container-aware:** put `.rw-root` on the element that holds the app; components respond to its width with `@container rw (min-width: 600px | 1024px)` — in Tailwind, `tablet:` / `desktop:` and matching `@container` variants. No other breakpoints.
+- **What changes:** sidebar pinned from desktop, a 280px sheet below it; top bar shows the breadcrumb from tablet; titles step 24 → 26 → 28; stats 2 → 2 → 4 up; main/side columns stack until desktop; forms one column on mobile; the main table becomes a Record list on mobile; dialogs become bottom sheets (with safe-area padding); drawers go full width; the marketing nav folds into a menu button below desktop.
+- **Touch:** under `pointer: coarse` controls step up to 44px (`target-touch`), field text to 16px, and small controls (pills, segments, checkboxes, small buttons) get an invisible 44px hit area.
+
+## Depth
+
+Shadows are two layers — a tight contact shadow and a soft ambient one — tinted with dark steel, never grey. In dark they add a 1px lit top edge, because shadows vanish on dark grounds.
+
+- **Levels:** `shadow-xs` cards at rest (with their hairline) · `shadow-sm` raised panels · `shadow-md` hovered interactive cards · `shadow-lg` menus, popovers (date picker, combobox), toasts, a scrolled sticky header · `shadow-xl` dialogs, drawers, sheets · `shadow-2xl` marketing screenshots only. Cards don't double up: border + `shadow-xs`, and real elevation only for things that float. In dark each level also takes a lighter surface and a stronger lit edge and rim.
+- **Buttons:** `shadow-button-primary` — a lit 1px top edge, a same-hue 1px rim (`brand-700`; a lit rim in dark), a contact shadow and a soft blue glow, over the `color-sheen` gradient. No grey ring, no border, no inner bottom shade. Hover grows the glow (`-hover`); pressed drops 1px with `shadow-button-pressed`. Secondary buttons, pills and groups use `shadow-button-secondary` (a crisp ring plus a whisper of lift). Danger uses `shadow-button-danger`.
+- **Recessed and lifted:** checkboxes, radios and tracks sit in a slight well (`shadow-field`); text fields, selects and add-ons sit on a faint lift (`shadow-field-rest`) under their soft edge; thumbs use `shadow-thumb`; tinted shapes (avatars, icon tiles) keep their edge with `shadow-ring-subtle`.
+
+## Glass
+
+For things that float over moving or visual content. `.rw-glass` (sticky bars): `color-surface-glass` + blur(`glass-blur`) + saturate(`glass-saturate`) + `shadow-glass` (an inner hairline). `.rw-glass-float` (floating canvas toolbars) adds `shadow-glass-float` with a lit top edge. `.rw-glass-strong` for menus over imagery. The marketing nav is a full-width bar: transparent at the top of the page (as on LandingPage), and `.rw-glass` after 8px of scroll (as on the SiteNav card). Never on cards, dialogs, sidebars or static content. Solid fallbacks apply without `backdrop-filter` and under `prefers-reduced-transparency`.
+
+**Scrollbars.** Every scrolling region (tables, code, panels, menus) gets a thin scrollbar on a transparent track: thumb `color-scrollbar-thumb` (3:1 against its surface in both themes), `color-scrollbar-thumb-hover` on hover, `scrollbar-size` wide, fully rounded, inset by `scrollbar-thumb-inset`. Use the standard `scrollbar-width`/`scrollbar-color` properties with `::-webkit-scrollbar` as the Safari fallback, at zero specificity so a component can still hide its own (tabs). The theme root sets `color-scheme` so anything left native, including the page's own scrollbar and form pickers, follows light or dark.
+
+## Motion
+
+`duration-instant` 50 press · `duration-fast` 100 hover · `duration-base` 160 menus, popovers, tooltips, switches · `duration-slow` 240 dialogs, drawers, toasts · `duration-slower` 360 mobile sheets and marketing reveals · `duration-exit` 120 anything leaving · `duration-stagger` 30 between revealed items. Easing: `ease-standard`, `ease-enter`, `ease-exit`, and a gentle `ease-spring` for small things only. Ready-made: `rw-anim-menu`, `-dialog`, `-toast`, `-fade`, `-reveal`. Animate opacity and transform only; under `prefers-reduced-motion` movement becomes a fade and nothing lifts or presses.
+
+## Iconography
+
+Lucide, inline SVG, stroke `icon-stroke` (1.75), on `currentColor`: 16px in buttons, inputs and navigation; 14px in small buttons; 20px in alerts, empty states and feature tiles. Navigation and menu icons are muted. Icon-only buttons always have an `aria-label` and a Tooltip.
+
+## Graphics and illustration
+
+- **Spot illustrations:** flat front-view line-and-fill drawings of panel rows, boundaries, inverters, cable routes, batteries and outcomes; 160 × 120, `illo-stroke` 1.5px, coloured only by the `color-illo-*` roles. For first-run empty states, onboarding, success screens and marketing features. Not for filtered "no results" states, tables, forms or navigation.
+- **Patterns:** `rw-pattern-dots`, `rw-pattern-grid`, `rw-glow`, `rw-hero-backdrop`, faded with `rw-fade-mask` — behind marketing heroes, inverse bands, auth pages and big empty states only.
+- **Product imagery:** real product screens (or precise vector renders of them) in a browser frame with `shadow-2xl`, a lit top edge and a slight 8° tilt. No stock photos, people, abstract 3D renders or emoji.
+
+## Canvas surfaces
+
+The layout editor is the one screen where the product's drawing, not the interface, is the subject. The chrome stays out of its way.
+
+- **Canvas:** `color-canvas`, one step below the page, with a `color-canvas-grid` dot grid every `space-5`. The site is drawn in `color-surface`, so it reads as the object. Plan colours come from the chart and status tokens — tables `color-chart-1`, inverters `color-chart-4`, AC cable `color-chart-3` dashed, DC `color-chart-2`, roads `color-border-strong`, exclusion zones hatched `color-danger-subtle` with a `color-danger-border` edge — and the legend and layer swatches use the same ones.
+- **Selection:** `color-selection` outline, 7 px square handles in `color-surface` with a `color-selection` edge, `color-selection-fill` inside and a name tag in `color-selection-tag` with `color-selection-tag-text` (4.5:1 in both themes). The marquee is the same. Hover outlines use `color-selection` at a hairline.
+- **Chrome floats** on `.rw-chrome` (strong glass, `shadow-glass-float`, `radius-md`): tools top left, legend, north arrow and scale bottom left, zoom bottom right. Panels dock: layers left at `canvas-panel-width`, inspector right at `canvas-inspector-width`, status bar below at `canvas-statusbar-height`.
+- **Below desktop** the panels become sheets. On phones the tools become a bottom row with the drawing tools behind one flyout, and the inspector peeks from the bottom.
+- **Shortcuts are first-class:** every tool and zoom action has a key, shown in its tooltip and in its accessible name.
+- **Touch sizes in the canvas chrome** follow the general rule: under `pointer: coarse`, layer lock and hide buttons are `target-touch`, and the status bar grows to `target-touch` so its toggles do too. No exception.
+
+## Marketing surfaces
+
+The same tokens at a larger scale: `SiteNav`, `Hero` (announcement pill, `display-2xl` headline, `lead`, two `rw-btn--xl` CTAs, the product), `LogoStrip` (monochrome customer logos at 70% opacity, with permission), `FeatureGrid` (3 or 6), an inverse `StatsBand` with dividers, `Pricing` (three plans, one featured), a `CtaBand` and a `SiteFooter`. Sections use `space-16` / `space-20` / `space-24` vertical padding by viewport, alternate `color-bg` and `color-bg-subtle`, and have one inverse band. See the LandingPage card. **Placeholders — do not ship:** its figures, prices, "Logo 1–6" marks and the sketched product render must be replaced with real, sourced content.
+
+## Sign-in with Clerk
+
+The apps use Clerk for sign-in, sign-up and organizations. The look of Clerk is owned here, so no app styles Clerk on its own, and the UI library still depends on nothing from Clerk.
+
+- **What the library exports, with no Clerk dependency:** the `AuthShell` layout (`.rw-auth`, see SignInPage), and `clerkAppearance`, a plain object of strings from its own entry point, `@rensaar/ui/clerk`. Nothing in `@rensaar/ui` imports from Clerk.
+- **What the apps do:** keep owning their Clerk SDK and its version, as today; pass `appearance={clerkAppearance}` to `ClerkProvider`; put `<SignIn />` or `<SignUp />` inside `<AuthShell>`. Nothing else — no app-level Clerk colours or CSS. Type safety comes from the app: passing the object to `ClerkProvider` checks it against that app's Clerk types, so a renamed Clerk key fails the app's build. The library keeps a snapshot test of the object's keys.
+- **Variables read the tokens** (written here with the design system's names; in code use the library's own variable names, such as `--rw-color-brand`), so light and dark follow `data-theme` with no second theme:
+  `colorPrimary` `var(--color-brand)` · `colorPrimaryForeground` `var(--color-text-on-brand)` · `colorBackground` `var(--color-bg)` · `colorForeground` `var(--color-text-strong)` · `colorMutedForeground` `var(--color-text-muted)` · `colorMuted` `var(--color-bg-muted)` · `colorNeutral` `var(--color-text)` · `colorBorder` `var(--color-border-field)` · `colorInput` `var(--color-surface)` · `colorInputForeground` `var(--color-text-strong)` · `colorRing` `var(--color-focus-ring)` · `colorDanger` `var(--color-danger)` · `colorSuccess` `var(--color-success)` · `colorWarning` `var(--color-warning-solid)` · `colorModalBackdrop` `var(--color-scrim)` · `borderRadius` `var(--radius-sm)` · `fontFamily` / `fontFamilyButtons` `var(--font-sans)` · `fontFamilyMono` `var(--font-mono)`. Font sizes and spacing come from the type and space tokens through `fontSize` and `spacing`.
+- **Elements take the library's own styling** where variables can't reach the recipe: the primary button gets the Button primary/lg utilities (sheen, rim, press), social buttons Button secondary/lg, inputs Input lg, labels Label, field errors the field-error style, the code boxes OtpInput, and the divider `.rw-auth-or`'s look. Set `cssLayerName: 'clerk'` so these win over Clerk's own styles. Clerk's card chrome is removed (no card background, border, shadow or padding) because the shell is the page.
+- **Clerk's header stays,** styled as the page `h1` and lede, with our words through `localization`. Clerk changes steps by itself (email, code, choose a workspace, errors) and knows where the code went, so the shell has no title of its own and there is no step bar.
+- **Options:** `socialButtonsVariant: 'blockButton'`, `socialButtonsPlacement: 'top'`, no `logoImageUrl`. **Copy** goes through Clerk's `localization` prop, in the company voice.
+- **Methods** are whatever the Clerk instance enables. The target app, SolarLayout Groundmount: sign-in and sign-up by email code, plus Google (to be switched on in its instance; Microsoft may follow); first and last name required at sign-up; no passwords; organizations on, every user in one, the first created automatically; Clerk branding off.
+- **Workspaces are Clerk organizations in the apps,** but the WorkspaceSwitcher is a pure component: the app passes it data and callbacks from Clerk's organization hooks.
+- **If the library ever needs Clerk's code** (its components or hooks), that goes in a separate add-on package with Clerk as a peer dependency — not in `@rensaar/ui`. Not needed today.
+- **Checks:** Clerk's colour handling needs `color-mix()` and relative colours (recent browsers). Test in both themes and at 360 px against the SignInPage, SignUpPage and VerifyCodePage cards.
+
+## Keyboard shortcuts
+
+- **Caps:** one `.rw-kbd` per key. A chord's caps sit side by side (⌘ E); a sequence's caps sit side by side in a `.rw-kbds` group whose accessible name says "then" ("G then S").
+- **Platforms:** on macOS show ⌘ ⌥ ⇧ ⌃ ↵ ⌫. On Windows and Linux show the words Ctrl, Alt, Shift, Enter and Backspace (Ctrl E, Ctrl Shift Z); ⌘ maps to Ctrl, ⌥ to Alt. Letters are capitals; arrows stay as arrows; Esc and Space are words everywhere.
+- Never show a shortcut that doesn't work on the person's platform.
+
+## Accessibility rules
+
+Checked in both themes against all six grounds: `color-bg`, `-bg-subtle`, `-bg-muted`, `-surface`, `-surface-raised` and `-surface-overlay`.
+
+- **Text** 4.5:1. **Focus ring, icons, chart series, checkbox and radio edges, the switch track (`color-switch-track`) and scrollbar thumbs** 3:1.
+- **Text fields, selects and textareas: a deliberate exception.** They rest on the soft `color-border-field` (about 1.7:1 in both themes) with `shadow-field-rest`, reach 3:1 on hover (`color-border-control`) and focus (`color-focus-ring`), and always carry a visible label. On touch there is no hover: the label, the lift and the focus ring carry the field, and that is accepted.
+- **Search fields** (top bar, sidebar, table toolbars) may go without a visible label: the search icon (`color-text-muted`, over 4.5:1) and placeholder identify them, and they carry an accessible name ("Search projects"). No other field may drop its label.
+- **Brand fills in dark.** `color-brand` as the fill of a checked checkbox, an on switch or a selected segment is under 3:1 on raised and overlay grounds in dark. Accepted: the white tick, thumb or label identifies the state, and the unchecked edge is 3:1.
+- **Primary button label.** In dark the hover has no sheen (`color-sheen-hover` is transparent), so the white label stays at 4.5:1 or more across the button.
+- **Hit areas.** 24×24 px or more with a fine pointer; 44 px (`target-touch`) under `pointer: coarse`. Where 44 px would overlap a neighbour — the remove button on a chosen tag in a multi-select — a touch layout replaces the tags with an "N selected" summary that opens the list, where every option is a full-width 44 px row with its own checkbox. In code, `.rw-hit` gives any small control that invisible area (`target-compact`, or `target-touch` under `pointer: coarse`).
+
+## Brand mark
+
+A solid steel disc, shared with the print system. Use the Brand mark assets — `sun-mark-steel.svg` on light grounds, `sun-mark-steel-light.svg` on dark — beside the product name in Inter at `font-weight-display` (`.rw-lockup`). Colours: `color-brand-mark` (steel in light, light steel in dark) and `color-brand-mark-inverse` on inverse bands. In code, render the steel file on light grounds and the light-steel file on dark grounds; never the steel mark on a dark page. The mark keeps the print steel (#496b8c); `color-brand` is brighter because it is interaction, not identity.
+
+## Writing
+
+Follow the Rensaar voice guide: sentence case, plain words, verbs on buttons ("Export layout"), units on every number ("50.04 MWp"), dates as `15 Dec 2026`, errors that say how to fix them.
+
+## Using this system
+
+- Load `project/tokens.css` (every variable, the type classes, the fonts) then `project/components/bundle.css` (the `rw-` classes). Put `.rw-root` on the app's outer element. Copy markup from the cards.
+- In React, use `@rensaar/ui` 2.x; its components read the same tokens.
+- Pages (Dashboard, Project detail, Settings, Landing) show full screens; the Responsive card shows one screen at all three viewports.
+
+## Roadmap
+
+Drawn in v3.4 (group **Canvas**, page **EditorPage**): the layout editor's tool palette, zoom, layer panel, legend with scale bar and north arrow, inspector, split panes, job progress and status bar.
+
+Drawn in v3.5: MultiSelect (with its touch layout), CommandPalette, NotificationCentre, WorkspaceSwitcher, Slider, OtpInput, FilterBuilder with saved views, InlineEdit, StickySaveBar, Accordion, Tree and HoverCard.
+
+Drawn in v3.8: SignInPage, SignUpPage, VerifyCodePage (all rendered by Clerk inside our shell), NotFoundPage (404), ServerErrorPage (500), OnboardingChecklist, LineChart (with area and reference line), StackedBarChart, DonutChart and ChartHint.
+
+Drawn in v3.10: NoAccessPage, OfflinePage, ConnectionBanner, UpgradePrompt and KeyboardShortcuts, completing the 2.x list. New components start as a card here first.

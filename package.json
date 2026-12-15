@@ -17,6 +17,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "husky",
+    "design:import": "node scripts/import-design-system.ts",
     "tokens": "pnpm --filter @rensaar/tokens generate",
     "tokens:check": "pnpm --filter @rensaar/tokens generate:check",
     "check:contrast": "node scripts/check-contrast.ts",

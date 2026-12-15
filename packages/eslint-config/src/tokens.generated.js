@@ -1,4 +1,4 @@
-// GENERATED from packages/tokens/src/tokens.json by `pnpm tokens`. Do not edit.
+// GENERATED from design/web-ds/tokens.json by `pnpm tokens`. Do not edit.
 
 export const spacingSteps = [
   "0.5",
@@ -76,6 +76,16 @@ export const componentTokens = [
   "scrollbar-thumb-inset",
   "blur-scrim",
   "opacity-disabled",
+  "opacity-logo-strip",
+  "opacity-band-pattern",
+  "opacity-illo-dash",
+  "opacity-chart-area",
+  "motion-enter-offset",
+  "motion-reveal-offset",
+  "motion-enter-scale",
+  "motion-pop-scale",
+  "motion-check-scale",
+  "card-hover-lift",
   "illo-stroke",
   "icon-stroke"
 ];

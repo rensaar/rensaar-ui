@@ -7,15 +7,14 @@
 
 Building version 2 showed where the approved design missed its own contrast
 rules, and where a rule could not be followed as written. We sent the design
-system's owner 26 points. Version 3.3 answers each one:
-[`REVIEW-ANSWERS-v3.3.md`](../../design/web-ds-v3.1/REVIEW-ANSWERS-v3.3.md).
+system's owner 26 points. Version 3.3 answers each one.
 The result is the brand book's "Accessibility rules".
 
 ## Decision
 
 **No exceptions for these.** Checkbox and radio edges, the switch track,
 scrollbar thumbs and focus rings reach 3:1 on all six grounds. Version 3.3 took
-the values that do, so no token differs from the approved reference.
+the values that do, so no token differs from the design system.
 
 **Focus rings follow their ground.** `color-focus-ring-on-inverse` is for
 `color-surface-inverse`, and `color-focus-ring-on-band` for `color-bg-inverse`.

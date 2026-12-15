@@ -1,56 +1,54 @@
-# Changing a design value
+# Design values
 
-Every colour, size, shadow and timing is written once, in
-[`packages/tokens/src/tokens.json`](../packages/tokens/src/tokens.json). The
-CSS, the Tailwind theme, the TypeScript constants, the lint rule and
-Storybook's Foundations pages are generated from it.
+Every colour, size, shadow and timing comes from the Rensaar Web Design System.
+This repo keeps a pinned copy of it in [`design/web-ds/`](../design/web-ds/) and
+generates everything else from that: the W3C token file, the CSS, the Tailwind
+theme, the TypeScript constants, the lint rule and Storybook's Foundations
+pages. Nobody edits a value here ([ADR 0010](adr/0010-build-from-the-web-design-system.md)).
 
-## Change or add a value
+## A value is missing or wrong
 
-1. Edit `tokens.json`.
-2. Run `pnpm tokens`, then `pnpm check:contrast`.
-3. Look at the result in Storybook, in both themes.
-4. Commit the source and the generated files together, with a changeset: minor
-   for a new token, patch for a fix.
+Stop and ask the design system's owner. The answer comes back as a new version.
+
+## Bring in a new version
+
+You need the approved version's folder.
+
+1. Put its number in [`design/web-ds.json`](../design/web-ds.json).
+2. Import it. This replaces `design/web-ds/` and records its checksum:
+
+   ```sh
+   pnpm design:import ~/Downloads/<the folder>
+   ```
+
+3. Run `pnpm tokens`, then `pnpm check:contrast`. If a pair fails, stop and ask
+   for a design fix.
+4. Read the diff of `design/web-ds/`. It shows what changed in the values, the
+   brand book and the cards. Update the components to match.
+5. Look at the result in Storybook, in both themes.
+6. Commit the copy and the generated files together, with a changeset.
+
+The import stops if the folder's version isn't the one you named. A test fails
+if a file in the copy changes in any other way.
 
 ## How a token is written
 
-```json
-"color-border-control": {
-  "$type": "color",
-  "$value": { "colorSpace": "srgb", "components": [0.5176, 0.5373, 0.5608], "hex": "#84898f" },
-  "$description": "Edges of things you type into or tick.",
-  "$extensions": {
-    "com.rensaar.mode": { "dark": { "colorSpace": "srgb", "components": [0.4314, 0.4549, 0.4784], "hex": "#6e747a" } },
-    "com.rensaar.changed": { "from": { "light": "#888d93", "dark": "#6b7177" }, "why": "3:1 on every ground." }
-  }
-}
-```
+`packages/tokens/src/tokens.json` is generated, in the W3C Design Tokens format:
 
 - `$description` says what the value is for. It appears in Storybook.
-- `com.rensaar.mode` holds the dark value, when it differs.
-- `com.rensaar.changed` is needed when the value is not the one in the approved
-  v3.7 reference. Use `"from": null` for a new token. A test fails without it,
-  and the owner approves the change.
+- `$extensions["com.rensaar.mode"].dark` is the dark value, when it differs.
+- `{primitive.color.brand-600}` points to a ramp step, where the design system
+  says a colour equals one.
 
-## Which tier
+## Names and rules that live here
 
-| Tier      | Put it here when                      | Name it after                    |
-| --------- | ------------------------------------- | -------------------------------- |
-| Primitive | It is a step of a raw scale. Rare.    | The scale: `brand-600`           |
-| Semantic  | More than one component could use it  | Its purpose: `color-text-muted`  |
-| Component | It is one component's own measurement | The component: `dialog-width-md` |
+The generator holds no token values, only how to use them:
 
-Try an existing semantic token first. Point to another token with
-`{primitive.color.brand-600}` rather than repeating its value.
+| What                                           | Where                               |
+| ---------------------------------------------- | ----------------------------------- |
+| Which tier a list of tokens belongs to         | `packages/tokens/build/dtcg.ts`     |
+| The Tailwind name of a token                   | `packages/tokens/build/generate.ts` |
+| Which colour pairs the contrast check measures | `packages/tokens/build/contrast.ts` |
 
 Most tokens get a utility by themselves:
-[ARCHITECTURE §6.2](ARCHITECTURE.md) has the pattern. If yours needs a
-different one, change `packages/tokens/build/generate.ts`. A new colour pair
-needs a line in `packages/tokens/build/contrast.ts`.
-
-## Republishing the design-system artifact
-
-The artifact on claude.ai is a copy for people who don't use this repo. After
-a token change is merged, a person uploads the two files in
-`packages/tokens/artifact/` to it. They are in the artifact's own format.
+[ARCHITECTURE §6.2](ARCHITECTURE.md) has the pattern.

@@ -1,2 +1,2 @@
-# Design references are frozen byte for byte: no line-ending conversion.
+# The pinned design system is checked byte for byte: no line-ending conversion.
 design/** -text

@@ -3,9 +3,9 @@
 ## Before you start
 
 1. Read [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
-2. Read the [brand book](docs/brand-book.md), and open the component's card in
-   `design/web-ds-v3.1/components/<Name>/`. That folder is a frozen reference:
-   never edit it.
+2. Read the [brand book](design/web-ds/README.md), and open the component's card in
+   `design/web-ds/components/<Name>/`. That folder is a pinned copy of the
+   design system: never edit it.
 
 ## Set up
 
@@ -56,14 +56,13 @@ A component is done when:
 
 ## Something the design system doesn't have
 
-If it can be made from existing parts, follow the nearest card and say which
-one in the pull request. If it needs a new look, draw a static card first and
-get the owner's approval before building (ARCHITECTURE §8.4).
+A value, a look, a variant or a component: stop and ask the design system's
+owner. Don't add it here (ARCHITECTURE §8.4).
 
-## Changing or adding a token
+## A new version of the design system
 
-Edit `packages/tokens/src/tokens.json`, run `pnpm tokens` and commit both.
-[`docs/TOKENS.md`](docs/TOKENS.md) has the details.
+Import it, run `pnpm tokens` and commit both, as
+[`docs/TOKENS.md`](docs/TOKENS.md) says.
 
 ## Decisions
 

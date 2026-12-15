@@ -1,4 +1,4 @@
-// GENERATED from packages/tokens/src/tokens.json by `pnpm tokens`. Do not edit.
+// GENERATED from design/web-ds/tokens.json by `pnpm tokens`. Do not edit.
 
 /** Theme names per Tailwind namespace, for tailwind-merge. */
 export const themeNames = {
@@ -195,6 +195,7 @@ export const themeNames = {
     "target-compact",
     "chart-line-weight",
     "chart-outline-weight",
+    "sparkline-height",
     "tag-height",
     "slider-track",
     "slider-thumb",
@@ -219,6 +220,11 @@ export const themeNames = {
     "notifications-width",
     "workspace-menu-width",
     "save-bar-width",
+    "hero-headline-measure",
+    "section-head-measure",
+    "auth-form-width",
+    "chart-hint-min-width",
+    "checklist-width",
     "button-padding-xs",
     "button-padding-sm",
     "button-padding-md",
@@ -270,6 +276,7 @@ export const themeNames = {
     "settings-aside-width",
     "scrollbar-size",
     "scrollbar-thumb-inset",
+    "card-hover-lift",
     "input-icon-inset",
     "switch-travel",
     "segment-height",

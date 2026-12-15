@@ -1,4 +1,4 @@
-import { changes, contrast } from "@rensaar/tokens";
+import { contrast } from "@rensaar/tokens";
 import {
   Heading,
   Table,
@@ -131,49 +131,6 @@ export function ContrastTable() {
               <TableCell numeric>{r.min}</TableCell>
               <TableCell numeric>{cell(r.ratio, r.min)}</TableCell>
               <TableCell numeric>{cell(dark(r), r.min)}</TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </TableWrap>
-  );
-}
-
-const both = (v: string | { light: string; dark: string }) =>
-  typeof v === "string"
-    ? v
-    : v.light === v.dark
-      ? v.light
-      : `${v.light} · ${v.dark} in dark`;
-
-/** Where a token differs from the approved reference, and why. */
-export function Changes() {
-  if (changes.length === 0)
-    return (
-      <p className="font-sans text-md text-muted">There are none today.</p>
-    );
-  return (
-    <TableWrap label="Differences from the approved reference">
-      <Table>
-        <TableHead>
-          <TableRow>
-            <TableHeaderCell>Token</TableHeaderCell>
-            <TableHeaderCell>Approved</TableHeaderCell>
-            <TableHeaderCell>Now</TableHeaderCell>
-            <TableHeaderCell>Why</TableHeaderCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {changes.map((c) => (
-            <TableRow key={c.name}>
-              <TableCell main>{c.name}</TableCell>
-              <TableCell className="whitespace-normal">
-                {c.from ? both(c.from) : "Not there"}
-              </TableCell>
-              <TableCell className="whitespace-normal">{both(c.to)}</TableCell>
-              <TableCell className="min-w-popover-width whitespace-normal">
-                {c.why}
-              </TableCell>
             </TableRow>
           ))}
         </TableBody>

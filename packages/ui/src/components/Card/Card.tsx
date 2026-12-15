@@ -15,7 +15,7 @@ export const cardVariants = cva(
       },
       /** The whole card is a link or button: it lifts on hover. Use with `asChild`. */
       interactive: {
-        true: "cursor-pointer no-underline transition-lift hover:-translate-y-px hover:border-strong hover:shadow-md motion-reduce:hover:translate-y-0",
+        true: "cursor-pointer no-underline transition-lift hover:-translate-y-card-hover-lift hover:border-strong hover:shadow-md motion-reduce:hover:translate-y-0",
         false: "",
       },
     },

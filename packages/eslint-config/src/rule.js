@@ -1,6 +1,6 @@
 // @ts-check
 // rensaar/no-literals: a design value is written once, in
-// packages/tokens/src/tokens.json, and used everywhere else by name. Errors:
+// design/web-ds/tokens.json, and used everywhere else by name. Errors:
 //   - arbitrary Tailwind values:        p-[13px], bg-[#fff], w-(--x), [mask:none]
 //   - colour literals:                  #1f6db9, rgb(…), hsl(…), oklch(…)
 //   - px, rem and ms literals:          "12px", `${n}px`

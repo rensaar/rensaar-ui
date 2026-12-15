@@ -1,32 +1,31 @@
 // pnpm tokens         write every generated file
 // pnpm tokens:check   fail if any is out of date
 //
-// From src/tokens.json:
+// From design/web-ds/, the pinned copy of the design system:
+//   packages/tokens/src/tokens.json                the W3C Design Tokens file
 //   packages/tokens/src/generated/tokens.css       --rw- variables and fonts
 //   packages/tokens/src/generated/tokens.ts        typed constants
-//   packages/tokens/artifact/tokens.{json,css}     for the design-system artifact
 //   packages/ui/theme.css                          the Tailwind v4 theme
 //   packages/ui/src/lib/theme-names.generated.ts   names for tailwind-merge
 //   packages/eslint-config/src/tokens.generated.js names for the lint rule
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
-import { artifactCss, artifactJson } from "./artifact.ts";
 import { checkAll } from "./contrast.ts";
+import { toDtcg } from "./dtcg.ts";
 import {
   loadModel,
   type Model,
-  PACKAGE_ROOT,
   type Theme,
   THEMES,
   type Token,
 } from "./model.ts";
+import { PACKAGE_ROOT, readBundle, readPin } from "./reference.ts";
 
 const UI = join(PACKAGE_ROOT, "..", "ui");
 export const OUTPUTS = {
+  tokensJson: join(PACKAGE_ROOT, "src", "tokens.json"),
   tokensCss: join(PACKAGE_ROOT, "src", "generated", "tokens.css"),
   tokensTs: join(PACKAGE_ROOT, "src", "generated", "tokens.ts"),
-  artifactJson: join(PACKAGE_ROOT, "artifact", "tokens.json"),
-  artifactCss: join(PACKAGE_ROOT, "artifact", "tokens.css"),
   themeCss: join(UI, "theme.css"),
   themeNamesTs: join(UI, "src", "lib", "theme-names.generated.ts"),
   lintTokensJs: join(
@@ -39,7 +38,7 @@ export const OUTPUTS = {
 } as const;
 
 const NOTICE =
-  "GENERATED from packages/tokens/src/tokens.json by `pnpm tokens`. Do not edit.";
+  "GENERATED from design/web-ds/tokens.json by `pnpm tokens`. Do not edit.";
 
 // ─── tokens.css ─────────────────────────────────────────────────────────────
 
@@ -106,21 +105,13 @@ export function tokensTs(m: Model): string {
     );
   const constant = (name: string, value: unknown, doc: string): string =>
     `/** ${doc} */\nexport const ${name} = ${JSON.stringify(value, null, 2)} as const;\n`;
-  // For a list that may be empty, where `as const` would lose its shape.
-  const typed = (
-    name: string,
-    type: string,
-    value: unknown,
-    doc: string,
-  ): string =>
-    `/** ${doc} */\nexport const ${name}: ${type} = ${JSON.stringify(value, null, 2)};\n`;
   return [
     `// ${NOTICE}`,
     "",
     constant(
       "designSystem",
       m.system,
-      "The design system, and the approved reference these values come from.",
+      "The design system, and the version these values come from.",
     ),
     constant(
       "color",
@@ -188,19 +179,6 @@ export function tokensTs(m: Model): string {
       ),
       "Every token's tier, family and usage note, for documentation.",
     ),
-    typed(
-      "changes",
-      "readonly Change[]",
-      m.tokens
-        .filter((t) => t.changed)
-        .map((t) => ({
-          name: t.name,
-          from: t.changed?.from ?? null,
-          to: t.value,
-          why: t.changed?.why ?? "",
-        })),
-      "Where a value differs from the approved reference, and why.",
-    ),
     constant(
       "contrast",
       checkAll(m).map(({ theme, fg, bg, min, ratio, what }) => ({
@@ -213,15 +191,6 @@ export function tokensTs(m: Model): string {
       })),
       "WCAG contrast of every documented pair.",
     ),
-    "/** A token whose value is not the approved reference's. */",
-    "export interface Change {",
-    "  name: string;",
-    "  /** The approved value, or null for a token the reference doesn't have. */",
-    "  from: string | { light: string; dark: string } | null;",
-    "  to: { light: string; dark: string };",
-    "  why: string;",
-    "}",
-    "",
     "export type Theme = keyof typeof color;",
     "export type ColorToken = keyof (typeof color)[Theme];",
     "export type TextStyleName = keyof typeof textStyle;",
@@ -251,13 +220,14 @@ function colorKey(name: string): string {
   return `${ns}-${m[2] ?? "default"}`;
 }
 
-/** Component tokens that aren't lengths for the spacing namespace. */
+/** Component tokens that aren't lengths a part is sized or spaced by. */
+const notSpacing = (name: string): boolean =>
+  /^(opacity|motion)-/.test(name) || NOT_SPACING.has(name);
 const NOT_SPACING = new Set([
   "glass-blur",
   "glass-blur-strong",
   "glass-saturate",
   "blur-scrim",
-  "opacity-disabled",
   "icon-stroke",
   "illo-stroke",
 ]);
@@ -385,9 +355,14 @@ export function themeCss(m: Model): string {
     "notifications-width",
     "workspace-menu-width",
     "save-bar-width",
+    "hero-headline-measure",
+    "section-head-measure",
+    "auth-form-width",
+    "chart-hint-min-width",
+    "checklist-width",
   ])
     ref(`spacing-${n}`, n);
-  each("component", (n) => (NOT_SPACING.has(n) ? undefined : `spacing-${n}`));
+  each("component", (n) => (notSpacing(n) ? undefined : `spacing-${n}`));
   // Derived lengths, so a part follows the token it depends on.
   // Room for an icon at the start of a field: its inset, the icon, a gap.
   set(
@@ -442,11 +417,7 @@ export function themeCss(m: Model): string {
   );
   // The marketing footer: the brand, then three columns of links.
   set("grid-template-columns-footer", "2fr repeat(3, minmax(0, 1fr))");
-  ref("opacity-disabled", "opacity-disabled");
-  // Fixed by the design cards: a customer's logo, the grid on a dark band, a drawing's dashes.
-  set("opacity-logo", "70%");
-  set("opacity-band-pattern", "25%");
-  set("opacity-illo-dash", "60%");
+  each("component", (n) => (n.startsWith("opacity-") ? n : undefined));
 
   section("Shape, depth, blur and stacking.");
   each("radius", (n) => n);
@@ -569,9 +540,9 @@ export function themeCss(m: Model): string {
   t.push(
     "  @keyframes rw-spin { to { transform: rotate(360deg); } }",
     "  @keyframes rw-shimmer { to { transform: translateX(100%); } }",
-    "  @keyframes rw-enter-up { from { opacity: 0; transform: translateY(var(--rw-space-2)) scale(0.98); } }",
-    "  @keyframes rw-reveal { from { opacity: 0; transform: translateY(var(--rw-space-3)); } }",
-    "  @keyframes rw-enter-pop { from { opacity: 0; transform: scale(0.96); } }",
+    "  @keyframes rw-enter-up { from { opacity: 0; transform: translateY(var(--rw-motion-enter-offset)) scale(var(--rw-motion-enter-scale)); } }",
+    "  @keyframes rw-reveal { from { opacity: 0; transform: translateY(var(--rw-motion-reveal-offset)); } }",
+    "  @keyframes rw-enter-pop { from { opacity: 0; transform: scale(var(--rw-motion-pop-scale)); } }",
     "  @keyframes rw-enter-fade { from { opacity: 0; } }",
     "  @keyframes rw-enter-right { from { transform: translateX(100%); } }",
     "  @keyframes rw-enter-left { from { transform: translateX(-100%); } }",
@@ -829,7 +800,7 @@ export function themeCss(m: Model): string {
     "/* A check, dash or dot springing into its box. */",
     "@utility choice-glyph {",
     "  opacity: 0;",
-    "  scale: 0.6;",
+    "  scale: var(--rw-motion-check-scale);",
     "  transition: opacity var(--rw-duration-fast), scale var(--rw-duration-base) var(--rw-ease-spring);",
     "}",
     "@utility choice-glyph-on {",
@@ -1002,15 +973,14 @@ function lintTokensJs(m: Model): string {
 
 // ─── CLI ────────────────────────────────────────────────────────────────────
 
-export function generateAll(
-  m = loadModel(),
-): Record<keyof typeof OUTPUTS, string> {
+export function generateAll(): Record<keyof typeof OUTPUTS, string> {
+  const source = toDtcg(readBundle());
+  const m = loadModel(source);
   const theme = themeCss(m);
   return {
+    tokensJson: `${JSON.stringify(source, null, 2)}\n`,
     tokensCss: tokensCss(m),
     tokensTs: tokensTs(m),
-    artifactJson: artifactJson(m),
-    artifactCss: artifactCss(m),
     themeCss: theme,
     themeNamesTs: themeNamesTs(theme),
     lintTokensJs: lintTokensJs(m),
@@ -1019,6 +989,14 @@ export function generateAll(
 
 function main(): void {
   const check = process.argv.includes("--check");
+  const { version } = readPin();
+  const found = readBundle().version;
+  if (found !== version) {
+    console.error(
+      `design/web-ds.json names version ${version}, but design/web-ds/ holds ${found}. Run pnpm design:import.`,
+    );
+    process.exit(1);
+  }
   const generated = generateAll();
   const stale: string[] = [];
   for (const key of Object.keys(OUTPUTS) as (keyof typeof OUTPUTS)[]) {

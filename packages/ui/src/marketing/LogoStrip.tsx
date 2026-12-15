@@ -45,7 +45,7 @@ export function LogoStripItem({
   return (
     <li
       className={cn(
-        "flex items-center opacity-logo transition-opacity hover:opacity-100",
+        "flex items-center opacity-logo-strip transition-opacity hover:opacity-100",
         className,
       )}
       {...props}

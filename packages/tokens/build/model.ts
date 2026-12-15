@@ -1,18 +1,14 @@
-// Reads src/tokens.json (W3C Design Tokens format) into the model every
-// generator shares. Nothing here invents a value.
+// Reads the design tokens (W3C format, written by dtcg.ts from the pinned
+// design system) into the model every generator shares. Nothing here invents a
+// value.
 //
 // Our conventions on top of the format (ADR 0011):
 //   tiers      primitive → semantic → component, one group each
 //   dark mode  $value is light; $extensions["com.rensaar.mode"].dark is dark
 //   units      the format has px, rem, ms and s only, so em, ch and % are
 //              numbers with $extensions["com.rensaar.unit"]
-//   changes    $extensions["com.rensaar.changed"] on a token whose value
-//              differs from the approved reference: the old value, and why
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-
-export const PACKAGE_ROOT = join(import.meta.dirname, "..");
-export const SOURCE = join(PACKAGE_ROOT, "src", "tokens.json");
+import { toDtcg } from "./dtcg.ts";
+import { readBundle } from "./reference.ts";
 
 export type Theme = "light" | "dark";
 export const THEMES: readonly Theme[] = ["light", "dark"];
@@ -21,7 +17,6 @@ const TIERS: readonly Tier[] = ["primitive", "semantic", "component"];
 
 const MODE = "com.rensaar.mode";
 const UNIT = "com.rensaar.unit";
-const CHANGED = "com.rensaar.changed";
 const SAMPLE = "com.rensaar.sample";
 const FACES = "com.rensaar.faces";
 const SYSTEM = "com.rensaar.design-system";
@@ -35,12 +30,6 @@ interface RawToken {
   $extensions?: Json;
 }
 
-export interface Change {
-  /** The approved value, or null for a token the reference doesn't have. */
-  from: string | Record<Theme, string> | null;
-  why: string;
-}
-
 export interface Token {
   name: string;
   tier: Tier;
@@ -52,7 +41,6 @@ export interface Token {
   value: Record<Theme, string>;
   /** The token this one aliases, per theme. */
   alias: Record<Theme, string | undefined>;
-  changed: Change | undefined;
 }
 
 export interface TextStyle {
@@ -77,7 +65,7 @@ export interface FontFace {
 }
 
 export interface Model {
-  system: { name: string; reference: string };
+  system: { name: string; version: string };
   tokens: Token[];
   byName: Map<string, Token>;
   family: (family: string) => Token[];
@@ -147,9 +135,7 @@ function css(type: string, value: unknown, unit: string | undefined): string {
   }
 }
 
-export function loadModel(
-  source: Json = JSON.parse(readFileSync(SOURCE, "utf8")) as Json,
-): Model {
+export function loadModel(source: Json = toDtcg(readBundle())): Model {
   const raw = new Map<string, { tier: Tier; family: string; t: RawToken }>();
   const notes = new Map<string, string>();
   const textStyles: TextStyle[] = [];
@@ -217,7 +203,6 @@ export function loadModel(
       themed: t.$extensions?.[MODE] !== undefined,
       value: { light: value("light"), dark: value("dark") },
       alias: { light: alias("light"), dark: alias("dark") },
-      changed: t.$extensions?.[CHANGED] as Change | undefined,
     };
   });
 

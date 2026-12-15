@@ -1,9 +1,9 @@
-// GENERATED from packages/tokens/src/tokens.json by `pnpm tokens`. Do not edit.
+// GENERATED from design/web-ds/tokens.json by `pnpm tokens`. Do not edit.
 
-/** The design system, and the approved reference these values come from. */
+/** The design system, and the version these values come from. */
 export const designSystem = {
   "name": "Rensaar Web Design System",
-  "reference": "web-ds-v3.1"
+  "version": "3.11"
 } as const;
 
 /** Semantic colours per theme, for charts, canvas and email. In CSS use the theme utilities. */
@@ -378,6 +378,7 @@ export const size = {
   "target-compact": "24px",
   "chart-line-weight": "2px",
   "chart-outline-weight": "1.25px",
+  "sparkline-height": "40px",
   "tag-height": "24px",
   "slider-track": "4px",
   "slider-thumb": "20px",
@@ -413,7 +414,12 @@ export const layout = {
   "command-palette-width": "640px",
   "notifications-width": "400px",
   "workspace-menu-width": "288px",
-  "save-bar-width": "720px"
+  "save-bar-width": "720px",
+  "hero-headline-measure": "920px",
+  "section-head-measure": "720px",
+  "auth-form-width": "400px",
+  "chart-hint-min-width": "176px",
+  "checklist-width": "440px"
 } as const;
 
 /** Component measurements: each sizes the component it names. */
@@ -474,6 +480,16 @@ export const component = {
   "scrollbar-thumb-inset": "2px",
   "blur-scrim": "2px",
   "opacity-disabled": "0.5",
+  "opacity-logo-strip": "0.7",
+  "opacity-band-pattern": "0.25",
+  "opacity-illo-dash": "0.6",
+  "opacity-chart-area": "0.12",
+  "motion-enter-offset": "8px",
+  "motion-reveal-offset": "12px",
+  "motion-enter-scale": "0.98",
+  "motion-pop-scale": "0.96",
+  "motion-check-scale": "0.6",
+  "card-hover-lift": "1px",
   "illo-stroke": "1.5px",
   "icon-stroke": "1.75"
 } as const;
@@ -2084,6 +2100,111 @@ export const tokenInfo = {
     "family": "color",
     "usage": "Forecasts, targets, \"other\": slate. Draw forecasts outlined or hatched, not solid."
   },
+  "shadow-xs": {
+    "tier": "semantic",
+    "family": "shadow",
+    "usage": "Level 1: cards and stat tiles at rest (with a border), chips."
+  },
+  "shadow-sm": {
+    "tier": "semantic",
+    "family": "shadow",
+    "usage": "Level 2: raised panels, selected thumbs."
+  },
+  "shadow-md": {
+    "tier": "semantic",
+    "family": "shadow",
+    "usage": "Level 3: hovered interactive cards, popovers, selects."
+  },
+  "shadow-lg": {
+    "tier": "semantic",
+    "family": "shadow",
+    "usage": "Level 4: menus, toasts, date pickers, a scrolled sticky header."
+  },
+  "shadow-xl": {
+    "tier": "semantic",
+    "family": "shadow",
+    "usage": "Level 5: dialogs, drawers, sheets."
+  },
+  "shadow-2xl": {
+    "tier": "semantic",
+    "family": "shadow",
+    "usage": "Level 6: marketing product screenshots only."
+  },
+  "shadow-button-primary": {
+    "tier": "semantic",
+    "family": "shadow",
+    "usage": "Primary button at rest: lit top edge, a same-hue 1px rim (darker in light, lit in dark), a contact shadow and a soft blue glow. No grey ring."
+  },
+  "shadow-button-primary-hover": {
+    "tier": "semantic",
+    "family": "shadow",
+    "usage": "Primary button hover: the glow grows a little."
+  },
+  "shadow-button-pressed": {
+    "tier": "semantic",
+    "family": "shadow",
+    "usage": "Primary button pressed: it sinks; the glow goes."
+  },
+  "shadow-button-danger": {
+    "tier": "semantic",
+    "family": "shadow",
+    "usage": "Danger button at rest."
+  },
+  "shadow-button-secondary": {
+    "tier": "semantic",
+    "family": "shadow",
+    "usage": "Secondary buttons, button groups: a crisp ring instead of a border, plus a whisper of lift."
+  },
+  "shadow-button-secondary-hover": {
+    "tier": "semantic",
+    "family": "shadow",
+    "usage": "Secondary button hover."
+  },
+  "shadow-button-secondary-pressed": {
+    "tier": "semantic",
+    "family": "shadow",
+    "usage": "Secondary button pressed."
+  },
+  "shadow-thumb": {
+    "tier": "semantic",
+    "family": "shadow",
+    "usage": "Segmented-control and switch thumbs: a small raised object on a recessed track."
+  },
+  "shadow-field": {
+    "tier": "semantic",
+    "family": "shadow",
+    "usage": "Checkboxes, radios and tracks (switch, segmented, progress): a slight well, so they read as recessed."
+  },
+  "shadow-field-rest": {
+    "tier": "semantic",
+    "family": "shadow",
+    "usage": "Text fields, selects, textareas and add-ons: a faint lift under the soft color-border-field edge, so the field reads as an object without a heavy ring."
+  },
+  "shadow-focus": {
+    "tier": "semantic",
+    "family": "shadow",
+    "usage": "Focused field: a 1px focus-ring edge plus a 3px halo (with the field border also in color-focus-ring)."
+  },
+  "shadow-focus-danger": {
+    "tier": "semantic",
+    "family": "shadow",
+    "usage": "Focused field in an error state."
+  },
+  "shadow-ring-subtle": {
+    "tier": "semantic",
+    "family": "shadow",
+    "usage": "An inner ring that keeps tinted shapes (avatars, icon tiles) visible on white."
+  },
+  "shadow-glass": {
+    "tier": "semantic",
+    "family": "shadow",
+    "usage": "A sticky glass bar: the hairline under it, drawn inside."
+  },
+  "shadow-glass-float": {
+    "tier": "semantic",
+    "family": "shadow",
+    "usage": "Floating glass: the marketing nav pill, floating toolbars over a canvas."
+  },
   "control-xs": {
     "tier": "semantic",
     "family": "size",
@@ -2218,6 +2339,11 @@ export const tokenInfo = {
     "tier": "semantic",
     "family": "size",
     "usage": "Outlined chart marks: forecast and target bars, reference lines."
+  },
+  "sparkline-height": {
+    "tier": "semantic",
+    "family": "size",
+    "usage": "Height of a sparkline in a stat card."
   },
   "tag-height": {
     "tier": "semantic",
@@ -2379,110 +2505,30 @@ export const tokenInfo = {
     "family": "layout",
     "usage": "Widest a sticky save bar grows."
   },
-  "shadow-xs": {
+  "hero-headline-measure": {
     "tier": "semantic",
-    "family": "shadow",
-    "usage": "Level 1: cards and stat tiles at rest (with a border), chips."
+    "family": "layout",
+    "usage": "Widest a marketing hero headline runs."
   },
-  "shadow-sm": {
+  "section-head-measure": {
     "tier": "semantic",
-    "family": "shadow",
-    "usage": "Level 2: raised panels, selected thumbs."
+    "family": "layout",
+    "usage": "Widest a marketing section heading and its lead run."
   },
-  "shadow-md": {
+  "auth-form-width": {
     "tier": "semantic",
-    "family": "shadow",
-    "usage": "Level 3: hovered interactive cards, popovers, selects."
+    "family": "layout",
+    "usage": "The form column of sign-in and verification screens."
   },
-  "shadow-lg": {
+  "chart-hint-min-width": {
     "tier": "semantic",
-    "family": "shadow",
-    "usage": "Level 4: menus, toasts, date pickers, a scrolled sticky header."
+    "family": "layout",
+    "usage": "Narrowest a chart hint gets."
   },
-  "shadow-xl": {
+  "checklist-width": {
     "tier": "semantic",
-    "family": "shadow",
-    "usage": "Level 5: dialogs, drawers, sheets."
-  },
-  "shadow-2xl": {
-    "tier": "semantic",
-    "family": "shadow",
-    "usage": "Level 6: marketing product screenshots only."
-  },
-  "shadow-button-primary": {
-    "tier": "semantic",
-    "family": "shadow",
-    "usage": "Primary button at rest: lit top edge, a same-hue 1px rim (darker in light, lit in dark), a contact shadow and a soft blue glow. No grey ring."
-  },
-  "shadow-button-primary-hover": {
-    "tier": "semantic",
-    "family": "shadow",
-    "usage": "Primary button hover: the glow grows a little."
-  },
-  "shadow-button-pressed": {
-    "tier": "semantic",
-    "family": "shadow",
-    "usage": "Primary button pressed: it sinks; the glow goes."
-  },
-  "shadow-button-danger": {
-    "tier": "semantic",
-    "family": "shadow",
-    "usage": "Danger button at rest."
-  },
-  "shadow-button-secondary": {
-    "tier": "semantic",
-    "family": "shadow",
-    "usage": "Secondary buttons, button groups: a crisp ring instead of a border, plus a whisper of lift."
-  },
-  "shadow-button-secondary-hover": {
-    "tier": "semantic",
-    "family": "shadow",
-    "usage": "Secondary button hover."
-  },
-  "shadow-button-secondary-pressed": {
-    "tier": "semantic",
-    "family": "shadow",
-    "usage": "Secondary button pressed."
-  },
-  "shadow-thumb": {
-    "tier": "semantic",
-    "family": "shadow",
-    "usage": "Segmented-control and switch thumbs: a small raised object on a recessed track."
-  },
-  "shadow-field": {
-    "tier": "semantic",
-    "family": "shadow",
-    "usage": "Checkboxes, radios and tracks (switch, segmented, progress): a slight well, so they read as recessed."
-  },
-  "shadow-field-rest": {
-    "tier": "semantic",
-    "family": "shadow",
-    "usage": "Text fields, selects, textareas and add-ons: a faint lift under the soft color-border-field edge, so the field reads as an object without a heavy ring."
-  },
-  "shadow-focus": {
-    "tier": "semantic",
-    "family": "shadow",
-    "usage": "Focused field: a 1px focus-ring edge plus a 3px halo (with the field border also in color-focus-ring)."
-  },
-  "shadow-focus-danger": {
-    "tier": "semantic",
-    "family": "shadow",
-    "usage": "Focused field in an error state."
-  },
-  "shadow-ring-subtle": {
-    "tier": "semantic",
-    "family": "shadow",
-    "usage": "An inner ring that keeps tinted shapes (avatars, icon tiles) visible on white."
-  },
-  "shadow-glass": {
-    "tier": "semantic",
-    "family": "shadow",
-    "usage": "A sticky glass bar: the hairline under it, drawn inside."
-  },
-  "shadow-glass-float": {
-    "tier": "semantic",
-    "family": "shadow",
-    "usage": "Floating glass: the marketing nav pill, floating toolbars over a canvas."
+    "family": "layout",
+    "usage": "The onboarding checklist card."
   },
   "button-padding-xs": {
     "tier": "component",
@@ -2764,6 +2810,56 @@ export const tokenInfo = {
     "family": "component",
     "usage": "Only for disabled icons and images; disabled controls use colour tokens."
   },
+  "opacity-logo-strip": {
+    "tier": "component",
+    "family": "component",
+    "usage": "Customer logos at rest in a logo strip; full on hover."
+  },
+  "opacity-band-pattern": {
+    "tier": "component",
+    "family": "component",
+    "usage": "The grid pattern on inverse marketing bands."
+  },
+  "opacity-illo-dash": {
+    "tier": "component",
+    "family": "component",
+    "usage": "Dashed construction lines in spot illustrations."
+  },
+  "opacity-chart-area": {
+    "tier": "component",
+    "family": "component",
+    "usage": "Flat area fill under a line chart series."
+  },
+  "motion-enter-offset": {
+    "tier": "component",
+    "family": "component",
+    "usage": "How far a toast or sheet travels as it enters."
+  },
+  "motion-reveal-offset": {
+    "tier": "component",
+    "family": "component",
+    "usage": "How far a marketing section rises as it is revealed."
+  },
+  "motion-enter-scale": {
+    "tier": "component",
+    "family": "component",
+    "usage": "Starting scale of an entering toast or sheet."
+  },
+  "motion-pop-scale": {
+    "tier": "component",
+    "family": "component",
+    "usage": "Starting scale of an entering menu, popover or dialog."
+  },
+  "motion-check-scale": {
+    "tier": "component",
+    "family": "component",
+    "usage": "Starting scale of a checkbox tick or radio dot."
+  },
+  "card-hover-lift": {
+    "tier": "component",
+    "family": "component",
+    "usage": "How far an interactive card rises on hover."
+  },
   "illo-stroke": {
     "tier": "component",
     "family": "component",
@@ -2775,9 +2871,6 @@ export const tokenInfo = {
     "usage": "Lucide stroke width in the UI."
   }
 } as const;
-
-/** Where a value differs from the approved reference, and why. */
-export const changes: readonly Change[] = [];
 
 /** WCAG contrast of every documented pair. */
 export const contrast = [
@@ -5118,15 +5211,6 @@ export const contrast = [
     "what": "chart series"
   }
 ] as const;
-
-/** A token whose value is not the approved reference's. */
-export interface Change {
-  name: string;
-  /** The approved value, or null for a token the reference doesn't have. */
-  from: string | { light: string; dark: string } | null;
-  to: { light: string; dark: string };
-  why: string;
-}
 
 export type Theme = keyof typeof color;
 export type ColorToken = keyof (typeof color)[Theme];

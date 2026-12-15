@@ -6,13 +6,17 @@ component library for every Rensaar web app (`@rensaar/tokens`, `@rensaar/ui`,
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). The plan for version 2:
 [`docs/V2-BUILD-BRIEF.md`](docs/V2-BUILD-BRIEF.md).
 
-## The design system lives here
+## The design system is the source of truth
 
-| What                                 | Where                                                             |
-| ------------------------------------ | ----------------------------------------------------------------- |
-| The rules                            | [`docs/brand-book.md`](docs/brand-book.md)                        |
-| Every value                          | `packages/tokens/src/tokens.json` ([`TOKENS.md`](docs/TOKENS.md)) |
-| What each component should look like | `design/web-ds-v3.1/components/<Name>/`                           |
+The Rensaar Web Design System is an artifact owned by Arun Patra. This repo
+implements it and never defines it ([ADR 0010](docs/adr/0010-build-from-the-web-design-system.md)).
+`design/web-ds/` is a pinned copy of one version, named in `design/web-ds.json`.
+
+| What                                 | Where                                                                |
+| ------------------------------------ | -------------------------------------------------------------------- |
+| The rules                            | [`design/web-ds/README.md`](design/web-ds/README.md), the brand book |
+| Every value                          | `design/web-ds/tokens.json` ([`TOKENS.md`](docs/TOKENS.md))          |
+| What each component should look like | `design/web-ds/components/<Name>/`                                   |
 
 - Before building or restyling a component, read the brand book's section on
   it, and its card: the preview, the README and its styles in
@@ -20,22 +24,23 @@ component library for every Rensaar web app (`@rensaar/tokens`, `@rensaar/ui`,
 - **Precedence:** brand book > tokens > the component's card >
   `docs/ARCHITECTURE.md` > your own judgement. If the card and the brand book
   disagree on something new, stop and ask.
-- `design/` is frozen. Never edit it.
-- Never edit a generated file. Edit `tokens.json` and run `pnpm tokens`.
+- **Missing from the design system** (a value, a look, a variant or a
+  component)? Stop and ask for a design change. Don't add it here.
+- Never edit `design/web-ds/` or a generated file. A new version comes in with
+  `pnpm design:import`, then `pnpm tokens` ([`TOKENS.md`](docs/TOKENS.md)).
 - Rensaar's print design system (decks, documents, letterheads) does not apply
   here, and neither does its Claude plugin.
 
 ## Rules
 
 - **Nothing invented.** Every colour, font, size, space, radius, shadow and
-  duration comes from a token. No other logo, no emoji. If a value is missing,
-  add a token. If a component needs a new look, draw a card and get the owner's
-  approval before building it (ARCHITECTURE §8.4).
+  duration comes from a token. No other logo, no emoji. If something is missing, stop
+  and ask for a design change (ARCHITECTURE §8.4).
 - **No literals.** No hex, rgb, px, ms or arbitrary Tailwind values (`-[...]`)
   in components or stories. `rensaar/no-literals` enforces it, with no
   exceptions.
-- **Differences from the approved reference** need the owner's approval and a
-  reason in the token (`com.rensaar.changed`).
+- **No differences from the design system.** If a new version fails the
+  contrast check, stop and ask for a design fix.
 - **Accessible in both themes.** Text ≥ 4.5:1. Focus ring, icons, chart series
   and checkbox, radio and switch edges ≥ 3:1. Text fields, selects and textareas
   may rest at about 1.7:1 and must reach ≥ 3:1 on hover and focus, always with a
@@ -66,7 +71,8 @@ component library for every Rensaar web app (`@rensaar/tokens`, `@rensaar/ui`,
 | `pnpm typecheck`               | `tsc --noEmit` in every package                                   |
 | `pnpm lint`                    | ESLint, including `rensaar/no-literals`, on the whole repo        |
 | `pnpm format` / `format:check` | Prettier                                                          |
-| `pnpm tokens`                  | Regenerate everything that comes from `tokens.json`               |
+| `pnpm design:import <folder>`  | Replace `design/web-ds/` with the version named in `web-ds.json`  |
+| `pnpm tokens`                  | Regenerate everything that comes from `design/web-ds/`            |
 | `pnpm tokens:check`            | Fail if a generated file is out of date                           |
 | `pnpm check:contrast`          | Measure every documented colour pair in both themes               |
 | `pnpm changeset`               | Record a change for the next release                              |
@@ -75,12 +81,12 @@ component library for every Rensaar web app (`@rensaar/tokens`, `@rensaar/ui`,
 
 ## Documents to follow
 
-| Task                                         | Follow                                             |
-| -------------------------------------------- | -------------------------------------------------- |
-| Adding or changing a design value            | [`docs/TOKENS.md`](docs/TOKENS.md)                 |
-| Adding a component                           | [`CONTRIBUTING.md`](CONTRIBUTING.md)               |
-| Setting up a machine to install `@rensaar/*` | [`docs/PACKAGE-ACCESS.md`](docs/PACKAGE-ACCESS.md) |
-| Releasing a version                          | [`docs/RELEASING.md`](docs/RELEASING.md)           |
+| Task                                            | Follow                                             |
+| ----------------------------------------------- | -------------------------------------------------- |
+| A missing design value, or a new design version | [`docs/TOKENS.md`](docs/TOKENS.md)                 |
+| Adding a component                              | [`CONTRIBUTING.md`](CONTRIBUTING.md)               |
+| Setting up a machine to install `@rensaar/*`    | [`docs/PACKAGE-ACCESS.md`](docs/PACKAGE-ACCESS.md) |
+| Releasing a version                             | [`docs/RELEASING.md`](docs/RELEASING.md)           |
 
 ## Screenshots in pull requests
 

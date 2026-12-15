@@ -48,14 +48,14 @@ CSS variables, without the component library:
 | ------------------------------ | ------------------------------------------------------- |
 | `@rensaar/tokens`              | Typed constants: `color`, `space`, `textStyle` and more |
 | `@rensaar/tokens/tokens.css`   | CSS variables (`--rw-*`) for both themes, and the fonts |
-| `@rensaar/tokens/tokens.json`  | The source, in the W3C Design Tokens format             |
+| `@rensaar/tokens/tokens.json`  | The values in the W3C Design Tokens format              |
 | `@rensaar/tokens/fonts/*`      | Self-hosted WOFF2 fonts                                 |
 | `@rensaar/tokens/brand-mark/*` | The sun mark                                            |
 
 ## Documentation
 
-- [Changing a value](https://github.com/rensaar/rensaar-ui/blob/main/docs/TOKENS.md)
-- [Brand book](https://github.com/rensaar/rensaar-ui/blob/main/docs/brand-book.md)
+- [Where the values come from](https://github.com/rensaar/rensaar-ui/blob/main/docs/TOKENS.md)
+- [Brand book](https://github.com/rensaar/rensaar-ui/blob/main/design/web-ds/README.md)
 - [Changelog](./CHANGELOG.md)
 
 ## Versioning

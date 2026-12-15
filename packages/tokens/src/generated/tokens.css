@@ -1,4 +1,4 @@
-/* GENERATED from packages/tokens/src/tokens.json by `pnpm tokens`. Do not edit. */
+/* GENERATED from design/web-ds/tokens.json by `pnpm tokens`. Do not edit. */
 
 @font-face {
   font-family: "Inter Variable";
@@ -241,6 +241,7 @@
   --rw-target-compact: 24px;
   --rw-chart-line-weight: 2px;
   --rw-chart-outline-weight: 1.25px;
+  --rw-sparkline-height: 40px;
   --rw-tag-height: 24px;
   --rw-slider-track: 4px;
   --rw-slider-thumb: 20px;
@@ -273,6 +274,11 @@
   --rw-notifications-width: 400px;
   --rw-workspace-menu-width: 288px;
   --rw-save-bar-width: 720px;
+  --rw-hero-headline-measure: 920px;
+  --rw-section-head-measure: 720px;
+  --rw-auth-form-width: 400px;
+  --rw-chart-hint-min-width: 176px;
+  --rw-checklist-width: 440px;
   --rw-button-padding-xs: 8px;
   --rw-button-padding-sm: 10px;
   --rw-button-padding-md: 14px;
@@ -329,6 +335,16 @@
   --rw-scrollbar-thumb-inset: 2px;
   --rw-blur-scrim: 2px;
   --rw-opacity-disabled: 0.5;
+  --rw-opacity-logo-strip: 0.7;
+  --rw-opacity-band-pattern: 0.25;
+  --rw-opacity-illo-dash: 0.6;
+  --rw-opacity-chart-area: 0.12;
+  --rw-motion-enter-offset: 8px;
+  --rw-motion-reveal-offset: 12px;
+  --rw-motion-enter-scale: 0.98;
+  --rw-motion-pop-scale: 0.96;
+  --rw-motion-check-scale: 0.6;
+  --rw-card-hover-lift: 1px;
   --rw-illo-stroke: 1.5px;
   --rw-icon-stroke: 1.75;
 }
@@ -360,7 +376,7 @@
   --rw-color-text-inverse-muted: var(--rw-neutral-300);
   --rw-color-border: var(--rw-neutral-200);
   --rw-color-border-strong: var(--rw-neutral-300);
-  --rw-color-border-field: #c3c7cc;
+  --rw-color-border-field: var(--rw-neutral-300);
   --rw-color-border-control: #84898f;
   --rw-color-state-hover: rgba(25, 31, 38, 0.05);
   --rw-color-state-pressed: rgba(25, 31, 38, 0.09);
@@ -371,7 +387,7 @@
   --rw-color-switch-track: #85898e;
   --rw-color-switch-thumb: #ffffff;
   --rw-color-scrollbar-thumb: #84898f;
-  --rw-color-scrollbar-thumb-hover: #6b7177;
+  --rw-color-scrollbar-thumb-hover: var(--rw-neutral-600);
   --rw-color-focus-ring-on-inverse: var(--rw-brand-400);
   --rw-color-focus-ring-on-band: var(--rw-brand-400);
   --rw-color-sheen-hover: rgba(255, 255, 255, 0.12);
@@ -380,7 +396,7 @@
   --rw-color-canvas: #eef1f5;
   --rw-color-canvas-grid: rgba(25, 31, 38, 0.14);
   --rw-color-selection: #4b8ccd;
-  --rw-color-selection-tag: #1f6db9;
+  --rw-color-selection-tag: var(--rw-brand-600);
   --rw-color-selection-tag-text: #ffffff;
   --rw-color-selection-fill: rgba(75, 140, 205, 0.12);
   --rw-color-surface-raised-1: #ffffff;
@@ -508,8 +524,8 @@
   --rw-color-brand-mark-inverse: #749dc4;
   --rw-color-canvas: #0b0e12;
   --rw-color-canvas-grid: rgba(255, 255, 255, 0.08);
-  --rw-color-selection: #7baee2;
-  --rw-color-selection-tag: #7baee2;
+  --rw-color-selection: var(--rw-brand-400);
+  --rw-color-selection-tag: var(--rw-brand-400);
   --rw-color-selection-tag-text: #0e1217;
   --rw-color-selection-fill: rgba(123, 174, 226, 0.14);
   --rw-color-surface-raised-1: #1b2026;
