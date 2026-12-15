@@ -58,7 +58,9 @@ export const Default = meta.story({
       rgb("color-text-muted"),
     );
     // Every label shows from 600px up.
-    await expect(canvas.getByText("Modules")).toBeVisible();
+    await expect(
+      canvas.getByText("Modules").getBoundingClientRect().width,
+    ).toBeGreaterThan(1);
     await expect(getComputedStyle(canvas.getByText("Strings")).color).toBe(
       rgb("color-text-strong"),
     );

@@ -39,6 +39,16 @@ const Demo = () => (
 const columns = (el: HTMLElement) =>
   getComputedStyle(el).gridTemplateColumns.split(" ").length;
 
+/** How many columns each cell covers, in order. */
+const spans = (grid: HTMLElement) => {
+  const tracks = columns(grid);
+  const gap = Number.parseFloat(getComputedStyle(grid).columnGap);
+  const track = (grid.clientWidth + gap) / tracks;
+  return [...grid.children].map((cell) =>
+    Math.round((cell.getBoundingClientRect().width + gap) / track),
+  );
+};
+
 export const Default = meta.story({ render: Demo });
 
 export const Mobile = meta.story({
@@ -48,11 +58,7 @@ export const Mobile = meta.story({
     const grid = canvas.getByTestId("grid");
     await expect(columns(grid)).toBe(4);
     // Every cell spans the full row on mobile.
-    const first = grid.children[0] as HTMLElement;
-    await expect(first.getBoundingClientRect().width).toBeCloseTo(
-      grid.getBoundingClientRect().width,
-      0,
-    );
+    await expect(new Set(spans(grid))).toEqual(new Set([4]));
   },
 });
 
@@ -65,6 +71,8 @@ export const Tablet = meta.story({
     await expect(getComputedStyle(grid).columnGap).toBe(
       layout["grid-gutter-tablet"],
     );
+    // 3 and 4 go two to a row; the wider ones take a row each.
+    await expect(spans(grid)).toEqual([4, 4, 4, 8, 4, 4, 4, 8, 8]);
   },
 });
 
@@ -77,5 +85,6 @@ export const Desktop = meta.story({
     await expect(getComputedStyle(grid).columnGap).toBe(
       layout["grid-gutter-desktop"],
     );
+    await expect(spans(grid)).toEqual([4, 4, 4, 8, 4, 3, 3, 6, 12]);
   },
 });

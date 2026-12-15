@@ -405,6 +405,17 @@ export const Selection = meta.story({
     await expect(getComputedStyle(row).backgroundColor).toBe(
       rgb("color-brand-subtle"),
     );
+    // The place sits on its own line under the name, muted.
+    const place = canvas.getByText("Jodhpur, Rajasthan");
+    const cell = place.parentElement;
+    if (!cell) throw new Error("no cell");
+    await expect(place.getBoundingClientRect().width).toBeCloseTo(
+      cell.clientWidth -
+        px(getComputedStyle(cell).paddingLeft) -
+        px(getComputedStyle(cell).paddingRight),
+      0,
+    );
+    await expect(getComputedStyle(place).color).toBe(rgb("color-text-muted"));
     const bar = canvas.getByRole("region", { name: "Bulk actions" });
     const b = getComputedStyle(bar);
     await expect(b.backgroundColor).toBe(rgb("color-surface-inverse"));

@@ -54,7 +54,19 @@ export const Large = meta.story({
   },
 });
 
-export const Inverse = meta.story({ args: { size: "lg", inverse: true } });
+/** On its own dark panel, with the light mark. */
+export const Inverse = meta.story({
+  args: { size: "lg", inverse: true },
+  play: async ({ canvas }) => {
+    const lockup = canvas.getByText("Rensaar");
+    const s = getComputedStyle(lockup);
+    await expect(s.backgroundColor).toBe(rgb("color-bg-inverse"));
+    await expect(s.color).toBe(rgb("color-text-inverse"));
+    await expect(getComputedStyle(discOf(lockup)).fill).toBe(
+      rgb("color-brand-mark-inverse"),
+    );
+  },
+});
 
 export const HomeLink = meta.story({
   render: () => (

@@ -12,7 +12,7 @@ import { Download } from "lucide-react";
 import { useState } from "react";
 import { expect, waitFor, within } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { rgb, token } from "../checks";
+import { rgb, token, transparent } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const projects = [
@@ -188,8 +188,14 @@ export const Mobile = meta.story({
     const l = getComputedStyle(list);
     await expect(l.borderTopColor).toBe(rgb("color-border"));
     await expect(px(l.borderTopLeftRadius)).toBe(8);
-    const [row] = within(list).getAllByRole("listitem");
+    const rows = within(list).getAllByRole("listitem");
+    const [row] = rows;
     if (!row) throw new Error("no record");
+    // A hairline between records, none under the last, and no fill.
+    await expect(
+      rows.map((r) => px(getComputedStyle(r).borderBottomWidth)),
+    ).toEqual([1, 1, 1, 0]);
+    await expect(getComputedStyle(row).backgroundColor).toBe(transparent());
     // Taller than a touch target, so the whole row is easy to tap.
     await expect(row.getBoundingClientRect().height).toBeGreaterThanOrEqual(
       token("target-touch"),

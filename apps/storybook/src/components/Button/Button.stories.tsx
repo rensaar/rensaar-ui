@@ -209,9 +209,13 @@ export const Block = meta.story({
   args: { variant: "primary", size: "lg", block: true, children: "Sign in" },
 });
 
+/** Whether an element draws a ring or shadow; Tailwind leaves empty ones. */
+const ringOf = (el: HTMLElement) =>
+  /\d*[1-9]\d*px/.test(getComputedStyle(el).boxShadow);
+
 export const Group = meta.story({
   render: () => (
-    <ButtonGroup aria-label="Period">
+    <ButtonGroup aria-label="Period" size="sm">
       <Button aria-pressed={false}>Day</Button>
       <Button aria-pressed>Week</Button>
       <Button aria-pressed={false}>Month</Button>
@@ -219,8 +223,13 @@ export const Group = meta.story({
   ),
   play: async ({ canvas }) => {
     const week = canvas.getByRole("button", { name: "Week", pressed: true });
-    await expect(getComputedStyle(week).backgroundColor).toBe(
-      rgb("color-state-pressed"),
+    const s = getComputedStyle(week);
+    await expect(s.backgroundColor).toBe(rgb("color-state-pressed"));
+    // The group sets the size and draws one ring round all of them.
+    await expect(px(s.height)).toBe(token("control-sm"));
+    await expect(ringOf(week)).toBe(false);
+    await expect(ringOf(canvas.getByRole("group", { name: "Period" }))).toBe(
+      true,
     );
   },
 });

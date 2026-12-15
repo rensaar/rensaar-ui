@@ -214,6 +214,9 @@ export const Desktop = meta.story({
     const ratio = getComputedStyle(canvas.getByText("1.28"));
     await expect(ratio.color).toBe(rgb("color-text-strong"));
     await expect(ratio.fontVariantNumeric).toBe("tabular-nums");
+    await expect(
+      getComputedStyle(canvas.getByText(/^Greenko/)).fontVariantNumeric,
+    ).toBe("normal");
     await noOverflow(canvas.getByLabelText("Project details"));
   },
 });

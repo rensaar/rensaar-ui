@@ -13,7 +13,7 @@ import { ArrowUpRight, Ellipsis, Sun } from "lucide-react";
 import { expect } from "storybook/test";
 import preview from "../../../.storybook/preview";
 import { rgb } from "../checks";
-import { atDesktop, atMobile, atTablet } from "../viewports";
+import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const meta = preview.meta({
   title: "Components/Card",
@@ -102,9 +102,22 @@ export const Default = meta.story({
     await expect(s.backgroundColor).toBe(rgb("color-surface"));
     await expect(s.borderTopColor).toBe(rgb("color-border"));
     await expect(s.boxShadow).not.toBe("none");
+    await expect(px(s.borderTopLeftRadius)).toBe(8);
+    const title = canvas.getByRole("heading", {
+      level: 3,
+      name: "Plant summary",
+    });
+    await expect(getComputedStyle(title).color).toBe(rgb("color-text-strong"));
     await expect(
-      canvas.getByRole("heading", { level: 3, name: "Plant summary" }),
-    ).toBeVisible();
+      getComputedStyle(canvas.getByText("Pavagada Phase 2")).color,
+    ).toBe(rgb("color-text-muted"));
+    const footer = canvas.getByRole("button", {
+      name: "Open layout",
+    }).parentElement;
+    if (!footer) throw new Error("no footer");
+    await expect(getComputedStyle(footer).backgroundColor).toBe(
+      rgb("color-bg-subtle"),
+    );
   },
 });
 

@@ -73,5 +73,12 @@ export const Desktop = meta.story({
     await expect(margin(canvas.getByTestId("container"))).toBe(
       layout["page-margin-desktop"],
     );
+    // Narrower than the page, so it sits in the middle.
+    const box = canvas.getByTestId("container").getBoundingClientRect();
+    await expect(box.left).toBeGreaterThan(0);
+    await expect(box.left).toBeCloseTo(
+      document.documentElement.clientWidth - box.right,
+      0,
+    );
   },
 });
