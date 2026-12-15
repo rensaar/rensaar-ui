@@ -7,6 +7,11 @@ The aim is a small, fast suite that fails when something breaks for a person
 using the library, and only then. A test that can't fail, or that fails when
 nothing broke, costs time on every run and hides the tests that matter.
 
+Many of today's tests were written before this document and break its rules. The
+list, and the plan to clean them up, is in
+[rensaar/rensaar-ui#53](https://github.com/rensaar/rensaar-ui/issues/53). Don't
+copy them: follow the rules here.
+
 ## Before you add a test
 
 Answer these in order. Stop at the first "no".
@@ -137,7 +142,7 @@ signs people in ([ADR 0019](adr/0019-sign-in-with-clerk.md)).
 
 In December 2026 we planted about 1,500 small faults in the library, one at a
 time, to see which tests noticed. The suite had nearly 2,700 tests and missed
-more than half of the faults, while 270 stories could stop running as tests
+more than half of the faults, while 264 stories could stop running as tests
 without losing a single fault that was caught. The report is on
 [rensaar/rensaar-ui#53](https://github.com/rensaar/rensaar-ui/issues/53), and
 the decision is [ADR 0020](adr/0020-test-each-behaviour-once.md).
