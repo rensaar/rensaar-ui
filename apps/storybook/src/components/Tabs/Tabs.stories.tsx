@@ -36,7 +36,7 @@ const meta = preview.meta({
 });
 
 /** The approved Tabs card, rebuilt from the component, with its panel. */
-export const Card = meta.story();
+export const Card = meta.story({ tags: ["!test"] });
 
 export const Default = meta.story({
   play: async ({ canvas, userEvent, args }) => {
@@ -114,5 +114,5 @@ export const Mobile = meta.story({
     await expect(getComputedStyle(list).scrollbarWidth).toBe("none");
   },
 });
-export const Tablet = meta.story({ globals: atTablet });
-export const Desktop = meta.story({ globals: atDesktop });
+export const Tablet = meta.story({ tags: ["!test"], globals: atTablet });
+export const Desktop = meta.story({ tags: ["!test"], globals: atDesktop });

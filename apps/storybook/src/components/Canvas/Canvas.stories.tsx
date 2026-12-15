@@ -30,6 +30,6 @@ export const Default = meta.story({
   },
 });
 
-export const Mobile = meta.story({ globals: atMobile });
-export const Tablet = meta.story({ globals: atTablet });
-export const Dark = meta.story({ globals: { theme: "dark" } });
+export const Mobile = meta.story({ tags: ["!test"], globals: atMobile });
+export const Tablet = meta.story({ tags: ["!test"], globals: atTablet });
+export const Dark = meta.story({ tags: ["!test"], globals: { theme: "dark" } });

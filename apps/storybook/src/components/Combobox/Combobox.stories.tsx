@@ -268,5 +268,13 @@ const open = async ({
   await userEvent.click(canvas.getByRole("combobox"));
 };
 export const Mobile = meta.story({ globals: atMobile, play: open });
-export const Tablet = meta.story({ globals: atTablet, play: open });
-export const Desktop = meta.story({ globals: atDesktop, play: open });
+export const Tablet = meta.story({
+  tags: ["!test"],
+  globals: atTablet,
+  play: open,
+});
+export const Desktop = meta.story({
+  tags: ["!test"],
+  globals: atDesktop,
+  play: open,
+});

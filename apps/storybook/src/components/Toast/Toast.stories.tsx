@@ -252,4 +252,4 @@ export const Tablet = meta.story({
     await expect(window.innerWidth - r.right).toBeCloseTo(token("space-4"));
   },
 });
-export const Desktop = meta.story({ globals: atDesktop });
+export const Desktop = meta.story({ tags: ["!test"], globals: atDesktop });

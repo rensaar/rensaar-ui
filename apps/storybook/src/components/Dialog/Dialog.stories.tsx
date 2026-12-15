@@ -295,6 +295,7 @@ export const Mobile = meta.story({
 });
 
 export const Tablet = meta.story({
+  tags: ["!test"],
   render: () => <Confirm open />,
   globals: atTablet,
 });

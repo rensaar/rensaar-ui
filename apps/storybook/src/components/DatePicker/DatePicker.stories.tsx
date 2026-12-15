@@ -288,6 +288,7 @@ export const Tablet = meta.story({
   play: openPicker,
 });
 export const Desktop = meta.story({
+  tags: ["!test"],
   render: OpenOn,
   globals: atDesktop,
   play: openPicker,

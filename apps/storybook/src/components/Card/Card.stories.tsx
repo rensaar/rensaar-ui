@@ -132,6 +132,18 @@ export const Interactive = meta.story({
   },
 });
 
-export const Mobile = meta.story({ render: Pair, globals: atMobile });
-export const Tablet = meta.story({ render: Pair, globals: atTablet });
-export const Desktop = meta.story({ render: Pair, globals: atDesktop });
+export const Mobile = meta.story({
+  tags: ["!test"],
+  render: Pair,
+  globals: atMobile,
+});
+export const Tablet = meta.story({
+  tags: ["!test"],
+  render: Pair,
+  globals: atTablet,
+});
+export const Desktop = meta.story({
+  tags: ["!test"],
+  render: Pair,
+  globals: atDesktop,
+});

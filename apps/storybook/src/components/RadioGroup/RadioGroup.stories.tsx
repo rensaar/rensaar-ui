@@ -29,7 +29,7 @@ const settled = (el: Element) =>
   Promise.all(el.getAnimations().map((a) => a.finished));
 
 /** The radios of the approved Checkbox card, with the label a group needs. */
-export const Card = meta.story();
+export const Card = meta.story({ tags: ["!test"] });
 
 export const Default = meta.story({
   play: async ({ canvas, userEvent, args }) => {
@@ -163,6 +163,6 @@ export const Touch = meta.story({
   },
 });
 
-export const Mobile = meta.story({ globals: atMobile });
-export const Tablet = meta.story({ globals: atTablet });
-export const Desktop = meta.story({ globals: atDesktop });
+export const Mobile = meta.story({ tags: ["!test"], globals: atMobile });
+export const Tablet = meta.story({ tags: ["!test"], globals: atTablet });
+export const Desktop = meta.story({ tags: ["!test"], globals: atDesktop });

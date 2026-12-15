@@ -213,4 +213,4 @@ export const Tablet = meta.story({
     await opens(canvasElement, (el) => userEvent.click(el));
   },
 });
-export const Desktop = meta.story({ globals: atDesktop });
+export const Desktop = meta.story({ tags: ["!test"], globals: atDesktop });

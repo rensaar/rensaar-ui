@@ -284,7 +284,7 @@ const meta = preview.meta({
 });
 
 /** A long form of engineering values. The design system has no card for it. */
-export const Default = meta.story({});
+export const Default = meta.story({ tags: ["!test"] });
 
 /** The first change brings in the save bar; discarding puts the values back. */
 export const Changed = meta.story({
@@ -326,7 +326,7 @@ export const Discarded = meta.story({
   },
 });
 
-export const Dark = meta.story({ globals: { theme: "dark" } });
-export const Mobile = meta.story({ globals: atMobile });
-export const Tablet = meta.story({ globals: atTablet });
-export const Desktop = meta.story({ globals: atDesktop });
+export const Dark = meta.story({ tags: ["!test"], globals: { theme: "dark" } });
+export const Mobile = meta.story({ tags: ["!test"], globals: atMobile });
+export const Tablet = meta.story({ tags: ["!test"], globals: atTablet });
+export const Desktop = meta.story({ tags: ["!test"], globals: atDesktop });

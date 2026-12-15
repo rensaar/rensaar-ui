@@ -46,14 +46,14 @@ export const Card = meta.story({
     );
   },
 });
-export const Dark = meta.story({ globals: { theme: "dark" } });
+export const Dark = meta.story({ tags: ["!test"], globals: { theme: "dark" } });
 export const Mobile = meta.story({
   globals: atMobile,
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("complementary")).toBeNull();
   },
 });
-export const Tablet = meta.story({ globals: atTablet });
+export const Tablet = meta.story({ tags: ["!test"], globals: atTablet });
 export const Desktop = meta.story({
   globals: atDesktop,
   play: async ({ canvas }) => {

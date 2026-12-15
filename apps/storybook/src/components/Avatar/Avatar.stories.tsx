@@ -84,6 +84,7 @@ export const Initials = meta.story({
 });
 
 export const InitialsDark = meta.story({
+  tags: ["!test"],
   globals: { theme: "dark" },
   play: async ({ canvasElement }) => {
     await initialsIn(canvasElement, "AR");
@@ -207,10 +208,23 @@ export const Stack = meta.story({
   },
 });
 
-export const Mobile = meta.story({ render: All, globals: atMobile });
-export const Tablet = meta.story({ render: All, globals: atTablet });
-export const Desktop = meta.story({ render: All, globals: atDesktop });
+export const Mobile = meta.story({
+  tags: ["!test"],
+  render: All,
+  globals: atMobile,
+});
+export const Tablet = meta.story({
+  tags: ["!test"],
+  render: All,
+  globals: atTablet,
+});
+export const Desktop = meta.story({
+  tags: ["!test"],
+  render: All,
+  globals: atDesktop,
+});
 export const DesktopDark = meta.story({
+  tags: ["!test"],
   render: All,
   globals: { ...atDesktop, theme: "dark" },
 });

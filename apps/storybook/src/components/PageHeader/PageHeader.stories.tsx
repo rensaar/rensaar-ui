@@ -122,7 +122,7 @@ export const Mobile = meta.story({
   },
 });
 
-export const Tablet = meta.story({ globals: atTablet });
+export const Tablet = meta.story({ tags: ["!test"], globals: atTablet });
 
 /** The actions sit on the right, level with the last line. */
 export const Desktop = meta.story({

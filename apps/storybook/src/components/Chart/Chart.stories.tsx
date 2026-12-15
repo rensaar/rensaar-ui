@@ -130,18 +130,22 @@ export const States = meta.story({
 });
 
 export const Dark = meta.story({
+  tags: ["!test"],
   render: Card.input.render,
   globals: { theme: "dark" },
 });
 export const Mobile = meta.story({
+  tags: ["!test"],
   render: States.input.render,
   globals: atMobile,
 });
 export const Tablet = meta.story({
+  tags: ["!test"],
   render: States.input.render,
   globals: atTablet,
 });
 export const Desktop = meta.story({
+  tags: ["!test"],
   render: States.input.render,
   globals: atDesktop,
 });

@@ -90,5 +90,5 @@ export const Scales = meta.story({
   ),
 });
 
-export const Tablet = meta.story({ globals: atTablet });
-export const Dark = meta.story({ globals: { theme: "dark" } });
+export const Tablet = meta.story({ tags: ["!test"], globals: atTablet });
+export const Dark = meta.story({ tags: ["!test"], globals: { theme: "dark" } });

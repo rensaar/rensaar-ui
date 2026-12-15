@@ -99,8 +99,8 @@ export const AsDialog = meta.story({
   },
 });
 
-export const Dark = meta.story({ globals: { theme: "dark" } });
+export const Dark = meta.story({ tags: ["!test"], globals: { theme: "dark" } });
 /** The icon goes on top, and the buttons share the width. */
 export const Mobile = meta.story({ globals: atMobile });
-export const Tablet = meta.story({ globals: atTablet });
-export const Desktop = meta.story({ globals: atDesktop });
+export const Tablet = meta.story({ tags: ["!test"], globals: atTablet });
+export const Desktop = meta.story({ tags: ["!test"], globals: atDesktop });

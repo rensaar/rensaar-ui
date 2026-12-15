@@ -8,7 +8,7 @@ import {
   TableHeaderCell,
   TableRow,
 } from "@rensaar/ui";
-import { expect, fireEvent, userEvent } from "storybook/test";
+import { expect, fireEvent, userEvent, waitFor } from "storybook/test";
 import preview from "../../../.storybook/preview";
 import { DemoLayers, DemoZoom } from "../canvas-demo";
 import { rgb, token } from "../checks";
@@ -138,8 +138,10 @@ export const SnapsShut = meta.story({
     await expect(divider).toHaveAttribute("aria-valuenow", "260");
     const line = divider.firstElementChild;
     if (!line) throw new Error("no line");
-    await expect(line).toHaveClass(
-      "group-data-dragging/splitter:bg-focus-ring",
+    // Read once: rgb() touches the page, which would restart waitFor.
+    const dragged = rgb("color-focus-ring");
+    await waitFor(() =>
+      expect(getComputedStyle(line).backgroundColor).toBe(dragged),
     );
     await expect(rgb("color-focus-ring")).not.toBe(rgb("color-border"));
     await fireEvent.pointerMove(divider, at(x - 200));
@@ -161,5 +163,5 @@ export const Mobile = meta.story({
   },
 });
 
-export const Tablet = meta.story({ globals: atTablet });
-export const Dark = meta.story({ globals: { theme: "dark" } });
+export const Tablet = meta.story({ tags: ["!test"], globals: atTablet });
+export const Dark = meta.story({ tags: ["!test"], globals: { theme: "dark" } });

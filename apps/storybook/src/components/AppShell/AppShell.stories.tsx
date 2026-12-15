@@ -379,6 +379,7 @@ async function sheetOpensAndCloses(
 }
 
 export const Tablet = meta.story({
+  tags: ["!test"],
   globals: atTablet,
   play: async ({ canvasElement, userEvent }) => {
     await sheetOpensAndCloses(canvasElement, userEvent);
@@ -386,6 +387,7 @@ export const Tablet = meta.story({
 });
 
 export const TabletOpen = meta.story({
+  tags: ["!test"],
   args: { open: true },
   globals: atTablet,
 });

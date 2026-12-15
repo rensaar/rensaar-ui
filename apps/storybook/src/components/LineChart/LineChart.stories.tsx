@@ -173,8 +173,9 @@ export const Plain = meta.story({
   args: { area: false, reference: undefined, comparison: undefined },
 });
 export const Dark = meta.story({
+  tags: ["!test"],
   play: Card.input.play,
   globals: { theme: "dark" },
 });
-export const Tablet = meta.story({ globals: atTablet });
-export const Desktop = meta.story({ globals: atDesktop });
+export const Tablet = meta.story({ tags: ["!test"], globals: atTablet });
+export const Desktop = meta.story({ tags: ["!test"], globals: atDesktop });

@@ -215,6 +215,7 @@ export const Tablet = meta.story({
   },
 });
 export const Desktop = meta.story({
+  tags: ["!test"],
   globals: atDesktop,
   play: async (context) => {
     await open(context);

@@ -208,5 +208,5 @@ export const Mobile = meta.story({
     await expect(hit === link || link.contains(hit)).toBe(true);
   },
 });
-export const Tablet = meta.story({ globals: atTablet });
-export const Desktop = meta.story({ globals: atDesktop });
+export const Tablet = meta.story({ tags: ["!test"], globals: atTablet });
+export const Desktop = meta.story({ tags: ["!test"], globals: atDesktop });

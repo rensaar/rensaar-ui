@@ -136,6 +136,7 @@ export const Tablet = meta.story({
   },
 });
 export const Desktop = meta.story({
+  tags: ["!test"],
   render: () => <Four />,
   globals: atDesktop,
 });

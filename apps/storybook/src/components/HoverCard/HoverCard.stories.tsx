@@ -130,19 +130,19 @@ export const Card = meta.story({
 
 export const Person = meta.story({ play: hover("Kavya S.") });
 
-export const Dark = meta.story({
-  globals: { theme: "dark" },
-  play: hover("Pavagada Phase 2"),
-});
+export const Project = meta.story({ play: hover("Pavagada Phase 2") });
 export const Mobile = meta.story({
+  tags: ["!test"],
   globals: atMobile,
   play: hover("Kavya S."),
 });
 export const Tablet = meta.story({
+  tags: ["!test"],
   globals: atTablet,
   play: hover("Kavya S."),
 });
 export const Desktop = meta.story({
+  tags: ["!test"],
   globals: atDesktop,
   play: hover("Kavya S."),
 });

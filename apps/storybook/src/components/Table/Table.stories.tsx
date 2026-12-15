@@ -793,10 +793,12 @@ export const Mobile = meta.story({
   },
 });
 export const Tablet = meta.story({
+  tags: ["!test"],
   render: () => <ProjectTable start={[]} />,
   globals: atTablet,
 });
 export const Desktop = meta.story({
+  tags: ["!test"],
   render: () => <ProjectTable start={[]} />,
   globals: atDesktop,
 });

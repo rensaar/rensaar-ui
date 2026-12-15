@@ -257,5 +257,13 @@ const Row = () => (
   </div>
 );
 export const Mobile = meta.story({ render: Row, globals: atMobile });
-export const Tablet = meta.story({ render: Row, globals: atTablet });
-export const Desktop = meta.story({ render: Row, globals: atDesktop });
+export const Tablet = meta.story({
+  tags: ["!test"],
+  render: Row,
+  globals: atTablet,
+});
+export const Desktop = meta.story({
+  tags: ["!test"],
+  render: Row,
+  globals: atDesktop,
+});

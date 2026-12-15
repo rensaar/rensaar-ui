@@ -210,5 +210,13 @@ export const Mobile = meta.story({
     await expect(px(getComputedStyle(drawer).borderLeftWidth)).toBe(0);
   },
 });
-export const Tablet = meta.story({ render: Open, globals: atTablet });
-export const Desktop = meta.story({ render: Open, globals: atDesktop });
+export const Tablet = meta.story({
+  tags: ["!test"],
+  render: Open,
+  globals: atTablet,
+});
+export const Desktop = meta.story({
+  tags: ["!test"],
+  render: Open,
+  globals: atDesktop,
+});

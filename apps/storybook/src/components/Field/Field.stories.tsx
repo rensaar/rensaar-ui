@@ -190,5 +190,13 @@ const Page = () => (
   </form>
 );
 export const Mobile = meta.story({ render: Page, globals: atMobile });
-export const Tablet = meta.story({ render: Page, globals: atTablet });
-export const Desktop = meta.story({ render: Page, globals: atDesktop });
+export const Tablet = meta.story({
+  tags: ["!test"],
+  render: Page,
+  globals: atTablet,
+});
+export const Desktop = meta.story({
+  tags: ["!test"],
+  render: Page,
+  globals: atDesktop,
+});

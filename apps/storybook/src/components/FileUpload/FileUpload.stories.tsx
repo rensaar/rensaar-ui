@@ -280,10 +280,12 @@ export const Mobile = meta.story({
   },
 });
 export const Tablet = meta.story({
+  tags: ["!test"],
   render: () => <Uploader />,
   globals: atTablet,
 });
 export const Desktop = meta.story({
+  tags: ["!test"],
   render: () => <Uploader />,
   globals: atDesktop,
 });

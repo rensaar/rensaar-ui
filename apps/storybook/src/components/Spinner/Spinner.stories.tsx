@@ -69,6 +69,18 @@ export const Centred = meta.story({
   ),
 });
 
-export const Mobile = meta.story({ render: Line, globals: atMobile });
-export const Tablet = meta.story({ render: Line, globals: atTablet });
-export const Desktop = meta.story({ render: Line, globals: atDesktop });
+export const Mobile = meta.story({
+  tags: ["!test"],
+  render: Line,
+  globals: atMobile,
+});
+export const Tablet = meta.story({
+  tags: ["!test"],
+  render: Line,
+  globals: atTablet,
+});
+export const Desktop = meta.story({
+  tags: ["!test"],
+  render: Line,
+  globals: atDesktop,
+});

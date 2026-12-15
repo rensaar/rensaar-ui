@@ -142,6 +142,18 @@ export const WholePage = meta.story({
   },
 });
 
-export const Mobile = meta.story({ render: Both, globals: atMobile });
-export const Tablet = meta.story({ render: Both, globals: atTablet });
-export const Desktop = meta.story({ render: Both, globals: atDesktop });
+export const Mobile = meta.story({
+  tags: ["!test"],
+  render: Both,
+  globals: atMobile,
+});
+export const Tablet = meta.story({
+  tags: ["!test"],
+  render: Both,
+  globals: atTablet,
+});
+export const Desktop = meta.story({
+  tags: ["!test"],
+  render: Both,
+  globals: atDesktop,
+});

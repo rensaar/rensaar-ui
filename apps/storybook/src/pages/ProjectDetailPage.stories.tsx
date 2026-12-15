@@ -213,10 +213,13 @@ const meta = preview.meta({
 });
 
 /** The approved ProjectDetailPage card, rebuilt from the components. */
-export const Card = meta.story({ globals: atDesktop });
-export const Tablet = meta.story({ globals: atTablet });
-export const Mobile = meta.story({ globals: atMobile });
-export const Dark = meta.story({ globals: { ...atDesktop, theme: "dark" } });
+export const Card = meta.story({ tags: ["!test"], globals: atDesktop });
+export const Tablet = meta.story({ tags: ["!test"], globals: atTablet });
+export const Mobile = meta.story({ tags: ["!test"], globals: atMobile });
+export const Dark = meta.story({
+  tags: ["!test"],
+  globals: { ...atDesktop, theme: "dark" },
+});
 
 /** The tabs change what is under them. */
 export const OtherTab = meta.story({

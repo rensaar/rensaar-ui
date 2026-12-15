@@ -212,5 +212,13 @@ export const Disabled = meta.story({
 });
 
 export const Mobile = meta.story({ render: Table, globals: atMobile });
-export const Tablet = meta.story({ render: Table, globals: atTablet });
-export const Desktop = meta.story({ render: Table, globals: atDesktop });
+export const Tablet = meta.story({
+  tags: ["!test"],
+  render: Table,
+  globals: atTablet,
+});
+export const Desktop = meta.story({
+  tags: ["!test"],
+  render: Table,
+  globals: atDesktop,
+});

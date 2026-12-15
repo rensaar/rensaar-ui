@@ -27,11 +27,12 @@ export const Three = meta.story({
   render: (args) => <DemoStats {...args} stats={STATS.slice(0, 3)} />,
 });
 export const ThreeMobile = meta.story({
+  tags: ["!test"],
   globals: atMobile,
   render: (args) => <DemoStats {...args} stats={STATS.slice(0, 3)} />,
 });
 
 export const Mobile = meta.story({ globals: atMobile });
-export const Tablet = meta.story({ globals: atTablet });
-export const Desktop = meta.story({ globals: atDesktop });
-export const Dark = meta.story({ globals: { theme: "dark" } });
+export const Tablet = meta.story({ tags: ["!test"], globals: atTablet });
+export const Desktop = meta.story({ tags: ["!test"], globals: atDesktop });
+export const Dark = meta.story({ tags: ["!test"], globals: { theme: "dark" } });

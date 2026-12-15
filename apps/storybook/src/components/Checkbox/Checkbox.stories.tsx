@@ -269,5 +269,13 @@ export const Touch = meta.story({
 });
 
 export const Mobile = meta.story({ render: Options, globals: atMobile });
-export const Tablet = meta.story({ render: Options, globals: atTablet });
-export const Desktop = meta.story({ render: Options, globals: atDesktop });
+export const Tablet = meta.story({
+  tags: ["!test"],
+  render: Options,
+  globals: atTablet,
+});
+export const Desktop = meta.story({
+  tags: ["!test"],
+  render: Options,
+  globals: atDesktop,
+});

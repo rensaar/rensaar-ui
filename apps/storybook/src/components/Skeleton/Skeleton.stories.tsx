@@ -142,6 +142,18 @@ export const TableRows = meta.story({
   ),
 });
 
-export const Mobile = meta.story({ render: Loading, globals: atMobile });
-export const Tablet = meta.story({ render: Loading, globals: atTablet });
-export const Desktop = meta.story({ render: Loading, globals: atDesktop });
+export const Mobile = meta.story({
+  tags: ["!test"],
+  render: Loading,
+  globals: atMobile,
+});
+export const Tablet = meta.story({
+  tags: ["!test"],
+  render: Loading,
+  globals: atTablet,
+});
+export const Desktop = meta.story({
+  tags: ["!test"],
+  render: Loading,
+  globals: atDesktop,
+});

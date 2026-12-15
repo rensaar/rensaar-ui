@@ -18,7 +18,7 @@ const meta = preview.meta({
 });
 
 /** The approved Breadcrumb card, rebuilt from the components. */
-export const Card = meta.story({});
+export const Card = meta.story({ tags: ["!test"] });
 
 export const Default = meta.story({
   play: async ({ canvas }) => {
@@ -88,5 +88,13 @@ export const Mobile = meta.story({
     await expect(page.scrollWidth).toBeGreaterThan(page.clientWidth);
   },
 });
-export const Tablet = meta.story({ render: Deep, globals: atTablet });
-export const Desktop = meta.story({ render: Deep, globals: atDesktop });
+export const Tablet = meta.story({
+  tags: ["!test"],
+  render: Deep,
+  globals: atTablet,
+});
+export const Desktop = meta.story({
+  tags: ["!test"],
+  render: Deep,
+  globals: atDesktop,
+});

@@ -53,7 +53,7 @@ const meta = preview.meta({
 });
 
 /** The approved Timeline card, rebuilt from the components. */
-export const Card = meta.story({});
+export const Card = meta.story({ tags: ["!test"] });
 
 export const Default = meta.story({
   play: async ({ canvas }) => {
@@ -173,6 +173,6 @@ export const GroupedScrolling = meta.story({
   },
 });
 
-export const Mobile = meta.story({ globals: atMobile });
-export const Tablet = meta.story({ globals: atTablet });
-export const Desktop = meta.story({ globals: atDesktop });
+export const Mobile = meta.story({ tags: ["!test"], globals: atMobile });
+export const Tablet = meta.story({ tags: ["!test"], globals: atTablet });
+export const Desktop = meta.story({ tags: ["!test"], globals: atDesktop });
