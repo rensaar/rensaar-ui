@@ -1,6 +1,14 @@
-# Rensaar Web Design System v3.3 — reference bundle
+# Rensaar Web Design System v3.4 — reference bundle
 
 The folder keeps its v3.1 name so open sessions and the build prompt still find it.
+
+**v3.4 (15 Dec 2026):** the Canvas cards, approved by the owner on 15 Dec 2026.
+- New cards, group **Canvas**: CanvasToolbar, ZoomControls, LayerPanel, CanvasLegend (legend, scale bar, north arrow), Inspector (single and multiple selection), SplitPane, JobProgress (running, done, failed), StatusBar. New page: **EditorPage**, the layout editor at 1280, 768 and 360.
+- New tokens: `color-canvas`, `color-canvas-grid`, `color-selection`, `color-selection-fill`; layout `canvas-panel-width`, `canvas-inspector-width`, `canvas-statusbar-height`, `splitter-size`, `scale-bar-segment`, `canvas-line-weight`. The token checks cover selection on every ground and on the canvas.
+- New reference CSS: the Canvas section of `components/bundle.css` (`.rw-canvas`, `.rw-chrome`, `.rw-toolbar`/`.rw-tool`, `.rw-zoom`, `.rw-canvas-legend`, `.rw-scalebar`, `.rw-north`, `.rw-panel`, `.rw-layer`, `.rw-inspector`, `.rw-split`/`.rw-splitter`, `.rw-job`, `.rw-statusbar`, `.rw-editor`).
+- Brand book: new section "Canvas surfaces"; the Roadmap lists what is drawn and the order of the rest.
+- Fixes from your review of v3.3: the BrandMark README now says `font-weight-display` (620); focus-ring scoping on inverse surfaces and bands moved to their children (`> *`), so a focusable toast keeps the page's ring; the StatCard README now matches the CSS (two across on phones and tablets, four from 1280).
+- `screenshots/widths/<Name>_<360|768|1280>_<light|dark>.jpg` for every new card and the EditorPage. `viewer.html` lists the new cards. Answers to your four points and the build notes are in `REVIEW-ANSWERS-v3.4.md`.
 
 **v3.3 (15 Dec 2026):** the owner's answers to the rensaar-ui build review. Item-by-item decisions are in `REVIEW-ANSWERS-v3.3.md`. In short: contrast fixes so every 3:1 token passes on all six grounds; focus-ring tokens for inverse surfaces and bands; no sheen on the dark primary hover; dark field edge raised to about 1.7:1; the light-steel sun mark on dark grounds everywhere; a typeable date field; a close button on mobile sheets; an "Accessibility rules" section in the brand book; four component tokens for values that were hand-written. All screenshots re-shot.
 

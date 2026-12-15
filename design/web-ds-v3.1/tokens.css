@@ -42,6 +42,10 @@
   --color-sheen-hover: rgba(255, 255, 255, 0.12);
   --color-brand-mark: #496b8c;
   --color-brand-mark-inverse: #749dc4;
+  --color-canvas: #eef1f5;
+  --color-canvas-grid: rgba(25, 31, 38, 0.14);
+  --color-selection: #4b8ccd;
+  --color-selection-fill: rgba(75, 140, 205, 0.12);
   --color-surface-raised-1: #ffffff;
   --color-brand: #1f6db9;
   --color-brand-hover: #1a64ab;
@@ -209,6 +213,10 @@
   --color-focus-ring-on-inverse: #1f6db9;
   --color-sheen-hover: rgba(255, 255, 255, 0);
   --color-brand-mark: #749dc4;
+  --color-canvas: #0b0e12;
+  --color-canvas-grid: rgba(255, 255, 255, 0.08);
+  --color-selection: #7baee2;
+  --color-selection-fill: rgba(123, 174, 226, 0.14);
   --color-surface-raised-1: #1b2026;
   --color-brand-hover: #2a79c4;
   --color-brand-text: #a6cbf1;
@@ -389,6 +397,12 @@
   --sidebar-width: 240px;
   --sheet-nav-width: 280px;
   --topbar-height: 56px;
+  --canvas-panel-width: 280px;
+  --canvas-inspector-width: 320px;
+  --canvas-statusbar-height: 28px;
+  --splitter-size: 8px;
+  --scale-bar-segment: 24px;
+  --canvas-line-weight: 2px;
   --button-padding-xs: 8px;
   --button-padding-sm: 10px;
   --button-padding-md: 14px;

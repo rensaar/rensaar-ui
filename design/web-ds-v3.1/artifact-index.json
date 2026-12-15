@@ -64,8 +64,8 @@
  },
  "lastChange": {
   "by": "Arun Patra",
-  "at": "2026-12-15T09:38:50Z",
+  "at": "2026-12-15T10:07:59Z",
   "via": "Claude",
-  "note": "v3.3: answers to the rensaar-ui build review \u2014 contrast fixes on all six grounds, focus on inverse, dark hover sheen, sun mark in dark, date field, sheet close button, accessibility rules section."
+  "note": "v3.4: Canvas cards (toolbar, zoom, layers, legend and scale, inspector, split panes, job progress, status bar) and the EditorPage; two v3.3 fixes."
  }
 }

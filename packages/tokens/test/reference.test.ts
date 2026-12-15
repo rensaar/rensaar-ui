@@ -7,7 +7,7 @@ import { PACKAGE_ROOT } from "../build/model.ts";
 const REFERENCE = join(PACKAGE_ROOT, "..", "..", "design", "web-ds-v3.1");
 
 /** Change this only when the owner supplies a new reference bundle. */
-const V3_3 = "e895d2cdde80288248c8a57fecc70fb28e87ad7d716eda78c15d91ed03731fed";
+const V3_4 = "a137b73fe0c169090768a1da736ff7904477482286ef60c7f83faec2574da5fb";
 
 it("the approved design reference is exactly as it was supplied", () => {
   const files = readdirSync(REFERENCE, { recursive: true, withFileTypes: true })
@@ -21,5 +21,5 @@ it("the approved design reference is exactly as it was supplied", () => {
   const hash = createHash("sha256");
   for (const { path, name } of files)
     hash.update(`${name}\0`).update(readFileSync(path));
-  expect(hash.digest("hex")).toBe(V3_3);
+  expect(hash.digest("hex")).toBe(V3_4);
 });
