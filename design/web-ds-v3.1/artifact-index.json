@@ -64,8 +64,8 @@
  },
  "lastChange": {
   "by": "Arun Patra",
-  "at": "2026-12-15T07:13:04Z",
+  "at": "2026-12-15T09:17:52Z",
   "via": "Claude",
-  "note": "v3.1 after the second review: chart fills its card, depth separates in dark, true-inverse surface, avatar stack, last literals tokenised, realistic glass demo, placeholders flagged."
+  "note": "Softer field edges: color-border-field (about 1.7:1) and shadow-field-rest; 3:1 on hover and focus; accessibility rule reworded."
  }
 }

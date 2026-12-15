@@ -1,5 +1,6 @@
 /* Rensaar Web Design System — generated from tokens.json */
 :root, [data-theme="light"] {
+  color-scheme: light;
   --color-bg: #ffffff;
   --color-bg-subtle: #f4f7fb;
   --color-bg-muted: #ebeef2;
@@ -24,6 +25,7 @@
   --color-text-inverse-muted: #c3c7cc;
   --color-border: #dbdee3;
   --color-border-strong: #c3c7cc;
+  --color-border-field: #c3c7cc;
   --color-border-control: #888d93;
   --color-state-hover: rgba(25, 31, 38, 0.05);
   --color-state-pressed: rgba(25, 31, 38, 0.09);
@@ -33,6 +35,8 @@
   --color-inverse-band-divider: rgba(255, 255, 255, 0.08);
   --color-switch-track: #c3c7cc;
   --color-switch-thumb: #ffffff;
+  --color-scrollbar-thumb: #888d93;
+  --color-scrollbar-thumb-hover: #6b7177;
   --color-surface-raised-1: #ffffff;
   --color-brand: #1f6db9;
   --color-brand-hover: #1a64ab;
@@ -160,6 +164,7 @@
   --shadow-button-secondary-pressed: inset 0 1px 2px rgba(25, 31, 38, 0.10), 0 0 0 1px rgba(25, 31, 38, 0.18);
   --shadow-thumb: 0 0 0 1px rgba(25, 31, 38, 0.10), 0 1px 2px rgba(24, 39, 64, 0.12), 0 2px 4px -1px rgba(24, 39, 64, 0.08);
   --shadow-field: inset 0 1px 2px rgba(24, 39, 64, 0.06);
+  --shadow-field-rest: 0 1px 2px rgba(24, 39, 64, 0.07);
   --shadow-focus: 0 0 0 1px #4f90d1, 0 0 0 4px rgba(79, 144, 209, 0.25);
   --shadow-focus-danger: 0 0 0 1px #bb403e, 0 0 0 4px rgba(187, 64, 62, 0.20);
   --shadow-ring-subtle: inset 0 0 0 1px rgba(25, 31, 38, 0.06);
@@ -167,6 +172,7 @@
   --shadow-glass-float: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 0 0 1px rgba(25, 31, 38, 0.06), 0 8px 24px -8px rgba(30, 52, 88, 0.18);
 }
 [data-theme="dark"] {
+  color-scheme: dark;
   --color-bg: #0e1217;
   --color-bg-subtle: #12161b;
   --color-bg-muted: #252a31;
@@ -187,11 +193,14 @@
   --color-text-disabled: #6b7177;
   --color-border: rgba(255, 255, 255, 0.08);
   --color-border-strong: rgba(255, 255, 255, 0.14);
+  --color-border-field: rgba(255, 255, 255, 0.14);
   --color-border-control: #6b7177;
   --color-state-hover: rgba(255, 255, 255, 0.06);
   --color-state-pressed: rgba(255, 255, 255, 0.10);
   --color-switch-track: #3a4048;
   --color-switch-thumb: #dbdee3;
+  --color-scrollbar-thumb: #6b7179;
+  --color-scrollbar-thumb-hover: #878d95;
   --color-surface-raised-1: #1b2026;
   --color-brand-hover: #2a79c4;
   --color-brand-text: #a6cbf1;
@@ -258,6 +267,7 @@
   --shadow-button-secondary-pressed: inset 0 1px 2px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.10);
   --shadow-thumb: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.06), 0 1px 3px rgba(0, 0, 0, 0.5);
   --shadow-field: inset 0 1px 2px rgba(0, 0, 0, 0.30);
+  --shadow-field-rest: 0 1px 2px rgba(0, 0, 0, 0.40);
   --shadow-focus: 0 0 0 1px #7baee2, 0 0 0 4px rgba(123, 174, 226, 0.25);
   --shadow-focus-danger: 0 0 0 1px #ea8b84, 0 0 0 4px rgba(234, 139, 132, 0.22);
   --shadow-ring-subtle: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
@@ -419,6 +429,8 @@
   --glass-blur: 16px;
   --glass-blur-strong: 24px;
   --glass-saturate: 180%;
+  --scrollbar-size: 10px;
+  --scrollbar-thumb-inset: 2px;
   --blur-scrim: 2px;
   --opacity-disabled: 0.5;
   --illo-stroke: 1.5px;

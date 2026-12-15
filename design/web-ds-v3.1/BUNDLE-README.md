@@ -1,4 +1,12 @@
-# Rensaar Web Design System v3.1 — reference bundle
+# Rensaar Web Design System v3.2 — reference bundle
+
+The folder keeps its v3.1 name so open sessions and the build prompt still find it.
+
+**v3.2 (15 Dec 2026), on top of the approved v3.1:**
+- Scrollbars: new tokens `color-scrollbar-thumb`, `color-scrollbar-thumb-hover`, `scrollbar-size`, `scrollbar-thumb-inset`; the theme root sets `color-scheme` (light/dark); a "Scrollbars" rule in the brand book (Glass section) and in `bundle.css`.
+- Brand mark card: tokens only. New lockup recipe `rw-lockup` / `rw-lockup--inverse` (mark + product name; inverse on `color-bg-inverse` with `color-text-inverse`).
+- `viewer.html`: the theme control is a Light / Dark segmented switch.
+- Softer field edges: text fields, selects, textareas and add-ons rest on the new `color-border-field` (about 1.7:1) with the new `shadow-field-rest` lift; hover goes to `color-border-control` (3:1), focus to the focus ring. Checkboxes, radios and tracks are unchanged. The accessibility rule is reworded to match (brand book "Principles" and "Fields"). All screenshots re-shot.
 
 Approved 15 Dec 2026. Exported from the Claude design-system artifact "Rensaar Web Design System" (owner: Arun Patra) for the rensaar-ui 2.0 build (epic rensaar/rensaar-ui#50).
 
