@@ -3,7 +3,7 @@
 /** The design system, and the version these values come from. */
 export const designSystem = {
   "name": "Rensaar Web Design System",
-  "version": "3.14"
+  "version": "3.17"
 } as const;
 
 /** Semantic colours per theme, for charts, canvas and email. In CSS use the theme utilities. */
@@ -413,6 +413,7 @@ export const layout = {
   "canvas-line-weight": "2px",
   "command-palette-width": "640px",
   "notifications-width": "400px",
+  "table-col-min-width": "80px",
   "account-menu-width": "280px",
   "workspace-menu-width": "288px",
   "save-bar-width": "720px",
@@ -2532,6 +2533,11 @@ export const tokenInfo = {
     "tier": "semantic",
     "family": "layout",
     "usage": "Notification centre panel (desktop)."
+  },
+  "table-col-min-width": {
+    "tier": "semantic",
+    "family": "layout",
+    "usage": "Narrowest a resizable table column can be dragged."
   },
   "account-menu-width": {
     "tier": "semantic",
