@@ -315,6 +315,10 @@ nearest card and the brand book.
 
 ## 9. Testing
 
+[`TESTING.md`](TESTING.md) is the testing strategy: what to test, in which layer,
+and what not to test. Read it before you write, change or remove a test. These
+are the tools it uses:
+
 | Layer           | Tool                                                                                                                                                         | Runs                     |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------ |
 | Types           | `tsc --noEmit`                                                                                                                                               | CI                       |
@@ -327,8 +331,10 @@ nearest card and the brand book.
 | Packaging       | `publint`, `@arethetypeswrong/cli`, a pack-and-install smoke test                                                                                            | CI                       |
 | Directives      | Test that built client components start with `"use client"`                                                                                                  | CI                       |
 
-**Story matrix per component:** every variant × light/dark × 360 / 768 /
-1280px, plus disabled, focus, error, long-content and empty states.
+**Stories per component:** one for each variant and state that looks or behaves
+differently, including disabled, focus, error, long-content and empty states.
+Each runs in light and dark. A width gets its own story only to check what that
+width changes ([ADR 0020](adr/0020-test-each-behaviour-once.md)).
 
 ---
 
@@ -467,7 +473,7 @@ Vercel, behind deployment protection, waits for a linked project.
 1. It matches its design card in light and dark, at 360, 768 and 1280px.
 2. It uses only theme utilities, with no lint exceptions.
 3. It has stories for every variant and state, and a `Card` story.
-4. Unit and interaction tests pass; axe and contrast pass.
+4. Its tests follow [`TESTING.md`](TESTING.md) and pass; axe and contrast pass.
 5. It has a docs page: when to use it, dos and don'ts.
 6. It is exported from the package entry and its own subpath.
 7. It has a changeset.
@@ -500,3 +506,4 @@ Vercel, behind deployment protection, waits for a linked project.
 | [0017](adr/0017-recharts-for-charts.md)                   | Recharts for charts                                             | Accepted           |
 | [0018](adr/0018-marketing-subpath.md)                     | Marketing blocks in their own subpath                           | Accepted           |
 | [0019](adr/0019-sign-in-with-clerk.md)                    | Clerk's forms, with our look and no Clerk dependency            | Accepted           |
+| [0020](adr/0020-test-each-behaviour-once.md)              | Each behaviour tested once, in the layer that can see it        | Proposed           |
