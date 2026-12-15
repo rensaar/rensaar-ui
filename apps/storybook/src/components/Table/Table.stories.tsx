@@ -638,6 +638,8 @@ export const Resizing = meta.story({
   render: () => <Wide />,
   globals: atDesktop,
   play: async ({ canvas, userEvent }) => {
+    // Widths are kept from the first resize on: not those of a stand-in font.
+    await document.fonts.ready;
     const head = canvas.getByRole("columnheader", { name: "Modules" });
     const next = canvas.getByRole("columnheader", { name: "AC cable" });
     const name = canvas.getByRole("columnheader", { name: "Project" });
@@ -679,6 +681,8 @@ export const Resizing = meta.story({
       await expect(
         handle.contains(document.elementFromPoint(x, box.top + 4)),
       ).toBe(true);
+    // The browser captures only a pointer it has seen, and this one is made up.
+    handle.setPointerCapture = () => undefined;
     const at = (x: number) => ({ clientX: x, clientY: box.top + 4 });
     await userEvent.pointer([
       { keys: "[MouseLeft>]", target: handle, coords: at(box.right - 2) },
