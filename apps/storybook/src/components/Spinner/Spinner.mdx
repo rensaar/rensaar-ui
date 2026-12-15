@@ -1,0 +1,33 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Spinner.stories";
+
+<Meta of={S} name="Docs" />
+
+# Spinner
+
+A turning ring for a wait of a few seconds, when you don't know how far along it is.
+
+```tsx
+import { Spinner, Text } from "@rensaar/ui";
+
+<Text tone="muted" className="flex items-center gap-2">
+  <Spinner label="Loading layouts" />
+  Loading layouts…
+</Text>
+
+<Spinner size="lg" label="Loading the plant" />
+```
+
+`md` is 16px and sits in a line of text. `lg` is 24px, for the middle of an empty region. `label` is what screen readers announce; the default is "Loading". Under reduced motion the ring turns slowly.
+
+**Do** put text beside it that says what is happening.
+
+**Don't** show it for waits under about 300 ms. In a button use `loading`, for a share you know use `Progress`, and for a page use `Skeleton`.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

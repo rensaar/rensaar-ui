@@ -1,0 +1,24 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as Stories from "./depth.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# Depth
+
+Depth comes from light: six blue-tinted levels, and controls that look raised or
+recessed. In dark, a higher surface is also a lighter one.
+
+**Don't** stack two levels on one element, or give depth to things that don't
+float or press.
+
+## Levels
+
+<Canvas of={Stories.ElevationLevels} />
+
+## Controls
+
+<Canvas of={Stories.PhysicalControls} />
+
+## Shadows
+
+<Canvas of={Stories.AllShadows} />

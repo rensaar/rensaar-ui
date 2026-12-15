@@ -5,7 +5,7 @@ import * as S from "./Stepper.stories";
 
 # Stepper
 
-Where someone is in a task of several screens in a fixed order, such as setting up a project. Numbered squares, like page buttons, joined by hairlines.
+Shows where someone is in a task of three to five steps in a fixed order.
 
 ```tsx
 import { Stepper } from "@rensaar/ui";
@@ -14,24 +14,22 @@ import { Stepper } from "@rensaar/ui";
   aria-label="New project"
   steps={[
     { label: "Boundary" },
-    { label: "Parameters", hint: "Table and inverter" },
-    { label: "Layout" },
-    { label: "Report", hint: "Optional" },
+    { label: "Modules" },
+    { label: "Strings" },
+    { label: "Review", hint: "Optional" },
   ]}
   current={2}
   onStepSelect={goToStep}
 />;
 ```
 
-- An ordered list named for the task; the current step carries `aria-current="step"`.
-- The current marker is filled `accent` with its number in `bg`. Done steps keep an `accent` edge and a tick (read as "done"), and an `accent` line to the next. Steps to come are `text-muted` inside a `border-control` edge.
-- Pass `onStepSelect` to let people go back to a done step (a button), or give a done step an `href` (a link). Steps ahead are never links.
-- Step names are the `label-step` type style (Barlow 14px / 1.3), so a name that wraps stays close to its marker.
-- Below 600px only the current step keeps its label on screen; the others keep theirs for screen readers.
+- Steps before `current` are done: they show a check, and screen readers hear "done".
+- Pass `onStepSelect` to make done steps buttons, or give a step an `href` to make it a link. Steps ahead are never links.
+- Below 600px only the current step keeps its label on screen. Screen readers still get them all.
 
-**Do** keep it to three to six steps, each named in a word or two. Keep the step's own heading on the page below.
+**Do** let people go back to done steps, and name each step in one or two words.
 
-**Don't** use it for tabs or for a task people can do in any order, and don't let people jump ahead.
+**Don't** use it for a task people can do in any order: that is [Tabs](?path=/docs/components-tabs--docs).
 
 <Primary />
 

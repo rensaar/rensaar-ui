@@ -5,18 +5,29 @@ import * as S from "./Heading.stories";
 
 # Heading
 
-Headings in Barlow Condensed 600. Levels 1–4 step down on tablet and mobile on their own (h1 is 42px on desktop, 36px on tablet, 32px on mobile); 5 and 6 stay fixed.
+A heading in one of four sizes.
 
 ```tsx
 import { Heading } from "@rensaar/ui";
 
-<Heading level={1}>Plant layout in minutes</Heading>
-<Heading level={2} size={4}>An h2 that looks like an h4</Heading>
+<Heading level={1}>Projects</Heading>
+<Heading level={2} size={4}>
+  Notifications
+</Heading>
 ```
 
-**Do** keep the document outline in order with `level`, and change the look with `size`.
+| Size | Desktop | Tablet | Mobile | Use                                   |
+| ---- | ------- | ------ | ------ | ------------------------------------- |
+| 1    | 28px    | 26px   | 24px   | The page title                        |
+| 2    | 22px    | 22px   | 20px   | Sections of a page                    |
+| 3    | 18px    | 18px   | 18px   | Cards, drawers and dialogs            |
+| 4    | 16px    | 16px   | 16px   | Small cards, form and settings groups |
 
-**Don't** skip levels for the look, or expect margins: space headings with the layout around them.
+`level` sets the element, `h1` to `h6`. The size follows it unless you set `size`; levels 5 and 6 look like size 4. A heading has no margin: space it with the layout around it.
+
+**Do** keep the page outline in order with `level`, and change the look with `size`.
+
+**Don't** skip a level to get a smaller heading.
 
 <Primary />
 

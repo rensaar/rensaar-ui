@@ -1,15 +1,8 @@
-import { textStyle } from "@rensaar/tokens";
 import { Nav, NavBrand, NavLink, NavLinks } from "@rensaar/ui";
 import { expect } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { hasCoarseRule, rgb } from "../checks";
-import { atDesktop, atMobile, atTablet } from "../viewports";
-
-const meta = preview.meta({
-  title: "Components/Navigation/Top nav",
-  component: Nav,
-  parameters: { layout: "fullscreen" },
-});
+import { hasCoarseRule, rgb, token } from "../checks";
+import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const links = [
   "Projects",
@@ -35,29 +28,68 @@ const Header = () => (
   </Nav>
 );
 
-export const Default = meta.story({
+const meta = preview.meta({
+  title: "Components/Navigation/Top nav",
+  component: Nav,
+  // Out of the story's padding: the bar spans the screen.
+  parameters: { bleed: true },
   render: Header,
-  play: async ({ canvas }) => {
-    await expect(
-      canvas.getByRole("navigation", { name: "Main" }),
-    ).toBeVisible();
+});
+
+export const Default = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    const nav = canvas.getByRole("navigation", { name: "Main" });
+    await expect(nav).toBeVisible();
+    const s = getComputedStyle(nav);
+    await expect(s.position).toBe("sticky");
+    await expect(s.backgroundColor).toBe(rgb("color-surface-glass"));
+    await expect(s.backdropFilter).toContain("blur");
     const current = canvas.getByRole("link", { name: "Projects" });
     await expect(current).toHaveAttribute("aria-current", "page");
-    await expect(getComputedStyle(current).color).toBe(rgb("color-accent"));
-    const other = canvas.getByRole("link", { name: "Reports" });
-    await expect(getComputedStyle(other).color).toBe(rgb("color-text"));
-    await expect(getComputedStyle(other).fontSize).toBe(
-      textStyle["input-text"].fontSize,
+    await expect(getComputedStyle(current).color).toBe(
+      rgb("color-text-strong"),
     );
+    const other = canvas.getByRole("link", { name: "Reports" });
+    await expect(getComputedStyle(other).color).toBe(rgb("color-text-muted"));
     await expect(getComputedStyle(other).textDecorationLine).toBe("none");
-    await expect(
-      hasCoarseRule("pointer-coarse:min-h-touch", "min-height"),
-    ).toBe(true);
+    await expect(hasCoarseRule("pointer-coarse:h-control-lg", "height")).toBe(
+      true,
+    );
+    await userEvent.tab();
+    await userEvent.tab();
+    await expect(current).toHaveFocus();
+    await expect(getComputedStyle(current).outlineColor).toBe(
+      rgb("color-focus-ring"),
+    );
+  },
+});
+
+/** On glass: the page shows through as it scrolls under the bar. */
+export const OverContent = meta.story({
+  render: () => (
+    <div className="h-popover-width overflow-y-auto" tabIndex={0}>
+      <Header />
+      <div className="flex flex-col gap-4 p-6">
+        {Array.from({ length: 24 }, (_, i) => (
+          <p key={i}>Block E-{i + 1}: 3.30 MW, 24 strings, checked.</p>
+        ))}
+      </div>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const nav = canvas.getByRole("navigation", { name: "Main" });
+    const area = nav.parentElement;
+    if (!area) throw new Error("no scroll area");
+    area.scrollTop = 120;
+    await new Promise((r) => requestAnimationFrame(r));
+    await expect(nav.getBoundingClientRect().top).toBeCloseTo(
+      area.getBoundingClientRect().top,
+      0,
+    );
   },
 });
 
 export const Mobile = meta.story({
-  render: Header,
   globals: atMobile,
   play: async ({ canvas }) => {
     const brand = canvas.getByRole("link", { name: "Rensaar" });
@@ -71,12 +103,13 @@ export const Mobile = meta.story({
   },
 });
 
-export const Tablet = meta.story({ render: Header, globals: atTablet });
+export const Tablet = meta.story({ globals: atTablet });
 
 export const Desktop = meta.story({
-  render: Header,
   globals: atDesktop,
   play: async ({ canvas }) => {
+    const nav = canvas.getByRole("navigation", { name: "Main" });
+    await expect(px(getComputedStyle(nav).height)).toBe(token("topbar-height"));
     const brand = canvas
       .getByRole("link", { name: "Rensaar" })
       .getBoundingClientRect();

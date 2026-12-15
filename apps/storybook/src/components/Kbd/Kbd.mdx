@@ -1,0 +1,30 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Kbd.stories";
+
+<Meta of={S} name="Docs" />
+
+# Kbd
+
+A key or a shortcut, as printed on the keyboard.
+
+```tsx
+import { Kbd, Text } from "@rensaar/ui";
+
+<Text>
+  Press <Kbd>⌘K</Kbd> to search and <Kbd>Esc</Kbd> to close.
+</Text>;
+```
+
+Keys pressed together share one cap: `⌘K`. Keys pressed one after the other take a cap each.
+
+**Do** show the keys for the person's own system: `⌘K` on a Mac, `Ctrl K` elsewhere.
+
+**Don't** use it for code or commands: use `Text` with the `code` variant.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

@@ -5,42 +5,50 @@ import * as S from "./FileUpload.stories";
 
 # File upload
 
-A drop zone for files, such as a site boundary, and a list of what was added. The zone is a blueprint object: a hairline frame with its four registration marks.
+A place to add files by choosing or dropping them, and a list of what was added.
 
 ```tsx
-import { Button, DropZone, FileItem, FileList, Icon } from "@rensaar/ui";
 import { X } from "lucide-react";
+import { Button, DropZone, FileItem, FileList, Icon } from "@rensaar/ui";
 
 <DropZone
-  title="Drag the site boundary here"
-  hint="KMZ or DXF, up to 50 MB"
-  accept=".kmz,.dxf"
-  multiple
+  hint="KML, KMZ or DXF site boundary, up to 25 MB"
+  accept=".kml,.kmz,.dxf"
   onFiles={startUploads}
 />
 <FileList>
   <FileItem
-    name="bhadla-boundary.kmz"
+    name="pavagada-boundary.kmz"
     size={4_200_000}
     status="uploading"
-    progress={40}
+    progress={64}
     action={
-      <Button variant="ghost" size="icon" aria-label="Cancel bhadla-boundary.kmz">
-        <Icon icon={X} size="iconButton" />
+      <Button
+        variant="ghost"
+        size="sm"
+        iconOnly
+        aria-label="Cancel pavagada-boundary.kmz"
+      >
+        <Icon icon={X} />
       </Button>
     }
   />
-</FileList>;
+</FileList>
 ```
 
-- The **Choose files** button opens the native picker and is described by the hint, so the zone works from the keyboard and on a phone, which has nothing to drag.
-- While files are dragged over it, the frame, marks and icon turn `accent` on an `accent-100` tint.
-- `onFiles` gets the files: check their type and size there, and show a `FileItem` with `status="error"` and the reason for any you refuse.
-- A file row shows a muted file icon, the name (truncated), its size in the dense face and one ghost icon button named for the file. Uploading carries a `Progress` bar; done a `success` tick; failed an `error` icon and the reason. Below 600px the size hides.
+| Status      | Shows                                                                | Action |
+| ----------- | -------------------------------------------------------------------- | ------ |
+| `uploading` | A bar and the share done, or a spinner when you leave out `progress` | Cancel |
+| `done`      | A check and the size                                                 | Remove |
+| `error`     | A warning and what went wrong                                        | Retry  |
 
-**Do** say the accepted types and the size limit in the hint, and say plainly what went wrong ("Too large: the limit is 50 MB.").
+- The button opens the device's own file picker, so it works from the keyboard and on a phone.
+- `onFiles` gets the files. Check their type and size there, because a dropped file can be of any type.
+- Show a file you refuse as a `FileItem` with `status="error"` and the reason.
 
-**Don't** rely on dragging alone, or fill the zone with colour when nothing is being dragged.
+**Do** give the accepted types and the size limit in the hint, and name each action for its file.
+
+**Don't** only say "Upload failed". Say what to do: "This file is over 25 MB. Export a smaller one."
 
 <Primary />
 

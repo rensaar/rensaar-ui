@@ -5,27 +5,30 @@ import * as S from "./ThemeSwitch.stories";
 
 # Theme switch
 
-Lets someone choose how the page looks: System, Light or Dark, always in that order (design system 1.12). It is a `SegmentedControl` that reads and sets the choice through `useTheme()`, so put it under the app's `ThemeProvider`. The choice is stored, and `ThemeScript` applies it before the first paint on the next visit.
+Lets someone choose how the app looks: System, Light or Dark.
 
 ```tsx
-import { ThemeSwitch } from "@rensaar/ui";
+import { ThemeProvider, ThemeSwitch } from "@rensaar/ui";
 
-// A footer or an app's sidebar foot: icons alone.
-<ThemeSwitch />;
-
-// Where there is room: icons and words, with the label on screen.
-<ThemeSwitch display="label" />;
+<ThemeProvider>
+  <ThemeSwitch />
+  <ThemeSwitch display="label" name="theme-settings" />
+</ThemeProvider>;
 ```
 
-- **`display="icon"`** (default): square options with the 16px icon. The group's name ("Theme") and each word stay for screen readers only. On touch screens each option is at least 44px wide and tall.
-- **`display="label"`**: the 13px icon, then the word, with the label above.
-- **`label`** and **`labels`** change the words, for another language.
+| `display`        | Use                                             |
+| ---------------- | ----------------------------------------------- |
+| `icon` (default) | A footer or the sidebar's foot: icons alone     |
+| `label`          | A settings page: icons, words and a label above |
 
-System follows the device's light or dark setting. `ThemeProvider` shows its default until the page has loaded and only then reads the stored choice, so the server's HTML and the first client render agree; the switch needs no guard of its own.
+- It reads and sets the choice through `useTheme()`, so it needs a `ThemeProvider` above it. The choice is stored for the next visit.
+- System follows the device's setting.
+- With icons alone, the group's name and each word stay for screen readers.
+- `label` and `labels` change the words, for another language.
 
-**Do** put it where people look for page settings: the footer of public pages, an app's sidebar foot, or its Settings page. On a Settings page a labelled `RadioGroup` with a hint also works, using `useTheme()`.
+**Do** put it where people look for settings: a footer, the sidebar's foot or a settings page.
 
-**Don't** use a `Switch` or a single button that cycles sun and moon: both hide System. Don't add a fourth choice or reorder them.
+**Don't** use a `Switch` or a button that swaps sun and moon. Both hide System.
 
 <Primary />
 

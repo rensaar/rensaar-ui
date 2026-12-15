@@ -1,0 +1,13 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as Stories from "./iconography.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# Iconography
+
+[Lucide](https://lucide.dev) icons, through `Icon`, which sets the size and the
+1.75 stroke. An icon takes the colour of the text around it.
+
+**Do** give an icon that stands alone a name, with `aria-label` on its button.
+
+<Canvas of={Stories.Lucide} />

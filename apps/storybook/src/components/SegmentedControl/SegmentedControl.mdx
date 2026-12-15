@@ -5,39 +5,46 @@ import * as S from "./SegmentedControl.stories";
 
 # Segmented control
 
-A row of options on native radios, one always chosen: for switching a view or a mode. The chosen segment fills with `accent` and its text turns `bg`.
+Switches between two to five views of the same content. `PillGroup` filters a list.
 
 ```tsx
-import { Layers } from "lucide-react";
-import { Icon, Segment, SegmentedControl } from "@rensaar/ui";
+import { Layers, Map } from "lucide-react";
+import { Icon, Pill, PillGroup, Segment, SegmentedControl } from "@rensaar/ui";
 
-<SegmentedControl label="View" name="view" defaultValue="grid">
-  <Segment value="grid">Grid</Segment>
-  <Segment value="list">
-    <Icon icon={Layers} size="meta" /> List
+<SegmentedControl label="View" defaultValue="layout" onValueChange={setView}>
+  <Segment value="map">
+    <Icon icon={Map} />
+    Map
   </Segment>
-</SegmentedControl>;
-```
-
-Labels are `body-sm` (13px) with an optional 13px icon. On touch screens each segment is 44px tall; a row too wide for the screen scrolls sideways.
-
-An option can be an icon alone (`iconOnly`, design system 1.12): square and centred, a 16px (`iconButton`) icon, its word in an `sr-only` span, and at least 44px wide on touch screens. With `hideLabel` the group's label is kept for screen readers but not shown. The `ThemeSwitch` is built this way.
-
-```tsx
-<SegmentedControl label="View" hideLabel defaultValue="grid">
-  <Segment value="grid" iconOnly>
-    <Icon icon={Sparkle} size="iconButton" />
-    <span className="sr-only">Grid</span>
+  <Segment value="layout">
+    <Icon icon={Layers} />
+    Layout
   </Segment>
-  …
 </SegmentedControl>
+
+<PillGroup aria-label="Status">
+  <Pill pressed={status === "all"} onPressedChange={showAll}>
+    All
+  </Pill>
+  <Pill pressed={status === "draft"} onPressedChange={showDrafts}>
+    Draft
+  </Pill>
+</PillGroup>
 ```
 
-**Don't** use icons alone unless each icon is plain in its place; keep the word for screen readers every time.
+| Component          | Use                                                   |
+| ------------------ | ----------------------------------------------------- |
+| `SegmentedControl` | Views of one thing: map or layout. One is always on   |
+| `PillGroup`        | Quick filters above a list or table. Each is a toggle |
 
-**Do** keep to two to five short options.
+- A segmented control is a set of native radios: Tab reaches the chosen one and the arrow keys change it.
+- `hideLabel` keeps the label for screen readers only, where the purpose is plain from its place.
+- `iconOnly` makes a square segment. Put its word in an `sr-only` span.
+- On touch screens each segment and pill has a 44px touch area.
 
-**Don't** use it for navigation between pages (use the nav), or for actions (use buttons).
+**Do** keep labels to one or two words.
+
+**Don't** use it to move between pages, or to run actions: use navigation or a `ButtonGroup`.
 
 <Primary />
 

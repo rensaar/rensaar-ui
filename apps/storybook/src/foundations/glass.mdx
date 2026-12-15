@@ -1,0 +1,16 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as Stories from "./glass.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# Glass
+
+Bars that stay while content scrolls under them: `glass` for the app's top bar,
+`glass-float` for a floating one, `glass-strong` for a menu over a picture.
+Without blur, or when someone asks for less transparency, glass turns solid.
+
+**Don't** use glass on cards, dialogs, sidebars or anything that stays put.
+
+Scroll the left panel.
+
+<Canvas of={Stories.Surfaces} />

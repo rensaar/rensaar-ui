@@ -1,5 +1,11 @@
+import { component } from "@rensaar/tokens";
 import {
+  Badge,
   Button,
+  DescriptionDetails,
+  DescriptionItem,
+  DescriptionList,
+  DescriptionTerm,
   Drawer,
   DrawerActions,
   DrawerBody,
@@ -10,11 +16,10 @@ import {
   DrawerTitle,
   DrawerTrigger,
   Field,
-  Input,
-  Tag,
+  NumberInput,
+  Switch,
 } from "@rensaar/ui";
-import type { ReactNode } from "react";
-import { expect, screen, userEvent } from "storybook/test";
+import { expect, screen, userEvent, waitFor } from "storybook/test";
 import preview from "../../../.storybook/preview";
 import { rgb, token } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
@@ -22,130 +27,174 @@ import { atDesktop, atMobile, atTablet, px } from "../viewports";
 const meta = preview.meta({
   title: "Components/Drawer",
   component: DrawerContent,
-  parameters: { layout: "fullscreen" },
+  // Each in its own frame on the docs page: an open drawer covers its page.
+  parameters: {
+    docs: { story: { inline: false, height: component["drawer-width"] } },
+  },
 });
 
-const facts: [string, ReactNode][] = [
-  ["Capacity", "3.3 MW"],
-  ["Inverter", "SG3300UD-MV"],
-  ["Strings", "214"],
-  [
-    "Status",
-    <Tag key="s" tone="success">
-      Approved
-    </Tag>,
-  ],
-];
+const settled = (el: Element) =>
+  Promise.all(el.getAnimations().map((a) => a.finished));
 
-const Block = ({ open }: { open?: boolean }) => (
+const Settings = ({ open }: { open?: boolean }) => (
   <Drawer defaultOpen={open}>
     <DrawerTrigger asChild>
-      <Button>Open block E-04</Button>
+      <Button>Table settings</Button>
     </DrawerTrigger>
-    <DrawerContent>
+    <DrawerContent aria-describedby={undefined}>
       <DrawerHeader>
-        <DrawerTitle>Block E-04</DrawerTitle>
-        <DrawerDescription>Bhadla 50 MW, east field.</DrawerDescription>
+        <DrawerTitle>Edit table settings</DrawerTitle>
       </DrawerHeader>
       <DrawerBody>
-        <dl className="m-0 grid grid-cols-2 gap-2">
-          {facts.map(([term, detail]) => (
-            <div key={term} className="contents">
-              <dt className="text-muted">{term}</dt>
-              <dd className="m-0">{detail}</dd>
-            </div>
-          ))}
-        </dl>
+        <Field label="Row pitch">
+          <NumberInput defaultValue={5.8} unit="m" step={0.1} />
+        </Field>
+        <Field label="Tilt angle">
+          <NumberInput defaultValue={18} unit="°" min={0} max={60} />
+        </Field>
+        <Switch defaultChecked>Avoid shading from the boundary fence</Switch>
       </DrawerBody>
       <DrawerActions>
         <DrawerClose asChild>
-          <Button>Done</Button>
+          <Button variant="ghost">Cancel</Button>
         </DrawerClose>
-        <Button variant="primary">Edit block</Button>
+        <Button variant="primary">Apply</Button>
       </DrawerActions>
     </DrawerContent>
   </Drawer>
 );
 
-const Open = () => <Block open />;
+const Open = () => <Settings open />;
+
+/** The approved Drawer card, rebuilt from the components. */
+export const Card = meta.story({ render: Open });
 
 export const Default = meta.story({
   render: Open,
   globals: atDesktop,
   play: async () => {
-    const drawer = await screen.findByRole("dialog", { name: "Block E-04" });
-    await expect(drawer).toHaveAccessibleDescription(
-      "Bhadla 50 MW, east field.",
-    );
+    const drawer = await screen.findByRole("dialog", {
+      name: "Edit table settings",
+    });
+    await settled(drawer);
     const s = getComputedStyle(drawer);
-    await expect(s.backgroundColor).toBe(rgb("color-bg"));
-    await expect(s.borderLeftColor).toBe(rgb("color-divider"));
+    await expect(s.backgroundColor).toBe(rgb("color-surface-overlay"));
     await expect(px(s.borderLeftWidth)).toBe(1);
-    await expect(px(s.borderTopWidth)).toBe(0);
-    await expect(px(s.borderTopLeftRadius)).toBe(0);
     await expect(s.boxShadow).not.toBe("none");
-    // A floating sheet, not a framed object: no corner marks.
-    await expect(
-      drawer.querySelectorAll(":scope > [data-blueprint-corner]"),
-    ).toHaveLength(0);
-    const backdrop = drawer.parentElement;
-    if (!backdrop) throw new Error("The drawer sits in its backdrop.");
-    await expect(getComputedStyle(backdrop).backgroundColor).toBe(
+    const scrim = drawer.parentElement;
+    if (!scrim) throw new Error("no scrim");
+    await expect(getComputedStyle(scrim).backgroundColor).toBe(
       rgb("color-scrim"),
     );
-    // Docked right, full height, drawer-width wide.
+    // Against the right edge, full height, drawer-width wide.
     const box = drawer.getBoundingClientRect();
     await expect(box.width).toBe(token("drawer-width"));
     await expect(window.innerWidth - box.right).toBeLessThan(1);
     await expect(box.top).toBeLessThan(1);
     await expect(window.innerHeight - box.bottom).toBeLessThan(1);
-    // The title is heading-4: Barlow Condensed 20px.
-    const title = screen.getByRole("heading", { name: "Block E-04" });
-    await expect(px(getComputedStyle(title).fontSize)).toBe(20);
   },
 });
 
 export const OpenAndClose = meta.story({
-  render: () => <Block />,
+  render: () => <Settings />,
   play: async ({ canvas }) => {
-    const trigger = canvas.getByRole("button", { name: "Open block E-04" });
+    const trigger = canvas.getByRole("button", { name: "Table settings" });
     await userEvent.click(trigger);
     const drawer = await screen.findByRole("dialog");
     await expect(drawer.contains(document.activeElement)).toBe(true);
     await userEvent.click(screen.getByRole("button", { name: "Close" }));
-    await expect(screen.queryByRole("dialog")).toBeNull();
-    await expect(trigger).toHaveFocus();
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(trigger).toHaveFocus());
     await userEvent.click(trigger);
     await screen.findByRole("dialog");
     await userEvent.keyboard("{Escape}");
-    await expect(screen.queryByRole("dialog")).toBeNull();
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(trigger).toHaveFocus());
   },
 });
 
-export const WithForm = meta.story({
+/** A row's details, with a line under the title. */
+export const Details = meta.story({
   render: () => (
     <Drawer defaultOpen>
       <DrawerTrigger asChild>
-        <Button>Rename block</Button>
+        <Button>Open block E-04</Button>
       </DrawerTrigger>
-      <DrawerContent aria-describedby={undefined}>
+      <DrawerContent>
         <DrawerHeader>
-          <DrawerTitle>Rename block</DrawerTitle>
+          <DrawerTitle>Block E-04</DrawerTitle>
+          <DrawerDescription>Pavagada Phase 2, east field</DrawerDescription>
         </DrawerHeader>
         <DrawerBody>
-          <Field label="Block name" help="Shown on the layout and reports.">
-            <Input defaultValue="E-04" />
-          </Field>
+          <DescriptionList>
+            <DescriptionItem>
+              <DescriptionTerm>Capacity</DescriptionTerm>
+              <DescriptionDetails>3.3 MWp</DescriptionDetails>
+            </DescriptionItem>
+            <DescriptionItem>
+              <DescriptionTerm>Inverter</DescriptionTerm>
+              <DescriptionDetails>SG3300UD-MV</DescriptionDetails>
+            </DescriptionItem>
+            <DescriptionItem>
+              <DescriptionTerm>Strings</DescriptionTerm>
+              <DescriptionDetails>214</DescriptionDetails>
+            </DescriptionItem>
+            <DescriptionItem>
+              <DescriptionTerm>Status</DescriptionTerm>
+              <DescriptionDetails>
+                <Badge tone="success">Approved</Badge>
+              </DescriptionDetails>
+            </DescriptionItem>
+          </DescriptionList>
         </DrawerBody>
         <DrawerActions>
           <DrawerClose asChild>
-            <Button>Cancel</Button>
+            <Button variant="ghost">Close</Button>
           </DrawerClose>
-          <Button variant="primary">Save</Button>
+          <Button variant="primary">Edit block</Button>
         </DrawerActions>
       </DrawerContent>
     </Drawer>
   ),
+  play: async () => {
+    await expect(
+      await screen.findByRole("dialog", { name: "Block E-04" }),
+    ).toHaveAccessibleDescription("Pavagada Phase 2, east field");
+  },
+});
+
+/** The body scrolls; the title and the buttons stay in view. */
+export const LongContent = meta.story({
+  render: () => (
+    <Drawer defaultOpen>
+      <DrawerTrigger asChild>
+        <Button>Block pitches</Button>
+      </DrawerTrigger>
+      <DrawerContent aria-describedby={undefined}>
+        <DrawerHeader>
+          <DrawerTitle>Block pitches</DrawerTitle>
+        </DrawerHeader>
+        <DrawerBody>
+          {Array.from({ length: 16 }, (_, i) => (
+            <Field key={i} label={`Block E-${String(i + 1).padStart(2, "0")}`}>
+              <NumberInput defaultValue={5.8} unit="m" step={0.1} />
+            </Field>
+          ))}
+        </DrawerBody>
+        <DrawerActions>
+          <Button variant="primary">Apply</Button>
+        </DrawerActions>
+      </DrawerContent>
+    </Drawer>
+  ),
+  play: async () => {
+    const drawer = await screen.findByRole("dialog");
+    await settled(drawer);
+    const apply = screen.getByRole("button", { name: "Apply" });
+    await expect(apply.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      window.innerHeight,
+    );
+  },
 });
 
 export const Mobile = meta.story({
@@ -153,24 +202,13 @@ export const Mobile = meta.story({
   globals: atMobile,
   play: async () => {
     const drawer = await screen.findByRole("dialog");
+    await settled(drawer);
+    // It fills the screen.
     const box = drawer.getBoundingClientRect();
-    // A bottom sheet: full width, at the foot, a hairline on top.
     await expect(box.width).toBe(window.innerWidth);
-    await expect(window.innerHeight - box.bottom).toBeLessThan(1);
-    await expect(box.height).toBeLessThanOrEqual(window.innerHeight * 0.85 + 1);
-    const s = getComputedStyle(drawer);
-    await expect(px(s.borderTopWidth)).toBe(1);
-    await expect(px(s.borderLeftWidth)).toBe(0);
-    // Actions stacked full width, the main one on top.
-    const main = screen.getByRole("button", { name: "Edit block" });
-    const done = screen.getByRole("button", { name: "Done" });
-    await expect(main.getBoundingClientRect().bottom).toBeLessThanOrEqual(
-      done.getBoundingClientRect().top,
-    );
-    await expect(main.getBoundingClientRect().width).toBe(
-      done.getBoundingClientRect().width,
-    );
+    await expect(Math.abs(window.innerHeight - box.height)).toBeLessThan(1);
+    await expect(px(getComputedStyle(drawer).borderLeftWidth)).toBe(0);
   },
 });
-
 export const Tablet = meta.story({ render: Open, globals: atTablet });
+export const Desktop = meta.story({ render: Open, globals: atDesktop });

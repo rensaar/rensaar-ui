@@ -1,4 +1,3 @@
-import { layout } from "@rensaar/tokens";
 import {
   Button,
   Container,
@@ -12,7 +11,7 @@ import {
 } from "@rensaar/ui";
 import { expect } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { rgb } from "../checks";
+import { rgb, token } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const meta = preview.meta({
@@ -57,13 +56,13 @@ export const WithNav = meta.story({
     await expect(skip).toHaveFocus();
     const s = getComputedStyle(skip);
     const r = skip.getBoundingClientRect();
-    await expect(r.height).toBeGreaterThanOrEqual(px(layout["target-min"]));
-    await expect(s.backgroundColor).toBe(rgb("color-bg"));
-    await expect(s.color).toBe(rgb("color-text"));
+    await expect(r.height).toBe(token("control-md"));
+    await expect(s.backgroundColor).toBe(rgb("color-surface-raised"));
+    await expect(s.color).toBe(rgb("color-text-strong"));
     await expect(s.boxShadow).not.toBe("none");
-    await expect(s.outlineColor).toBe(rgb("color-accent"));
+    await expect(s.outlineColor).toBe(rgb("color-focus-ring"));
     await expect(px(s.outlineWidth)).toBe(2);
-    await expect(r.top).toBeLessThan(px(layout["target-touch"]));
+    await expect(r.top).toBeLessThan(token("target-touch"));
     // Its target is <main>, which takes focus without a ring. (Following the
     // link would change the story frame's address, so the test focuses the
     // target the way the browser does.)
@@ -83,7 +82,9 @@ export const Dark = meta.story({
     await userEvent.tab();
     const skip = canvas.getByRole("link", { name: "Skip to content" });
     await expect(skip).toHaveFocus();
-    await expect(getComputedStyle(skip).backgroundColor).toBe(rgb("color-bg"));
+    await expect(getComputedStyle(skip).backgroundColor).toBe(
+      rgb("color-surface-raised"),
+    );
   },
 });
 

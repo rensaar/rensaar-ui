@@ -1,47 +1,100 @@
-import { component, layout } from "@rensaar/tokens";
-import referencePhoto from "@rensaar/tokens/photography/reference-photo.jpg";
-import { Avatar } from "@rensaar/ui";
+import { size as sizeTokens } from "@rensaar/tokens";
+import picture from "@rensaar/tokens/brand-mark/sun-mark-steel.svg";
+import { Avatar, AvatarStack } from "@rensaar/ui";
+import { Building2 } from "lucide-react";
 import { expect, waitFor } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { rgb } from "../checks";
+import { rgb, token } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
+
+const sizes = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
 
 const meta = preview.meta({
   title: "Components/Avatar",
   component: Avatar,
   args: { name: "Asha Rao" },
+  argTypes: {
+    size: { control: "inline-radio", options: sizes },
+    shape: { control: "inline-radio", options: ["circle", "square"] },
+    icon: { control: false },
+  },
 });
 
-function circle(canvasElement: HTMLElement): HTMLElement {
+// IDs that give the tints the card shows: 5 → blue, 1 → green, 2 → amber, 3 → violet.
+const ARUN = { id: "user_5", name: "Arun Patra" };
+const KIRAN = { id: "user_1", name: "Kiran Shah" };
+const ROHAN = { id: "user_2", name: "Rohan Nair" };
+const RIYA = { id: "user_3", name: "Riya Nair" };
+
+/** The approved Avatar card, rebuilt from the components. */
+export const Card = meta.story({
+  render: () => (
+    <div className="flex flex-wrap items-center gap-4">
+      <Avatar {...ARUN} size="xs" />
+      <Avatar {...ARUN} size="sm" />
+      <Avatar {...ARUN} />
+      <Avatar {...KIRAN} size="lg" />
+      <Avatar {...RIYA} size="xl" />
+      <Avatar size="lg" shape="square" icon={Building2} />
+      <AvatarStack aria-label="Arun Patra, Kiran Shah, Rohan Nair and 4 more">
+        <Avatar {...ARUN} />
+        <Avatar {...KIRAN} />
+        <Avatar {...ROHAN} />
+        <Avatar name="Asha Rao" />
+        <Avatar name="Dev Patel" />
+        <Avatar name="Meera Iyer" />
+        <Avatar name="Nisha Gupta" />
+      </AvatarStack>
+    </div>
+  ),
+});
+
+function avatarIn(canvasElement: HTMLElement): HTMLElement {
   const el = canvasElement.querySelector<HTMLElement>("[data-status]");
   if (!el) throw new Error("No avatar");
   return el;
 }
 
-/** A circle the size of an icon button, holding the person's initials. */
+/** A circle at the default size, holding the person's initials on a tint. */
 async function initialsIn(canvasElement: HTMLElement, letters: string) {
-  const el = circle(canvasElement);
+  const el = avatarIn(canvasElement);
   await expect(el).toHaveAttribute("data-status", "error");
   await expect(el).toHaveTextContent(letters);
   const s = getComputedStyle(el);
-  await expect(s.width).toBe(layout["target-min"]);
-  await expect(s.height).toBe(layout["target-min"]);
-  await expect(px(s.borderTopLeftRadius)).toBeGreaterThan(0);
-  const inner = el.firstElementChild;
-  if (!inner) throw new Error("No initials");
-  const face = getComputedStyle(inner);
-  // A solid steel fill with light text; reversed in dark.
-  await expect(face.backgroundColor).toBe(rgb("color-accent-700"));
-  await expect(face.color).toBe(rgb("color-bg"));
+  await expect(px(s.width)).toBe(token("avatar-md"));
+  await expect(px(s.height)).toBe(token("avatar-md"));
+  await expect(px(s.borderTopLeftRadius)).toBeGreaterThanOrEqual(
+    token("avatar-md") / 2,
+  );
+}
+
+async function tintIs(canvasElement: HTMLElement, n: "1" | "4") {
+  const face = avatarIn(canvasElement).firstElementChild;
+  if (!face) throw new Error("No initials");
+  const s = getComputedStyle(face);
+  await expect(s.backgroundColor).toBe(rgb(`color-avatar-${n}`));
+  await expect(s.color).toBe(rgb(`color-avatar-${n}-text`));
 }
 
 export const Initials = meta.story({
-  play: async ({ canvasElement }) => initialsIn(canvasElement, "AR"),
+  play: async ({ canvasElement }) => {
+    await initialsIn(canvasElement, "AR");
+    await tintIs(canvasElement, "4");
+  },
 });
 
 export const InitialsDark = meta.story({
   globals: { theme: "dark" },
-  play: async ({ canvasElement }) => initialsIn(canvasElement, "AR"),
+  play: async ({ canvasElement }) => {
+    await initialsIn(canvasElement, "AR");
+    await tintIs(canvasElement, "4");
+  },
+});
+
+/** The tint comes from the ID, so one person keeps it when a name changes. */
+export const TintFromId = meta.story({
+  args: { id: "user_5" },
+  play: async ({ canvasElement }) => tintIs(canvasElement, "1"),
 });
 
 export const OneName = meta.story({
@@ -57,14 +110,25 @@ export const Devanagari = meta.story({
 export const NoName = meta.story({
   args: { name: undefined },
   play: async ({ canvasElement }) => {
-    await expect(circle(canvasElement).querySelector("svg")).not.toBeNull();
+    await expect(avatarIn(canvasElement).querySelector("svg")).not.toBeNull();
+  },
+});
+
+export const Organisation = meta.story({
+  args: { name: undefined, shape: "square", icon: Building2, size: "lg" },
+  play: async ({ canvasElement }) => {
+    const radius = px(
+      getComputedStyle(avatarIn(canvasElement)).borderTopLeftRadius,
+    );
+    await expect(radius).toBeGreaterThan(0);
+    await expect(radius).toBeLessThan(token("avatar-lg") / 2);
   },
 });
 
 export const Picture = meta.story({
-  args: { src: referencePhoto },
+  args: { src: picture },
   play: async ({ canvasElement }) => {
-    const el = circle(canvasElement);
+    const el = avatarIn(canvasElement);
     await waitFor(() => expect(el).toHaveAttribute("data-status", "loaded"));
     await expect(el.querySelector("img")).not.toBeNull();
     await expect(el).not.toHaveTextContent("AR");
@@ -75,53 +139,71 @@ export const PictureFails = meta.story({
   args: { src: "/no-such-picture.png" },
   play: async ({ canvasElement }) => {
     await waitFor(() =>
-      expect(circle(canvasElement)).toHaveAttribute("data-status", "error"),
+      expect(avatarIn(canvasElement)).toHaveAttribute("data-status", "error"),
     );
     await initialsIn(canvasElement, "AR");
   },
 });
-
-const sizes = ["sm", "md", "lg", "xl"] as const;
 
 /** Each state at each size, a row a size. */
 const All = () => (
   <div className="grid gap-4">
     {sizes.map((size) => (
       <div key={size} className="flex flex-wrap items-center gap-3">
-        <Avatar size={size} name="Asha Rao" src={referencePhoto} />
         <Avatar size={size} name="Asha Rao" />
         <Avatar size={size} name="Asha" />
         <Avatar size={size} name="क्षितिज शर्मा" />
         <Avatar size={size} />
+        <Avatar size={size} shape="square" name="Rensaar Solar" />
+        <Avatar size={size} name="Asha Rao" src={picture} />
       </div>
     ))}
   </div>
 );
 
-/**
- * Each size is its token, `md` is the icon button's, and the initials grow
- * with the circle (`avatar-text-*`) and fit inside it.
- */
+/** Each size is its token, and the initials grow with it and fit inside. */
 export const Sizes = meta.story({
   render: All,
   play: async ({ canvasElement }) => {
-    const circles = [
-      ...canvasElement.querySelectorAll<HTMLElement>("[data-status=error]"),
-    ].filter((_, i) => i % 4 === 0);
-    const widths = circles.map((c) => px(getComputedStyle(c).width));
-    await expect(widths).toHaveLength(4);
-    await expect(widths).toEqual([...widths].sort((a, b) => a - b));
-    await expect(new Set(widths).size).toBe(4);
-    await expect(`${String(widths[1])}px`).toBe(layout["target-min"]);
-    const sizes = ["sm", "md", "lg", "xl"] as const;
-    await expect(widths.map((w) => `${String(w)}px`)).toEqual(
-      sizes.map((s) => component[`avatar-size-${s}`]),
+    const first = [
+      ...canvasElement.querySelectorAll<HTMLElement>(
+        "[data-status]:first-child",
+      ),
+    ];
+    await expect(first.map((a) => getComputedStyle(a).width)).toEqual(
+      sizes.map((s) => sizeTokens[`avatar-${s}`]),
     );
-    await expect(circles.map((c) => getComputedStyle(c).fontSize)).toEqual(
-      sizes.map((s) => component[`avatar-text-${s}`]),
-    );
-    for (const c of circles)
-      await expect(c.scrollWidth).toBeLessThanOrEqual(c.clientWidth);
+    for (const a of first) {
+      await expect(px(getComputedStyle(a).fontSize)).toBeCloseTo(
+        Math.max(11, a.clientWidth * 0.4),
+        1,
+      );
+      await expect(a.scrollWidth).toBeLessThanOrEqual(a.clientWidth);
+    }
+  },
+});
+
+export const Stack = meta.story({
+  render: () => (
+    <AvatarStack
+      aria-label="Arun Patra, Kiran Shah and 2 more"
+      max={2}
+      size="md"
+    >
+      <Avatar {...ARUN} />
+      <Avatar {...KIRAN} />
+      <Avatar {...ROHAN} />
+      <Avatar {...RIYA} />
+    </AvatarStack>
+  ),
+  play: async ({ canvas }) => {
+    const stack = canvas.getByRole("img", {
+      name: "Arun Patra, Kiran Shah and 2 more",
+    });
+    await expect(stack).toHaveTextContent("APKS+2");
+    const [a, b] = [...stack.children].map((c) => c.getBoundingClientRect());
+    if (!a || !b) throw new Error("no avatars");
+    await expect(b.left).toBeLessThan(a.right);
   },
 });
 

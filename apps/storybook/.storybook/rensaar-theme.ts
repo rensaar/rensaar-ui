@@ -1,7 +1,7 @@
 // Storybook's own chrome (manager and docs pages), themed from the Rensaar
 // tokens: no values typed in here. The chrome stays light; the stories
 // switch with the theme toolbar and paint their own ground.
-import { color, fontFamily } from "@rensaar/tokens";
+import { color, fontFamily, radius } from "@rensaar/tokens";
 import { create } from "storybook/theming";
 
 const c = color.light;
@@ -9,21 +9,21 @@ const c = color.light;
 export const rensaarTheme = create({
   base: "light",
   brandTitle: "Rensaar UI",
-  colorPrimary: c["color-accent"],
-  colorSecondary: c["color-accent"],
+  colorPrimary: c["color-brand"],
+  colorSecondary: c["color-brand"],
   appBg: c["color-bg"],
   appContentBg: c["color-bg"],
   appPreviewBg: c["color-bg"],
-  appBorderColor: c["color-divider"],
-  appBorderRadius: 0,
-  fontBase: fontFamily.body,
-  fontCode: fontFamily.mono,
+  appBorderColor: c["color-border"],
+  appBorderRadius: Number.parseFloat(radius["radius-md"]),
+  fontBase: fontFamily["font-sans"],
+  fontCode: fontFamily["font-mono"],
   textColor: c["color-text"],
-  textInverseColor: c["color-bg"],
+  textInverseColor: c["color-text-inverse"],
   textMutedColor: c["color-text-muted"],
   barTextColor: c["color-text-muted"],
-  barHoverColor: c["color-accent"],
-  barSelectedColor: c["color-accent"],
+  barHoverColor: c["color-brand"],
+  barSelectedColor: c["color-brand"],
   barBg: c["color-bg"],
   buttonBg: c["color-bg"],
   buttonBorder: c["color-border-control"],
@@ -32,5 +32,5 @@ export const rensaarTheme = create({
   inputBg: c["color-surface"],
   inputBorder: c["color-border-control"],
   inputTextColor: c["color-text"],
-  inputBorderRadius: 0,
+  inputBorderRadius: Number.parseFloat(radius["radius-sm"]),
 });

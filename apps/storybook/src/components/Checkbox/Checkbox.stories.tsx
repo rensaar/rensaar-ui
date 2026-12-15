@@ -1,77 +1,109 @@
-import { Checkbox } from "@rensaar/ui";
+import { Checkbox, Radio, RadioGroup } from "@rensaar/ui";
 import { useState } from "react";
 import { expect, fn } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { hasCoarseRule, rgb, token, takesClicks } from "../checks";
+import { hasCoarseRule, rgb, takesClicks, token } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const meta = preview.meta({
   title: "Components/Forms/Checkbox",
   component: Checkbox,
-  args: {
-    children: "Email me when the layout is ready",
-    onCheckedChange: fn(),
-  },
+  args: { children: "Include cable routing", onCheckedChange: fn() },
 });
 
-const box = (input: HTMLElement) => input.nextElementSibling as HTMLElement;
-const mark = (input: HTMLElement) => getComputedStyle(box(input), "::after");
-/** Browsers draw borders in whole device pixels: 1.5 is 1 at 1x. */
-const stroke = () =>
-  Math.floor(token("choice-stroke") * window.devicePixelRatio) /
-  window.devicePixelRatio;
+const settled = (el: Element) =>
+  Promise.all(el.getAnimations().map((a) => a.finished));
+const glyphs = (input: HTMLElement) => [
+  ...(input.parentElement?.querySelectorAll("svg") ?? []),
+];
+
+const Options = () => (
+  <div className="flex flex-col items-start gap-3">
+    <Checkbox defaultChecked>Include cable routing</Checkbox>
+    <Checkbox>Include earthing layout</Checkbox>
+    <Checkbox indeterminate>Select all inverters</Checkbox>
+    <Checkbox disabled>Export to PVsyst (coming soon)</Checkbox>
+  </div>
+);
+
+/** The approved Checkbox card, rebuilt from the components. */
+export const Card = meta.story({
+  render: () => (
+    <div className="grid grid-cols-2 gap-x-10 gap-y-4">
+      <Options />
+      <RadioGroup label="Module orientation" defaultValue="portrait">
+        <Radio value="portrait" description="Two modules high, 2P table">
+          Portrait
+        </Radio>
+        <Radio value="landscape" description="Four modules high, 4L table">
+          Landscape
+        </Radio>
+      </RadioGroup>
+    </div>
+  ),
+});
 
 export const Default = meta.story({
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("checkbox", {
-      name: "Email me when the layout is ready",
+      name: "Include cable routing",
     });
-    const s = getComputedStyle(box(input));
+    const s = getComputedStyle(input);
     await expect(px(s.width)).toBe(token("choice-size"));
-    await expect(px(s.borderTopWidth)).toBe(stroke());
+    await expect(px(s.height)).toBe(token("choice-size"));
+    await expect(px(s.borderTopLeftRadius)).toBe(token("space-1"));
+    await expect(s.backgroundColor).toBe(rgb("color-surface"));
     await expect(s.borderTopColor).toBe(rgb("color-border-control"));
-    await expect(px(s.borderTopLeftRadius)).toBe(0);
-    await expect(mark(input).content).toBe("none");
-    await expect(takesClicks(input, box(input))).toBe(true);
-    await userEvent.click(
-      canvas.getByText("Email me when the layout is ready"),
-    );
+    await expect(takesClicks(input, input)).toBe(true);
+    await userEvent.click(canvas.getByText("Include cable routing"));
     await expect(input).toBeChecked();
     await expect(args.onCheckedChange).toHaveBeenCalledWith(true);
-    await expect(getComputedStyle(box(input)).backgroundColor).toBe(
-      rgb("color-accent"),
-    );
+    await settled(input);
+    await expect(s.backgroundColor).toBe(rgb("color-brand"));
   },
 });
 
 export const Checked = meta.story({
   args: { defaultChecked: true },
   play: async ({ canvas }) => {
-    const tick = mark(canvas.getByRole("checkbox"));
-    await expect(px(tick.width)).toBe(token("check-tick-width"));
-    await expect(px(tick.height)).toBe(token("check-tick-height"));
-    await expect(px(tick.left)).toBe(token("check-tick-x"));
-    await expect(tick.borderRightColor).toBe(rgb("color-bg"));
-    await expect(px(tick.borderRightWidth)).toBe(stroke());
-    await expect(px(tick.borderTopWidth)).toBe(0);
-    await expect(tick.rotate).toBe("45deg");
+    const input = canvas.getByRole("checkbox");
+    await expect(getComputedStyle(input).backgroundColor).toBe(
+      rgb("color-brand"),
+    );
+    const [check, dash] = glyphs(input);
+    if (!check || !dash) throw new Error("no glyphs");
+    await expect(getComputedStyle(check).opacity).toBe("1");
+    await expect(getComputedStyle(check).color).toBe(
+      rgb("color-text-on-brand"),
+    );
+    await expect(getComputedStyle(dash).opacity).toBe("0");
   },
 });
 
 export const Indeterminate = meta.story({
-  args: { indeterminate: true, children: "All pages" },
+  args: { indeterminate: true, children: "Select all inverters" },
   play: async ({ canvas }) => {
     const input = canvas.getByRole<HTMLInputElement>("checkbox");
     await expect(input.indeterminate).toBe(true);
-    await expect(getComputedStyle(box(input)).backgroundColor).toBe(
-      rgb("color-accent"),
+    const [check, dash] = glyphs(input);
+    if (!check || !dash) throw new Error("no glyphs");
+    await Promise.all([settled(input), settled(dash)]);
+    await expect(getComputedStyle(input).backgroundColor).toBe(
+      rgb("color-brand"),
     );
-    const dash = mark(input);
-    await expect(dash.backgroundColor).toBe(rgb("color-bg"));
-    await expect(px(dash.height)).toBe(token("choice-stroke"));
-    await expect(px(dash.top)).toBe(token("check-dash-y"));
-    await expect(px(dash.left)).toBe(token("check-dash-inset"));
-    await expect(px(dash.borderRightWidth)).toBe(0);
+    await expect(getComputedStyle(dash).opacity).toBe("1");
+    await expect(getComputedStyle(check).display).toBe("none");
+  },
+});
+
+export const WithDescription = meta.story({
+  args: {
+    children: "Include cable routing",
+    description: "Adds string and DC cable lengths to the BOQ",
+  },
+  play: async ({ canvas }) => {
+    const line = canvas.getByText(/Adds string/);
+    await expect(getComputedStyle(line).color).toBe(rgb("color-text-muted"));
   },
 });
 
@@ -82,7 +114,7 @@ export const SelectAll = meta.story({
     const [picked, setPicked] = useState<string[]>([pages[0] ?? ""]);
     const all = picked.length === pages.length;
     return (
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col items-start gap-3">
         <Checkbox
           checked={all}
           indeterminate={picked.length > 0 && !all}
@@ -92,7 +124,7 @@ export const SelectAll = meta.story({
         >
           All pages
         </Checkbox>
-        <div className="flex flex-col gap-1 pl-6">
+        <div className="flex flex-col items-start gap-3 pl-6">
           {pages.map((p) => (
             <Checkbox
               key={p}
@@ -127,15 +159,32 @@ export const Invalid = meta.story({
   args: { "aria-invalid": true, children: "I accept the terms" },
   play: async ({ canvas }) => {
     await expect(
-      getComputedStyle(box(canvas.getByRole("checkbox"))).borderTopColor,
-    ).toBe(rgb("color-error"));
+      getComputedStyle(canvas.getByRole("checkbox")).borderTopColor,
+    ).toBe(rgb("color-danger"));
   },
 });
 
 export const Disabled = meta.story({
+  args: { disabled: true, children: "Export to PVsyst (coming soon)" },
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole("checkbox");
+    await expect(input).toBeDisabled();
+    await expect(getComputedStyle(input).backgroundColor).toBe(
+      rgb("color-bg-muted"),
+    );
+  },
+});
+
+export const DisabledChecked = meta.story({
   args: { disabled: true, defaultChecked: true },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("checkbox")).toBeDisabled();
+    const input = canvas.getByRole("checkbox");
+    await expect(input).toBeDisabled();
+    const [check] = glyphs(input);
+    if (!check) throw new Error("no check");
+    await expect(getComputedStyle(check).color).toBe(
+      rgb("color-text-disabled"),
+    );
   },
 });
 
@@ -144,9 +193,10 @@ export const KeyboardFocus = meta.story({
     await userEvent.tab();
     const input = canvas.getByRole("checkbox");
     await expect(input).toHaveFocus();
-    const ring = getComputedStyle(box(input));
-    await expect(ring.outlineStyle).toBe("solid");
-    await expect(ring.outlineColor).toBe(rgb("color-accent"));
+    await settled(input);
+    const s = getComputedStyle(input);
+    await expect(s.outlineStyle).toBe("solid");
+    await expect(s.outlineColor).toBe(rgb("color-focus-ring"));
     await userEvent.keyboard(" ");
     await expect(input).toBeChecked();
   },
@@ -154,12 +204,13 @@ export const KeyboardFocus = meta.story({
 
 export const Touch = meta.story({
   play: async () => {
-    await expect(
-      hasCoarseRule("pointer-coarse:min-h-touch", "min-height"),
-    ).toBe(true);
+    // 12px above and below a 20px line make the row 44px tall.
+    await expect(hasCoarseRule("pointer-coarse:py-3", "padding-block")).toBe(
+      true,
+    );
   },
 });
 
-export const Mobile = meta.story({ globals: atMobile });
-export const Tablet = meta.story({ globals: atTablet });
-export const Desktop = meta.story({ globals: atDesktop });
+export const Mobile = meta.story({ render: Options, globals: atMobile });
+export const Tablet = meta.story({ render: Options, globals: atTablet });
+export const Desktop = meta.story({ render: Options, globals: atDesktop });

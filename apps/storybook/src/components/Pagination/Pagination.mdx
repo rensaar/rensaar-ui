@@ -5,63 +5,31 @@ import * as S from "./Pagination.stories";
 
 # Pagination
 
-Moves through pages of a long table or list (`.pagination`): square page links in `data` figures, a gap where pages are left out, and previous and next with Lucide chevrons.
+Moves through the pages of a long list.
 
 ```tsx
-import {
-  PageGap,
-  PageLink,
-  PageNext,
-  PagePrevious,
-  Pagination,
-  pageRange,
-} from "@rensaar/ui";
+import { PageNext, PagePrevious, PageSummary, Pagination } from "@rensaar/ui";
 
 <Pagination>
-  <PagePrevious href={`?page=${page - 1}`} disabled={page === 1} />
-  {pageRange(page, count).map((p, i) =>
-    p === "gap" ? (
-      <PageGap key={`gap-${i}`} />
-    ) : (
-      <PageLink key={p} href={`?page=${p}`} current={p === page}>
-        {p}
-      </PageLink>
-    ),
-  )}
-  <PageNext href={`?page=${page + 1}`} disabled={page === count} />
+  <PageSummary>Showing 21–40 of 128</PageSummary>
+  <PagePrevious href="?page=1" />
+  <PageNext href="?page=3" />
 </Pagination>;
 ```
 
-`pageRange(current, count)` gives the pages the design system asks for: the first and last, and two either side of the current one. Pages are `target-min` squares (44px on touch). Hover fills `accent-100` and deepens the number to `accent-700`; the current page fills with `accent`, its number in `bg`. At the first or last page, previous or next is `aria-disabled` and drops to 45%. Pass `asChild` to use a router link or a button.
+| List                           | Use                                                             |
+| ------------------------------ | --------------------------------------------------------------- |
+| Most lists                     | `PageSummary`, `PagePrevious`, `PageNext`                       |
+| People jump to a page          | A `PageLink` per page between them, `PageGap` for skipped pages |
+| Paged by cursor, with no total | `PageFirst` and `PageNext` alone                                |
 
-## Lists paged by cursor
+- `pageRange(current, count)` gives the page numbers to show: the first, the last and two either side of the current one, with `"gap"` where pages are left out.
+- A `disabled` step is an inert link, even with `asChild`.
+- Use `asChild` for a router's link: `<PageNext asChild><Link href="?page=3" /></PageNext>`. The words come from `label`.
 
-> **Extension** (ARCHITECTURE §8.4). The design system has no pattern for cursor paging yet. `PageFirst` is drawn only from the existing page square and waits for brand approval and its place in the design system. See [`docs/EXTENSIONS.md`](https://github.com/rensaar/rensaar-ui/blob/main/docs/EXTENSIONS.md).
+**Do** disable "Previous" on the first page and "Next" on the last, rather than hide them.
 
-An API that pages by cursor answers a page of items and the cursor of the next one. It can't say how many pages there are or which one is on screen, so there are no numbers to link. Offer only what it can do: go to the first page, once past it, and go to the next page, while there is one.
-
-```tsx
-import { PageFirst, PageNext, Pagination } from "@rensaar/ui";
-
-<Pagination>
-  <PageFirst asChild disabled={!cursor} aria-label={t("pages.first")}>
-    <Link href="/projects" />
-  </PageFirst>
-  <PageNext asChild disabled={!nextCursor} aria-label={t("pages.next")}>
-    <Link href={`/projects?cursor=${nextCursor}`} />
-  </PageNext>
-</Pagination>;
-```
-
-`PageFirst` uses Lucide `chevrons-left` and is labelled "First page"; pass the app's own words through `aria-label`. A disabled step is always an inert link, even with `asChild`.
-
-**Do** use `PageFirst` and `PageNext` alone for a cursor list.
-
-**Don't** show `PagePrevious` or page numbers for a cursor list: it has no way back one page and no numbers.
-
-**Do** show the first and last pages and two either side of the current one.
-
-**Don't** paginate fewer than about 25 rows.
+**Don't** show page numbers when previous and next are enough.
 
 <Primary />
 

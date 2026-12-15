@@ -5,26 +5,31 @@ import * as S from "./Tooltip.stories";
 
 # Tooltip
 
-A brief hint naming or explaining a control (`.tooltip`), built on Radix Tooltip.
+A short label shown on hover and focus. It names an icon button or explains a term.
 
 ```tsx
+import { Copy } from "lucide-react";
 import { Button, Icon, Tooltip, TooltipProvider } from "@rensaar/ui";
 
-// Once, around the app:
-<TooltipProvider>{app}</TooltipProvider>;
+// Once, around the app.
+<TooltipProvider>
+  <App />
+</TooltipProvider>
 
-<Tooltip content="Download CSV">
-  <Button size="icon" aria-label="Download">
-    <Icon icon={Download} size="iconButton" />
+<Tooltip content="Copy project ID">
+  <Button iconOnly aria-label="Copy project ID">
+    <Icon icon={Copy} />
   </Button>
-</Tooltip>;
+</Tooltip>
 ```
 
-Ink reversed: `ink` fill with `bg` text in the `hint` type style (12px, line height 1.4), at most `tooltip-max-width` wide. Square, no shadow, no marks. It shows after 500ms on hover and at once on keyboard focus, describes its trigger through `aria-describedby`, and hides on Escape.
+- It shows after 400ms on hover and at once on keyboard focus. Escape hides it.
+- It describes its trigger to screen readers, so the trigger still needs its own name.
+- The trigger must be able to take focus, such as a `Button`.
 
-**Do** label every icon-only button this way.
+**Do** give one to every icon-only button, and to jargon such as GCR. Keep it to one sentence.
 
-**Don't** put links, buttons or essential information in a tooltip: touch screens can't hover. Use a `Popover` for anything interactive.
+**Don't** put links, buttons or anything people must read in it: touch screens can't hover. Use a `Popover`.
 
 <Primary />
 

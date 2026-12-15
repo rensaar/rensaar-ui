@@ -1,0 +1,28 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as Stories from "./sizes.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# Sizes
+
+One scale, `xs` to `3xl`, for every kind of size. `sm` is for dense tables and
+toolbars, `md` for most screens, `lg` for touch and sign-in. Keep one size in a
+row of controls.
+
+## Controls
+
+<Canvas of={Stories.ControlSizes} />
+
+## Icons
+
+<Canvas of={Stories.IconSizes} />
+
+## Avatars
+
+<Canvas of={Stories.AvatarSizes} />
+
+## Targets
+
+On touch screens, anything you tap is at least `min-h-touch`.
+
+<Canvas of={Stories.Targets} />

@@ -5,32 +5,34 @@ import * as S from "./DatePicker.stories";
 
 # Date picker
 
-A date field with a calendar beside it. You can type a date (`13 Dec 2026`, `13/12/2026`, `2026-12-13` all work, day first) or choose one from the calendar, which opens on today with focus on it. Dates read as `d MMM yyyy`. `DateRangePicker` chooses two ends, `16 Dec 2026 – 20 Dec 2026`. Built on DayPicker and date-fns.
+A date field with a calendar that opens under it. `DateRangePicker` takes a first and a last day.
 
 ```tsx
 import { DatePicker, DateRangePicker, Field } from "@rensaar/ui";
 
-<Field label="Invoice date">
+<Field label="Invoice date" help="Such as 15 Dec 2026.">
   <DatePicker value={date} onValueChange={setDate} />
-</Field>;
+</Field>
 
 <Field label="Commissioning window">
   <DateRangePicker
     disabledDays={{ before: new Date() }}
     onValueChange={setWindow}
   />
-</Field>;
+</Field>
 ```
 
-- The calendar starts on Monday. Days are square, `target-min` (44px on touch), in Barlow Semi Condensed with tabular figures.
-- Today has a short accent bar under its number. The chosen day, and a range's two ends, fill `accent` with the number in `color-bg`; the days between take `accent-100`.
-- Arrows move by day and week, Page Up and Down by month, Home and End to the ends of the week. Enter chooses.
-- Typed text that isn't a date stays in the field and isn't reported, so a `Field` error can explain it.
-- `Calendar` is exported on its own for a calendar laid out on the page.
+- People can type a date, day first, or choose one. `15 Dec 2026`, `15/12/2026` and `2026-12-15` all work, and the field then shows `15 Dec 2026`.
+- The calendar opens on the chosen day, or on today. Weeks start on Monday.
+- The arrow keys move by day and week, Page Up and Page Down by month, and Home and End to the ends of the week. Enter chooses and Escape closes.
+- For a range, the first day chosen starts it and the second ends it.
+- Text that isn't a date stays in the field and isn't reported, so show a `Field` error.
+- With a `name`, a form sends the date as `2026-12-15`.
+- `Calendar` is the month on its own, for a page that shows it all the time.
 
-**Do** say the expected form in the help text, and disable days that can't be chosen rather than rejecting them afterwards.
+**Do** turn off days that can't be chosen with `disabledDays`.
 
-**Don't** write dates month first, or use a date picker for a date far in the past (a birth date): typing is quicker.
+**Don't** write dates month first.
 
 <Primary />
 

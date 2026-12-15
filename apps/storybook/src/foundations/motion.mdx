@@ -1,0 +1,20 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as Stories from "./motion.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# Motion
+
+Motion says what happened: something appeared, moved or was pressed. Only
+opacity and transform move, and things leave faster than they arrive. With
+reduced motion, movement becomes a plain fade.
+
+<Canvas of={Stories.Entrances} />
+
+## Durations
+
+<Canvas of={Stories.AllDurations} />
+
+## Easing
+
+<Canvas of={Stories.AllEasings} />

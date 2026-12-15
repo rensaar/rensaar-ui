@@ -1,0 +1,31 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Banner.stories";
+
+<Meta of={S} name="Docs" />
+
+# Banner
+
+A full-width brand bar at the top of the app, for a message about the whole account.
+
+```tsx
+import { Banner } from "@rensaar/ui";
+
+<Banner role="status">
+  <span>Your trial ends in 5 days.</span>
+  <a href="/plans">Choose a plan</a>
+</Banner>;
+```
+
+Put it above the top bar, edge to edge. A link inside it is underlined and takes the bar's text colour, as does its focus ring.
+
+**Do** show one at a time, with one link that resolves it.
+
+**Don't** use it for a message about one page or section: use an `Alert`.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

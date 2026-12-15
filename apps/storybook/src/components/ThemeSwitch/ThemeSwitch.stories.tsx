@@ -1,7 +1,7 @@
 import { ThemeProvider, ThemeSwitch } from "@rensaar/ui";
 import { expect, waitFor } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { hasCoarseRule, rgb, token } from "../checks";
+import { rgb, token } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const STORAGE_KEY = "rensaar-theme-switch-story";
@@ -35,24 +35,20 @@ export const Icons = meta.story({
       "light",
       "dark",
     ]);
-    // Icons alone: square options, the 16px icon, no words on screen.
+    // Icons alone: square options, the 14px icon, no words on screen.
     const system = option(canvas.getByRole("radio", { name: "System" }));
-    const s = getComputedStyle(system);
-    await expect(px(s.paddingLeft)).toBe(token("segment-padding-block"));
-    await expect(px(s.paddingTop)).toBe(token("segment-padding-block"));
+    const r = system.getBoundingClientRect();
+    await expect(r.width).toBeCloseTo(r.height, 0);
     const svg = system.querySelector("svg") as SVGElement;
-    await expect(svg.getBoundingClientRect().width).toBe(16);
-    await expect(hasCoarseRule("pointer-coarse:min-w-touch", "min-width")).toBe(
-      true,
-    );
-    // The chosen option fills with accent, its icon in bg.
+    await expect(svg.getBoundingClientRect().width).toBe(token("icon-sm"));
+    // The chosen option lifts off the track.
     const chosen = option(
       canvas.getByRole("radio", { name: /light|dark/i, checked: true }),
     );
     await expect(getComputedStyle(chosen).backgroundColor).toBe(
-      rgb("color-accent"),
+      rgb("color-surface-thumb"),
     );
-    await expect(getComputedStyle(chosen).color).toBe(rgb("color-bg"));
+    await expect(getComputedStyle(chosen).color).toBe(rgb("color-text-strong"));
     // Choosing sets data-theme on <html> and keeps the choice.
     const other = start === "dark" ? "Light" : "Dark";
     await userEvent.click(canvas.getByRole("radio", { name: other }));
@@ -85,7 +81,7 @@ export const Labelled = meta.story({
     await expect(canvas.getByText("System")).toBeVisible();
     const system = option(canvas.getByRole("radio", { name: "System" }));
     await expect(px(getComputedStyle(system).paddingLeft)).toBe(
-      token("segment-padding-inline"),
+      token("space-3"),
     );
   },
 });

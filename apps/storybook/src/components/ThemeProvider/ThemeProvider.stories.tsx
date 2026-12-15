@@ -12,8 +12,8 @@ const choices = ["light", "dark", "system"] as const;
 function ThemeChooser() {
   const { theme, resolvedTheme, setTheme } = useTheme();
   return (
-    <fieldset className="flex flex-col gap-2 border border-divider p-4">
-      <legend className="px-1 text-field-label text-muted">Theme</legend>
+    <fieldset className="flex flex-col gap-2 rounded-md border border-default p-4">
+      <legend className="px-1 text-field-label text-strong">Theme</legend>
       {choices.map((c) => (
         <label key={c} className="flex min-h-touch items-center gap-2">
           <input
@@ -24,12 +24,12 @@ function ThemeChooser() {
             onChange={() => {
               setTheme(c);
             }}
-            className="accent-accent"
+            className="accent-brand"
           />
           {c}
         </label>
       ))}
-      <Text variant="caption" tone="muted" role="status">
+      <Text variant="sm" tone="muted" role="status">
         Painted: {resolvedTheme}
       </Text>
     </fieldset>

@@ -3,13 +3,15 @@ import * as S from "./Menu.stories";
 
 <Meta of={S} name="Docs" />
 
-# Menu and popover
+# Menu
 
-Floating sheets: a `Menu` of actions opened from a button (`.menu`, Radix Dropdown Menu), and a `Popover` of short, interactive content anchored to its trigger (`.popover`, Radix Popover).
+A list of actions that opens from a button.
 
 ```tsx
+import { Copy, Ellipsis, Trash2 } from "lucide-react";
 import {
   Button,
+  Icon,
   Menu,
   MenuContent,
   MenuItem,
@@ -19,25 +21,33 @@ import {
 
 <Menu>
   <MenuTrigger asChild>
-    <Button size="icon" aria-label="More actions">
-      <Icon icon={Ellipsis} size="iconButton" />
+    <Button size="sm" iconOnly aria-label="More actions">
+      <Icon icon={Ellipsis} />
     </Button>
   </MenuTrigger>
-  <MenuContent aria-label="Invoices">
-    <MenuItem onSelect={exportCsv}>Export CSV</MenuItem>
+  <MenuContent>
+    <MenuItem shortcut="⌘D" onSelect={duplicate}>
+      <Icon icon={Copy} />
+      Duplicate
+    </MenuItem>
     <MenuSeparator />
     <MenuItem danger onSelect={confirmDelete}>
-      Delete drafts
+      <Icon icon={Trash2} />
+      Delete project
     </MenuItem>
   </MenuContent>
 </Menu>;
 ```
 
-Both sit on `bg` with a `divider` hairline and `shadow-md`, square, with no registration marks: they float, they are not framed objects. Menu items are 14px and `menu-item-min-height` tall (44px on touch), with an optional 16px icon first. The highlighted item (hover or arrow keys) fills `accent-100` with `accent-700` text; disabled items drop to 45% and are skipped. A `danger` item is `error`, highlighting to `error-800` on `error-100`.
+- The arrow keys move, Enter chooses and Escape closes. Focus then returns to the button.
+- `shortcut` shows the keys that do the same. Your app listens for them.
+- Name a group of items with a `MenuLabel` inside a `MenuGroup`.
+- For an item that goes to a page, use `asChild` with a link.
+- On touch screens each item is 44px tall.
 
-**Do** keep menus to actions; put the destructive one last, after a separator, and confirm it with a `Dialog` and a danger `Button`.
+**Do** put a destructive action last, after a separator, and confirm it in a `Dialog`. Give an icon to every item or to none.
 
-**Don't** put choices in a menu (use a `Select` or radios), or nest menus more than one level.
+**Don't** use a menu to choose a value: use a `Select`. For fields or text in a panel, use a `Popover`.
 
 <Primary />
 

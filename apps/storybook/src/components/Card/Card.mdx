@@ -5,39 +5,47 @@ import * as S from "./Card.stories";
 
 # Card
 
-A transparent, hairline-bordered card with corner registration marks: a line drawing, never a filled block.
+A group of related content on its own surface.
 
 ```tsx
 import {
+  Button,
   Card,
   CardBody,
-  CardKicker,
-  CardMeta,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardHeading,
   CardTitle,
-  Grid,
-  GridCell,
-  Icon,
 } from "@rensaar/ui";
 
-<Grid>
-  <GridCell>
-    <Card>
-      <CardKicker>Getting started</CardKicker>
-      <CardTitle>Plant layout</CardTitle>
-      <CardBody>Draw the boundary, pick a module, get a layout.</CardBody>
-      <CardMeta>
-        <Icon icon={Calendar} size="meta" /> Updated 12 Dec 2026
-      </CardMeta>
-    </Card>
-  </GridCell>
-</Grid>;
+<Card>
+  <CardHeader>
+    <CardHeading>
+      <CardTitle>Plant summary</CardTitle>
+      <CardDescription>Pavagada Phase 2</CardDescription>
+    </CardHeading>
+  </CardHeader>
+  <CardBody>…</CardBody>
+  <CardFooter>
+    <Button size="sm">Open layout</Button>
+  </CardFooter>
+</Card>
+
+<Card interactive asChild>
+  <a href="/solarlayout">
+    <CardBody>
+      <CardTitle>SolarLayout</CardTitle>
+    </CardBody>
+  </a>
+</Card>
 ```
 
-The kicker is an uppercase `kicker` in `accent`; the title `title-card` (Barlow Condensed 17px); the body `body-sm` at 80% ink, growing to fill the card; the meta a 13px icon and `caption` in `text-muted`. `CardTitle` is an `h3` by default; set `level` to fit the page outline.
+Every part is optional. `CardTitle` is an `h3`; set `level` to fit the page outline. `interactive` lifts the card on hover, for a card that is itself one link.
 
-**Do** lay cards out in a `Grid`: one per row on mobile, two on tablet, three on desktop. Add `elevation` only when a card genuinely floats.
+**Do** place cards on the `bg-subtle` ground, one per row on phones and two or more from tablet up.
 
-**Don't** fill or round a card, or drop its corner marks.
+**Don't** put a card in a card, or a button inside an interactive card.
 
 <Primary />
 

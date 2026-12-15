@@ -5,37 +5,35 @@ import * as S from "./Nav.stories";
 
 # Top nav
 
-The header bar: the sun-mark lockup on the left, links on the right. On mobile the links wrap to a second row that scrolls sideways.
-
-**Which navigation:** marketing pages and single-purpose tools use the top nav. An app with several sections uses the [App shell](?path=/docs/components-navigation-app-shell--docs) instead. One app never uses both.
+The top bar of a tool with one purpose: the brand on the left and a few links on the right.
 
 ```tsx
-import Link from "next/link";
-import { Nav, NavBrand, NavLink, NavLinks } from "@rensaar/ui";
+import { Nav, NavBrand, NavLink, NavLinks, SkipLink } from "@rensaar/ui";
 
+<SkipLink />
 <Nav>
   <NavBrand asChild>
-    <Link href="/" />
+    <a href="/" />
   </NavBrand>
   <NavLinks>
-    <NavLink asChild current>
-      <Link href="/projects">Projects</Link>
+    <NavLink href="/projects" current>
+      Projects
     </NavLink>
-    <NavLink asChild>
-      <Link href="/reports">Reports</Link>
-    </NavLink>
+    <NavLink href="/reports">Reports</NavLink>
   </NavLinks>
-</Nav>;
+</Nav>
+<main id="main" tabIndex={-1}>…</main>
 ```
 
-- `Nav` is a `<nav>` landmark named "Main"; give a second one its own `label`.
-- `NavBrand` is the `Logo` (`brand-nav`, Barlow Condensed 18px); pass an empty link through `asChild` and it supplies the mark and name.
-- Links are 14px ink, `accent` on hover and on the current page (`current` sets `aria-current="page"`), and 44px tall on touch screens.
-- A page with the top nav starts with a [skip link](?path=/docs/components-navigation-skip-link--docs), before the header (design system 1.13): `<SkipLink />` first, then the header, then `<main id="main" tabIndex={-1}>`.
+- The bar is glass and stays at the top as the page scrolls under it.
+- Below 600px the links take a second row that scrolls sideways.
+- `current` sets `aria-current="page"`. Links are 44px tall on touch screens.
+- `Nav` is a landmark named "Main". Give a second one its own `label`.
+- Use `asChild` on `NavBrand` and `NavLink` for a router's link.
 
 **Do** mark exactly one link `current`, and keep labels to one or two words.
 
-**Don't** underline nav links, put buttons styled as links in the bar, or replace the sun mark.
+**Don't** use it in an app with several sections. That is the [App shell](?path=/docs/components-navigation-app-shell--docs), and one app never uses both.
 
 <Primary />
 

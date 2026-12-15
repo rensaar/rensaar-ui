@@ -5,13 +5,14 @@ import * as S from "./ThemeProvider.stories";
 
 # Theme provider
 
-Holds light or dark and writes it to `data-theme` on `<html>`, the only switch the tokens read. It remembers the choice and can follow the device.
+Holds the light or dark theme for the whole app, and remembers what the person chose.
 
 ```tsx
 // app/layout.tsx (Next.js)
+import type { ReactNode } from "react";
 import { ThemeProvider, ThemeScript } from "@rensaar/ui";
 
-export default function RootLayout({ children }) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -25,11 +26,13 @@ export default function RootLayout({ children }) {
 }
 ```
 
-`ThemeScript` sets the theme before the first paint, so a dark-mode visitor never sees a light flash. In a client component, `useTheme()` returns `{ theme, resolvedTheme, setTheme }`.
+The provider writes the theme to `data-theme` on `<html>`, which every colour follows. `defaultTheme` is `system`, which follows the device until the person chooses. `ThemeScript` sets the theme before the first paint, so nobody sees a flash of the other one.
 
-**Do** render `ThemeScript` in `<head>` with the same `storageKey` as the provider.
+In a client component, `useTheme()` gives you `theme` (the choice), `resolvedTheme` (what is painted) and `setTheme`. `ThemeSwitch` is a ready-made control for it.
 
-**Don't** switch themes by toggling classes or by setting colours yourself.
+**Do** put `ThemeScript` in `<head>`, with the same `storageKey` as the provider if you set one.
+
+**Don't** switch themes with your own classes or colours.
 
 <Primary />
 

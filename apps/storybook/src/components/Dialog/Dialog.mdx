@@ -5,32 +5,39 @@ import * as S from "./Dialog.stories";
 
 # Dialog
 
-A modal at the top elevation (`shadow-lg`), framed as a blueprint object over `color-scrim`. Built on Radix Dialog: it traps focus, closes on Escape and returns focus to its trigger. On mobile it is a bottom sheet with its actions stacked full width, the main action on top.
+A window over the page for a decision or a short task.
 
 ```tsx
+import { Trash2 } from "lucide-react";
 import {
   Button,
   Dialog,
   DialogActions,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,
+  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "@rensaar/ui";
 
 <Dialog>
   <DialogTrigger asChild>
-    <Button variant="danger">Delete project</Button>
+    <Button variant="danger-secondary">Delete project</Button>
   </DialogTrigger>
   <DialogContent>
-    <DialogTitle>Delete Bhadla 50 MW?</DialogTitle>
-    <DialogDescription>
-      Its layouts and reports are deleted with it.
-    </DialogDescription>
+    <DialogHeader dangerIcon={Trash2}>
+      <DialogTitle>Delete Pavagada Phase 2?</DialogTitle>
+    </DialogHeader>
+    <DialogBody>
+      <DialogDescription>
+        Its exports and history will be deleted for everyone.
+      </DialogDescription>
+    </DialogBody>
     <DialogActions>
       <DialogClose asChild>
-        <Button>Keep project</Button>
+        <Button>Cancel</Button>
       </DialogClose>
       <Button variant="danger">Delete project</Button>
     </DialogActions>
@@ -38,13 +45,20 @@ import {
 </Dialog>;
 ```
 
-- The title is `heading-4` (Barlow Condensed 20px); the description `input-text` at 85% ink and read out when the dialog opens.
-- Cards and dialogs are "transparent on `color-bg`": over the scrim the dialog takes the ground colour itself, so its text keeps full contrast.
-- Put the main action last; `DialogActions` puts it on the right, or on top on mobile.
+| Size           | Width | Use                                       |
+| -------------- | ----- | ----------------------------------------- |
+| `sm`           | 400px | A short question                          |
+| `md` (default) | 520px | A decision that needs a line or two       |
+| `lg`           | 720px | A short form in two columns, or a preview |
 
-**Do** name the action on its button ("Delete project", not "OK"), and use `danger` only to confirm a destructive action.
+- Focus stays inside while it is open. Escape, the close button and a click on the page behind close it, and focus returns to the button that opened it.
+- Below 600px it rises from the bottom as a sheet, with full-width buttons and the main one on top.
+- `dangerIcon` puts an icon in a red circle beside the title, for a destructive action.
+- With no `DialogDescription`, pass `aria-describedby={undefined}` to `DialogContent`.
 
-**Don't** open a dialog without a title, stack one dialog on another, or round its corners.
+**Do** make the title the question or the task, and repeat its verb on the button: "Delete project".
+
+**Don't** use "OK" or "Yes", or open one dialog from another. Put a longer task in a `Drawer` or on its own page.
 
 <Primary />
 

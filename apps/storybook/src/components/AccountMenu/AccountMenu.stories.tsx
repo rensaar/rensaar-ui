@@ -1,5 +1,3 @@
-import { layout } from "@rensaar/tokens";
-import referencePhoto from "@rensaar/tokens/photography/reference-photo.jpg";
 import {
   AccountMenu,
   Icon,
@@ -8,25 +6,31 @@ import {
   type AccountMenuProps,
 } from "@rensaar/ui";
 import { LogOut, Settings, ShieldCheck } from "lucide-react";
-import { expect, screen, within } from "storybook/test";
+import { expect, screen, waitFor, within } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { atDesktop, atMobile, atTablet } from "../viewports";
+import { hasCoarseRule, rgb, token } from "../checks";
+import { atDesktop, atMobile, atTablet, px } from "../viewports";
+
+// Stands in for the sign-in provider's picture.
+const picture = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><path fill="teal" d="M0 0h8v8H0z"/><circle cx="4" cy="3" r="1.5" fill="white"/><path fill="white" d="M1 8a3 3 0 0 1 6 0z"/></svg>',
+)}`;
 
 const items = (
   <>
     <MenuItem>
-      <Icon icon={Settings} size="iconButton" />
+      <Icon icon={Settings} />
       Manage account
     </MenuItem>
     <MenuItem asChild>
       <a href="#admin">
-        <Icon icon={ShieldCheck} size="iconButton" />
+        <Icon icon={ShieldCheck} />
         Admin console
       </a>
     </MenuItem>
     <MenuSeparator />
     <MenuItem>
-      <Icon icon={LogOut} size="iconButton" />
+      <Icon icon={LogOut} />
       Sign out
     </MenuItem>
   </>
@@ -68,9 +72,11 @@ async function opens(
       .map((i) => i.textContent),
   ).toEqual(["Manage account", "Admin console", "Sign out"]);
   // Aligned to the button's end.
-  await expect(menu.getBoundingClientRect().right).toBeCloseTo(
-    button.getBoundingClientRect().right,
-    0,
+  await waitFor(() =>
+    expect(menu.getBoundingClientRect().right).toBeCloseTo(
+      button.getBoundingClientRect().right,
+      0,
+    ),
   );
   return { button, menu };
 }
@@ -79,40 +85,38 @@ export const Initials = meta.story({
   play: async ({ canvasElement, userEvent }) => {
     const { button } = await opens(canvasElement, (el) => userEvent.click(el));
     await userEvent.keyboard("{Escape}");
-    await expect(button).toHaveFocus();
-  },
-});
-
-export const Picture = meta.story({ args: { src: referencePhoto } });
-
-export const Open = meta.story({
-  globals: atDesktop,
-  play: async ({ canvasElement, userEvent }) => {
-    await opens(canvasElement, (el) => userEvent.click(el));
-  },
-});
-
-export const OpenDark = meta.story({
-  globals: { ...atDesktop, theme: "dark" },
-  play: async ({ canvasElement, userEvent }) => {
-    await opens(canvasElement, (el) => userEvent.click(el));
-  },
-});
-
-export const OpenMobile = meta.story({
-  globals: atMobile,
-  play: async ({ canvasElement, userEvent }) => {
-    await opens(canvasElement, (el) => userEvent.click(el));
-    await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
-      window.innerWidth,
+    await waitFor(() => expect(button).toHaveFocus());
+    const s = getComputedStyle(button);
+    await expect(px(s.height)).toBe(token("control-sm"));
+    await expect(px(s.width)).toBe(token("control-sm"));
+    await expect(hasCoarseRule("pointer-coarse:h-control-md", "height")).toBe(
+      true,
     );
   },
 });
 
-export const OpenTablet = meta.story({
-  globals: atTablet,
+export const Picture = meta.story({
+  args: { src: picture },
+  play: async ({ canvas }) => {
+    // No initials on screen, so the name is the label alone.
+    await expect(
+      canvas.getByRole("button", { name: "Account: Asha Rao" }),
+    ).toBeVisible();
+  },
+});
+
+/** Without a name or a detail, the menu starts with the app's items. */
+export const NoPerson = meta.story({
+  args: { label: "Account", name: undefined, detail: undefined },
+});
+
+export const Open = meta.story({
+  globals: atDesktop,
   play: async ({ canvasElement, userEvent }) => {
-    await opens(canvasElement, (el) => userEvent.click(el));
+    const { menu } = await opens(canvasElement, (el) => userEvent.click(el));
+    await expect(getComputedStyle(menu).backgroundColor).toBe(
+      rgb("color-surface-overlay"),
+    );
   },
 });
 
@@ -122,13 +126,25 @@ export const Loading = meta.story({
   play: async ({ canvas }) => {
     const status = canvas.getByRole("status", { name: "Loading account" });
     const s = getComputedStyle(status);
-    await expect(s.width).toBe(layout["target-min"]);
-    await expect(s.height).toBe(layout["target-min"]);
+    await expect(px(s.width)).toBe(token("control-sm"));
+    await expect(px(s.height)).toBe(token("control-sm"));
     await expect(canvas.queryByRole("button")).toBeNull();
   },
 });
 
-export const LoadingDark = meta.story({
-  args: { loading: true, loadingLabel: "Loading account" },
-  globals: { theme: "dark" },
+export const Mobile = meta.story({
+  globals: atMobile,
+  play: async ({ canvasElement, userEvent }) => {
+    await opens(canvasElement, (el) => userEvent.click(el));
+    await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
+      window.innerWidth,
+    );
+  },
 });
+export const Tablet = meta.story({
+  globals: atTablet,
+  play: async ({ canvasElement, userEvent }) => {
+    await opens(canvasElement, (el) => userEvent.click(el));
+  },
+});
+export const Desktop = meta.story({ globals: atDesktop });

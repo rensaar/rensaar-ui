@@ -5,28 +5,41 @@ import * as S from "./EmptyState.stories";
 
 # Empty state
 
-What a list, table or page shows when it has nothing in it yet, or nothing matches. Plain and centred: a muted Lucide icon at 20px, a `heading-5` title, one line in `body-sm` muted no wider than `empty-max-width`, and at most one action. No illustration, no frame of its own: put it in the `Card` or table body it stands in for.
+What a list or a page shows when there is nothing in it.
 
 ```tsx
+import { Search } from "lucide-react";
 import { Button, Card, EmptyState } from "@rensaar/ui";
-import { FolderOpen } from "lucide-react";
 
 <Card>
   <EmptyState
-    icon={FolderOpen}
-    title="No layouts yet"
+    art={<SiteBoundary />}
+    title="No projects yet"
     description="Upload a site boundary to generate the first layout."
     action={<Button variant="primary">Upload boundary</Button>}
   />
-</Card>;
+</Card>
+
+<Card>
+  <EmptyState
+    icon={Search}
+    title={'No projects match "Kar"'}
+    description="Try another name or clear the filters."
+    action={<Button>Clear filters</Button>}
+  />
+</Card>
 ```
 
-- The title is an `h3`; set `titleLevel` so it fits the page outline.
-- For "no results", make the action undo the cause (clear the filters) and use a ghost button.
+| Case       | Pass   | Shows                                                         |
+| ---------- | ------ | ------------------------------------------------------------- |
+| First run  | `art`  | A 160px spot illustration, the value of adding one, an action |
+| No results | `icon` | An icon in a tile, what didn't match, "Clear filters"         |
 
-**Do** say what is missing and what to do about it, in plain words.
+Give `art` one `svg` in the design system's illustration style, hidden with `aria-hidden` when the title says it all. The title is an `h3`: set `titleLevel` to fit the page outline, and `1` when the empty state is the whole page. It has no frame of its own, so put it in the `Card` or table it stands in for.
 
-**Don't** use it for errors (use `Alert`), add more than one action, or decorate it with an illustration or emoji.
+**Do** name what is missing and give one primary action, with at most one secondary.
+
+**Don't** show an illustration for a filter with no results, or use an empty state for an error: use an `Alert`.
 
 <Primary />
 

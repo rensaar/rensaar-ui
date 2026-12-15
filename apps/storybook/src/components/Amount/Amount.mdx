@@ -5,22 +5,24 @@ import * as S from "./Amount.stories";
 
 # Amount
 
-An amount as the design system writes it: `₹ 4,82,500`, with Indian grouping (lakh, crore) and a space after the sign, in Barlow Semi Condensed with tabular numerals. Barlow has no ₹, so the font stack sets the sign in Hind.
+An amount in rupees, with Indian grouping: `₹ 4,82,500`.
 
 ```tsx
 import { Amount, formatAmount } from "@rensaar/ui";
 
-<Amount value={482500} />                       // ₹ 4,82,500
-<Amount value={1250.5} fractionDigits={2} />    // ₹ 1,250.50
-<Amount value={1818500} strong />               // a total, in data-strong
-formatAmount(-1250);                            // "−₹ 1,250", for plain text
+<Amount value={482500} />                     // ₹ 4,82,500
+<Amount value={1250.5} fractionDigits={2} />  // ₹ 1,250.50
+<Amount value={482500} symbol={false} />      // 4,82,500
+<Amount value={1818500} strong />             // a total
+
+formatAmount(-1250);                          // "−₹ 1,250", for plain text
 ```
 
-The raw value rides along in a `<data value>` element for machines.
+It takes the size and colour of the text around it, and never breaks across lines. Its digits share one width, so amounts line up in a column. The raw value is kept in a `<data value>` element for machines.
 
-**Do** use it for every rupee amount in a table, card or sentence.
+**Do** use it for every rupee amount, and align amounts right in tables.
 
-**Don't** format amounts by hand, use Western grouping (4,825,00), or drop the space after ₹.
+**Don't** format amounts by hand, or drop the space after ₹.
 
 <Primary />
 

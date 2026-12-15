@@ -1,0 +1,11 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as Stories from "./differences.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# Differences from v3.1
+
+The tokens start from the approved Web Design System v3.1. These are the only
+values that differ from it, with the reason for each.
+
+<Canvas of={Stories.AllChanges} />

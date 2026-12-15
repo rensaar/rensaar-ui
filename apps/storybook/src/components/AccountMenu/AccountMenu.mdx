@@ -3,48 +3,38 @@ import * as S from "./AccountMenu.stories";
 
 <Meta of={S} name="Docs" />
 
-# AccountMenu
+# Account menu
 
-The account control for the App shell's `account` slot: the person's `Avatar`
-as the trigger of a `Menu`. The menu opens with the person's name and detail,
-then a hairline, then the app's items. The app passes the person and the
-items, and wires each item to its sign-in provider; the library knows nothing
-of the provider.
+The signed-in person's avatar, opening a menu of account actions. It goes in the App shell's `account`.
 
 ```tsx
-import { AccountMenu, AppShell, MenuItem, MenuSeparator } from "@rensaar/ui";
+import { AccountMenu, MenuItem, MenuSeparator } from "@rensaar/ui";
 
-<AppShell
-  account={
-    <AccountMenu
-      label={`Account: ${user.fullName}`}
-      name={user.fullName}
-      detail={user.email}
-      src={user.imageUrl}
-      loading={!isLoaded}
-      loadingLabel="Loading account"
-    >
-      <MenuItem onSelect={openProfile}>Manage account</MenuItem>
-      {staff ? (
-        <MenuItem asChild>
-          <Link href="/admin">Admin console</Link>
-        </MenuItem>
-      ) : null}
-      <MenuSeparator />
-      <MenuItem onSelect={signOut}>Sign out</MenuItem>
-    </AccountMenu>
-  }
-/>;
+<AccountMenu
+  label={`Account: ${user.fullName}`}
+  name={user.fullName}
+  detail={user.email}
+  src={user.imageUrl}
+  loading={!isLoaded}
+  loadingLabel="Loading account"
+>
+  <MenuItem onSelect={openProfile}>Manage account</MenuItem>
+  <MenuItem asChild>
+    <a href="/admin">Admin console</a>
+  </MenuItem>
+  <MenuSeparator />
+  <MenuItem onSelect={signOut}>Sign out</MenuItem>
+</AccountMenu>;
 ```
 
-While `loading`, a round skeleton the button's size stands in its place, read
-out as `loadingLabel`, so the header does not move when the person arrives.
+- The menu starts with the person's name and detail, then your items.
+- Without a picture, or when it fails to load, the avatar shows initials. The button's name then starts with them, so voice control users can say what they see.
+- While `loading`, a round skeleton of the same size takes its place, so the bar doesn't move.
+- It works with any sign-in provider: you pass the person and wire each item.
 
-**Do** give the button a `label` that names the person, and put sign out
-last, after a `MenuSeparator`.
+**Do** name the person in `label`, and put "Sign out" last, after a separator.
 
-**Don't** decide in the browser who sees an item that needs a permission:
-the app decides on the server and the server enforces it.
+**Don't** rely on hiding an item to protect it. Check permissions on the server.
 
 <Primary />
 

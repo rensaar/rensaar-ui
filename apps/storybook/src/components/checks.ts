@@ -1,10 +1,12 @@
-import { color, component } from "@rensaar/tokens";
+import { color, component, layout, size, space } from "@rensaar/tokens";
+
+const measures = { ...component, ...layout, ...size, ...space };
 
 type ColourName = keyof (typeof color)["light"];
 
-/** A 1.4 component token in px, for comparing with computed sizes. */
-export function token(name: keyof typeof component): number {
-  const value = component[name];
+/** A component or size token in px, for comparing with computed sizes. */
+export function token(name: keyof typeof measures): number {
+  const value: string = measures[name];
   if (!value.endsWith("px")) throw new Error(`${name} is ${value}, not px`);
   return Number.parseFloat(value);
 }

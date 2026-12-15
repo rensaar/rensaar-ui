@@ -5,28 +5,36 @@ import * as S from "./Field.stories";
 
 # Field and input
 
-Text fields on native elements. `Field` puts a label above one `Input` or `Textarea` and, when given, help and an error below it; it wires `htmlFor`, `aria-describedby` and `aria-invalid` for you.
+A label above one `Input` or `Textarea`, with help and an error below it. `Field` connects them for screen readers.
 
 ```tsx
-import { Field, Input, Textarea } from "@rensaar/ui";
+import { Field, Input, InputAddon, InputGroup, Textarea } from "@rensaar/ui";
 
-<Field label="GSTIN" help="15 characters, as on your GST certificate.">
+<Field label="GST number" error="Enter all 15 characters.">
   <Input name="gstin" />
 </Field>
 
-<Field label="Email" error="Enter an email like name@company.in.">
-  <Input type="email" name="email" />
+<Field label="Plant capacity">
+  <InputGroup>
+    <Input name="capacity" inputMode="decimal" />
+    <InputAddon>MWp</InputAddon>
+  </InputGroup>
+</Field>
+
+<Field label="Notes" optional help="Shown on the layout report.">
+  <Textarea name="notes" />
 </Field>
 ```
 
-- Inputs have a `surface` fill and a `control` edge (3:1 in both themes). Hover turns the edge ink; focus turns it `accent`; an error turns it, and its focus ring, `error`.
-- Labels are `field-label` (12px, ink at 70%); help is 12px `text-muted`; errors are 12px `error` after a 14px `circle-alert`.
-- On touch screens fields are 44px tall and their text 16px, so phones don't zoom the page on focus.
+- Mark optional fields with `optional`. Required fields carry no mark.
 - Set an id on the `Field`, not on the control, so the label follows it.
+- On touch screens fields are 44px tall with 16px text, so phones don't zoom the page on focus.
+- `SearchInput` has the search icon and an optional key hint. It has no visible label, so give it an `aria-label`.
+- `<Input size="sm">` is for toolbars and table filters only.
 
-**Do** say what to fix in an error, not just that something is wrong. Stack fields in one column on mobile, inside a `Grid`.
+**Do** say how to fix an error: "Enter all 15 characters."
 
-**Don't** use placeholder text as the label, restyle the disabled state, or round a field.
+**Don't** use placeholder text as the label.
 
 <Primary />
 

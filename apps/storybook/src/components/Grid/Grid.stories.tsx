@@ -11,8 +11,11 @@ const meta = preview.meta({
 
 function Cell({ label, span }: { label: string; span?: 3 | 4 | 6 | 8 | 12 }) {
   return (
-    <GridCell span={span} className="border border-divider p-2">
-      <Text as="span" variant="caption" tone="muted">
+    <GridCell
+      span={span}
+      className="rounded-md border border-default bg-subtle p-2"
+    >
+      <Text as="span" variant="xs" tone="muted">
         {label}
       </Text>
     </GridCell>

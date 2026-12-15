@@ -5,21 +5,39 @@ import * as S from "./Checkbox.stories";
 
 # Checkbox
 
-A native checkbox in a label (`.check`): the radio's square sibling. Clicking the text toggles it, the space bar toggles it, and it submits with its form.
+An on/off choice that takes effect when the form is saved.
 
 ```tsx
 import { Checkbox } from "@rensaar/ui";
 
-<Checkbox name="notify" defaultChecked>
-  Email me when the layout is ready
-</Checkbox>;
+<Checkbox name="cables" defaultChecked>
+  Include cable routing
+</Checkbox>
+
+<Checkbox
+  name="earthing"
+  description="Adds earth pits and strips to the BOQ"
+>
+  Include earthing layout
+</Checkbox>
+
+<Checkbox
+  checked={all}
+  indeterminate={some}
+  onCheckedChange={selectAll}
+>
+  Select all inverters
+</Checkbox>
 ```
 
-Checked fills the box with `accent` and ticks it in `bg`. `indeterminate` shows a dash: the native mixed state, for a "select all" over a list of which only some are ticked. `aria-invalid` turns the edge `error`. The box's edge is `control` (3:1). On touch screens the row is 44px tall. Pass `checked` and `onCheckedChange` to control it.
+- It is a native checkbox inside its label. Clicking the text or pressing Space toggles it, and it submits with its form.
+- `indeterminate` shows a dash, for a "select all" over a list where only some are ticked.
+- `aria-invalid` turns the edge red. Say what to fix next to it.
+- On touch screens each row is 44px tall.
 
-**Do** use a checkbox for an option the user confirms by submitting a form, or to pick any number from a list.
+**Do** use it to pick any number of options from a list.
 
-**Don't** use one for a setting that takes effect at once: that is a `Switch`. Don't use checkboxes for one choice from several: that is a `RadioGroup`.
+**Don't** use it for a setting that takes effect at once: use a `Switch`. For one choice from a few, use a `RadioGroup`.
 
 <Primary />
 

@@ -1,0 +1,50 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Popover.stories";
+
+<Meta of={S} name="Docs" />
+
+# Popover
+
+A small panel of content that opens from a button: a few filters, or a short explanation with a link.
+
+```tsx
+import {
+  Button,
+  Field,
+  NumberInput,
+  Popover,
+  PopoverClose,
+  PopoverContent,
+  PopoverTrigger,
+} from "@rensaar/ui";
+
+<Popover>
+  <PopoverTrigger asChild>
+    <Button>Filters</Button>
+  </PopoverTrigger>
+  <PopoverContent align="start" aria-label="Filters">
+    <Field label="Minimum capacity">
+      <NumberInput defaultValue={10} unit="MWp" />
+    </Field>
+    <PopoverClose asChild>
+      <Button size="sm">Show projects</Button>
+    </PopoverClose>
+  </PopoverContent>
+</Popover>;
+```
+
+- It is as wide as its content, from 200px to 320px, and moves to stay on the screen.
+- Focus moves into it. Escape or a click outside closes it, and focus returns to the button.
+- The page behind stays in use, unlike under a `Dialog`.
+
+**Do** give `PopoverContent` an `aria-label` that says what it holds.
+
+**Don't** use it for a list of actions: use a `Menu`. For a label of a few words, use a `Tooltip`.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

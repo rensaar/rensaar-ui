@@ -5,7 +5,7 @@ import * as S from "./Drawer.stories";
 
 # Drawer
 
-A floating sheet for details and short tasks beside the page: a block's figures, a filter panel, a quick edit. From tablet up it docks to the right edge, `drawer-width` wide and full height, with a hairline on its open side. On mobile it is a bottom sheet up to `drawer-max-height` tall. It sits at the top elevation (`shadow-lg`) over `color-scrim`, square, with no corner marks: it is a sheet, not a framed blueprint object. Built on Radix Dialog: it traps focus, closes on Escape and on its × button, and returns focus to its trigger.
+A panel from the right for one item's details or a short form, without leaving the page.
 
 ```tsx
 import {
@@ -15,39 +15,44 @@ import {
   DrawerBody,
   DrawerClose,
   DrawerContent,
-  DrawerDescription,
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
+  Field,
+  NumberInput,
 } from "@rensaar/ui";
 
 <Drawer>
   <DrawerTrigger asChild>
-    <Button>Open block E-04</Button>
+    <Button>Table settings</Button>
   </DrawerTrigger>
-  <DrawerContent>
+  <DrawerContent aria-describedby={undefined}>
     <DrawerHeader>
-      <DrawerTitle>Block E-04</DrawerTitle>
-      <DrawerDescription>Bhadla 50 MW, east field.</DrawerDescription>
+      <DrawerTitle>Edit table settings</DrawerTitle>
     </DrawerHeader>
-    <DrawerBody>…</DrawerBody>
+    <DrawerBody>
+      <Field label="Row pitch">
+        <NumberInput defaultValue={5.8} unit="m" />
+      </Field>
+    </DrawerBody>
     <DrawerActions>
       <DrawerClose asChild>
-        <Button>Done</Button>
+        <Button variant="ghost">Cancel</Button>
       </DrawerClose>
-      <Button variant="primary">Edit block</Button>
+      <Button variant="primary">Apply</Button>
     </DrawerActions>
   </DrawerContent>
 </Drawer>;
 ```
 
-- The title is `heading-4`; the header and actions are held apart from the body by hairlines, and the body scrolls.
-- `DrawerActions` lines the buttons up at the end from tablet; on mobile they stack full width, the main action on top.
-- With no description, pass `aria-describedby={undefined}` to `DrawerContent`.
+- It is 420px wide, and fills the screen below 600px.
+- The body scrolls. The title and the buttons stay in view.
+- Focus stays inside while it is open. Escape, the close button and a click on the page behind close it, and focus returns to the button that opened it.
+- Add a `DrawerDescription` under the title, or pass `aria-describedby={undefined}` to `DrawerContent`.
 
-**Do** use a drawer when people need the page behind it for context, and a `Dialog` when they must decide before going on.
+**Do** use it for up to about eight fields, or for a table row's details.
 
-**Don't** put a long form or a second drawer in a drawer, or round its corners.
+**Don't** use it for a decision: use a `Dialog`. Don't open one drawer from another.
 
 <Primary />
 

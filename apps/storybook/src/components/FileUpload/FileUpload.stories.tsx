@@ -3,79 +3,111 @@ import {
   DropZone,
   FileItem,
   FileList,
-  Icon,
   type FileStatus,
+  Icon,
 } from "@rensaar/ui";
 import { RotateCcw, X } from "lucide-react";
 import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { rgb } from "../checks";
+import { hasCoarseRule, rgb, token } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const meta = preview.meta({
   title: "Components/Forms/File upload",
   component: DropZone,
   args: {
-    title: "Drag the site boundary here",
-    hint: "KMZ or DXF, up to 50 MB",
-    accept: ".kmz,.dxf",
-    multiple: true,
+    hint: "KML, KMZ or DXF site boundary, up to 25 MB",
+    accept: ".kml,.kmz,.dxf",
     onFiles: fn(),
   },
 });
 
-/** The zone: the frame around the Choose files button. */
-const zoneOf = (el: HTMLElement): HTMLElement => {
-  const zone = el.querySelector("button")?.parentElement;
+const settled = (el: Element) =>
+  Promise.all(el.getAnimations().map((a) => a.finished));
+
+/** The zone: the dashed area around the button. */
+const zoneOf = (button: HTMLElement): HTMLElement => {
+  const zone = button.closest("div");
   if (!zone) throw new Error("no zone");
   return zone;
 };
 
+const RowAction = ({
+  name,
+  status,
+  onRemove,
+}: {
+  name: string;
+  status: FileStatus;
+  onRemove?: () => void;
+}) =>
+  status === "error" ? (
+    <Button variant="ghost" size="sm" iconOnly aria-label={`Retry ${name}`}>
+      <Icon icon={RotateCcw} />
+    </Button>
+  ) : (
+    <Button
+      variant="ghost"
+      size="sm"
+      iconOnly
+      aria-label={`${status === "uploading" ? "Cancel" : "Remove"} ${name}`}
+      onClick={onRemove}
+    >
+      <Icon icon={X} />
+    </Button>
+  );
+
+/** The approved FileUpload card, rebuilt from the components. */
+export const Card = meta.story({
+  render: (args) => (
+    <div className="max-w-dialog-width-md">
+      <DropZone {...args} />
+      <FileList>
+        <FileItem
+          name="pavagada-boundary.kmz"
+          size={4_200_000}
+          status="uploading"
+          progress={64}
+          action={<RowAction name="pavagada-boundary.kmz" status="uploading" />}
+        />
+      </FileList>
+    </div>
+  ),
+});
+
 export const Default = meta.story({
-  globals: atDesktop,
-  play: async ({ canvas, canvasElement }) => {
-    const zone = zoneOf(canvasElement);
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole("button", { name: "Upload a file" });
+    await expect(button).toHaveAccessibleDescription(
+      "KML, KMZ or DXF site boundary, up to 25 MB",
+    );
+    await expect(getComputedStyle(button).color).toBe(rgb("color-brand-text"));
+    const zone = zoneOf(button);
     const s = getComputedStyle(zone);
-    await expect(s.borderTopColor).toBe(rgb("color-divider"));
-    await expect(px(s.borderTopWidth)).toBe(1);
-    await expect(px(s.borderTopLeftRadius)).toBe(0);
-    await expect(s.textAlign).toBe("center");
-    await expect(
-      zone.querySelectorAll(":scope > [data-blueprint-corner]"),
-    ).toHaveLength(4);
-    const icon = zone.querySelector(":scope > svg");
+    await expect(s.borderTopStyle).toBe("dashed");
+    await expect(s.borderTopColor).toBe(rgb("color-border-control"));
+    await expect(s.backgroundColor).toBe(rgb("color-bg-subtle"));
+    await expect(px(s.borderTopLeftRadius)).toBe(token("space-2"));
+    const icon = zone.querySelector("svg");
     if (!icon) throw new Error("no icon");
-    await expect(getComputedStyle(icon).color).toBe(rgb("color-text-muted"));
-    await expect(icon.getBoundingClientRect().width).toBe(20);
-    const hint = canvas.getByText("KMZ or DXF, up to 50 MB");
-    await expect(getComputedStyle(hint).color).toBe(rgb("color-text-muted"));
-    await expect(px(getComputedStyle(hint).fontSize)).toBe(12);
-    const button = canvas.getByRole("button", { name: "Choose files" });
-    await expect(button).toHaveAccessibleDescription("KMZ or DXF, up to 50 MB");
+    await expect(icon.getBoundingClientRect().width).toBe(token("icon-lg"));
   },
 });
 
 export const DragOver = meta.story({
-  play: async ({ canvasElement, args }) => {
-    const zone = zoneOf(canvasElement);
+  play: async ({ canvas, args }) => {
+    const zone = zoneOf(canvas.getByRole("button"));
     const data = new DataTransfer();
-    data.items.add(new File(["x"], "bhadla-boundary.kmz"));
+    data.items.add(new File(["x"], "pavagada-boundary.kmz"));
     zone.dispatchEvent(
       new DragEvent("dragenter", { bubbles: true, dataTransfer: data }),
     );
     await waitFor(() => expect(zone).toHaveAttribute("data-dragover"));
+    await settled(zone);
     const s = getComputedStyle(zone);
-    await expect(s.borderTopColor).toBe(rgb("color-accent"));
-    await expect(s.backgroundColor).toBe(rgb("color-accent-100"));
-    const mark = zone.querySelector("[data-blueprint-corner] > span");
-    if (!mark) throw new Error("no mark");
-    await expect(getComputedStyle(mark).backgroundColor).toBe(
-      rgb("color-accent"),
-    );
-    const icon = zone.querySelector(":scope > svg");
-    if (!icon) throw new Error("no icon");
-    await expect(getComputedStyle(icon).color).toBe(rgb("color-accent"));
+    await expect(s.borderTopColor).toBe(rgb("color-brand"));
+    await expect(s.backgroundColor).toBe(rgb("color-brand-subtle"));
     zone.dispatchEvent(
       new DragEvent("drop", {
         bubbles: true,
@@ -88,7 +120,25 @@ export const DragOver = meta.story({
   },
 });
 
-export const Disabled = meta.story({ args: { disabled: true } });
+export const SeveralFiles = meta.story({
+  args: { multiple: true, hint: "PDF or DWG drawings, up to 25 MB each" },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("button", { name: "Upload files" }),
+    ).toBeVisible();
+  },
+});
+
+export const Disabled = meta.story({
+  args: { disabled: true },
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole("button");
+    await expect(button).toBeDisabled();
+    await expect(getComputedStyle(button).color).toBe(
+      rgb("color-text-disabled"),
+    );
+  },
+});
 
 interface Upload {
   name: string;
@@ -100,31 +150,28 @@ interface Upload {
 
 const uploads: Upload[] = [
   {
-    name: "bhadla-boundary-east-field-revision-3.kmz",
+    name: "pavagada-boundary-east-field-revision-c-final-survey.kmz",
     size: 4_200_000,
     status: "uploading",
-    progress: 40,
+    progress: 64,
   },
-  { name: "bhadla-roads.dxf", size: 820_000, status: "done" },
+  { name: "pavagada-contours.dxf", size: 1_600_000, status: "uploading" },
+  { name: "pavagada-roads.dxf", size: 820_000, status: "done" },
   {
     name: "site-survey.pdf",
     size: 62_000_000,
     status: "error",
-    error: "Too large: the limit is 50 MB.",
+    error: "This file is over 25 MB. Export a smaller one.",
   },
 ];
 
 function Uploader() {
   const [files, setFiles] = useState(uploads);
-  const remove = (name: string) => {
-    setFiles((all) => all.filter((f) => f.name !== name));
-  };
   return (
-    <div>
+    <div className="max-w-dialog-width-md">
       <DropZone
-        title="Drag the site boundary here"
-        hint="KMZ or DXF, up to 50 MB"
-        accept=".kmz,.dxf"
+        hint="KML, KMZ or DXF site boundary, up to 25 MB"
+        accept=".kml,.kmz,.dxf"
         multiple
         onFiles={(added) => {
           setFiles((all) => [
@@ -143,26 +190,13 @@ function Uploader() {
             key={f.name}
             {...f}
             action={
-              f.status === "error" ? (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`Retry ${f.name}`}
-                >
-                  <Icon icon={RotateCcw} size="iconButton" />
-                </Button>
-              ) : (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`${f.status === "uploading" ? "Cancel" : "Remove"} ${f.name}`}
-                  onClick={() => {
-                    remove(f.name);
-                  }}
-                >
-                  <Icon icon={X} size="iconButton" />
-                </Button>
-              )
+              <RowAction
+                name={f.name}
+                status={f.status}
+                onRemove={() => {
+                  setFiles((all) => all.filter((x) => x.name !== f.name));
+                }}
+              />
             }
           />
         ))}
@@ -171,57 +205,56 @@ function Uploader() {
   );
 }
 
+/** Uploading with and without a known share, done, and failed. */
 export const WithFiles = meta.story({
   render: () => <Uploader />,
-  globals: atDesktop,
   play: async ({ canvas, userEvent }) => {
     const list = canvas.getByRole("list", { name: "Files" });
     const rows = [...list.querySelectorAll("li")];
-    await expect(rows).toHaveLength(3);
-    // The name truncates rather than pushing the size and action out.
+    await expect(rows).toHaveLength(4);
+    // A long name is cut short rather than pushing the action out.
     const name = canvas.getByText(uploads[0]?.name ?? "");
     await expect(getComputedStyle(name).textOverflow).toBe("ellipsis");
-    const size = canvas.getByText("4.2 MB");
-    await expect(getComputedStyle(size).fontVariantNumeric).toBe(
-      "tabular-nums",
-    );
-    await expect(getComputedStyle(size).color).toBe(rgb("color-text-muted"));
+    await expect(rows[0]).toHaveTextContent("64%");
     await expect(
-      canvas.getByRole("progressbar", { name: /Uploading bhadla-boundary/ }),
-    ).toHaveAttribute("aria-valuenow", "40");
-    const done = rows[1]?.querySelector("svg");
-    if (!done) throw new Error("no tick");
+      canvas.getByRole("progressbar", { name: /Uploading pavagada-boundary/ }),
+    ).toHaveAttribute("aria-valuenow", "64");
+    const size = getComputedStyle(canvas.getByText("820 KB"));
+    await expect(size.fontVariantNumeric).toBe("tabular-nums");
+    await expect(size.color).toBe(rgb("color-text-muted"));
+    const done = rows[2]?.querySelector("svg");
+    if (!done) throw new Error("no check");
     await expect(getComputedStyle(done).color).toBe(rgb("color-success"));
-    const failed = rows[2]?.querySelector("svg");
-    if (!failed) throw new Error("no error icon");
-    await expect(getComputedStyle(failed).color).toBe(rgb("color-error"));
-    await expect(
-      getComputedStyle(canvas.getByText("Too large: the limit is 50 MB."))
-        .color,
-    ).toBe(rgb("color-error"));
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Remove bhadla-roads.dxf" }),
+    await expect(getComputedStyle(canvas.getByText(/over 25 MB/)).color).toBe(
+      rgb("color-danger"),
     );
-    await expect(list.querySelectorAll("li")).toHaveLength(2);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Remove pavagada-roads.dxf" }),
+    );
+    await expect(list.querySelectorAll("li")).toHaveLength(3);
   },
 });
 
-export const Tablet = meta.story({
-  render: () => <Uploader />,
-  globals: atTablet,
+export const Touch = meta.story({
+  play: async () => {
+    await expect(hasCoarseRule("touch-area", "inset")).toBe(true);
+  },
 });
 
 export const Mobile = meta.story({
   render: () => <Uploader />,
   globals: atMobile,
-  play: async ({ canvas, canvasElement }) => {
-    // The size hides to keep names readable; the button carries the zone.
-    await expect(canvas.getByText("4.2 MB")).not.toBeVisible();
-    await expect(
-      canvas.getByRole("button", { name: "Choose files" }),
-    ).toBeVisible();
+  play: async ({ canvasElement }) => {
     await expect(canvasElement.scrollWidth).toBeLessThanOrEqual(
       window.innerWidth,
     );
   },
+});
+export const Tablet = meta.story({
+  render: () => <Uploader />,
+  globals: atTablet,
+});
+export const Desktop = meta.story({
+  render: () => <Uploader />,
+  globals: atDesktop,
 });

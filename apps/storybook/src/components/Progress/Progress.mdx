@@ -3,24 +3,35 @@ import * as S from "./Progress.stories";
 
 <Meta of={S} name="Docs" />
 
-# Progress and spinner
+# Progress
 
-Show that work is under way: a `Progress` bar for progress you can measure, a `Spinner` for a short wait you can't.
+A bar for a task or a quota whose share you know.
 
 ```tsx
-import { Progress, Spinner } from "@rensaar/ui";
+import { Progress } from "@rensaar/ui";
 
-<Progress value={uploaded} max={files} aria-label="Uploading survey files" />
-<Progress aria-label="Calculating yield" /> {/* indeterminate */}
-<Spinner label="Loading layouts" /> Loading layouts…
-<Spinner variant="spokes" label="Checking the site boundary" />
+<Progress value={7} max={12} aria-label="Uploading survey files" />
+<Progress
+  value={9.2}
+  max={10}
+  tone="warning"
+  aria-label="Storage"
+  aria-valuetext="9.2 of 10 GB"
+/>
 ```
 
-The track is `progress-height` of `neutral-200`, square, and the bar is `accent`. Without a `value` the bar is indeterminate: a 35% bar sweeps across over `duration-progress`. The spinner (design system 1.11) is a Lucide loader in `accent` at stroke 1.5. By default (`variant="ring"`) it is `loader-circle`, an open ring turning once every `duration-spinner` (0.9s, linear). `variant="spokes"` holds `loader` still while a wave of light runs clockwise round its eight spokes, each fading to 16%; use it where a turning ring would be too busy. It is `spinner-size` inline; give it a larger `size-*` to centre it in an empty region. Under reduced motion both slow to `duration-reduced`.
+| Tone              | Use                      |
+| ----------------- | ------------------------ |
+| `brand` (default) | A task under way         |
+| `success`         | A task that has finished |
+| `warning`         | A quota past 80%         |
+| `danger`          | A quota past 95%         |
 
-**Do** pair a spinner with text saying what is happening.
+`value` runs from 0 to `max`, which is 100 unless you set it. `aria-label` is required. Add `aria-valuetext` when the number needs a unit.
 
-**Don't** show a spinner for waits under about 300ms.
+**Do** show the amount in words or figures beside the bar.
+
+**Don't** guess a share you don't know: use a `Spinner` for a few seconds' wait, and `Skeleton` for a page that is loading.
 
 <Primary />
 

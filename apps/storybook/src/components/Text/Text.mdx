@@ -5,21 +5,36 @@ import * as S from "./Text.stories";
 
 # Text
 
-Body copy and figures in the design system's text styles. Body is 15px on every viewport.
+Text in one of the design system's styles.
 
 ```tsx
 import { Text } from "@rensaar/ui";
 
-<Text>Body copy.</Text>
-<Text as="span" variant="caption" tone="muted">12 Dec 2026</Text>
-<Text variant="data">₹ 4,82,500</Text>
+<Text>12 MWp ground-mount, 3 inverters</Text>
+<Text as="span" variant="sm" tone="muted">
+  Last edited 3 minutes ago
+</Text>
+<Text variant="figure-xl" tone="strong">
+  50.04 MWp
+</Text>
 ```
 
-`data`, `data-strong` and `data-label` use Barlow Semi Condensed with tabular numerals, for figures. `code` uses JetBrains Mono, for code, IDs, keys and commands only.
+| Variant                            | Size         | Use                                       |
+| ---------------------------------- | ------------ | ----------------------------------------- |
+| `lead`                             | 20px         | The opening paragraph of a marketing page |
+| `xl`, `lg`                         | 18, 16px     | Marketing copy, onboarding and long help  |
+| `md` (default), `md-strong`        | 14px         | The app's text, and emphasis in it        |
+| `sm`                               | 13px         | Help and meta                             |
+| `xs`                               | 12px         | Captions and timestamps                   |
+| `eyebrow`                          | 14px         | A short label over a marketing title      |
+| `figure`, `figure-lg`, `figure-xl` | 14, 24, 28px | Numbers in tables, cards and totals       |
+| `code`                             | 13px         | Code, file names and IDs                  |
 
-**Do** use `tone="muted"` for captions and secondary text.
+It renders a `p`. Set `as` for a `span`, `div`, `small`, `strong`, `em` or `code`. Figures have digits of one width, so they line up in a column.
 
-**Don't** fade text with opacity or a lighter grey, or set prose in the data or code faces.
+**Do** use `tone="muted"` for meta and help.
+
+**Don't** fade text with opacity, or use `Text` for a heading: use `Heading`.
 
 <Primary />
 

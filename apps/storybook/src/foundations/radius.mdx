@@ -1,0 +1,12 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as Stories from "./radius.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# Radius
+
+Small things are tighter than large ones: badges are `xs`, buttons and fields
+`sm`, cards and menus `md`, dialogs `lg`. A shape inside another is
+rounder by less, so the curves run parallel.
+
+<Canvas of={Stories.Scale} />

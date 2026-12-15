@@ -5,37 +5,54 @@ import * as S from "./Button.stories";
 
 # Button
 
-An action. Labels are set in `button-label` (Barlow Condensed 14px / 600). Primary, secondary and danger buttons are blueprint objects with corner marks; ghost buttons are not.
+An action. Start the label with a verb, in sentence case: "Export layout".
 
 ```tsx
-import { ArrowRight } from "lucide-react";
-import { Button, Icon } from "@rensaar/ui";
+import { Download, Settings } from "lucide-react";
+import { Button, ButtonGroup, Icon } from "@rensaar/ui";
 
-<Button variant="primary">
-  Continue <Icon icon={ArrowRight} size="button" />
+<Button variant="primary">Publish layout</Button>
+<Button>
+  <Icon icon={Download} />
+  Export
 </Button>
-<Button>Cancel</Button>
-<Button variant="ghost">Learn more</Button>
-<Button size="icon" aria-label="Download">
-  <Icon icon={Download} size="iconButton" />
+<Button iconOnly aria-label="Settings">
+  <Icon icon={Settings} />
+</Button>
+<Button variant="primary" loading>
+  Save changes
 </Button>
 <Button asChild variant="primary">
   <a href="/start">Start a project</a>
 </Button>
+<ButtonGroup aria-label="Period" size="sm">
+  <Button aria-pressed>Week</Button>
+  <Button aria-pressed={false}>Month</Button>
+</ButtonGroup>
 ```
 
-| Variant               | Use                                                                                                                  |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `primary`             | The one main action of a view: the solid object on the board. Hover `accent-700`, pressed `accent-800`.              |
-| `secondary` (default) | Other actions: a control edge, ink tint on hover and press.                                                          |
-| `ghost`               | Tertiary, text-like actions in `accent`. No border, no corner marks.                                                 |
-| `danger`              | Only to confirm a destructive action, in a confirmation dialog. It takes the primary's place, never sits beside one. |
+| Variant               | Use                                                     |
+| --------------------- | ------------------------------------------------------- |
+| `primary`             | The one main action of a view                           |
+| `secondary` (default) | Other actions                                           |
+| `soft`                | A brand-tinted action that isn't the main one           |
+| `ghost`               | Quiet actions: toolbars, table rows, "Cancel"           |
+| `danger`              | Confirming something destructive, in a dialog           |
+| `danger-secondary`    | Starting something destructive, before the confirmation |
+| `link`                | An action that reads as a link                          |
 
-`size="icon"` makes a 36px square (44px on touch screens); `block` spans the row, for the main action at the end of a mobile form. On touch screens every button is at least 44px tall.
+| Size           | Height   | Use                             |
+| -------------- | -------- | ------------------------------- |
+| `xs`, `sm`     | 24, 28px | Toolbars, tables, card footers  |
+| `md` (default) | 36px     | Screens and forms               |
+| `lg`           | 44px     | Sign-in and single-action pages |
+| `xl`, `2xl`    | 52, 60px | Marketing pages                 |
 
-**Do** keep one primary per view, name the action ("Publish", not "OK"), and give icon-only buttons an `aria-label`.
+On touch screens `xs` and `sm` grow to 36px, with a wider touch area, and `md` to 44px. A Button sizes the icons inside it. While `loading`, it keeps its width, name and focus, and ignores clicks.
 
-**Don't** round a button, remove its corner marks, restyle the 45% disabled state, or put a danger button beside a primary.
+**Do** keep one primary per view, and give icon-only buttons an `aria-label`.
+
+**Don't** put a danger button beside a primary. The danger button takes its place.
 
 <Primary />
 

@@ -7,9 +7,9 @@ import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const steps = [
   { label: "Boundary" },
-  { label: "Parameters", hint: "Table and inverter" },
-  { label: "Layout" },
-  { label: "Report", hint: "Optional" },
+  { label: "Modules" },
+  { label: "Strings" },
+  { label: "Review" },
 ];
 
 const meta = preview.meta({
@@ -19,10 +19,13 @@ const meta = preview.meta({
 });
 
 const marker = (item: Element | undefined): HTMLElement => {
-  const m = item?.querySelector<HTMLElement>(".size-step-marker-size");
+  const m = item?.querySelector<HTMLElement>(".size-step-size");
   if (!m) throw new Error("no marker");
   return m;
 };
+
+/** The approved Stepper card, rebuilt from the component. */
+export const Card = meta.story();
 
 export const Default = meta.story({
   globals: atDesktop,
@@ -30,60 +33,52 @@ export const Default = meta.story({
     const list = canvas.getByRole("list", { name: "New project" });
     const items = [...list.querySelectorAll("li")];
     await expect(items[2]).toHaveAttribute("aria-current", "step");
-    // Current: a filled accent square with its number in bg.
+    // Current: its number in brand text, inside a halo.
     const current = getComputedStyle(marker(items[2]));
-    await expect(current.backgroundColor).toBe(rgb("color-accent"));
-    await expect(current.color).toBe(rgb("color-bg"));
-    await expect(px(current.width)).toBe(token("step-marker-size"));
-    await expect(px(current.borderTopLeftRadius)).toBe(0);
-    // Done: an accent edge and tick on the ground, an accent line onwards.
+    await expect(current.color).toBe(rgb("color-brand-text"));
+    await expect(px(current.width)).toBe(token("step-size"));
+    await expect(current.boxShadow).not.toBe("none");
+    // Done: a check on brand, and a brand line onwards.
     const done = getComputedStyle(marker(items[0]));
-    await expect(done.borderTopColor).toBe(rgb("color-accent"));
-    await expect(done.color).toBe(rgb("color-accent"));
+    await expect(done.backgroundColor).toBe(rgb("color-brand"));
+    await expect(done.color).toBe(rgb("color-text-on-brand"));
     await expect(canvas.getByText("Boundary")).toHaveTextContent(
       "Boundary, done",
     );
     const line = items[0]?.querySelector(".h-px");
     if (!line) throw new Error("no line");
     await expect(getComputedStyle(line).backgroundColor).toBe(
-      rgb("color-accent"),
+      rgb("color-brand"),
     );
-    // To come: muted inside a control edge, joined by a divider hairline.
-    const next = getComputedStyle(marker(items[3]));
-    await expect(next.borderTopColor).toBe(rgb("color-border-control"));
-    await expect(next.color).toBe(rgb("color-text-muted"));
-    await expect(
-      getComputedStyle(canvas.getByText("Report", { exact: false })).color,
-    ).toBe(rgb("color-text-muted"));
+    // To come: muted.
+    await expect(getComputedStyle(marker(items[3])).color).toBe(
+      rgb("color-text-muted"),
+    );
+    await expect(getComputedStyle(canvas.getByText("Review")).color).toBe(
+      rgb("color-text-muted"),
+    );
     // Every label shows from 600px up.
-    await expect(
-      canvas.getByText("Parameters", { exact: false }),
-    ).toBeVisible();
-    const label = getComputedStyle(canvas.getByText("Layout"));
-    await expect(px(label.fontSize)).toBe(14);
-    // label-step: 1.3 leading, so a wrapped name stays by its marker.
-    await expect(px(label.lineHeight)).toBeCloseTo(14 * 1.3, 1);
-    await expect(label.color).toBe(rgb("color-text"));
+    await expect(canvas.getByText("Modules")).toBeVisible();
+    await expect(getComputedStyle(canvas.getByText("Strings")).color).toBe(
+      rgb("color-text-strong"),
+    );
   },
 });
 
 export const FirstStep = meta.story({ args: { current: 0 } });
 export const LastStep = meta.story({ args: { current: 3 } });
 
-export const Tablet = meta.story({ globals: atTablet });
-
-export const Mobile = meta.story({
-  globals: atMobile,
-  play: async ({ canvas }) => {
-    // Only the current step keeps its label on screen; it takes the room.
-    const current = canvas.getByText("Layout");
-    await expect(current.getBoundingClientRect().width).toBeGreaterThan(1);
-    const other = canvas.getByText("Parameters", { exact: false });
-    await expect(other.getBoundingClientRect().width).toBeLessThanOrEqual(1);
-    await expect(
-      canvas.getByRole("list", { name: "New project" }).scrollWidth,
-    ).toBeLessThanOrEqual(window.innerWidth);
+export const WithHints = meta.story({
+  args: {
+    steps: [
+      { label: "Boundary" },
+      { label: "Modules", hint: "Table and inverter" },
+      { label: "Strings" },
+      { label: "Review", hint: "Optional" },
+    ],
+    current: 1,
   },
+  globals: atDesktop,
 });
 
 function GoBack() {
@@ -102,7 +97,7 @@ export const BackToADoneStep = meta.story({
   render: () => <GoBack />,
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.getAllByRole("button")).toHaveLength(2);
-    const back = canvas.getByRole("button", { name: /^Parameters\b.*done/ });
+    const back = canvas.getByRole("button", { name: /^Modules\b.*done/ });
     await userEvent.tab();
     await userEvent.tab();
     await expect(back).toHaveFocus();
@@ -117,8 +112,8 @@ export const WithLinks = meta.story({
   args: {
     steps: [
       { label: "Boundary", href: "#boundary" },
-      { label: "Parameters", href: "#parameters" },
-      { label: "Layout" },
+      { label: "Modules", href: "#modules" },
+      { label: "Strings" },
     ],
     current: 2,
   },
@@ -126,3 +121,21 @@ export const WithLinks = meta.story({
     await expect(canvas.getAllByRole("link")).toHaveLength(2);
   },
 });
+
+export const Mobile = meta.story({
+  globals: atMobile,
+  play: async ({ canvas }) => {
+    // Only the current step keeps its label on screen; it takes the room.
+    await expect(
+      canvas.getByText("Strings").getBoundingClientRect().width,
+    ).toBeGreaterThan(1);
+    await expect(
+      canvas.getByText("Modules").getBoundingClientRect().width,
+    ).toBeLessThanOrEqual(1);
+    await expect(
+      canvas.getByRole("list", { name: "New project" }).scrollWidth,
+    ).toBeLessThanOrEqual(window.innerWidth);
+  },
+});
+export const Tablet = meta.story({ globals: atTablet });
+export const Desktop = meta.story({ globals: atDesktop });
