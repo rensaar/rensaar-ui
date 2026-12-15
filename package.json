@@ -47,6 +47,10 @@
       "eslint --max-warnings=0 --no-warn-ignored",
       "prettier --write"
     ],
-    "*.{json,md,mdx,css,yml,yaml}": "prettier --write"
+    "*.css": [
+      "eslint --max-warnings=0 --no-warn-ignored",
+      "prettier --write"
+    ],
+    "*.{json,md,mdx,yml,yaml}": "prettier --write"
   }
 }

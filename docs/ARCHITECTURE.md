@@ -146,7 +146,7 @@ theme variables.
 
 ### 4.3 `@rensaar/eslint-config`
 
-The `rensaar/no-literals` rule and its two presets (§6.5). Apps use `app()`.
+The `rensaar/no-literals` rule and its presets (§6.5). Apps use `app()`, and `css()` for their CSS files.
 
 ---
 
@@ -352,7 +352,7 @@ width changes ([ADR 0020](adr/0020-test-each-behaviour-once.md)).
 - Checked in CI (ADR 0007): `pnpm check:package` (`publint --strict`,
   `attw` with the `esm-only` profile, `"use client"` in the built files) and
   `pnpm test:smoke`, which installs the packed tarballs into fresh Next.js
-  and Vite apps and builds both.
+  and Vite apps, builds both and opens every Storybook page in them.
 
 ---
 

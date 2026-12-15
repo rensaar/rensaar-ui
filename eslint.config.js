@@ -6,7 +6,7 @@ import js from "@eslint/js";
 import prettier from "eslint-config-prettier";
 import globals from "globals";
 import tseslint from "typescript-eslint";
-import { library } from "./packages/eslint-config/src/index.js";
+import { css, library } from "./packages/eslint-config/src/index.js";
 
 export default tseslint.config(
   {
@@ -20,7 +20,7 @@ export default tseslint.config(
       "design/**",
     ],
   },
-  js.configs.recommended,
+  { ...js.configs.recommended, files: ["**/*.{js,mjs,cjs,ts,tsx,mts,cts}"] },
   {
     files: ["**/*.{ts,tsx,mts,cts}"],
     extends: [
@@ -49,5 +49,6 @@ export default tseslint.config(
     "packages/ui/src/**/*.{ts,tsx}",
     "apps/storybook/src/**/*.{ts,tsx}",
   ]),
-  prettier,
+  css(["apps/storybook/**/*.css"]),
+  { ...prettier, files: ["**/*.{js,mjs,cjs,ts,tsx,mts,cts}"] },
 );
