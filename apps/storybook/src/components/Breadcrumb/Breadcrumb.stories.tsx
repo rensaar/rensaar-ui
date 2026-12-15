@@ -41,7 +41,7 @@ export const Default = meta.story({
     const page = canvas.getByText("Layout v3");
     await expect(page).toHaveAttribute("aria-current", "page");
     await expect(getComputedStyle(page).color).toBe(rgb("color-text-strong"));
-    await expect(hasCoarseRule("touch-area", "position")).toBe(true);
+    await expect(hasCoarseRule("touch-area", "height")).toBe(true);
   },
 });
 

@@ -34,9 +34,9 @@ describe("Button", () => {
     expect(screen.getByRole("button")).toHaveClass("bg-brand", "sheen");
   });
 
-  it("drops the sheen on hover in dark, which keeps the label at 4.5:1", () => {
+  it("takes the hover sheen, which is none in dark", () => {
     render(<Button variant="primary">Go</Button>);
-    expect(screen.getByRole("button")).toHaveClass("dark:hover:bg-none");
+    expect(screen.getByRole("button")).toHaveClass("hover:sheen-hover");
   });
 
   it("grows small sizes on touch screens", () => {

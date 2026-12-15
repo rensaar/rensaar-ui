@@ -25,7 +25,7 @@ SubstationLayout) and the marketing site. It lives here (ADR 0010):
 | What each component should look like          | `design/web-ds-v3.1/components/<Name>/`, a frozen approved reference |
 
 **When they disagree:** brand book, then tokens, then the component's card,
-then this document, then the code. A value differs from v3.2 only with the
+then this document, then the code. A value differs from v3.3 only with the
 owner's approval; the token records why, and Storybook lists every difference.
 
 **Nothing invented.** If the system has no answer, add a token or a component
@@ -44,11 +44,12 @@ A summary; the brand book is the full text.
 - **Themes.** Light first; dark through `data-theme="dark"` on `<html>`. In
   dark, raised surfaces are lighter than what is under them.
 - **Contrast.** Text at least 4.5:1. Focus rings, icons, chart series and the
-  edges of checkboxes, radios and switches at least 3:1. Both themes. Two
-  exceptions are approved. Text fields, selects and textareas rest on a softer
+  edges of checkboxes, radios, switches and scrollbar thumbs at least 3:1, on
+  every ground, in both themes. Two exceptions are approved. Text fields, selects and textareas rest on a softer
   edge and reach 3:1 on hover and focus, always with a visible label
   ([ADR 0015](adr/0015-soft-edges-for-text-fields.md)). The brand fill on raised
-  and overlay surfaces in dark measures 2.7 to 2.9:1.
+  and overlay surfaces in dark measures 2.7 to 2.9:1
+  ([ADR 0016](adr/0016-accepted-accessibility-exceptions.md)).
 - **Type.** Inter for everything, JetBrains Mono for code and IDs, Hind for
   Devanagari. Sentence case. Amounts use Indian grouping: `₹ 4,82,500`.
 - **Shape and depth.** Rounded corners and layered blue-tinted shadows, all
@@ -56,6 +57,7 @@ A summary; the brand book is the full text.
   recessed; text fields sit on a faint lift.
 - **Icons.** Lucide, stroke 1.75, in the text colour. No emoji.
 - **Touch.** Controls grow to 44px on touch screens, and field text to 16px.
+  With a mouse, every target is at least 24px.
 - **Motion.** Short, opacity and transform only; with reduced motion,
   movement becomes a fade.
 
@@ -404,7 +406,7 @@ Storybook is the documentation site.
 - **Introduction:** what the library is, install, Tailwind setup, theming.
 - **Foundations:** every token with its sample, utility, value and use, read
   from the generated files so the pages can't go stale. "Differences from
-  v3.2" lists what changed from the approved reference, and why.
+  the design system" lists what changed from the approved reference, and why.
 - **Components:** a `Card` story matching the design card, every variant and
   state, prop tables, and when to use what.
 - Every story is also a test, in both themes.

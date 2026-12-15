@@ -9,13 +9,7 @@ import {
   TableRow,
   TableWrap,
 } from "@rensaar/ui";
-import {
-  cssVar,
-  TokenTable,
-  tokensWhere,
-  valueOf,
-  type TokenName,
-} from "./tokens";
+import { cssVar, TokenTable, tokensWhere, valueOf } from "./tokens";
 
 const Swatch = ({ name }: { name: string }) => (
   <span
@@ -145,11 +139,19 @@ export function ContrastTable() {
   );
 }
 
-const both = (v: { light: string; dark: string }) =>
-  v.light === v.dark ? v.light : `${v.light} · ${v.dark} in dark`;
+const both = (v: string | { light: string; dark: string }) =>
+  typeof v === "string"
+    ? v
+    : v.light === v.dark
+      ? v.light
+      : `${v.light} · ${v.dark} in dark`;
 
-/** Where a token differs from the approved v3.2 reference, and why. */
+/** Where a token differs from the approved reference, and why. */
 export function Changes() {
+  if (changes.length === 0)
+    return (
+      <p className="font-sans text-md text-muted">There are none today.</p>
+    );
   return (
     <TableWrap label="Differences from the approved reference">
       <Table>
@@ -164,7 +166,7 @@ export function Changes() {
         <TableBody>
           {changes.map((c) => (
             <TableRow key={c.name}>
-              <TableCell main>{c.name satisfies TokenName}</TableCell>
+              <TableCell main>{c.name}</TableCell>
               <TableCell className="whitespace-normal">
                 {c.from ? both(c.from) : "Not there"}
               </TableCell>

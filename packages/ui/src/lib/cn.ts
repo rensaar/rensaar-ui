@@ -2,7 +2,7 @@ import { type ClassValue, clsx } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 import { themeNames } from "./theme-names.generated.ts";
 
-const twMerge = extendTailwindMerge({
+const twMerge = extendTailwindMerge<"hit-area">({
   extend: {
     theme: {
       color: [...themeNames.color],
@@ -23,9 +23,10 @@ const twMerge = extendTailwindMerge({
     classGroups: {
       duration: [{ duration: [...themeNames.duration] }],
       z: [{ z: [...themeNames.zIndex] }],
-      "bg-image": ["sheen"],
+      "bg-image": ["sheen", "sheen-hover"],
       transition: ["transition-control", "transition-lift", "transition-thumb"],
       pb: ["pb-safe"],
+      "hit-area": ["hit-area", "touch-area", "touch-area-y"],
     },
   },
 });

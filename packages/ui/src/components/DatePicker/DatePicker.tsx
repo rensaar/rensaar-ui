@@ -88,7 +88,7 @@ interface SharedProps extends Omit<
   disabledDays?: Matcher | Matcher[];
   /** Which day is today. Default: now. Set it in tests and stories. */
   today?: Date;
-  /** The calendar button's name. Default "Choose date". */
+  /** The calendar button's name. Default "Choose date", or "Choose dates" for a range. */
   calendarLabel?: string;
   /**
    * What the browser says when a form is sent with text that is not a date, or
@@ -193,7 +193,7 @@ function DateField<V>({
             onKeyDown={handleKeyDown}
             className={cn(
               controlClasses,
-              "pl-control-md tabular-nums pointer-coarse:pl-control-lg",
+              "pr-control-md tabular-nums pointer-coarse:pr-control-lg",
             )}
           />
           {formValues.map(([key, v]) => (
@@ -211,7 +211,7 @@ function DateField<V>({
               label={calendarLabel}
               icon={CalendarDays}
               disabled={disabled}
-              className="absolute inset-y-0 left-1.5 my-auto disabled:bg-transparent [&_svg]:size-icon-md"
+              className="absolute inset-y-0 right-1 my-auto disabled:bg-transparent"
             />
           </Primitive.Trigger>
         </div>
@@ -355,6 +355,7 @@ export function DateRangePicker({
   name,
   startName = name ? `${name}-start` : undefined,
   endName = name ? `${name}-end` : undefined,
+  calendarLabel = "Choose dates",
   ...props
 }: DateRangePickerProps) {
   const [inner, setInner] = useState(defaultValue);
@@ -370,6 +371,7 @@ export function DateRangePicker({
   return (
     <DateField<DateRange | null>
       {...props}
+      calendarLabel={calendarLabel}
       display={formatRange(current ?? undefined)}
       formValues={[
         ...(startName

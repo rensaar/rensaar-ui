@@ -3,7 +3,7 @@
  * tall on touch screens, so stacked options stay easy to hit.
  */
 export const choiceLabelClasses =
-  "inline-flex cursor-pointer items-start gap-2 font-sans text-md text-default has-disabled:cursor-not-allowed pointer-coarse:py-3";
+  "inline-flex cursor-pointer items-start gap-2 font-sans text-md text-default has-disabled:cursor-not-allowed pointer-coarse:py-3 hit-area";
 
 /** Holds the input and the glyph drawn over it. */
 export const choiceControlClasses =
@@ -24,6 +24,9 @@ export const choiceInputClasses = [
 /** The check, dash or dot, in the middle of the box. */
 export const choiceGlyphClasses =
   "pointer-events-none absolute inset-0 m-auto size-icon-2xs text-on-brand choice-glyph peer-disabled:text-disabled motion-reduce:transition-none";
+
+/** The check in a ticked box, in a 24 by 24 viewBox. */
+export const checkPath = "M19 7 10 16.5 5.5 12";
 
 /** A second line under an option's name. */
 export const choiceDescriptionClasses = "block text-sm text-muted";

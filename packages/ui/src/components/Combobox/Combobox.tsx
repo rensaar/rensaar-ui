@@ -27,6 +27,7 @@ import {
 } from "../Input/control-classes.ts";
 import { Icon } from "../Icon/Icon.tsx";
 import { Badge } from "../Badge/Badge.tsx";
+import { CheckboxMark } from "../Checkbox/CheckboxMark.tsx";
 import { Kbd } from "../Kbd/Kbd.tsx";
 
 /** One choice in a combobox. */
@@ -82,18 +83,31 @@ function SearchIcon({
   );
 }
 
-/** What an option shows: its icon, its name and, once chosen, a check. */
+/**
+ * What an option shows: its icon, its name and, once chosen, a check. With
+ * several choices, a touch screen shows a checkbox at the start instead: there
+ * the list is also where choices are removed.
+ */
 function OptionContent({
   option,
   query,
   chosen,
+  multiple = false,
 }: {
   option: ComboboxOption;
   query: string;
   chosen: boolean;
+  multiple?: boolean;
 }) {
   return (
     <>
+      {multiple ? (
+        <CheckboxMark
+          checked={chosen}
+          disabled={option.disabled}
+          className="hidden pointer-coarse:inline-flex"
+        />
+      ) : null}
       {option.icon ? (
         <Icon
           icon={option.icon}
@@ -104,7 +118,13 @@ function OptionContent({
         <Highlighted label={option.label} query={query} />
       </span>
       {chosen ? (
-        <Icon icon={Check} className="ml-auto shrink-0 text-brand-text" />
+        <Icon
+          icon={Check}
+          className={cn(
+            "ml-auto shrink-0 text-brand-text",
+            multiple && "pointer-coarse:hidden",
+          )}
+        />
       ) : null}
     </>
   );
@@ -374,6 +394,11 @@ export interface MultiComboboxProps extends SharedProps {
   onValuesChange?: (values: string[]) => void;
   /** Each chip's remove button name. Default "Remove <label>". */
   removeLabel?: (label: string) => string;
+  /**
+   * The summary that replaces the chips on a touch screen. Default
+   * "<count> selected".
+   */
+  countLabel?: (count: number) => string;
 }
 
 /**
@@ -382,6 +407,10 @@ export interface MultiComboboxProps extends SharedProps {
  * while you choose. Choosing a chosen option again removes it. Backspace in
  * the empty input moves to the last chip; Backspace or Delete on a chip
  * removes it.
+ *
+ * On a touch screen there is no room for a 44px remove button on each chip, so
+ * the field says "3 selected" and opens the list, where each option has a
+ * checkbox.
  */
 export function MultiCombobox({
   options,
@@ -391,6 +420,7 @@ export function MultiCombobox({
   emptyText = "No matches",
   filter = matchesLabel,
   removeLabel = (label) => `Remove ${label}`,
+  countLabel = (count) => `${String(count)} selected`,
   placeholder,
   className,
   "aria-label": ariaLabel,
@@ -418,6 +448,7 @@ export function MultiCombobox({
   const named = naming(field?.labelId, ariaLabel, ariaLabelledBy);
   const disabled = state.disabled;
   const mergedRef = useMergedRefs(inputRef, ref);
+  const countId = `${generated}-count`;
 
   function commit(next: ComboboxOption[]) {
     const nextValues = next.map((o) => o.value);
@@ -448,6 +479,7 @@ export function MultiCombobox({
     getInputProps,
     getMenuProps,
     getItemProps,
+    openMenu,
     closeMenu,
   } = useCombobox<ComboboxOption>({
     items: shown,
@@ -504,11 +536,27 @@ export function MultiCombobox({
         )}
       >
         <SearchIcon disabled={disabled} className="mr-1" />
+        {chosen.length > 0 ? (
+          <span
+            id={countId}
+            // Keeps the focus in the input, so that the list stays open.
+            onMouseDown={(event) => {
+              event.preventDefault();
+            }}
+            onClick={disabled ? undefined : openMenu}
+            className={cn(
+              "hidden pointer-coarse:inline pointer-coarse:text-input-text-touch",
+              disabled ? "text-disabled" : "text-strong",
+            )}
+          >
+            {countLabel(chosen.length)}
+          </span>
+        ) : null}
         {chosen.map((option, index) => (
           <Badge
             key={option.value}
             {...getSelectedItemProps({ selectedItem: option, index })}
-            className="max-w-full"
+            className="max-w-full pointer-coarse:hidden"
           >
             <span className="truncate">{option.label}</span>
             <button
@@ -520,7 +568,7 @@ export function MultiCombobox({
                 event.stopPropagation();
                 removeSelectedItem(option);
               }}
-              className="-mr-1 inline-flex size-icon-sm shrink-0 cursor-pointer items-center justify-center rounded-xs text-muted hover:text-strong disabled:text-disabled touch-area-tight"
+              className="-mr-1 inline-flex size-icon-sm shrink-0 cursor-pointer items-center justify-center rounded-xs text-muted hover:text-strong disabled:text-disabled hit-area"
             >
               <Icon icon={X} size="xs" />
             </button>
@@ -532,6 +580,10 @@ export function MultiCombobox({
               preventKeyAction: isOpen,
               ...props,
               ...state,
+              "aria-describedby":
+                [state["aria-describedby"], chosen.length > 0 && countId]
+                  .filter(Boolean)
+                  .join(" ") || undefined,
               ref: mergedRef,
               placeholder: chosen.length === 0 ? placeholder : undefined,
               // The text is empty after a choice, so the browser would keep
@@ -574,6 +626,7 @@ export function MultiCombobox({
                     option={option}
                     query={query}
                     chosen={chosenValues.includes(option.value)}
+                    multiple
                   />
                 </li>
               ))

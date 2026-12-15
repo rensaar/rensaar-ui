@@ -46,7 +46,7 @@ export function Tooltip({
           sideOffset={sideOffset}
           {...props}
           className={cn(
-            "z-tooltip max-w-tooltip-max-width rounded-xs bg-surface-inverse px-2 py-1 font-sans text-xs text-on-inverse shadow-md",
+            "z-tooltip max-w-tooltip-max-width rounded-xs bg-surface-inverse px-2 py-1 font-sans text-xs text-on-inverse shadow-md focus-on-inverse",
             "animate-fade data-[state=closed]:animate-exit",
             className,
           )}

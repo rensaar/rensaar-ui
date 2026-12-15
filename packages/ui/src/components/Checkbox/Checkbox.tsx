@@ -8,6 +8,7 @@ import {
 } from "react";
 import { cn } from "../../lib/cn.ts";
 import {
+  checkPath,
   choiceControlClasses,
   choiceDescriptionClasses,
   choiceGlyphClasses,
@@ -76,7 +77,7 @@ export function Checkbox({
             "peer-checked:choice-glyph-on peer-indeterminate:hidden",
           )}
         >
-          <path strokeWidth="3.5" d="M19 7 10 16.5 5.5 12" />
+          <path strokeWidth="3.5" d={checkPath} />
         </svg>
         <svg
           viewBox="0 0 24 24"

@@ -30,19 +30,8 @@ const normAll = (v: unknown): unknown =>
 describe("the approved reference", () => {
   const changed = m.tokens.filter((t) => t.changed);
 
-  it("differs from v3.2 only in these tokens", () => {
-    expect(changed.map((t) => t.name)).toEqual([
-      "color-border-control",
-      "color-switch-track",
-      "color-focus-ring",
-      "color-focus-ring-on-inverse",
-      "color-brand-mark",
-      "color-brand-mark-inverse",
-      "shadow-focus",
-      "listbox-max-height",
-      "details-label-width",
-      "empty-art-width",
-    ]);
+  it("differs from v3.3 only in these tokens", () => {
+    expect(changed.map((t) => t.name)).toEqual([]);
     for (const t of changed) expect(t.changed?.why).not.toBe("");
   });
 

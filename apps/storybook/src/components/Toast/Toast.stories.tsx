@@ -165,6 +165,17 @@ export const WithUndo = meta.story({
     await expect(getComputedStyle(undo).color).toBe(
       rgb("color-brand-text-on-inverse"),
     );
+    // Inside the inverse surface the ring changes; the toast's own ring is drawn
+    // on the page, so it doesn't.
+    await userEvent.tab();
+    undo.focus();
+    await expect(getComputedStyle(undo).outlineColor).toBe(
+      rgb("color-focus-ring-on-inverse"),
+    );
+    toast.focus();
+    await expect(getComputedStyle(toast).outlineColor).toBe(
+      rgb("color-focus-ring"),
+    );
     await userEvent.click(undo);
     await expect(onUndo).toHaveBeenCalled();
     await waitFor(() =>

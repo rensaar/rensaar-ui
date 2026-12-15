@@ -108,17 +108,18 @@ describe("BulkBar", () => {
       </BulkBar>,
     );
     const bar = screen.getByRole("region", { name: "Bulk actions" });
-    expect(bar).toHaveClass("bg-surface-inverse", "text-on-inverse", "sticky");
+    expect(bar).toHaveClass(
+      "bg-surface-inverse",
+      "text-on-inverse",
+      "focus-on-inverse",
+      "sticky",
+    );
     const count = screen.getByText("selected");
     expect(count).toHaveTextContent("3 selected");
     expect(count).toHaveAttribute("aria-live", "polite");
     expect(count).toHaveClass("tabular-nums");
     const action = screen.getByRole("button", { name: "Export" });
-    expect(action).toHaveClass(
-      "text-on-inverse",
-      "hover:bg-inverse-hover",
-      "focus-visible:outline-focus-ring-on-inverse",
-    );
+    expect(action).toHaveClass("text-on-inverse", "hover:bg-inverse-hover");
     await userEvent.click(
       screen.getByRole("button", { name: "Clear selection" }),
     );

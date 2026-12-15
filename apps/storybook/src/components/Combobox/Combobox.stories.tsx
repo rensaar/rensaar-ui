@@ -227,10 +227,17 @@ export const Multiple = meta.story({
     await expect(getComputedStyle(chip).backgroundColor).toBe(
       rgb("color-bg-muted"),
     );
+    // Drawn small, but 24px to click.
+    const area = getComputedStyle(remove, "::before");
+    await expect(px(area.width)).toBeGreaterThanOrEqual(token("target-min"));
+    await expect(px(area.height)).toBeGreaterThanOrEqual(token("target-min"));
     await userEvent.click(remove);
     await expect(
       canvas.queryByRole("button", { name: "Remove TOPCon 600 Wp" }),
     ).toBeNull();
+    // On a touch screen a count takes the place of the badges.
+    await expect(hasCoarseRule("pointer-coarse:hidden", "display")).toBe(true);
+    await expect(hasCoarseRule("pointer-coarse:inline", "display")).toBe(true);
   },
 });
 

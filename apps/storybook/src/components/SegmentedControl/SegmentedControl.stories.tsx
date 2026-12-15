@@ -226,7 +226,7 @@ export const PillDisabled = meta.story({
 export const Touch = meta.story({
   play: async () => {
     // An unseen 44px area round each segment and pill.
-    await expect(hasCoarseRule("touch-area", "inset")).toBe(true);
+    await expect(hasCoarseRule("touch-area-y", "height")).toBe(true);
   },
 });
 

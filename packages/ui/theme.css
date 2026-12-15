@@ -64,6 +64,11 @@
   --color-switch-thumb: var(--rw-color-switch-thumb);
   --color-scrollbar-thumb: var(--rw-color-scrollbar-thumb);
   --color-scrollbar-thumb-hover: var(--rw-color-scrollbar-thumb-hover);
+  --color-focus-ring-on-inverse: var(--rw-color-focus-ring-on-inverse);
+  --color-focus-ring-on-band: var(--rw-color-focus-ring-on-band);
+  --color-sheen-hover: var(--rw-color-sheen-hover);
+  --color-brand-mark: var(--rw-color-brand-mark);
+  --color-brand-mark-inverse: var(--rw-color-brand-mark-inverse);
   --color-surface-raised-1: var(--rw-color-surface-raised-1);
   --color-brand: var(--rw-color-brand);
   --color-brand-hover: var(--rw-color-brand-hover);
@@ -73,7 +78,6 @@
   --color-brand-subtle-hover: var(--rw-color-brand-subtle-hover);
   --color-brand-border: var(--rw-color-brand-border);
   --color-focus-ring: var(--rw-color-focus-ring);
-  --color-focus-ring-on-inverse: var(--rw-color-focus-ring-on-inverse);
   --color-success: var(--rw-color-success);
   --color-success-subtle: var(--rw-color-success-subtle);
   --color-success-border: var(--rw-color-success-border);
@@ -112,8 +116,6 @@
   --color-avatar-4-text: var(--rw-color-avatar-4-text);
   --color-avatar-5: var(--rw-color-avatar-5);
   --color-avatar-5-text: var(--rw-color-avatar-5-text);
-  --color-brand-mark: var(--rw-color-brand-mark);
-  --color-brand-mark-inverse: var(--rw-color-brand-mark-inverse);
   --color-illo-line: var(--rw-color-illo-line);
   --color-illo-fill: var(--rw-color-illo-fill);
   --color-illo-fill-2: var(--rw-color-illo-fill-2);
@@ -366,7 +368,6 @@
   --spacing-tab-indicator: var(--rw-tab-indicator);
   --spacing-menu-item-height: var(--rw-menu-item-height);
   --spacing-option-height: var(--rw-option-height);
-  --spacing-listbox-max-height: var(--rw-listbox-max-height);
   --spacing-table-row-height: var(--rw-table-row-height);
   --spacing-table-row-height-compact: var(--rw-table-row-height-compact);
   --spacing-badge-height: var(--rw-badge-height);
@@ -374,14 +375,12 @@
   --spacing-table-cell-check: var(--rw-table-cell-check);
   --spacing-table-cell-actions: var(--rw-table-cell-actions);
   --spacing-table-min-width: var(--rw-table-min-width);
-  --spacing-details-label-width: var(--rw-details-label-width);
   --spacing-legend-swatch: var(--rw-legend-swatch);
   --spacing-chart-min-height: var(--rw-chart-min-height);
   --spacing-status-dot: var(--rw-status-dot);
   --spacing-timeline-dot: var(--rw-timeline-dot);
   --spacing-step-size: var(--rw-step-size);
   --spacing-empty-icon-tile: var(--rw-empty-icon-tile);
-  --spacing-empty-art-width: var(--rw-empty-art-width);
   --spacing-feature-icon-tile: var(--rw-feature-icon-tile);
   --spacing-dialog-icon: var(--rw-dialog-icon);
   --spacing-file-icon-tile: var(--rw-file-icon-tile);
@@ -395,6 +394,10 @@
   --spacing-dialog-width-lg: var(--rw-dialog-width-lg);
   --spacing-drawer-width: var(--rw-drawer-width);
   --spacing-toast-width: var(--rw-toast-width);
+  --spacing-listbox-max-height: var(--rw-listbox-max-height);
+  --spacing-details-label-width: var(--rw-details-label-width);
+  --spacing-empty-art-width: var(--rw-empty-art-width);
+  --spacing-settings-aside-width: var(--rw-settings-aside-width);
   --spacing-scrollbar-size: var(--rw-scrollbar-size);
   --spacing-scrollbar-thumb-inset: var(--rw-scrollbar-thumb-inset);
   --spacing-input-icon-inset: calc(var(--rw-space-2-5) + var(--rw-icon-md) + var(--rw-space-2));
@@ -550,44 +553,60 @@
   background-origin: border-box;
   background-repeat: no-repeat;
 }
-/* A 44px touch area round a smaller control, without changing how it looks. */
+/* The sheen of a hovered primary button: none in dark. */
+@utility sheen-hover {
+  background-image: linear-gradient(180deg, var(--rw-color-sheen-hover), transparent);
+}
+/* On color-surface-inverse and color-bg-inverse: every focus ring inside follows. */
+@utility focus-on-inverse {
+  --rw-color-focus-ring: var(--rw-color-focus-ring-on-inverse);
+}
+@utility focus-on-band {
+  --rw-color-focus-ring: var(--rw-color-focus-ring-on-band);
+}
+/* Room to hit round a smaller control, without changing how it looks: 24px, and 44px on touch. */
 @utility touch-area {
-  @media (pointer: coarse) {
-    position: relative;
-    &::before {
-      content: "";
-      position: absolute;
-      top: 50%;
-      left: 50%;
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--rw-target-min));
+    height: max(100%, var(--rw-target-min));
+    translate: -50% -50%;
+    @media (pointer: coarse) {
       width: max(100%, var(--rw-target-touch));
       height: max(100%, var(--rw-target-touch));
-      translate: -50% -50%;
     }
   }
 }
 /* The same, upwards and downwards only: for controls that touch side by side. */
 @utility touch-area-y {
-  @media (pointer: coarse) {
-    position: relative;
-    &::before {
-      content: "";
-      position: absolute;
-      inset-inline: 0;
-      top: 50%;
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    height: max(100%, var(--rw-target-min));
+    translate: 0 -50%;
+    @media (pointer: coarse) {
       height: max(100%, var(--rw-target-touch));
-      translate: 0 -50%;
     }
   }
 }
-/* For controls packed closer than 44px, where that would cover a neighbour. */
-@utility touch-area-tight {
-  @media (pointer: coarse) {
-    position: relative;
-    &::before {
-      content: "";
-      position: absolute;
-      inset: calc(var(--rw-space-1-5) * -1);
-    }
+/* 24px only: for a control that grows by itself on touch, or is not shown there. */
+@utility hit-area {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--rw-target-min));
+    height: max(100%, var(--rw-target-min));
+    translate: -50% -50%;
   }
 }
 /* Loops slow down, and entrances only fade, under prefers-reduced-motion. */

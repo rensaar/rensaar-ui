@@ -84,6 +84,10 @@ describe("token utilities exist and point at the tokens", () => {
     ["backdrop-blur-scrim", "var(--rw-blur-scrim)"],
     ["glass", "var(--rw-color-surface-glass)"],
     ["from-sheen", "var(--rw-color-sheen)"],
+    ["sheen-hover", "var(--rw-color-sheen-hover)"],
+    ["focus-on-inverse", "var(--rw-color-focus-ring-on-inverse)"],
+    ["focus-on-band", "var(--rw-color-focus-ring-on-band)"],
+    ["hit-area", "var(--rw-target-min)"],
   ])("%s uses %s", (cls, expected) => {
     expect(cssFor(cls)).toContain(expected);
   });

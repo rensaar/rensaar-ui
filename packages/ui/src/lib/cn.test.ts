@@ -48,6 +48,11 @@ describe("cn", () => {
   it("keeps the sheen beside the fill, until bg-none removes it", () => {
     expect(cn("bg-brand sheen")).toBe("bg-brand sheen");
     expect(cn("bg-brand sheen", "bg-none")).toBe("bg-brand bg-none");
+    expect(cn("hover:sheen-hover", "hover:bg-none")).toBe("hover:bg-none");
+  });
+
+  it("keeps one hit area, the last", () => {
+    expect(cn("hit-area", "touch-area")).toBe("touch-area");
   });
 
   it("treats our transitions as transitions", () => {

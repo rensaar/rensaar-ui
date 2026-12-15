@@ -95,7 +95,8 @@ export function Toast({
         "flex w-full items-start gap-3 rounded-md border px-4 py-3 font-sans text-md shadow-lg",
         "animate-toast data-[state=closed]:animate-exit motion-reduce:animate-fade",
         inverse
-          ? "border-transparent bg-surface-inverse text-on-inverse"
+          ? // Its own ring is drawn on the page, so only what is inside changes.
+            "border-transparent bg-surface-inverse text-on-inverse *:focus-on-inverse"
           : "border-default bg-surface-overlay text-default",
         className,
       )}
@@ -137,7 +138,7 @@ export function Toast({
             // Beside one line, the button doesn't make the toast taller.
             !description && "-my-1",
             inverse &&
-              "text-on-inverse-muted hover:bg-inverse-hover hover:text-on-inverse focus-visible:outline-focus-ring-on-inverse active:bg-inverse-hover",
+              "text-on-inverse-muted hover:bg-inverse-hover hover:text-on-inverse active:bg-inverse-hover",
           )}
         />
       </Primitive.Close>

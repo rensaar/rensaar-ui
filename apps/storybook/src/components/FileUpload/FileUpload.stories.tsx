@@ -237,7 +237,7 @@ export const WithFiles = meta.story({
 
 export const Touch = meta.story({
   play: async () => {
-    await expect(hasCoarseRule("touch-area", "inset")).toBe(true);
+    await expect(hasCoarseRule("touch-area", "height")).toBe(true);
   },
 });
 

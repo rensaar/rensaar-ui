@@ -1,8 +1,8 @@
 /**
  * The look of every field you type into or choose from: a soft edge
  * on a faint lift, a 3:1 edge on hover, and a ring and halo on focus. The soft
- * edge is allowed only because every field has a visible label (ADR 0015). 16px text and 44px tall
- * on touch screens, so phones don't zoom.
+ * edge is allowed only because every field has a visible label (ADR 0015).
+ * 16px text and 44px tall on touch screens, so phones don't zoom.
  */
 export const fieldClasses = [
   "block w-full min-w-0 rounded-sm border border-field bg-surface px-input-padding shadow-field-rest outline-hidden",

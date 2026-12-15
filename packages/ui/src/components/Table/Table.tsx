@@ -343,7 +343,7 @@ export function BulkBar({
       role="region"
       aria-label={label}
       className={cn(
-        "sticky bottom-4 z-sticky mx-auto flex w-fit max-w-full flex-wrap items-center gap-2 rounded-md bg-surface-inverse py-1.5 pr-1.5 pl-4 font-sans text-sm text-on-inverse shadow-lg",
+        "sticky bottom-4 z-sticky mx-auto flex w-fit max-w-full flex-wrap items-center gap-2 rounded-md bg-surface-inverse py-1.5 pr-1.5 pl-4 font-sans text-sm text-on-inverse shadow-lg focus-on-inverse",
         "animate-toast motion-reduce:animate-fade",
         className,
       )}
@@ -377,7 +377,7 @@ export function BulkBarAction({ className, ...props }: BulkBarActionProps) {
       variant="ghost"
       size="sm"
       className={cn(
-        "text-on-inverse hover:bg-inverse-hover hover:text-on-inverse focus-visible:outline-focus-ring-on-inverse active:bg-inverse-hover",
+        "text-on-inverse hover:bg-inverse-hover hover:text-on-inverse active:bg-inverse-hover",
         className,
       )}
       {...props}

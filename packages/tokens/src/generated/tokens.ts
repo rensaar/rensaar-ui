@@ -43,8 +43,13 @@ export const color = {
     "color-inverse-band-divider": "rgba(255, 255, 255, 0.08)",
     "color-switch-track": "#85898e",
     "color-switch-thumb": "#ffffff",
-    "color-scrollbar-thumb": "#888d93",
+    "color-scrollbar-thumb": "#84898f",
     "color-scrollbar-thumb-hover": "#6b7177",
+    "color-focus-ring-on-inverse": "#7baee2",
+    "color-focus-ring-on-band": "#7baee2",
+    "color-sheen-hover": "rgba(255, 255, 255, 0.12)",
+    "color-brand-mark": "#496b8c",
+    "color-brand-mark-inverse": "#749dc4",
     "color-surface-raised-1": "#ffffff",
     "color-brand": "#1f6db9",
     "color-brand-hover": "#1a64ab",
@@ -54,7 +59,6 @@ export const color = {
     "color-brand-subtle-hover": "#e1f0ff",
     "color-brand-border": "#c8e1fc",
     "color-focus-ring": "#4b8ccd",
-    "color-focus-ring-on-inverse": "#7baee2",
     "color-success": "#218450",
     "color-success-subtle": "#ecfbf1",
     "color-success-border": "#c8e7d1",
@@ -93,8 +97,6 @@ export const color = {
     "color-avatar-4-text": "#4e3a6f",
     "color-avatar-5": "#d8f5f4",
     "color-avatar-5-text": "#135050",
-    "color-brand-mark": "#496b8c",
-    "color-brand-mark-inverse": "#749dc4",
     "color-illo-line": "#565b62",
     "color-illo-fill": "#e1f0ff",
     "color-illo-fill-2": "#ebeef2",
@@ -131,7 +133,7 @@ export const color = {
     "color-text-inverse-muted": "#c3c7cc",
     "color-border": "rgba(255, 255, 255, 0.08)",
     "color-border-strong": "rgba(255, 255, 255, 0.14)",
-    "color-border-field": "rgba(255, 255, 255, 0.14)",
+    "color-border-field": "rgba(255, 255, 255, 0.17)",
     "color-border-control": "#6e747a",
     "color-state-hover": "rgba(255, 255, 255, 0.06)",
     "color-state-pressed": "rgba(255, 255, 255, 0.1)",
@@ -141,8 +143,13 @@ export const color = {
     "color-inverse-band-divider": "rgba(255, 255, 255, 0.08)",
     "color-switch-track": "#6d737c",
     "color-switch-thumb": "#dbdee3",
-    "color-scrollbar-thumb": "#6b7179",
+    "color-scrollbar-thumb": "#6e747a",
     "color-scrollbar-thumb-hover": "#878d95",
+    "color-focus-ring-on-inverse": "#1f6db9",
+    "color-focus-ring-on-band": "#7baee2",
+    "color-sheen-hover": "rgba(255, 255, 255, 0)",
+    "color-brand-mark": "#749dc4",
+    "color-brand-mark-inverse": "#749dc4",
     "color-surface-raised-1": "#1b2026",
     "color-brand": "#1f6db9",
     "color-brand-hover": "#2a79c4",
@@ -152,7 +159,6 @@ export const color = {
     "color-brand-subtle-hover": "rgba(79, 144, 209, 0.24)",
     "color-brand-border": "rgba(123, 174, 226, 0.4)",
     "color-focus-ring": "#7baee2",
-    "color-focus-ring-on-inverse": "#1f6db9",
     "color-success": "#7aba90",
     "color-success-subtle": "rgba(74, 160, 109, 0.16)",
     "color-success-border": "rgba(122, 186, 144, 0.4)",
@@ -191,8 +197,6 @@ export const color = {
     "color-avatar-4-text": "#e3d7fb",
     "color-avatar-5": "rgba(29, 153, 153, 0.22)",
     "color-avatar-5-text": "#b8e9e8",
-    "color-brand-mark": "#749dc4",
-    "color-brand-mark-inverse": "#749dc4",
     "color-illo-line": "#a5aaaf",
     "color-illo-fill": "rgba(79, 144, 209, 0.22)",
     "color-illo-fill-2": "#252a31",
@@ -225,7 +229,7 @@ export const shadow = {
     "shadow-thumb": "0 0 0 1px rgba(25, 31, 38, 0.1), 0 1px 2px rgba(24, 39, 64, 0.12), 0 2px 4px -1px rgba(24, 39, 64, 0.08)",
     "shadow-field": "inset 0 1px 2px rgba(24, 39, 64, 0.06)",
     "shadow-field-rest": "0 1px 2px rgba(24, 39, 64, 0.07)",
-    "shadow-focus": "0 0 0 1px #4b8ccd, 0 0 0 4px rgba(79, 144, 209, 0.25)",
+    "shadow-focus": "0 0 0 1px #4b8ccd, 0 0 0 4px rgba(75, 140, 205, 0.25)",
     "shadow-focus-danger": "0 0 0 1px #bb403e, 0 0 0 4px rgba(187, 64, 62, 0.2)",
     "shadow-ring-subtle": "inset 0 0 0 1px rgba(25, 31, 38, 0.06)",
     "shadow-glass": "inset 0 -1px 0 rgba(25, 31, 38, 0.08)",
@@ -403,7 +407,6 @@ export const component = {
   "tab-indicator": "2px",
   "menu-item-height": "32px",
   "option-height": "34px",
-  "listbox-max-height": "280px",
   "table-row-height": "44px",
   "table-row-height-compact": "32px",
   "badge-height": "22px",
@@ -411,14 +414,12 @@ export const component = {
   "table-cell-check": "40px",
   "table-cell-actions": "48px",
   "table-min-width": "560px",
-  "details-label-width": "160px",
   "legend-swatch": "8px",
   "chart-min-height": "220px",
   "status-dot": "8px",
   "timeline-dot": "24px",
   "step-size": "22px",
   "empty-icon-tile": "44px",
-  "empty-art-width": "160px",
   "feature-icon-tile": "40px",
   "dialog-icon": "36px",
   "file-icon-tile": "32px",
@@ -435,6 +436,10 @@ export const component = {
   "glass-blur": "16px",
   "glass-blur-strong": "24px",
   "glass-saturate": "180%",
+  "listbox-max-height": "280px",
+  "details-label-width": "160px",
+  "empty-art-width": "160px",
+  "settings-aside-width": "280px",
   "scrollbar-size": "10px",
   "scrollbar-thumb-inset": "2px",
   "blur-scrim": "2px",
@@ -1657,7 +1662,7 @@ export const tokenInfo = {
   "color-border-control": {
     "tier": "semantic",
     "family": "color",
-    "usage": "Edges of things you tick or toggle (checkboxes, radios) and the hover edge of text fields (3:1 against the surface)."
+    "usage": "Edges of things you tick (checkboxes, radios) and the hover edge of text fields: 3:1 on every ground, bg-muted and surface-overlay included."
   },
   "color-state-hover": {
     "tier": "semantic",
@@ -1692,7 +1697,7 @@ export const tokenInfo = {
   "color-switch-track": {
     "tier": "semantic",
     "family": "color",
-    "usage": "The off track of a switch."
+    "usage": "The off track of a switch: 3:1 on every ground, so the off switch is identifiable without its label."
   },
   "color-switch-thumb": {
     "tier": "semantic",
@@ -1708,6 +1713,31 @@ export const tokenInfo = {
     "tier": "semantic",
     "family": "color",
     "usage": "Scrollbar thumb on hover or drag."
+  },
+  "color-focus-ring-on-inverse": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Focus ring on color-surface-inverse: tooltips, the inverse toast, the bulk-action bar (3:1 or better in both themes)."
+  },
+  "color-focus-ring-on-band": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Focus ring on color-bg-inverse: marketing stats and CTA bands (3:1 or better in both themes)."
+  },
+  "color-sheen-hover": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Top stop of the primary button gradient on hover. None in dark, where the lighter hover fill plus sheen would take the label under 4.5:1."
+  },
+  "color-brand-mark": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "The sun mark: print steel on light grounds, light steel on dark grounds (the colours of the two mark files)."
+  },
+  "color-brand-mark-inverse": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "The sun mark on color-bg-inverse, in both themes (the inverse lockup)."
   },
   "color-surface-raised-1": {
     "tier": "semantic",
@@ -1753,11 +1783,6 @@ export const tokenInfo = {
     "tier": "semantic",
     "family": "color",
     "usage": "The focus ring: 2px outline, or a 1px edge plus a 3px halo on fields (3:1 or better)."
-  },
-  "color-focus-ring-on-inverse": {
-    "tier": "semantic",
-    "family": "color",
-    "usage": "Focus ring on color-surface-inverse, such as the bulk action bar."
   },
   "color-success": {
     "tier": "semantic",
@@ -1948,16 +1973,6 @@ export const tokenInfo = {
     "tier": "semantic",
     "family": "color",
     "usage": "Initials on avatar tint 5."
-  },
-  "color-brand-mark": {
-    "tier": "semantic",
-    "family": "color",
-    "usage": "The sun mark: the print system's steel, the same as the sun-mark files. Identity only; interaction is color-brand."
-  },
-  "color-brand-mark-inverse": {
-    "tier": "semantic",
-    "family": "color",
-    "usage": "The sun mark on color-bg-inverse: the light steel of its file, in both themes."
   },
   "color-illo-line": {
     "tier": "semantic",
@@ -2414,11 +2429,6 @@ export const tokenInfo = {
     "family": "component",
     "usage": "Listbox option height."
   },
-  "listbox-max-height": {
-    "tier": "component",
-    "family": "component",
-    "usage": "Combobox list before it scrolls."
-  },
   "table-row-height": {
     "tier": "component",
     "family": "component",
@@ -2454,11 +2464,6 @@ export const tokenInfo = {
     "family": "component",
     "usage": "Minimum width before a table scrolls sideways."
   },
-  "details-label-width": {
-    "tier": "component",
-    "family": "component",
-    "usage": "Label column of a description list."
-  },
   "legend-swatch": {
     "tier": "component",
     "family": "component",
@@ -2488,11 +2493,6 @@ export const tokenInfo = {
     "tier": "component",
     "family": "component",
     "usage": "Empty state icon tile."
-  },
-  "empty-art-width": {
-    "tier": "component",
-    "family": "component",
-    "usage": "Spot illustration in a first-run empty state."
   },
   "feature-icon-tile": {
     "tier": "component",
@@ -2574,6 +2574,26 @@ export const tokenInfo = {
     "family": "component",
     "usage": "Backdrop saturation behind glass."
   },
+  "listbox-max-height": {
+    "tier": "component",
+    "family": "component",
+    "usage": "Tallest a listbox or select menu grows before it scrolls."
+  },
+  "details-label-width": {
+    "tier": "component",
+    "family": "component",
+    "usage": "Label column of a description list from tablet up."
+  },
+  "empty-art-width": {
+    "tier": "component",
+    "family": "component",
+    "usage": "Width of an empty-state illustration."
+  },
+  "settings-aside-width": {
+    "tier": "component",
+    "family": "component",
+    "usage": "Left column (title and description) of a settings section from desktop up."
+  },
   "scrollbar-size": {
     "tier": "component",
     "family": "component",
@@ -2607,110 +2627,7 @@ export const tokenInfo = {
 } as const;
 
 /** Where a value differs from the approved reference, and why. */
-export const changes = [
-  {
-    "name": "color-border-control",
-    "from": {
-      "light": "#888d93",
-      "dark": "#6b7177"
-    },
-    "to": {
-      "light": "#84898f",
-      "dark": "#6e747a"
-    },
-    "why": "3:1 for a control edge on every ground. v3.2 measured 2.87 on color-bg-muted in light, 2.93 on overlays in dark."
-  },
-  {
-    "name": "color-switch-track",
-    "from": {
-      "light": "#c3c7cc",
-      "dark": "#3a4048"
-    },
-    "to": {
-      "light": "#85898e",
-      "dark": "#6d737c"
-    },
-    "why": "3:1 for an off switch against the page. v3.2 measured 1.70 in light and 1.80 in dark, so an off switch was hard to see."
-  },
-  {
-    "name": "color-focus-ring",
-    "from": {
-      "light": "#4f90d1",
-      "dark": "#7baee2"
-    },
-    "to": {
-      "light": "#4b8ccd",
-      "dark": "#7baee2"
-    },
-    "why": "3:1 for the focus ring on every ground. v3.2 measured 2.89 on color-bg-muted in light. Dark is unchanged."
-  },
-  {
-    "name": "color-focus-ring-on-inverse",
-    "from": null,
-    "to": {
-      "light": "#7baee2",
-      "dark": "#1f6db9"
-    },
-    "why": "New. In dark, color-focus-ring on color-surface-inverse measured 1.98; this measures 4.52."
-  },
-  {
-    "name": "color-brand-mark",
-    "from": null,
-    "to": {
-      "light": "#496b8c",
-      "dark": "#749dc4"
-    },
-    "why": "New. Names the two colours of the v3.2 sun-mark files, so one inline mark follows the theme."
-  },
-  {
-    "name": "color-brand-mark-inverse",
-    "from": null,
-    "to": {
-      "light": "#749dc4",
-      "dark": "#749dc4"
-    },
-    "why": "New. The inverse lockup uses the light sun-mark file in both themes."
-  },
-  {
-    "name": "shadow-focus",
-    "from": {
-      "light": "0 0 0 1px #4f90d1, 0 0 0 4px rgba(79, 144, 209, 0.25)",
-      "dark": "0 0 0 1px #7baee2, 0 0 0 4px rgba(123, 174, 226, 0.25)"
-    },
-    "to": {
-      "light": "0 0 0 1px #4b8ccd, 0 0 0 4px rgba(79, 144, 209, 0.25)",
-      "dark": "0 0 0 1px #7baee2, 0 0 0 4px rgba(123, 174, 226, 0.25)"
-    },
-    "why": "Its 1px edge follows color-focus-ring."
-  },
-  {
-    "name": "listbox-max-height",
-    "from": null,
-    "to": {
-      "light": "280px",
-      "dark": "280px"
-    },
-    "why": "New. Names the 280px the v3.2 Combobox recipe writes by hand."
-  },
-  {
-    "name": "details-label-width",
-    "from": null,
-    "to": {
-      "light": "160px",
-      "dark": "160px"
-    },
-    "why": "New. Names the 160px the v3.2 DescriptionList recipe writes by hand."
-  },
-  {
-    "name": "empty-art-width",
-    "from": null,
-    "to": {
-      "light": "160px",
-      "dark": "160px"
-    },
-    "why": "New. Names the 160px the v3.2 EmptyState recipe writes by hand."
-  }
-] as const;
+export const changes: readonly Change[] = [];
 
 /** WCAG contrast of every documented pair. */
 export const contrast = [
@@ -3532,10 +3449,10 @@ export const contrast = [
   },
   {
     "theme": "light",
-    "fg": "color-focus-ring",
+    "fg": "color-focus-ring-on-band",
     "bg": "color-bg-inverse",
     "min": 3,
-    "ratio": 4.69,
+    "ratio": 7.11,
     "what": "focus ring on the inverse band"
   },
   {
@@ -3631,15 +3548,7 @@ export const contrast = [
     "fg": "color-scrollbar-thumb",
     "bg": "color-bg",
     "min": 3,
-    "ratio": 3.34,
-    "what": "scrollbar thumb"
-  },
-  {
-    "theme": "light",
-    "fg": "color-scrollbar-thumb",
-    "bg": "color-bg-subtle",
-    "min": 3,
-    "ratio": 3.11,
+    "ratio": 3.53,
     "what": "scrollbar thumb"
   },
   {
@@ -3647,7 +3556,7 @@ export const contrast = [
     "fg": "color-scrollbar-thumb",
     "bg": "color-surface",
     "min": 3,
-    "ratio": 3.34,
+    "ratio": 3.53,
     "what": "scrollbar thumb"
   },
   {
@@ -3655,13 +3564,61 @@ export const contrast = [
     "fg": "color-scrollbar-thumb",
     "bg": "color-surface-raised",
     "min": 3,
-    "ratio": 3.34,
+    "ratio": 3.53,
+    "what": "scrollbar thumb"
+  },
+  {
+    "theme": "light",
+    "fg": "color-scrollbar-thumb",
+    "bg": "color-surface-overlay",
+    "min": 3,
+    "ratio": 3.53,
+    "what": "scrollbar thumb"
+  },
+  {
+    "theme": "light",
+    "fg": "color-scrollbar-thumb",
+    "bg": "color-bg-subtle",
+    "min": 3,
+    "ratio": 3.28,
+    "what": "scrollbar thumb"
+  },
+  {
+    "theme": "light",
+    "fg": "color-scrollbar-thumb",
+    "bg": "color-bg-muted",
+    "min": 3,
+    "ratio": 3.03,
     "what": "scrollbar thumb"
   },
   {
     "theme": "light",
     "fg": "color-scrollbar-thumb-hover",
     "bg": "color-bg",
+    "min": 3,
+    "ratio": 4.94,
+    "what": "scrollbar thumb"
+  },
+  {
+    "theme": "light",
+    "fg": "color-scrollbar-thumb-hover",
+    "bg": "color-surface",
+    "min": 3,
+    "ratio": 4.94,
+    "what": "scrollbar thumb"
+  },
+  {
+    "theme": "light",
+    "fg": "color-scrollbar-thumb-hover",
+    "bg": "color-surface-raised",
+    "min": 3,
+    "ratio": 4.94,
+    "what": "scrollbar thumb"
+  },
+  {
+    "theme": "light",
+    "fg": "color-scrollbar-thumb-hover",
+    "bg": "color-surface-overlay",
     "min": 3,
     "ratio": 4.94,
     "what": "scrollbar thumb"
@@ -3677,18 +3634,66 @@ export const contrast = [
   {
     "theme": "light",
     "fg": "color-scrollbar-thumb-hover",
-    "bg": "color-surface",
+    "bg": "color-bg-muted",
     "min": 3,
-    "ratio": 4.94,
+    "ratio": 4.24,
     "what": "scrollbar thumb"
   },
   {
     "theme": "light",
-    "fg": "color-scrollbar-thumb-hover",
+    "fg": "color-brand-mark",
+    "bg": "color-bg",
+    "min": 3,
+    "ratio": 5.58,
+    "what": "sun mark"
+  },
+  {
+    "theme": "light",
+    "fg": "color-brand-mark",
+    "bg": "color-surface",
+    "min": 3,
+    "ratio": 5.58,
+    "what": "sun mark"
+  },
+  {
+    "theme": "light",
+    "fg": "color-brand-mark",
     "bg": "color-surface-raised",
     "min": 3,
-    "ratio": 4.94,
-    "what": "scrollbar thumb"
+    "ratio": 5.58,
+    "what": "sun mark"
+  },
+  {
+    "theme": "light",
+    "fg": "color-brand-mark",
+    "bg": "color-surface-overlay",
+    "min": 3,
+    "ratio": 5.58,
+    "what": "sun mark"
+  },
+  {
+    "theme": "light",
+    "fg": "color-brand-mark",
+    "bg": "color-bg-subtle",
+    "min": 3,
+    "ratio": 5.19,
+    "what": "sun mark"
+  },
+  {
+    "theme": "light",
+    "fg": "color-brand-mark",
+    "bg": "color-bg-muted",
+    "min": 3,
+    "ratio": 4.79,
+    "what": "sun mark"
+  },
+  {
+    "theme": "light",
+    "fg": "color-brand-mark-inverse",
+    "bg": "color-bg-inverse",
+    "min": 3,
+    "ratio": 5.82,
+    "what": "sun mark on the inverse band"
   },
   {
     "theme": "light",
@@ -4548,7 +4553,7 @@ export const contrast = [
   },
   {
     "theme": "dark",
-    "fg": "color-focus-ring",
+    "fg": "color-focus-ring-on-band",
     "bg": "color-bg-inverse",
     "min": 3,
     "ratio": 6.82,
@@ -4647,15 +4652,7 @@ export const contrast = [
     "fg": "color-scrollbar-thumb",
     "bg": "color-bg",
     "min": 3,
-    "ratio": 3.81,
-    "what": "scrollbar thumb"
-  },
-  {
-    "theme": "dark",
-    "fg": "color-scrollbar-thumb",
-    "bg": "color-bg-subtle",
-    "min": 3,
-    "ratio": 3.69,
+    "ratio": 3.97,
     "what": "scrollbar thumb"
   },
   {
@@ -4663,7 +4660,7 @@ export const contrast = [
     "fg": "color-scrollbar-thumb",
     "bg": "color-surface",
     "min": 3,
-    "ratio": 3.55,
+    "ratio": 3.7,
     "what": "scrollbar thumb"
   },
   {
@@ -4671,7 +4668,31 @@ export const contrast = [
     "fg": "color-scrollbar-thumb",
     "bg": "color-surface-raised",
     "min": 3,
-    "ratio": 3.13,
+    "ratio": 3.26,
+    "what": "scrollbar thumb"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-scrollbar-thumb",
+    "bg": "color-surface-overlay",
+    "min": 3,
+    "ratio": 3.05,
+    "what": "scrollbar thumb"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-scrollbar-thumb",
+    "bg": "color-bg-subtle",
+    "min": 3,
+    "ratio": 3.84,
+    "what": "scrollbar thumb"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-scrollbar-thumb",
+    "bg": "color-bg-muted",
+    "min": 3,
+    "ratio": 3.05,
     "what": "scrollbar thumb"
   },
   {
@@ -4680,14 +4701,6 @@ export const contrast = [
     "bg": "color-bg",
     "min": 3,
     "ratio": 5.61,
-    "what": "scrollbar thumb"
-  },
-  {
-    "theme": "dark",
-    "fg": "color-scrollbar-thumb-hover",
-    "bg": "color-bg-subtle",
-    "min": 3,
-    "ratio": 5.43,
     "what": "scrollbar thumb"
   },
   {
@@ -4705,6 +4718,86 @@ export const contrast = [
     "min": 3,
     "ratio": 4.61,
     "what": "scrollbar thumb"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-scrollbar-thumb-hover",
+    "bg": "color-surface-overlay",
+    "min": 3,
+    "ratio": 4.31,
+    "what": "scrollbar thumb"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-scrollbar-thumb-hover",
+    "bg": "color-bg-subtle",
+    "min": 3,
+    "ratio": 5.43,
+    "what": "scrollbar thumb"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-scrollbar-thumb-hover",
+    "bg": "color-bg-muted",
+    "min": 3,
+    "ratio": 4.31,
+    "what": "scrollbar thumb"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-brand-mark",
+    "bg": "color-bg",
+    "min": 3,
+    "ratio": 6.59,
+    "what": "sun mark"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-brand-mark",
+    "bg": "color-surface",
+    "min": 3,
+    "ratio": 6.13,
+    "what": "sun mark"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-brand-mark",
+    "bg": "color-surface-raised",
+    "min": 3,
+    "ratio": 5.4,
+    "what": "sun mark"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-brand-mark",
+    "bg": "color-surface-overlay",
+    "min": 3,
+    "ratio": 5.06,
+    "what": "sun mark"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-brand-mark",
+    "bg": "color-bg-subtle",
+    "min": 3,
+    "ratio": 6.37,
+    "what": "sun mark"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-brand-mark",
+    "bg": "color-bg-muted",
+    "min": 3,
+    "ratio": 5.06,
+    "what": "sun mark"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-brand-mark-inverse",
+    "bg": "color-bg-inverse",
+    "min": 3,
+    "ratio": 5.58,
+    "what": "sun mark on the inverse band"
   },
   {
     "theme": "dark",
@@ -4747,6 +4840,15 @@ export const contrast = [
     "what": "chart series"
   }
 ] as const;
+
+/** A token whose value is not the approved reference's. */
+export interface Change {
+  name: string;
+  /** The approved value, or null for a token the reference doesn't have. */
+  from: string | { light: string; dark: string } | null;
+  to: { light: string; dark: string };
+  why: string;
+}
 
 export type Theme = keyof typeof color;
 export type ColorToken = keyof (typeof color)[Theme];

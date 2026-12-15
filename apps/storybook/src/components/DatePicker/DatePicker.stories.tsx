@@ -26,7 +26,9 @@ const openPicker = async ({
 }: {
   canvas: { getByRole: typeof screen.getByRole };
 }) => {
-  await userEvent.click(canvas.getByRole("button", { name: "Choose date" }));
+  await userEvent.click(
+    canvas.getByRole("button", { name: /^Choose dates?$/ }),
+  );
   await screen.findByRole("grid");
 };
 
@@ -37,7 +39,7 @@ const settled = (el: Element) =>
 export const Card = meta.story({
   render: () => (
     <div className="max-w-popover-width">
-      <Field label="Billing period">
+      <Field label="Billing period" help="Type dates or pick them">
         <DateRangePicker
           today={day(15)}
           defaultValue={{ from: day(1), to: day(15) }}
@@ -56,6 +58,11 @@ export const Default = meta.story({
     );
     await expect(px(getComputedStyle(input).height)).toBe(token("control-md"));
     const button = canvas.getByRole("button", { name: "Choose date" });
+    // The button is inside the field, at its end.
+    const gap =
+      input.getBoundingClientRect().right -
+      button.getBoundingClientRect().right;
+    await expect(gap).toBe(token("space-1"));
     await userEvent.click(button);
     const grid = await screen.findByRole("grid", { name: "December 2026" });
     const sheet = grid.closest("[data-radix-popper-content-wrapper] > *");

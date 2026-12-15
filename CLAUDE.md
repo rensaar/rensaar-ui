@@ -39,10 +39,11 @@ component library for every Rensaar web app (`@rensaar/tokens`, `@rensaar/ui`,
 - **Accessible in both themes.** Text ≥ 4.5:1. Focus ring, icons, chart series
   and checkbox, radio and switch edges ≥ 3:1. Text fields, selects and textareas
   may rest at about 1.7:1 and must reach ≥ 3:1 on hover and focus, always with a
-  visible label (ADR 0015). Keyboard support and visible focus everywhere.
+  visible label (ADR 0015); only search fields may go without one (ADR 0016).
+  Keyboard support and visible focus everywhere.
 - **Responsive.** Mobile-first; only the breakpoints `tablet:` (600px),
   `desktop:` (1024px) and `wide:` (1280px); container queries where a component
-  can sit in a narrow column; 44px touch targets.
+  can sit in a narrow column; 44px touch targets, 24px with a mouse.
 - **Current versions, checked.** Run `npm view <pkg> version` and read the
   current docs before adding a dependency. If a tool's setup differs from
   ARCHITECTURE.md, follow the tool and write an ADR in `docs/adr/`.

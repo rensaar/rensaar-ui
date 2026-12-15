@@ -142,7 +142,7 @@ export const PAIRS: readonly Pair[] = [
   ),
   ...on(
     ["color-bg-inverse"],
-    ["color-focus-ring"],
+    ["color-focus-ring-on-band"],
     3,
     "focus ring on the inverse band",
   ),
@@ -154,8 +154,8 @@ export const PAIRS: readonly Pair[] = [
     "switch thumb on its track",
   ),
   // On dark raised surfaces and overlays the brand fill itself is 2.7 to 2.9.
-  // What identifies the control there is the white label, tick or thumb on it,
-  // which is checked above and passes.
+  // The brand book accepts that (Accessibility rules): the white label, tick or
+  // thumb on it, checked above, identifies the control.
   ...on(
     ["color-bg", "color-surface"],
     ["color-brand"],
@@ -163,13 +163,18 @@ export const PAIRS: readonly Pair[] = [
     "checked control, primary button",
   ),
   ...on(["color-surface"], ["color-danger"], 3, "edge of an invalid field"),
-  // Not checked on color-surface-overlay: in dark the approved value is 2.93
-  // there, and changing it is the owner's decision.
   ...on(
-    ["color-bg", "color-bg-subtle", "color-surface", "color-surface-raised"],
+    GROUNDS,
     ["color-scrollbar-thumb", "color-scrollbar-thumb-hover"],
     3,
     "scrollbar thumb",
+  ),
+  ...on(GROUNDS, ["color-brand-mark"], 3, "sun mark"),
+  ...on(
+    ["color-bg-inverse"],
+    ["color-brand-mark-inverse"],
+    3,
+    "sun mark on the inverse band",
   ),
   ...on(
     ["color-surface"],

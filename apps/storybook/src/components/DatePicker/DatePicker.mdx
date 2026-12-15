@@ -26,8 +26,8 @@ import { DatePicker, DateRangePicker, Field } from "@rensaar/ui";
 - The calendar opens on the chosen day, or on today. Weeks start on Monday.
 - The arrow keys move by day and week, Page Up and Page Down by month, and Home and End to the ends of the week. Enter chooses and Escape closes.
 - For a range, the first day chosen starts it and the second ends it.
-- Text that isn't a date stays in the field and isn't reported, so show a `Field` error.
-- With a `name`, a form sends the date as `2026-12-15`.
+- Text that isn't a date stays in the field and isn't reported, so show a `Field` error. A form won't send it: the browser says why, in the words of `invalidMessage`.
+- With a `name`, a form sends the date as `2026-12-15`. A range sends `<name>-start` and `<name>-end`.
 - `Calendar` is the month on its own, for a page that shows it all the time.
 
 **Do** turn off days that can't be chosen with `disabledDays`.

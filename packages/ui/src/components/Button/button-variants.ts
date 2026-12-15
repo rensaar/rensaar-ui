@@ -15,9 +15,7 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         primary: [
-          "bg-brand sheen text-on-brand shadow-button-primary hover:bg-brand-hover hover:shadow-button-primary-hover",
-          // In dark, the sheen over the lighter hover fill takes the label below 4.5:1.
-          "dark:hover:bg-none",
+          "bg-brand sheen text-on-brand shadow-button-primary hover:bg-brand-hover hover:sheen-hover hover:shadow-button-primary-hover",
           "active:bg-brand-active active:bg-none active:shadow-button-pressed",
           PRESS,
         ],
@@ -65,7 +63,7 @@ export const buttonVariants = cva(
       grouped: {
         true: [
           "rounded-none border-default bg-transparent bg-none text-strong shadow-none not-first:border-l first:rounded-l-sm last:rounded-r-sm",
-          "hover:bg-state-hover hover:shadow-none active:translate-y-0 active:bg-state-pressed active:shadow-none",
+          "hover:bg-state-hover hover:bg-none hover:shadow-none active:translate-y-0 active:bg-state-pressed active:shadow-none",
           "aria-pressed:bg-state-pressed",
         ],
         false: "",
@@ -73,6 +71,7 @@ export const buttonVariants = cva(
     },
     compoundVariants: [
       { variant: "link", class: "h-auto px-0" },
+      { variant: "link", grouped: false, class: "touch-area" },
       { size: ["xs", "sm"], grouped: false, class: "touch-area" },
       // Grouped buttons touch, so each grows itself, not into its neighbour.
       {

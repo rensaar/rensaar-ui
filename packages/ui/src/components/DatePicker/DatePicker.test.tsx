@@ -186,7 +186,7 @@ describe("DateRangePicker", () => {
         onValueChange={onValueChange}
       />,
     );
-    await user.click(screen.getByRole("button", { name: "Choose date" }));
+    await user.click(screen.getByRole("button", { name: "Choose dates" }));
     await user.click(screen.getByRole("button", { name: /\b16 December/ }));
     expect(screen.getByRole("grid")).toBeVisible();
     await user.click(screen.getByRole("button", { name: /\b20 December/ }));
@@ -211,7 +211,7 @@ describe("DateRangePicker", () => {
         onValueChange={onValueChange}
       />,
     );
-    await user.click(screen.getByRole("button", { name: "Choose date" }));
+    await user.click(screen.getByRole("button", { name: "Choose dates" }));
     await user.click(screen.getByRole("button", { name: /\b10 December/ }));
     expect(onValueChange).toHaveBeenLastCalledWith({
       from: day(10),

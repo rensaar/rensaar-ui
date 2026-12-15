@@ -231,6 +231,48 @@ describe("MultiCombobox", () => {
     expect(onValuesChange).toHaveBeenLastCalledWith(["bif580"]);
   });
 
+  it("swaps the chips for a count that opens the list on touch screens", async () => {
+    const user = userEvent.setup();
+    render(
+      <MultiCombobox
+        aria-label="Module types"
+        options={modules}
+        defaultValues={["bif580", "mono545"]}
+      />,
+    );
+    const input = screen.getByRole("combobox");
+    const count = screen.getByText("2 selected");
+    expect(count).toHaveClass("hidden", "pointer-coarse:inline");
+    expect(input).toHaveAccessibleDescription("2 selected");
+    const chip = screen.getByRole("button", {
+      name: "Remove Mono 545 W",
+    }).parentElement;
+    expect(chip).toHaveClass("pointer-coarse:hidden");
+    await user.click(count);
+    expect(input).toHaveFocus();
+    expect(input).toHaveAttribute("aria-expanded", "true");
+    await user.click(screen.getByRole("option", { name: "Mono 545 W" }));
+    expect(input).toHaveAttribute("aria-expanded", "true");
+    expect(input).toHaveAccessibleDescription("1 selected");
+  });
+
+  it("takes its own count wording, and shows none with nothing chosen", () => {
+    const { rerender } = render(
+      <MultiCombobox
+        aria-label="Module types"
+        options={modules}
+        values={["bif580"]}
+        countLabel={(n) => `${String(n)} chosen`}
+      />,
+    );
+    expect(screen.getByText("1 chosen")).toBeInTheDocument();
+    rerender(
+      <MultiCombobox aria-label="Module types" options={modules} values={[]} />,
+    );
+    expect(screen.queryByText(/chosen|selected/)).toBeNull();
+    expect(screen.getByRole("combobox")).not.toHaveAccessibleDescription();
+  });
+
   it("removes a choice when chosen again, and the last chip with Backspace", async () => {
     const user = userEvent.setup();
     const onValuesChange = vi.fn();

@@ -34,8 +34,13 @@
   --color-inverse-band-divider: rgba(255, 255, 255, 0.08);
   --color-switch-track: #85898e;
   --color-switch-thumb: #ffffff;
-  --color-scrollbar-thumb: #888d93;
+  --color-scrollbar-thumb: #84898f;
   --color-scrollbar-thumb-hover: #6b7177;
+  --color-focus-ring-on-inverse: #7baee2;
+  --color-focus-ring-on-band: #7baee2;
+  --color-sheen-hover: rgba(255, 255, 255, 0.12);
+  --color-brand-mark: #496b8c;
+  --color-brand-mark-inverse: #749dc4;
   --color-surface-raised-1: #ffffff;
   --color-brand: #1f6db9;
   --color-brand-hover: #1a64ab;
@@ -45,7 +50,6 @@
   --color-brand-subtle-hover: #e1f0ff;
   --color-brand-border: #c8e1fc;
   --color-focus-ring: #4b8ccd;
-  --color-focus-ring-on-inverse: #7baee2;
   --color-success: #218450;
   --color-success-subtle: #ecfbf1;
   --color-success-border: #c8e7d1;
@@ -84,7 +88,6 @@
   --color-avatar-4-text: #4e3a6f;
   --color-avatar-5: #d8f5f4;
   --color-avatar-5-text: #135050;
-  --color-brand-mark: #496b8c;
   --color-illo-line: #565b62;
   --color-illo-fill: #e1f0ff;
   --color-illo-fill-2: #ebeef2;
@@ -111,7 +114,7 @@
   --shadow-thumb: 0 0 0 1px rgba(25, 31, 38, 0.1), 0 1px 2px rgba(24, 39, 64, 0.12), 0 2px 4px -1px rgba(24, 39, 64, 0.08);
   --shadow-field: inset 0 1px 2px rgba(24, 39, 64, 0.06);
   --shadow-field-rest: 0 1px 2px rgba(24, 39, 64, 0.07);
-  --shadow-focus: 0 0 0 1px #4b8ccd, 0 0 0 4px rgba(79, 144, 209, 0.25);
+  --shadow-focus: 0 0 0 1px #4b8ccd, 0 0 0 4px rgba(75, 140, 205, 0.25);
   --shadow-focus-danger: 0 0 0 1px #bb403e, 0 0 0 4px rgba(187, 64, 62, 0.2);
   --shadow-ring-subtle: inset 0 0 0 1px rgba(25, 31, 38, 0.06);
   --shadow-glass: inset 0 -1px 0 rgba(25, 31, 38, 0.08);
@@ -142,7 +145,7 @@
   --color-text-inverse-muted: #c3c7cc;
   --color-border: rgba(255, 255, 255, 0.08);
   --color-border-strong: rgba(255, 255, 255, 0.14);
-  --color-border-field: rgba(255, 255, 255, 0.14);
+  --color-border-field: rgba(255, 255, 255, 0.17);
   --color-border-control: #6e747a;
   --color-state-hover: rgba(255, 255, 255, 0.06);
   --color-state-pressed: rgba(255, 255, 255, 0.1);
@@ -152,8 +155,13 @@
   --color-inverse-band-divider: rgba(255, 255, 255, 0.08);
   --color-switch-track: #6d737c;
   --color-switch-thumb: #dbdee3;
-  --color-scrollbar-thumb: #6b7179;
+  --color-scrollbar-thumb: #6e747a;
   --color-scrollbar-thumb-hover: #878d95;
+  --color-focus-ring-on-inverse: #1f6db9;
+  --color-focus-ring-on-band: #7baee2;
+  --color-sheen-hover: rgba(255, 255, 255, 0);
+  --color-brand-mark: #749dc4;
+  --color-brand-mark-inverse: #749dc4;
   --color-surface-raised-1: #1b2026;
   --color-brand: #1f6db9;
   --color-brand-hover: #2a79c4;
@@ -163,7 +171,6 @@
   --color-brand-subtle-hover: rgba(79, 144, 209, 0.24);
   --color-brand-border: rgba(123, 174, 226, 0.4);
   --color-focus-ring: #7baee2;
-  --color-focus-ring-on-inverse: #1f6db9;
   --color-success: #7aba90;
   --color-success-subtle: rgba(74, 160, 109, 0.16);
   --color-success-border: rgba(122, 186, 144, 0.4);
@@ -202,7 +209,6 @@
   --color-avatar-4-text: #e3d7fb;
   --color-avatar-5: rgba(29, 153, 153, 0.22);
   --color-avatar-5-text: #b8e9e8;
-  --color-brand-mark: #749dc4;
   --color-illo-line: #a5aaaf;
   --color-illo-fill: rgba(79, 144, 209, 0.22);
   --color-illo-fill-2: #252a31;
@@ -381,7 +387,6 @@
   --font-sans: "Inter Variable", "Inter", "Hind", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Inter Variable", "Inter Display", "Inter", "Hind", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --color-brand-mark-inverse: #749dc4;
   --control-xs: 24px;
   --control-sm: 28px;
   --control-md: 36px;
@@ -442,7 +447,6 @@
   --tab-indicator: 2px;
   --menu-item-height: 32px;
   --option-height: 34px;
-  --listbox-max-height: 280px;
   --table-row-height: 44px;
   --table-row-height-compact: 32px;
   --badge-height: 22px;
@@ -450,14 +454,12 @@
   --table-cell-check: 40px;
   --table-cell-actions: 48px;
   --table-min-width: 560px;
-  --details-label-width: 160px;
   --legend-swatch: 8px;
   --chart-min-height: 220px;
   --status-dot: 8px;
   --timeline-dot: 24px;
   --step-size: 22px;
   --empty-icon-tile: 44px;
-  --empty-art-width: 160px;
   --feature-icon-tile: 40px;
   --dialog-icon: 36px;
   --file-icon-tile: 32px;
@@ -474,6 +476,10 @@
   --glass-blur: 16px;
   --glass-blur-strong: 24px;
   --glass-saturate: 180%;
+  --listbox-max-height: 280px;
+  --details-label-width: 160px;
+  --empty-art-width: 160px;
+  --settings-aside-width: 280px;
   --scrollbar-size: 10px;
   --scrollbar-thumb-inset: 2px;
   --blur-scrim: 2px;

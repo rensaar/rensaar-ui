@@ -2,7 +2,8 @@
 
 > This is the living copy of the design system's rules. It began as
 > [`design/web-ds-v3.1/README.md`](../design/web-ds-v3.1/README.md), which stays
-> frozen. Values that differ from v3.2 are in Storybook, "Differences from v3.2".
+> frozen. A value that differs from v3.3 is listed in Storybook, "Differences
+> from the design system"; none does today.
 > A test checks that every token named here exists.
 
 The Rensaar Web Design System is for software and the web: the SolarLayout, BESS and SubstationLayout apps, their dashboards, settings and auth screens, and Rensaar's marketing site. It keeps the company's steel-blue hue and sun mark, and otherwise follows the calm, precise look of premium product UI: white surfaces, crisp hairlines, blue-tinted layered depth, rounded corners, one sans-serif and generous space.
@@ -41,7 +42,7 @@ Two themes, light first; set `data-theme="dark"` on `<html>`.
 - **State layers:** `color-state-hover` and `color-state-pressed` (ink or white at 5–10%) for ghost buttons, menu items, nav items and rows.
 - **Brand:** `color-brand` #1f6db9 is Rensaar's steel hue lifted in chroma so it reads as interactive. It is used for the primary button, selected states, links (`color-brand-text`), the first chart series — nowhere else. Hover is one small step (`color-brand-hover`), pressed `color-brand-active`. `color-brand-subtle` / `-border` tint selection, soft buttons, info alerts and brand badges.
 - **Status:** `color-success`, `color-warning`, `color-danger` with `-subtle`, `-border` and `-text`; `color-warning-solid` amber for bars and dots (text on it: `color-text-on-warning`); `color-danger-solid` for destructive buttons. Always with a word or icon.
-- **Focus:** `color-focus-ring`; fields show a 1px edge plus a 3px halo (`shadow-focus`, `shadow-focus-danger` when invalid).
+- **Focus:** `color-focus-ring`; on tooltips, the inverse toast and the bulk-action bar use `color-focus-ring-on-inverse`, on marketing bands `color-focus-ring-on-band` (components set this for their children); fields show a 1px edge plus a 3px halo (`shadow-focus`, `shadow-focus-danger` when invalid).
 - **Gradient stops:** `color-sheen` (filled buttons), `color-glow-brand` / `-teal` / `-sun` (hero and inverse bands), `color-chart-area` (sparklines and area charts).
 - **Avatars:** `color-avatar-1…5` with `-text`, picked by a hash of the person's id, so initials aren't all blue.
 - **Charts:** `color-chart-1…4` (brand, teal, amber, violet), `color-chart-5` slate for forecasts — drawn outlined or dashed, never as solid bars beside actuals. All pass 3:1 on white.
@@ -76,7 +77,7 @@ One `xs`–`3xl` scale per kind: controls 24 · 28 · **36** · 44 · 52 · 60 �
 
 Shadows are two layers — a tight contact shadow and a soft ambient one — tinted with dark steel, never grey. In dark they add a 1px lit top edge, because shadows vanish on dark grounds.
 
-- **Levels:** `shadow-xs` cards at rest (with their hairline) · `shadow-sm` raised panels · `shadow-md` hovered interactive cards, popovers · `shadow-lg` menus, toasts, a scrolled sticky header · `shadow-xl` dialogs, drawers, sheets · `shadow-2xl` marketing screenshots only. Cards don't double up: border + `shadow-xs`, and real elevation only for things that float. In dark each level also takes a lighter surface and a stronger lit edge and rim.
+- **Levels:** `shadow-xs` cards at rest (with their hairline) · `shadow-sm` raised panels · `shadow-md` hovered interactive cards · `shadow-lg` menus, popovers (date picker, combobox), toasts, a scrolled sticky header · `shadow-xl` dialogs, drawers, sheets · `shadow-2xl` marketing screenshots only. Cards don't double up: border + `shadow-xs`, and real elevation only for things that float. In dark each level also takes a lighter surface and a stronger lit edge and rim.
 - **Buttons:** `shadow-button-primary` — a lit 1px top edge, a same-hue 1px rim (`brand-700`; a lit rim in dark), a contact shadow and a soft blue glow, over the `color-sheen` gradient. No grey ring, no border, no inner bottom shade. Hover grows the glow (`-hover`); pressed drops 1px with `shadow-button-pressed`. Secondary buttons, pills and groups use `shadow-button-secondary` (a crisp ring plus a whisper of lift). Danger uses `shadow-button-danger`.
 - **Recessed and lifted:** checkboxes, radios and tracks sit in a slight well (`shadow-field`); text fields, selects and add-ons sit on a faint lift (`shadow-field-rest`) under their soft edge; thumbs use `shadow-thumb`; tinted shapes (avatars, icon tiles) keep their edge with `shadow-ring-subtle`.
 
@@ -104,9 +105,20 @@ Lucide, inline SVG, stroke `icon-stroke` (1.75), on `currentColor`: 16px in butt
 
 The same tokens at a larger scale: `SiteNav`, `Hero` (announcement pill, `display-2xl` headline, `lead`, two `rw-btn--xl` CTAs, the product), `LogoStrip` (monochrome customer logos at 70% opacity, with permission), `FeatureGrid` (3 or 6), an inverse `StatsBand` with dividers, `Pricing` (three plans, one featured), a `CtaBand` and a `SiteFooter`. Sections use `space-16` / `space-20` / `space-24` vertical padding by viewport, alternate `color-bg` and `color-bg-subtle`, and have one inverse band. See the LandingPage card. **Placeholders — do not ship:** its figures, prices, "Logo 1–6" marks and the sketched product render must be replaced with real, sourced content.
 
+## Accessibility rules
+
+Checked in both themes against all six grounds: `color-bg`, `-bg-subtle`, `-bg-muted`, `-surface`, `-surface-raised` and `-surface-overlay`.
+
+- **Text** 4.5:1. **Focus ring, icons, chart series, checkbox and radio edges, the switch track (`color-switch-track`) and scrollbar thumbs** 3:1.
+- **Text fields, selects and textareas: a deliberate exception.** They rest on the soft `color-border-field` (about 1.7:1 in both themes) with `shadow-field-rest`, reach 3:1 on hover (`color-border-control`) and focus (`color-focus-ring`), and always carry a visible label. On touch there is no hover: the label, the lift and the focus ring carry the field, and that is accepted.
+- **Search fields** (top bar, sidebar, table toolbars) may go without a visible label: the search icon (`color-text-muted`, over 4.5:1) and placeholder identify them, and they carry an accessible name ("Search projects"). No other field may drop its label.
+- **Brand fills in dark.** `color-brand` as the fill of a checked checkbox, an on switch or a selected segment is under 3:1 on raised and overlay grounds in dark. Accepted: the white tick, thumb or label identifies the state, and the unchecked edge is 3:1.
+- **Primary button label.** In dark the hover has no sheen (`color-sheen-hover` is transparent), so the white label stays at 4.5:1 or more across the button.
+- **Hit areas.** 24×24 px or more with a fine pointer; 44 px (`target-touch`) under `pointer: coarse`. Where 44 px would overlap a neighbour — the remove button on a chosen tag in a multi-select — a touch layout replaces the tags with an "N selected" summary that opens the list, where every option is a full-width 44 px row with its own checkbox.
+
 ## Brand mark
 
-A solid steel disc, shared with the print system. Use the Brand mark assets — `sun-mark-steel.svg` on light grounds, `sun-mark-steel-light.svg` on dark — beside the product name in Inter at `font-weight-display`. The mark keeps the print steel (#496b8c); `color-brand` is brighter because it is interaction, not identity.
+A solid steel disc, shared with the print system. Use the Brand mark assets — `sun-mark-steel.svg` on light grounds, `sun-mark-steel-light.svg` on dark — beside the product name in Inter at `font-weight-display` (`.rw-lockup`). Colours: `color-brand-mark` (steel in light, light steel in dark) and `color-brand-mark-inverse` on inverse bands. In code, render the steel file on light grounds and the light-steel file on dark grounds; never the steel mark on a dark page. The mark keeps the print steel (#496b8c); `color-brand` is brighter because it is interaction, not identity.
 
 ## Writing
 
