@@ -22,30 +22,32 @@ what doesn't.
 
 ## Components
 
-| Version 1                                                             | Version 2                                                                         |
-| --------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `Tag`                                                                 | `Badge`. Tones: `accent` → `brand`, `error` → `danger`, `outline` stays           |
-| `Blueprint`, `BlueprintCorners`, `Figure`, `Duotone`                  | Removed. Use `Card`, or a plain `<figure>`                                        |
-| `CardKicker`                                                          | Removed. Use `CardDescription`, or a `Badge`                                      |
-| `CardMeta`                                                            | Removed. Use `CardDescription` in the header or `CardFooter`                      |
-| `Card elevation`                                                      | `variant="raised"` (default) or `"flat"`; `interactive` for a card that is a link |
-| `CardTitle` directly in `Card`                                        | Inside `CardHeader`; the content goes in `CardBody`                               |
-| `Button size="icon"`                                                  | `iconOnly`, with any size                                                         |
-| `Toast action`                                                        | Also needs `actionAltText`, which says how to do the same without the toast       |
-| `tagVariants`, `TagTone`; `@rensaar/ui/tag`, `/blueprint`, `/duotone` | Removed. Use `Badge` and `@rensaar/ui/badge`                                      |
-| `Alert tone="error"`, `Toast tone="error"`                            | `tone="danger"`                                                                   |
-| `Text variant="body"`, `"caption"`, `"kicker"`, `"data"`              | `"md"`, `"xs"`, `"eyebrow"`, `"figure"`                                           |
-| `Text tone="accent"`                                                  | `tone="brand"`                                                                    |
-| `Progress` without a `value`                                          | Not possible. Use `Spinner` when there is no measure                              |
-| `Spinner variant`                                                     | Removed. `size="md"` or `"lg"`; the colour follows the text                       |
-| `DialogContent` with a title and actions                              | Put the title and description in `DialogHeader`, the content in `DialogBody`      |
-| `DropZone title`                                                      | Removed. The prompt is made from `buttonLabel` and `dropLabel`                    |
-| `MultiCombobox`                                                       | `MultiSelect`, with the same options and values                                   |
-| `RecordCard figure`                                                   | Removed. Put the figure in `meta`                                                 |
-| `RecordCard meta`                                                     | A list of items: `meta={["50.04 MWp", "12 Dec 2026"]}`                            |
-| `TableWrap sticky`                                                    | Removed: the header always sticks                                                 |
-| `AppShell` sidebar `collapsed`, `expanded`                            | Removed: pinned from desktop, a sheet below it                                    |
-| `PagePrevious`, `PageNext`, `PageFirst` `aria-label`                  | They are text buttons now; the text is `label`                                    |
+| Version 1                                                             | Version 2                                                                                                                        |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `Tag`                                                                 | `Badge`. Tones: `accent` → `brand`, `error` → `danger`, `outline` stays                                                          |
+| `Blueprint`, `BlueprintCorners`, `Figure`, `Duotone`                  | Removed. Use `Card`, or a plain `<figure>`                                                                                       |
+| `CardKicker`                                                          | Removed. Use `CardDescription`, or a `Badge`                                                                                     |
+| `CardMeta`                                                            | Removed. Use `CardDescription` in the header or `CardFooter`                                                                     |
+| `Card elevation`                                                      | `variant="raised"` (default) or `"flat"`; `interactive` for a card that is a link                                                |
+| `CardTitle` directly in `Card`                                        | Inside `CardHeader`; the content goes in `CardBody`                                                                              |
+| `Button size="icon"`                                                  | `iconOnly`, with any size                                                                                                        |
+| `Toast action`                                                        | Also needs `actionAltText`, which says how to do the same without the toast                                                      |
+| `tagVariants`, `TagTone`; `@rensaar/ui/tag`, `/blueprint`, `/duotone` | Removed. Use `Badge` and `@rensaar/ui/badge`                                                                                     |
+| `Alert tone="error"`, `Toast tone="error"`                            | `tone="danger"`                                                                                                                  |
+| `Text variant="body"`, `"caption"`, `"kicker"`, `"data"`              | `"md"`, `"xs"`, `"eyebrow"`, `"figure"`                                                                                          |
+| `Text tone="accent"`                                                  | `tone="brand"`                                                                                                                   |
+| `Progress` without a `value`                                          | Not possible. Use `Spinner` when there is no measure                                                                             |
+| `Spinner variant`                                                     | Removed. `size="md"` or `"lg"`; the colour follows the text                                                                      |
+| `DialogContent` with a title and actions                              | Put the title and description in `DialogHeader`, the content in `DialogBody`                                                     |
+| `DropZone title`                                                      | Removed. The prompt is made from `buttonLabel` and `dropLabel`                                                                   |
+| `MultiCombobox`                                                       | `MultiSelect`, with the same options and values                                                                                  |
+| `RecordCard figure`                                                   | Removed. Put the figure in `meta`                                                                                                |
+| `RecordCard meta`                                                     | A list of items: `meta={["50.04 MWp", "12 Dec 2026"]}`                                                                           |
+| `TableWrap sticky`                                                    | Removed: the header always sticks                                                                                                |
+| `AppShell` sidebar `collapsed`, `expanded`                            | Removed: pinned from desktop, a sheet below it                                                                                   |
+| `Nav`, `NavBrand`, `NavLinks`, `NavLink`                              | Removed. `SiteNav variant="minimal"`, `SiteLogo` and `SiteNavLink` from `@rensaar/ui/marketing`; a signed-in app uses `AppShell` |
+| `PageLink`, `PageGap`, `pageRange`                                    | Removed: no numbered pages. Use `PageSummary` with `PagePrevious` and `PageNext`                                                 |
+| `PagePrevious`, `PageNext`, `PageFirst` `aria-label`                  | They are text buttons now; the text is `label`                                                                                   |
 
 Behaviour that changed without a new name, so TypeScript won't point it out:
 
@@ -57,13 +59,21 @@ Behaviour that changed without a new name, so TypeScript won't point it out:
   position.
 - **`BulkBar`:** the count is in its own element, so a test that looks for the
   text "3 selected" in one piece no longer finds it.
-
 - **Scrollbars:** every scrolling region gets a thin scrollbar in the theme's
   colours. Use `scrollbar-none` to hide one.
 
-New in version 2: `Badge`, `Count`, `StatusDot`, `Banner`, `Kbd`, `Shortcut`, `AvatarStack`,
-`ButtonGroup`, `InputGroup`, `PillGroup`, `MenuGroup`, `PageSummary`,
-`SearchInput`.
+Version 2 also has many new components. The release notes list them, and
+Storybook shows them.
+
+## Sign-in with Clerk
+
+An app that styles Clerk itself can drop that. Wrap the page in `AuthShell`,
+pass `clerkAppearance` from `@rensaar/ui/clerk` to `ClerkProvider`, and put this
+line before Tailwind's import:
+
+```css
+@layer theme, base, clerk, components, utilities;
+```
 
 ## Class names
 

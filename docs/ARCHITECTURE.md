@@ -138,6 +138,8 @@ theme variables.
   the package carries no Storybook code (ADR 0005).
 - `src/marketing/`: the blocks of a marketing page, exported only from
   `@rensaar/ui/marketing` (ADR 0018).
+- `src/clerk/`: the look of Clerk's forms, exported only from
+  `@rensaar/ui/clerk` (ADR 0019).
 - `src/lib/`: `cn()` for merging classes, number and date formatting, and the
   shared settings for floating panels.
 - Peers: `react`, `react-dom`, `tailwindcss`.
@@ -281,13 +283,13 @@ Tailwind v4 sets the browser support: Safari 16.4+, Chrome 111+, Firefox 128+.
 | Actions               | Button, Menu, AccountMenu, ThemeSwitch                                                                                                                                                                                             |
 | Forms                 | Field, Input, SearchInput, Textarea, NumberInput, Select, Combobox, MultiSelect, Checkbox, RadioGroup, Switch, Slider, RangeSlider, SegmentedControl, DatePicker, DateRangePicker, FileUpload, OtpInput, InlineEdit, StickySaveBar |
 | Content               | Card, Badge, Count, StatusDot, Avatar, AvatarStack, DescriptionList, EmptyState, Illustrations, StatCard, Timeline, Accordion, Heading, Text, Amount, Icon, Kbd, Shortcut                                                          |
-| Data                  | Table, BulkBar, RecordList, Pagination, FilterBuilder, SavedViews, Tree, BarChart, ChartLegend                                                                                                                                     |
-| Navigation and layout | AppShell, Nav, PageHeader, Breadcrumb, Tabs, Stepper, CommandPalette, WorkspaceSwitcher, Container, Grid, SkipLink, BrandMark                                                                                                      |
+| Data                  | Table, BulkBar, RecordList, Pagination, FilterBuilder, SavedViews, Tree, BarChart, LineChart, StackedBarChart, DonutChart, ChartLegend, ChartLoading, ChartEmpty, ChartError                                                       |
+| Navigation and layout | AppShell, AuthShell, AuthPanel, PageHeader, Breadcrumb, Tabs, Stepper, CommandPalette, WorkspaceSwitcher, Container, Grid, SkipLink, BrandMark                                                                                     |
 | Canvas                | Canvas, CanvasToolbar, ZoomControls, LayerPanel, CanvasLegend, ScaleBar, NorthArrow, Inspector, SplitPane, JobProgress, StatusBar                                                                                                  |
-| Feedback              | Alert, Banner, Toast, NotificationCentre, Progress, Spinner, Skeleton                                                                                                                                                              |
-| Overlays              | Dialog, Drawer, Popover, HoverCard, Tooltip                                                                                                                                                                                        |
+| Feedback              | Alert, Banner, ConnectionBanner, Toast, NotificationCentre, Progress, Spinner, Skeleton, SystemPage, OfflinePage, UpgradePrompt, UpgradeDialog, OnboardingChecklist, SetupPill                                                     |
+| Overlays              | Dialog, Drawer, Popover, HoverCard, Tooltip, KeyboardShortcuts                                                                                                                                                                     |
 | Marketing (subpath)   | SiteNav, SiteLogo, Hero, LogoStrip, FeatureGrid, StatsBand, Pricing, CtaBand, SiteFooter, Section, Reveal                                                                                                                          |
-| Setup                 | ThemeProvider, ThemeScript                                                                                                                                                                                                         |
+| Setup                 | ThemeProvider, ThemeScript, `clerkAppearance` (subpath)                                                                                                                                                                            |
 
 Most have a card in `design/web-ds/components/`. The rest follow the
 nearest card and the brand book.
@@ -333,8 +335,8 @@ nearest card and the brand book.
 ## 10. Build and package shape
 
 - ESM-only, `"type": "module"`, TypeScript declarations, source maps.
-- An `exports` map with a root entry, per-component subpaths, `./marketing` and
-  `./theme.css` (fonts come from `@rensaar/tokens/fonts/*`).
+- An `exports` map with a root entry, per-component subpaths, `./marketing`,
+  `./clerk` and `./theme.css` (fonts come from `@rensaar/tokens/fonts/*`).
 - `"sideEffects": ["**/*.css"]` so JavaScript tree-shakes and CSS doesn't.
 - Build with `tsc`, one ES module per source file, so `"use client"`
   survives; the directive test checks it (ADR 0005).
@@ -415,8 +417,8 @@ Storybook is the documentation site.
 - **Components:** a `Card` story matching the design card, every variant and
   state, prop tables, and when to use what.
 - **Marketing** and **Pages:** the marketing blocks, and whole pages composed
-  from components: the dashboard, a project, settings, the editor and the
-  landing page.
+  from components: the dashboard, a project, settings, plant parameters, the
+  editor, the landing page and the sign-in pages.
 - Every story is also a test, in both themes.
 
 In the repo:
@@ -497,3 +499,4 @@ Vercel, behind deployment protection, waits for a linked project.
 | [0016](adr/0016-accepted-accessibility-exceptions.md)     | The accessibility exceptions the owner accepted                 | Accepted           |
 | [0017](adr/0017-recharts-for-charts.md)                   | Recharts for charts                                             | Accepted           |
 | [0018](adr/0018-marketing-subpath.md)                     | Marketing blocks in their own subpath                           | Accepted           |
+| [0019](adr/0019-sign-in-with-clerk.md)                    | Clerk's forms, with our look and no Clerk dependency            | Accepted           |

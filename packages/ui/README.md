@@ -66,6 +66,7 @@ For light and dark themes, wrap the app in `ThemeProvider` (and add
 | `@rensaar/ui`             | Every component                                            |
 | `@rensaar/ui/<component>` | One component, e.g. `@rensaar/ui/dialog`                   |
 | `@rensaar/ui/marketing`   | The blocks of a marketing page: nav, hero, pricing, footer |
+| `@rensaar/ui/clerk`       | `clerkAppearance`, the look of Clerk's sign-in forms       |
 | `@rensaar/ui/theme.css`   | The Tailwind theme: tokens as utilities, fonts             |
 
 ## Documentation

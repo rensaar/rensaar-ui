@@ -13,8 +13,10 @@ themes, at any width, in server-rendered pages.
 
 - **Recharts**, chosen by the owner. SVG takes `var(--rw-color-chart-1)`
   directly, so a theme change needs no redraw, and the parts are React.
-- Apps use our `BarChart`, not Recharts. Its colours, text and spacing come
-  from tokens and can't be passed in.
+- Apps use our `BarChart`, `LineChart` and `StackedBarChart`, not Recharts.
+  Their colours, text and spacing come from tokens and can't be passed in.
+- `DonutChart` and the small trend line in `StatCard` are plain SVG. They have
+  no axes, so Recharts would add nothing.
 
 ## Consequences
 
@@ -23,6 +25,6 @@ themes, at any width, in server-rendered pages.
 - Recharts needs its size before it can draw, so a server-rendered page has the
   table for screen readers and an empty space of the right height until the
   browser takes over.
-- Recharts doesn't mark its files `"use client"`. `BarChart` does.
-- The hint over a bar is our own component on an overlay card, as the design
-  system's Chart card describes. Recharts only says which group is active.
+- Recharts doesn't mark its files `"use client"`. Our charts do.
+- The hint and the arrow keys are our own, shared by every chart, as the design
+  system's ChartHint card describes. Recharts only draws.

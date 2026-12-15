@@ -7,7 +7,7 @@
 
 The design system has cards for a marketing page: `SiteNav`, `Hero`,
 `LogoStrip`, `FeatureGrid`, `StatsBand`, `Pricing`, `CtaBand` and
-`SiteFooter`. The Rensaar site needs them and the apps don't. ADR 0005 gives
+`SiteFooter`. The Rensaar site needs them and the apps mostly don't. ADR 0005 gives
 every component its own folder in `src/components/`, its own subpath and a
 place in the package root.
 
@@ -21,6 +21,8 @@ place in the package root.
 - They take their content as props and children. The logos, product drawing,
   figures and prices on the cards are placeholders, so they are only in the
   stories.
+- `SiteNav` is also the top bar of an app's public pages, such as a shared
+  link, with `variant="minimal"`. It replaces version 1's `Nav`.
 - Everything else in ADR 0005 stands.
 
 ## Consequences
