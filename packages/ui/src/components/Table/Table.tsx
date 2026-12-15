@@ -325,8 +325,9 @@ export interface BulkBarProps extends ComponentPropsWithRef<"div"> {
  * The bar that floats at the foot of the screen while rows are chosen: how
  * many, the actions that apply to every one of them as `BulkBarAction`s, and
  * a clear button. It sticks to the bottom of the page when it comes after
- * the table. Confirm a destructive action in a Dialog that says how many rows
- * it affects.
+ * the table. Give it at most three actions, the primary one last, and put the
+ * rest in a "More" menu. Below 600px the actions go on a second row. Confirm a
+ * destructive action in a Dialog that says how many rows it affects.
  */
 export function BulkBar({
   count,
@@ -343,7 +344,10 @@ export function BulkBar({
       role="region"
       aria-label={label}
       className={cn(
-        "sticky bottom-4 z-sticky mx-auto flex w-fit max-w-full flex-wrap items-center justify-center gap-2 rounded-md bg-surface-inverse py-1.5 pr-1.5 pl-4 font-sans text-sm text-on-inverse shadow-lg *:focus-on-inverse",
+        "sticky bottom-4 z-sticky mx-auto flex w-full max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-md bg-surface-inverse py-1.5 pr-1.5 pl-4 font-sans text-sm text-on-inverse shadow-lg *:focus-on-inverse tablet:w-fit tablet:gap-y-2",
+        // On a phone the count and the clear button, first and last, keep the
+        // first row. The line break after them puts the actions on the second.
+        "max-tablet:after:order-1 max-tablet:after:basis-full max-tablet:*:not-first:not-last:order-2 max-tablet:*:not-first:not-last:flex-1 max-tablet:*:first:flex-auto max-tablet:*:last:order-1",
         "animate-toast motion-reduce:animate-fade",
         className,
       )}
