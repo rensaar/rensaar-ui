@@ -79,7 +79,7 @@ export const Default = meta.story({
     const input = canvas.getByRole("combobox", { name: "Inverter" });
     const s = getComputedStyle(input);
     await expect(s.backgroundColor).toBe(rgb("color-surface"));
-    await expect(s.borderTopColor).toBe(rgb("color-border-control"));
+    await expect(s.borderTopColor).toBe(rgb("color-border-field"));
     await expect(px(s.height)).toBe(token("control-md"));
     await userEvent.click(input);
     const list = canvas.getByRole("listbox", { name: "Inverter" });

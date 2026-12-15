@@ -22,34 +22,43 @@ what doesn't.
 
 ## Components
 
-| Version 1                                                | Version 2                                                                         |
-| -------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `Tag`                                                    | `Badge`. Tones: `accent` → `brand`, `error` → `danger`, `outline` → `neutral`     |
-| `Blueprint`, `BlueprintCorners`, `Figure`, `Duotone`     | Removed. Use `Card`, or a plain `<figure>`                                        |
-| `CardKicker`                                             | Removed. Use `CardDescription`, or a `Badge`                                      |
-| `CardMeta`                                               | Removed. Use `CardDescription` in the header or `CardFooter`                      |
-| `Card elevation`                                         | `variant="raised"` (default) or `"flat"`; `interactive` for a card that is a link |
-| `CardTitle` directly in `Card`                           | Inside `CardHeader`; the content goes in `CardBody`                               |
-| `Button size="icon"`                                     | `iconOnly`, with any size                                                         |
-| `Alert tone="error"`, `Toast tone="error"`               | `tone="danger"`                                                                   |
-| `Text variant="body"`, `"caption"`, `"kicker"`, `"data"` | `"md"`, `"xs"`, `"eyebrow"`, `"figure"`                                           |
-| `Text tone="accent"`                                     | `tone="brand"`                                                                    |
-| `Progress` without a `value`                             | Not possible. Use `Spinner` when there is no measure                              |
-| `Spinner variant`                                        | Removed. `size="md"` or `"lg"`; the colour follows the text                       |
-| `DialogContent` with a title and actions                 | Put the title and description in `DialogHeader`, the content in `DialogBody`      |
-| `DropZone title`                                         | Removed. The prompt is made from `buttonLabel` and `dropLabel`                    |
-| `RecordCard figure`                                      | Removed. Put the figure in `meta`                                                 |
-| `RecordCard meta`                                        | A list of items: `meta={["50.04 MWp", "12 Dec 2026"]}`                            |
-| `TableWrap sticky`                                       | Removed: the header always sticks                                                 |
-| `AppShell` sidebar `collapsed`, `expanded`               | Removed: pinned from desktop, a sheet below it                                    |
-| `PagePrevious`, `PageNext`, `PageFirst` `aria-label`     | They are text buttons now; the text is `label`                                    |
+| Version 1                                                             | Version 2                                                                         |
+| --------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `Tag`                                                                 | `Badge`. Tones: `accent` → `brand`, `error` → `danger`, `outline` stays           |
+| `Blueprint`, `BlueprintCorners`, `Figure`, `Duotone`                  | Removed. Use `Card`, or a plain `<figure>`                                        |
+| `CardKicker`                                                          | Removed. Use `CardDescription`, or a `Badge`                                      |
+| `CardMeta`                                                            | Removed. Use `CardDescription` in the header or `CardFooter`                      |
+| `Card elevation`                                                      | `variant="raised"` (default) or `"flat"`; `interactive` for a card that is a link |
+| `CardTitle` directly in `Card`                                        | Inside `CardHeader`; the content goes in `CardBody`                               |
+| `Button size="icon"`                                                  | `iconOnly`, with any size                                                         |
+| `Toast action`                                                        | Also needs `actionAltText`, which says how to do the same without the toast       |
+| `tagVariants`, `TagTone`; `@rensaar/ui/tag`, `/blueprint`, `/duotone` | Removed. Use `Badge` and `@rensaar/ui/badge`                                      |
+| `Alert tone="error"`, `Toast tone="error"`                            | `tone="danger"`                                                                   |
+| `Text variant="body"`, `"caption"`, `"kicker"`, `"data"`              | `"md"`, `"xs"`, `"eyebrow"`, `"figure"`                                           |
+| `Text tone="accent"`                                                  | `tone="brand"`                                                                    |
+| `Progress` without a `value`                                          | Not possible. Use `Spinner` when there is no measure                              |
+| `Spinner variant`                                                     | Removed. `size="md"` or `"lg"`; the colour follows the text                       |
+| `DialogContent` with a title and actions                              | Put the title and description in `DialogHeader`, the content in `DialogBody`      |
+| `DropZone title`                                                      | Removed. The prompt is made from `buttonLabel` and `dropLabel`                    |
+| `RecordCard figure`                                                   | Removed. Put the figure in `meta`                                                 |
+| `RecordCard meta`                                                     | A list of items: `meta={["50.04 MWp", "12 Dec 2026"]}`                            |
+| `TableWrap sticky`                                                    | Removed: the header always sticks                                                 |
+| `AppShell` sidebar `collapsed`, `expanded`                            | Removed: pinned from desktop, a sheet below it                                    |
+| `PagePrevious`, `PageNext`, `PageFirst` `aria-label`                  | They are text buttons now; the text is `label`                                    |
 
 Behaviour that changed without a new name, so TypeScript won't point it out:
 
 - **`Combobox`:** emptying the field and leaving it now clears the choice and
   calls `onValueChange(null)`. Version 1 kept the old choice.
+- **`NumberInput`:** with a `name`, the form now receives the plain number
+  (`482500`), not the grouped text (`4,82,500`).
+- **`Select`:** `className` applies to the wrapper, so use it for width and
+  position.
 - **`BulkBar`:** the count is in its own element, so a test that looks for the
   text "3 selected" in one piece no longer finds it.
+
+- **Scrollbars:** every scrolling region gets a thin scrollbar in the theme's
+  colours. Use `scrollbar-none` to hide one.
 
 New in version 2: `Badge`, `Count`, `StatusDot`, `Banner`, `Kbd`, `AvatarStack`,
 `ButtonGroup`, `InputGroup`, `PillGroup`, `MenuGroup`, `PageSummary`,

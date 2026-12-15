@@ -21,7 +21,7 @@ describe("Select", () => {
     expect(select).toHaveClass(
       "appearance-none",
       "bg-surface",
-      "border-control",
+      "border-field",
       "pr-8",
     );
     expect(select).not.toHaveClass("pr-input-padding");

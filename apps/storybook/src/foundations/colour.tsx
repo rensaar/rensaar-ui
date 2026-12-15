@@ -148,7 +148,7 @@ export function ContrastTable() {
 const both = (v: { light: string; dark: string }) =>
   v.light === v.dark ? v.light : `${v.light} · ${v.dark} in dark`;
 
-/** Where a token differs from the approved v3.1 reference, and why. */
+/** Where a token differs from the approved v3.2 reference, and why. */
 export function Changes() {
   return (
     <TableWrap label="Differences from the approved reference">

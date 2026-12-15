@@ -24,6 +24,7 @@
   --color-text-inverse-muted: #c3c7cc;
   --color-border: #dbdee3;
   --color-border-strong: #c3c7cc;
+  --color-border-field: #c3c7cc;
   --color-border-control: #84898f;
   --color-state-hover: rgba(25, 31, 38, 0.05);
   --color-state-pressed: rgba(25, 31, 38, 0.09);
@@ -33,6 +34,8 @@
   --color-inverse-band-divider: rgba(255, 255, 255, 0.08);
   --color-switch-track: #85898e;
   --color-switch-thumb: #ffffff;
+  --color-scrollbar-thumb: #888d93;
+  --color-scrollbar-thumb-hover: #6b7177;
   --color-surface-raised-1: #ffffff;
   --color-brand: #1f6db9;
   --color-brand-hover: #1a64ab;
@@ -107,6 +110,7 @@
   --shadow-button-secondary-pressed: inset 0 1px 2px rgba(25, 31, 38, 0.1), 0 0 0 1px rgba(25, 31, 38, 0.18);
   --shadow-thumb: 0 0 0 1px rgba(25, 31, 38, 0.1), 0 1px 2px rgba(24, 39, 64, 0.12), 0 2px 4px -1px rgba(24, 39, 64, 0.08);
   --shadow-field: inset 0 1px 2px rgba(24, 39, 64, 0.06);
+  --shadow-field-rest: 0 1px 2px rgba(24, 39, 64, 0.07);
   --shadow-focus: 0 0 0 1px #4b8ccd, 0 0 0 4px rgba(79, 144, 209, 0.25);
   --shadow-focus-danger: 0 0 0 1px #bb403e, 0 0 0 4px rgba(187, 64, 62, 0.2);
   --shadow-ring-subtle: inset 0 0 0 1px rgba(25, 31, 38, 0.06);
@@ -138,6 +142,7 @@
   --color-text-inverse-muted: #c3c7cc;
   --color-border: rgba(255, 255, 255, 0.08);
   --color-border-strong: rgba(255, 255, 255, 0.14);
+  --color-border-field: rgba(255, 255, 255, 0.14);
   --color-border-control: #6e747a;
   --color-state-hover: rgba(255, 255, 255, 0.06);
   --color-state-pressed: rgba(255, 255, 255, 0.1);
@@ -147,6 +152,8 @@
   --color-inverse-band-divider: rgba(255, 255, 255, 0.08);
   --color-switch-track: #6d737c;
   --color-switch-thumb: #dbdee3;
+  --color-scrollbar-thumb: #6b7179;
+  --color-scrollbar-thumb-hover: #878d95;
   --color-surface-raised-1: #1b2026;
   --color-brand: #1f6db9;
   --color-brand-hover: #2a79c4;
@@ -221,6 +228,7 @@
   --shadow-button-secondary-pressed: inset 0 1px 2px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.1);
   --shadow-thumb: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.06), 0 1px 3px rgba(0, 0, 0, 0.5);
   --shadow-field: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-field-rest: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-focus: 0 0 0 1px #7baee2, 0 0 0 4px rgba(123, 174, 226, 0.25);
   --shadow-focus-danger: 0 0 0 1px #ea8b84, 0 0 0 4px rgba(234, 139, 132, 0.22);
   --shadow-ring-subtle: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
@@ -373,6 +381,7 @@
   --font-sans: "Inter Variable", "Inter", "Hind", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Inter Variable", "Inter Display", "Inter", "Hind", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --color-brand-mark-inverse: #749dc4;
   --control-xs: 24px;
   --control-sm: 28px;
   --control-md: 36px;
@@ -449,7 +458,6 @@
   --step-size: 22px;
   --empty-icon-tile: 44px;
   --empty-art-width: 160px;
-  --brand-mark-size: 28px;
   --feature-icon-tile: 40px;
   --dialog-icon: 36px;
   --file-icon-tile: 32px;
@@ -466,6 +474,8 @@
   --glass-blur: 16px;
   --glass-blur-strong: 24px;
   --glass-saturate: 180%;
+  --scrollbar-size: 10px;
+  --scrollbar-thumb-inset: 2px;
   --blur-scrim: 2px;
   --opacity-disabled: 0.5;
   --illo-stroke: 1.5px;

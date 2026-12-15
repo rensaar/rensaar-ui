@@ -1,4 +1,5 @@
 import {
+  Checkbox,
   Badge,
   Button,
   Card,
@@ -57,7 +58,13 @@ export function Controls() {
       </div>
       <div className={item}>
         <span className={label}>Recessed</span>
-        <Input aria-label="Capacity" defaultValue="50.04" />
+        <Checkbox>Show module rows</Checkbox>
+      </div>
+      <div className={item}>
+        <label htmlFor="depth-capacity" className={label}>
+          Lifted, soft edge
+        </label>
+        <Input id="depth-capacity" defaultValue="50.04" />
       </div>
       <div className={item}>
         <span className={label}>Track and thumb</span>

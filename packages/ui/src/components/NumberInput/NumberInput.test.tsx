@@ -104,7 +104,7 @@ describe("NumberInput", () => {
     expect(fewer).toBeDisabled();
     // A stepper at its limit fades on its own; the field does not.
     expect(fewer.parentElement).not.toHaveAttribute("aria-disabled");
-    expect(more).toHaveClass("w-control-md", "border-l", "border-control");
+    expect(more).toHaveClass("w-control-md", "border-l", "border-field");
     expect(more).toHaveAttribute("tabindex", "-1");
     await user.click(more);
     expect(onValueChange).toHaveBeenLastCalledWith(2);

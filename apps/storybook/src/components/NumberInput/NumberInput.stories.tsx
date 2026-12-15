@@ -47,7 +47,7 @@ export const Default = meta.story({
     );
     const box = getComputedStyle(boxOf(input));
     await expect(box.backgroundColor).toBe(rgb("color-surface"));
-    await expect(box.borderTopColor).toBe(rgb("color-border-control"));
+    await expect(box.borderTopColor).toBe(rgb("color-border-field"));
     await expect(px(box.height)).toBe(token("control-md"));
     const unit = getComputedStyle(canvas.getByText("MWp"));
     await expect(unit.color).toBe(rgb("color-text-muted"));

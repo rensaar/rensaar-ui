@@ -16,9 +16,7 @@ export const Card = meta.story({
     <div className="flex flex-wrap items-center gap-8">
       <Logo size="lg" />
       <Logo size="lg" name="SolarLayout" />
-      <div data-theme="dark" className="flex rounded-md bg-inverse px-4 py-3">
-        <Logo size="lg" name="BESS" />
-      </div>
+      <Logo size="lg" name="BESS" inverse />
     </div>
   ),
 });
@@ -49,12 +47,14 @@ export const Large = meta.story({
   play: async ({ canvas }) => {
     const lockup = canvas.getByText("Rensaar");
     await expect(discOf(lockup).getBoundingClientRect().width).toBe(
-      token("brand-mark-size"),
+      token("icon-xl"),
     );
     await expect(px(getComputedStyle(lockup).fontSize)).toBe(18);
-    await expect(getComputedStyle(lockup).fontWeight).toBe("600");
+    await expect(getComputedStyle(lockup).fontWeight).toBe("620");
   },
 });
+
+export const Inverse = meta.story({ args: { size: "lg", inverse: true } });
 
 export const HomeLink = meta.story({
   render: () => (

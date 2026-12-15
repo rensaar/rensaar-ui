@@ -214,6 +214,7 @@
   --rw-font-sans: "Inter Variable", "Inter", "Hind", system-ui, -apple-system, "Segoe UI", sans-serif;
   --rw-font-display: "Inter Variable", "Inter Display", "Inter", "Hind", system-ui, sans-serif;
   --rw-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --rw-color-brand-mark-inverse: #749dc4;
   --rw-control-xs: 24px;
   --rw-control-sm: 28px;
   --rw-control-md: 36px;
@@ -290,7 +291,6 @@
   --rw-step-size: 22px;
   --rw-empty-icon-tile: 44px;
   --rw-empty-art-width: 160px;
-  --rw-brand-mark-size: 28px;
   --rw-feature-icon-tile: 40px;
   --rw-dialog-icon: 36px;
   --rw-file-icon-tile: 32px;
@@ -307,6 +307,8 @@
   --rw-glass-blur: 16px;
   --rw-glass-blur-strong: 24px;
   --rw-glass-saturate: 180%;
+  --rw-scrollbar-size: 10px;
+  --rw-scrollbar-thumb-inset: 2px;
   --rw-blur-scrim: 2px;
   --rw-opacity-disabled: 0.5;
   --rw-illo-stroke: 1.5px;
@@ -340,6 +342,7 @@
   --rw-color-text-inverse-muted: var(--rw-neutral-300);
   --rw-color-border: var(--rw-neutral-200);
   --rw-color-border-strong: var(--rw-neutral-300);
+  --rw-color-border-field: #c3c7cc;
   --rw-color-border-control: #84898f;
   --rw-color-state-hover: rgba(25, 31, 38, 0.05);
   --rw-color-state-pressed: rgba(25, 31, 38, 0.09);
@@ -349,6 +352,8 @@
   --rw-color-inverse-band-divider: rgba(255, 255, 255, 0.08);
   --rw-color-switch-track: #85898e;
   --rw-color-switch-thumb: #ffffff;
+  --rw-color-scrollbar-thumb: #888d93;
+  --rw-color-scrollbar-thumb-hover: #6b7177;
   --rw-color-surface-raised-1: #ffffff;
   --rw-color-brand: var(--rw-brand-600);
   --rw-color-brand-hover: #1a64ab;
@@ -423,6 +428,7 @@
   --rw-shadow-button-secondary-pressed: inset 0 1px 2px rgba(25, 31, 38, 0.1), 0 0 0 1px rgba(25, 31, 38, 0.18);
   --rw-shadow-thumb: 0 0 0 1px rgba(25, 31, 38, 0.1), 0 1px 2px rgba(24, 39, 64, 0.12), 0 2px 4px -1px rgba(24, 39, 64, 0.08);
   --rw-shadow-field: inset 0 1px 2px rgba(24, 39, 64, 0.06);
+  --rw-shadow-field-rest: 0 1px 2px rgba(24, 39, 64, 0.07);
   --rw-shadow-focus: 0 0 0 1px #4b8ccd, 0 0 0 4px rgba(79, 144, 209, 0.25);
   --rw-shadow-focus-danger: 0 0 0 1px #bb403e, 0 0 0 4px rgba(187, 64, 62, 0.2);
   --rw-shadow-ring-subtle: inset 0 0 0 1px rgba(25, 31, 38, 0.06);
@@ -456,6 +462,7 @@
   --rw-color-text-inverse-muted: var(--rw-neutral-300);
   --rw-color-border: rgba(255, 255, 255, 0.08);
   --rw-color-border-strong: rgba(255, 255, 255, 0.14);
+  --rw-color-border-field: rgba(255, 255, 255, 0.14);
   --rw-color-border-control: #6e747a;
   --rw-color-state-hover: rgba(255, 255, 255, 0.06);
   --rw-color-state-pressed: rgba(255, 255, 255, 0.1);
@@ -465,6 +472,8 @@
   --rw-color-inverse-band-divider: rgba(255, 255, 255, 0.08);
   --rw-color-switch-track: #6d737c;
   --rw-color-switch-thumb: var(--rw-neutral-200);
+  --rw-color-scrollbar-thumb: #6b7179;
+  --rw-color-scrollbar-thumb-hover: #878d95;
   --rw-color-surface-raised-1: #1b2026;
   --rw-color-brand: var(--rw-brand-600);
   --rw-color-brand-hover: #2a79c4;
@@ -539,6 +548,7 @@
   --rw-shadow-button-secondary-pressed: inset 0 1px 2px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.1);
   --rw-shadow-thumb: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.06), 0 1px 3px rgba(0, 0, 0, 0.5);
   --rw-shadow-field: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+  --rw-shadow-field-rest: 0 1px 2px rgba(0, 0, 0, 0.4);
   --rw-shadow-focus: 0 0 0 1px #7baee2, 0 0 0 4px rgba(123, 174, 226, 0.25);
   --rw-shadow-focus-danger: 0 0 0 1px #ea8b84, 0 0 0 4px rgba(234, 139, 132, 0.22);
   --rw-shadow-ring-subtle: inset 0 0 0 1px rgba(255, 255, 255, 0.08);

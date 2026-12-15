@@ -14,7 +14,7 @@ same people maintain them.
 ## Decision
 
 - The major version follows the **Web** Design System generation that this
-  library owns. `2.x.y` is the first; its starting reference is numbered v3.1.
+  library owns. `2.x.y` is the first; its starting reference is numbered v3.2.
 - Version 2.0.0 ships once, from `main`, with no pre-releases.
 - Renamed and removed components get no aliases.
   [`MIGRATING-2.0.md`](../MIGRATING-2.0.md) says what to change.

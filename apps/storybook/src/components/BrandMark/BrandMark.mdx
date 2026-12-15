@@ -12,6 +12,7 @@ import { BrandMark, Logo } from "@rensaar/ui";
 
 <Logo name="SolarLayout" />
 <Logo name="SolarLayout" size="lg" />
+<Logo name="BESS" size="lg" inverse />
 <Logo asChild name="SolarLayout">
   <a href="/" />
 </Logo>
@@ -21,9 +22,11 @@ import { BrandMark, Logo } from "@rensaar/ui";
 | Size           | Mark | Name | Use                              |
 | -------------- | ---- | ---- | -------------------------------- |
 | `md` (default) | 24px | 14px | The sidebar and the top bar      |
-| `lg`           | 28px | 18px | Auth pages and headers with room |
+| `lg`           | 24px | 18px | Auth pages and headers with room |
 
 The mark is lighter in the dark theme. It keeps its own steel rather than the interface's blue: the mark is identity and `brand` is interaction. `BrandMark` is hidden from screen readers, so name it with the text or the link around it.
+
+`inverse` puts the lockup on its own dark panel with the light mark, in both themes.
 
 For favicons and other files, use the SVGs in `@rensaar/tokens/brand-mark/`.
 

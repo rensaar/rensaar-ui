@@ -30,7 +30,7 @@ export const rensaarTheme = create({
   booleanBg: c["color-surface"],
   booleanSelectedBg: c["color-bg"],
   inputBg: c["color-surface"],
-  inputBorder: c["color-border-control"],
+  inputBorder: c["color-border-field"],
   inputTextColor: c["color-text"],
   inputBorderRadius: Number.parseFloat(radius["radius-sm"]),
 });

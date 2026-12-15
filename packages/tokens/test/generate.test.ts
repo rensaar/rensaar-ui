@@ -30,18 +30,18 @@ const normAll = (v: unknown): unknown =>
 describe("the approved reference", () => {
   const changed = m.tokens.filter((t) => t.changed);
 
-  it("differs from v3.1 only in these tokens", () => {
+  it("differs from v3.2 only in these tokens", () => {
     expect(changed.map((t) => t.name)).toEqual([
       "color-border-control",
       "color-switch-track",
       "color-focus-ring",
       "color-focus-ring-on-inverse",
       "color-brand-mark",
+      "color-brand-mark-inverse",
       "shadow-focus",
       "listbox-max-height",
       "details-label-width",
       "empty-art-width",
-      "brand-mark-size",
     ]);
     for (const t of changed) expect(t.changed?.why).not.toBe("");
   });
@@ -183,7 +183,8 @@ describe("the brand book", () => {
       ...m.family("typography").map((t) => t.name.replace(/^font-size-/, "")),
     ]);
     // CSS features, and the classes of the artifact's own stylesheet.
-    const other = /^(?:rw-|aria-|prefers-|backdrop-)/;
+    const other =
+      /^(?:rw-|aria-|prefers-|backdrop-|scrollbar-(?:width|color)$|color-scheme$)/;
     const book = readFileSync(
       join(PACKAGE_ROOT, "..", "..", "docs", "brand-book.md"),
       "utf8",

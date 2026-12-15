@@ -119,8 +119,8 @@ describe("Input", () => {
     const input = screen.getByRole("textbox", { name: "Search" });
     expect(input).toHaveClass(
       "bg-surface",
-      "border-control",
-      "shadow-field",
+      "border-field",
+      "shadow-field-rest",
       "h-control-md",
       "pointer-coarse:h-control-lg",
       "pointer-coarse:text-input-text-touch",

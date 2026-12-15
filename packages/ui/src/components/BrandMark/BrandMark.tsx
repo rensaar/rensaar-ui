@@ -29,14 +29,17 @@ export interface LogoProps extends ComponentPropsWithRef<"span"> {
   name?: string;
   /** `md` in the app, `lg` on auth pages and headers with room. */
   size?: "md" | "lg";
+  /** On its own dark panel, in both themes: for a footer or a place with no plain ground. */
+  inverse?: boolean;
   /** Render your own element, e.g. a home link: `<Logo asChild><a href="/" /></Logo>`. */
   asChild?: boolean;
 }
 
-/** The lockup: the sun mark and the product's name in semibold Inter. */
+/** The lockup: the sun mark and the product's name in Inter, at the display weight. */
 export function Logo({
   name = "Rensaar",
   size = "md",
+  inverse = false,
   asChild = false,
   className,
   children,
@@ -46,14 +49,18 @@ export function Logo({
   return (
     <Comp
       className={cn(
-        "inline-flex items-center rounded-sm font-sans font-semibold whitespace-nowrap text-strong no-underline",
-        size === "lg" ? "gap-2.5 text-heading-3" : "gap-2 text-md",
+        "inline-flex items-center font-sans whitespace-nowrap no-underline",
+        size === "lg" ? "gap-2.5 text-xl tracking-tight" : "gap-2 text-md",
+        inverse
+          ? "rounded-md bg-inverse px-4 py-3 text-inverse"
+          : "rounded-sm text-strong",
+        "font-weight-display",
         className,
       )}
       {...props}
     >
       {asChild ? <Slot.Slottable>{children}</Slot.Slottable> : null}
-      <BrandMark className={size === "lg" ? "size-brand-mark-size" : ""} />
+      <BrandMark className={inverse ? "fill-brand-mark-inverse" : undefined} />
       {name}
     </Comp>
   );

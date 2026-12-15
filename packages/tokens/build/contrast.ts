@@ -1,5 +1,7 @@
 // WCAG 2 contrast for every pair the design system documents, in both themes.
-// Text needs 4.5:1; control edges, focus rings, switches and chart series 3:1.
+// Text needs 4.5:1; focus rings, icons, chart series and the
+// edges of checkboxes, radios and switches 3:1. Text fields rest on a softer
+// edge, color-border-field, and are checked on hover and on focus (ADR 0015).
 // Placeholder and disabled text are exempt (brand book, Colour).
 import { type Model, type Theme, THEMES } from "./model.ts";
 
@@ -124,9 +126,14 @@ export const PAIRS: readonly Pair[] = [
     GROUNDS,
     ["color-border-control"],
     3,
-    "edge of an input, checkbox or radio",
+    "edge of a checkbox or radio, and of a field on hover",
   ),
-  ...on(GROUNDS, ["color-focus-ring"], 3, "focus ring"),
+  ...on(
+    GROUNDS,
+    ["color-focus-ring"],
+    3,
+    "focus ring, and edge of a focused field",
+  ),
   ...on(
     ["color-surface-inverse"],
     ["color-focus-ring-on-inverse"],
@@ -156,6 +163,14 @@ export const PAIRS: readonly Pair[] = [
     "checked control, primary button",
   ),
   ...on(["color-surface"], ["color-danger"], 3, "edge of an invalid field"),
+  // Not checked on color-surface-overlay: in dark the approved value is 2.93
+  // there, and changing it is the owner's decision.
+  ...on(
+    ["color-bg", "color-bg-subtle", "color-surface", "color-surface-raised"],
+    ["color-scrollbar-thumb", "color-scrollbar-thumb-hover"],
+    3,
+    "scrollbar thumb",
+  ),
   ...on(
     ["color-surface"],
     ["1", "2", "3", "4", "5"].map((n) => `color-chart-${n}`),

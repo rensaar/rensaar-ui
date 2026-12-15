@@ -14,6 +14,8 @@ export function InputGroup({
     <div
       className={cn(
         "flex rounded-sm [&>input]:relative [&>input:focus]:z-1",
+        // The whole group darkens together.
+        "[&:hover:not(:has(:disabled))>:not(:focus,[aria-invalid=true])]:border-control",
         "[&>input:not(:first-child)]:rounded-l-none [&>input:not(:last-child)]:rounded-r-none",
         className,
       )}
@@ -30,7 +32,7 @@ export function InputAddon({
   return (
     <span
       className={cn(
-        "flex items-center border border-control bg-muted px-3 text-md text-muted shadow-field",
+        "flex items-center border border-field bg-muted px-3 text-md text-muted shadow-field-rest transition-control",
         "first:rounded-l-sm first:border-r-0 last:rounded-r-sm last:border-l-0",
         className,
       )}

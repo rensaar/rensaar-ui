@@ -16,15 +16,24 @@ describe("Logo", () => {
     const { container } = render(<Logo />);
     const lockup = container.firstElementChild as HTMLElement;
     expect(lockup).toHaveTextContent("Rensaar");
-    expect(lockup).toHaveClass("gap-2", "font-semibold", "text-strong");
+    expect(lockup).toHaveClass("gap-2", "font-weight-display", "text-strong");
     expect(lockup.firstElementChild).toHaveClass("fill-brand-mark");
   });
 
   it("has a larger size for auth pages", () => {
     const { container } = render(<Logo size="lg" />);
     const lockup = container.firstElementChild;
-    expect(lockup).toHaveClass("gap-2.5", "text-heading-3", "text-strong");
-    expect(lockup?.firstElementChild).toHaveClass("size-brand-mark-size");
+    expect(lockup).toHaveClass("gap-2.5", "text-xl", "text-strong");
+    expect(lockup?.firstElementChild).toHaveClass("size-icon-xl");
+  });
+
+  it("can sit on its own dark panel, with the light mark", () => {
+    const { container } = render(<Logo size="lg" name="BESS" inverse />);
+    const lockup = container.firstElementChild;
+    expect(lockup).toHaveClass("bg-inverse", "text-inverse");
+    expect(lockup).not.toHaveClass("text-strong");
+    expect(lockup?.firstElementChild).toHaveClass("fill-brand-mark-inverse");
+    expect(lockup?.firstElementChild).not.toHaveClass("fill-brand-mark");
   });
 
   it("takes a product name", () => {

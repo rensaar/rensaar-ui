@@ -36,8 +36,10 @@ component library for every Rensaar web app (`@rensaar/tokens`, `@rensaar/ui`,
   exceptions.
 - **Differences from the approved reference** need the owner's approval and a
   reason in the token (`com.rensaar.changed`).
-- **Accessible in both themes.** Text ≥ 4.5:1; control edges, focus rings and
-  icons ≥ 3:1; light and dark; keyboard support and visible focus everywhere.
+- **Accessible in both themes.** Text ≥ 4.5:1. Focus ring, icons, chart series
+  and checkbox, radio and switch edges ≥ 3:1. Text fields, selects and textareas
+  may rest at about 1.7:1 and must reach ≥ 3:1 on hover and focus, always with a
+  visible label (ADR 0015). Keyboard support and visible focus everywhere.
 - **Responsive.** Mobile-first; only the breakpoints `tablet:` (600px),
   `desktop:` (1024px) and `wide:` (1280px); container queries where a component
   can sit in a narrow column; 44px touch targets.
