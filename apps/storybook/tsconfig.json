@@ -8,6 +8,7 @@
     "allowImportingTsExtensions": true,
     "paths": {
       "@rensaar/ui": ["../../packages/ui/src/index.ts"],
+      "@rensaar/ui/clerk": ["../../packages/ui/src/clerk/index.ts"],
       "@rensaar/ui/marketing": ["../../packages/ui/src/marketing/index.ts"],
       "@rensaar/tokens": ["../../packages/tokens/src/index.ts"]
     }

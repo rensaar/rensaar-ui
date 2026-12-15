@@ -36,6 +36,10 @@ export default defineMain({
       alias: [
         { find: /^@rensaar\/ui$/, replacement: source("ui/src/index.ts") },
         {
+          find: /^@rensaar\/ui\/clerk$/,
+          replacement: source("ui/src/clerk/index.ts"),
+        },
+        {
           find: /^@rensaar\/ui\/marketing$/,
           replacement: source("ui/src/marketing/index.ts"),
         },
