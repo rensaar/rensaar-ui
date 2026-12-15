@@ -24,13 +24,21 @@ import { WorkspaceSwitcher } from "@rensaar/ui";
   currentId="rensaar"
   onSwitch={goToWorkspace}
   actions={[
-    [{ label: "Create a workspace", icon: Plus, onSelect: create }],
+    [
+      { label: "Create a workspace", icon: Plus, onSelect: create },
+      {
+        label: "Invitations",
+        icon: Mail,
+        count: pending,
+        onSelect: openInvitations,
+      },
+    ],
     [{ label: "Workspace settings", icon: Settings, onSelect: openSettings }],
   ]}
 />;
 ```
 
-- Show it with one workspace too, so that people can create or join another.
+- Show it with one workspace too, so that people can create another or open their invitations.
 - A search appears from six workspaces.
 - `compact` shows only the picture, for a collapsed sidebar or a phone’s top bar.
 - On a phone the menu is a sheet.

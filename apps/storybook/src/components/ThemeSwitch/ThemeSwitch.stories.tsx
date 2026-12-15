@@ -35,10 +35,10 @@ export const Icons = meta.story({
       "light",
       "dark",
     ]);
-    // Icons alone: square options, the 14px icon, no words on screen.
+    // Icons alone: the 14px icon with the usual padding, no words on screen.
     const system = option(canvas.getByRole("radio", { name: "System" }));
     const r = system.getBoundingClientRect();
-    await expect(r.width).toBeCloseTo(r.height, 0);
+    await expect(r.width).toBe(token("icon-sm") + 2 * token("space-3"));
     const svg = system.querySelector("svg") as SVGElement;
     await expect(svg.getBoundingClientRect().width).toBe(token("icon-sm"));
     // The chosen option lifts off the track.

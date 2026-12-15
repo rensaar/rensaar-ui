@@ -50,7 +50,6 @@ export * from "./components/Kbd/index.ts";
 export * from "./components/LayerPanel/index.ts";
 export * from "./components/Menu/index.ts";
 export * from "./components/MultiSelect/index.ts";
-export * from "./components/Nav/index.ts";
 export * from "./components/NotificationCentre/index.ts";
 export * from "./components/NumberInput/index.ts";
 export * from "./components/OtpInput/index.ts";

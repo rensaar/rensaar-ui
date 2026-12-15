@@ -1,4 +1,11 @@
-import { Checkbox, Radio, RadioGroup } from "@rensaar/ui";
+import {
+  Checkbox,
+  CheckboxGroup,
+  Radio,
+  RadioGroup,
+  Segment,
+  SegmentedControl,
+} from "@rensaar/ui";
 import { useState } from "react";
 import { expect, fn } from "storybook/test";
 import preview from "../../../.storybook/preview";
@@ -161,6 +168,56 @@ export const Invalid = meta.story({
     await expect(
       getComputedStyle(canvas.getByRole("checkbox")).borderTopColor,
     ).toBe(rgb("color-danger"));
+  },
+});
+
+/** Boxes that answer one question, with one label, help and error. */
+export const Group = meta.story({
+  render: () => (
+    <CheckboxGroup label="Export formats" help="One file for each format.">
+      <Checkbox defaultChecked>DXF</Checkbox>
+      <Checkbox>PDF</Checkbox>
+      <Checkbox>KMZ</Checkbox>
+    </CheckboxGroup>
+  ),
+});
+
+/** The approved GroupError card: the group carries the error, not each option. */
+export const GroupError = meta.story({
+  render: () => (
+    <div className="grid gap-6 tablet:grid-cols-3">
+      <CheckboxGroup label="Export formats" error="Choose at least one format.">
+        <Checkbox>DXF</Checkbox>
+        <Checkbox>PDF</Checkbox>
+        <Checkbox>KMZ</Checkbox>
+      </CheckboxGroup>
+      <RadioGroup label="Inverter type" error="Choose an inverter type.">
+        <Radio value="central">Central</Radio>
+        <Radio value="string">String</Radio>
+      </RadioGroup>
+      <SegmentedControl label="Mounting" error="Choose a mounting.">
+        <Segment value="fixed">Fixed tilt</Segment>
+        <Segment value="tracker">Tracker</Segment>
+      </SegmentedControl>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("group", { name: "Export formats" }),
+    ).toHaveAccessibleDescription("Choose at least one format.");
+    for (const name of ["DXF", "Central"]) {
+      const box = canvas.getByLabelText(name);
+      await expect(getComputedStyle(box).borderTopColor).toBe(
+        rgb("color-danger"),
+      );
+      await expect(getComputedStyle(box).backgroundColor).toBe(
+        rgb("color-surface"),
+      );
+    }
+    const track = canvas.getByRole("radiogroup", { name: "Mounting" });
+    await expect(getComputedStyle(track).boxShadow).toContain(
+      rgb("color-danger"),
+    );
   },
 });
 

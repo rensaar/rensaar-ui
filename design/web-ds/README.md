@@ -167,4 +167,10 @@ Drawn in v3.5: MultiSelect (with its touch layout), CommandPalette, Notification
 
 Drawn in v3.8: SignInPage, SignUpPage, VerifyCodePage (all rendered by Clerk inside our shell), NotFoundPage (404), ServerErrorPage (500), OnboardingChecklist, LineChart (with area and reference line), StackedBarChart, DonutChart and ChartHint.
 
-Drawn in v3.10: NoAccessPage, OfflinePage, ConnectionBanner, UpgradePrompt and KeyboardShortcuts, completing the 2.x list. New components start as a card here first.
+Drawn in v3.10: NoAccessPage, OfflinePage, ConnectionBanner, UpgradePrompt and KeyboardShortcuts, completing the 2.x list.
+
+Drawn in v3.12, for parts the library already had: AccountMenu, ThemeSwitch, NumberInput, Banner, SkipLink, GroupError and ChartStates; the error toast, the shortened breadcrumb, cursor pagination (First / Next), the file drop state and SiteNav's minimal variant. Removed: numbered pagination, and `Nav` (use SiteNav, minimal variant).
+
+v3.13 restores the marketing glows, patterns and button sheen that v3.11–v3.12 lost on this page: gradients are written in `components/bundle.css` again (built from colour tokens), and fine-grained values moved from `component` to a new `effect` family so each family stays within this page's 60-token limit.
+
+v3.14 gives the auth brand panel (SignIn, SignUp, VerifyCode, from 1024 px) the band glow, the product statement in `display-sm` and three product points with icon tiles. No grid, pattern or drawing. New components start as a card here first.

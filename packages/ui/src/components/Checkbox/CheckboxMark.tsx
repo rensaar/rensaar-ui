@@ -1,3 +1,4 @@
+import { component } from "@rensaar/tokens";
 import { cn } from "../../lib/cn.ts";
 import { checkPath } from "./choice-classes.ts";
 
@@ -43,7 +44,7 @@ export function CheckboxMark({
           strokeLinejoin="round"
           className="size-icon-2xs"
         >
-          <path strokeWidth="3.5" d={checkPath} />
+          <path strokeWidth={component["check-tick-weight"]} d={checkPath} />
         </svg>
       ) : null}
     </span>

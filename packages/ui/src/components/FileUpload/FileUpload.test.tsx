@@ -5,7 +5,8 @@ import { Button } from "../Button/Button.tsx";
 import { DropZone, FileItem, FileList } from "./FileUpload.tsx";
 
 function drop(zone: HTMLElement, files: File[]) {
-  const dataTransfer = { files, types: ["Files"], dropEffect: "none" };
+  const items = files.map((f) => ({ kind: "file", type: f.type }));
+  const dataTransfer = { files, items, types: ["Files"], dropEffect: "none" };
   fireEvent.dragEnter(zone, { dataTransfer });
   fireEvent.dragOver(zone, { dataTransfer });
   return {
@@ -51,16 +52,43 @@ describe("DropZone", () => {
     const zone = container.firstElementChild;
     if (!(zone instanceof HTMLElement)) throw new Error("no zone");
     expect(zone).toHaveClass(
-      "data-dragover:border-brand",
-      "data-dragover:bg-brand-subtle",
+      "data-[dragover=over]:border-brand",
+      "data-[dragover=over]:bg-brand-subtle",
     );
     const drag = drop(zone, [kmz, dxf]);
-    expect(zone).toHaveAttribute("data-dragover");
+    expect(zone).toHaveAttribute("data-dragover", "over");
+    expect(zone).toHaveTextContent("Drop to upload");
     drag.leave();
     expect(zone).not.toHaveAttribute("data-dragover");
     drop(zone, [kmz, dxf]).drop();
     expect(zone).not.toHaveAttribute("data-dragover");
     // One file unless `multiple`.
+    expect(onFiles).toHaveBeenCalledWith([kmz]);
+  });
+
+  it("says which types it takes when a file is another", () => {
+    const onFiles = vi.fn();
+    const { container } = render(
+      <DropZone onFiles={onFiles} hint="Any" accept=".dxf,.kml,.kmz" />,
+    );
+    const zone = container.firstElementChild;
+    if (!(zone instanceof HTMLElement)) throw new Error("no zone");
+    const photo = new File(["x"], "site.png", { type: "image/png" });
+    // The browser names an image while it is dragged.
+    const drag = drop(zone, [photo]);
+    expect(zone).toHaveAttribute("data-dragover", "wrong");
+    expect(screen.getByRole("alert")).toHaveTextContent("DXF, KML or KMZ only");
+    drag.leave();
+    expect(screen.queryByRole("alert")).toBeNull();
+    // A type it doesn't name is known once dropped, and stays to be read.
+    const doc = new File(["x"], "survey.doc");
+    const second = drop(zone, [doc]);
+    expect(zone).toHaveAttribute("data-dragover", "over");
+    second.drop();
+    expect(screen.getByRole("alert")).toBeVisible();
+    expect(onFiles).not.toHaveBeenCalled();
+    drop(zone, [kmz]).drop();
+    expect(screen.queryByRole("alert")).toBeNull();
     expect(onFiles).toHaveBeenCalledWith([kmz]);
   });
 

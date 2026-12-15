@@ -68,9 +68,10 @@ export type ToastProps = ToastBaseProps &
   );
 
 /**
- * A brief confirmation that leaves by itself. An error that needs action is
- * an `Alert` or a `Dialog`, not a toast. Control it with `open` and
- * `onOpenChange`.
+ * A brief confirmation that leaves by itself. `tone="danger"` is only for a
+ * background job that failed while the person was elsewhere: it stays until
+ * dismissed. An error in the page or form at hand is an `Alert` or a field
+ * error. Control it with `open` and `onOpenChange`.
  */
 export function Toast({
   tone = "info",
@@ -86,6 +87,15 @@ export function Toast({
 }: ToastProps) {
   const s = statusStyles[tone];
   const error = tone === "danger";
+  const act = action ? (
+    <Primitive.Action
+      altText={actionAltText}
+      asChild
+      className={inverse ? "text-brand-text-on-inverse" : undefined}
+    >
+      {action}
+    </Primitive.Action>
+  ) : null;
   return (
     <Primitive.Root
       type={error ? "foreground" : "background"}
@@ -121,16 +131,9 @@ export function Toast({
             {description}
           </Primitive.Description>
         ) : null}
+        {error && act ? <div className="mt-0.5 flex">{act}</div> : null}
       </div>
-      {action ? (
-        <Primitive.Action
-          altText={actionAltText}
-          asChild
-          className={inverse ? "text-brand-text-on-inverse" : undefined}
-        >
-          {action}
-        </Primitive.Action>
-      ) : null}
+      {error ? null : act}
       <Primitive.Close asChild>
         <HintedButton
           label={dismissLabel}

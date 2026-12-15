@@ -3,7 +3,7 @@
 /** The design system, and the version these values come from. */
 export const designSystem = {
   "name": "Rensaar Web Design System",
-  "version": "3.11"
+  "version": "3.14"
 } as const;
 
 /** Semantic colours per theme, for charts, canvas and email. In CSS use the theme utilities. */
@@ -413,6 +413,7 @@ export const layout = {
   "canvas-line-weight": "2px",
   "command-palette-width": "640px",
   "notifications-width": "400px",
+  "account-menu-width": "280px",
   "workspace-menu-width": "288px",
   "save-bar-width": "720px",
   "hero-headline-measure": "920px",
@@ -422,7 +423,7 @@ export const layout = {
   "checklist-width": "440px"
 } as const;
 
-/** Component measurements: each sizes the component it names. */
+/** Component measurements and effects: each belongs to the component it names. */
 export const component = {
   "button-padding-xs": "8px",
   "button-padding-sm": "10px",
@@ -469,16 +470,47 @@ export const component = {
   "dialog-width-lg": "720px",
   "drawer-width": "420px",
   "toast-width": "360px",
-  "glass-blur": "16px",
-  "glass-blur-strong": "24px",
-  "glass-saturate": "180%",
   "listbox-max-height": "280px",
   "details-label-width": "160px",
   "empty-art-width": "160px",
   "settings-aside-width": "280px",
   "scrollbar-size": "10px",
   "scrollbar-thumb-inset": "2px",
+  "glass-blur": "16px",
+  "glass-blur-strong": "24px",
+  "glass-saturate": "180%",
   "blur-scrim": "2px",
+  "chart-bar-group-gap": "24%",
+  "chart-bar-gap": "2px",
+  "chart-plot-top": "8px",
+  "chart-axis-label-height": "20px",
+  "chart-dash-forecast": "3 2",
+  "chart-dash-line": "4 3",
+  "illo-dash": "4 4",
+  "illo-stroke-bold": "3px",
+  "illo-stroke-heavy": "4px",
+  "check-tick-weight": "3.5",
+  "hero-perspective": "2000px",
+  "hero-tilt": "8deg",
+  "glow-height": "520px",
+  "pattern-dots-spacing": "20px",
+  "pattern-grid-spacing": "40px",
+  "pattern-dot-size": "1px",
+  "ring-separation": "2px",
+  "ring-halo": "3px",
+  "ring-step-edge": "1px",
+  "ring-step-halo": "4px",
+  "progress-ring-stroke": "3px",
+  "avatar-initials-scale": "0.4",
+  "avatar-initials-tracking-xs": "-0.04em",
+  "code-font-scale": "0.92em",
+  "code-padding-y": "1px",
+  "listbox-max-height-long": "420px",
+  "filter-builder-width": "640px",
+  "radius-inner-offset": "1px",
+  "grid-details": "minmax(0, 2fr) minmax(0, 3fr)",
+  "grid-footer": "2fr repeat(3, minmax(0, 1fr))",
+  "grid-filter-row": "60px minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.2fr) 28px",
   "opacity-disabled": "0.5",
   "opacity-logo-strip": "0.7",
   "opacity-band-pattern": "0.25",
@@ -504,6 +536,7 @@ export const duration = {
   "duration-exit": "120ms",
   "duration-stagger": "30ms",
   "duration-spinner": "800ms",
+  "duration-spinner-reduced": "2400ms",
   "duration-skeleton": "1400ms"
 } as const;
 
@@ -1494,6 +1527,11 @@ export const tokenInfo = {
     "tier": "primitive",
     "family": "duration",
     "usage": "One spinner turn."
+  },
+  "duration-spinner-reduced": {
+    "tier": "primitive",
+    "family": "duration",
+    "usage": "One spinner turn under prefers-reduced-motion: slower, never stopped, so progress still shows."
   },
   "duration-skeleton": {
     "tier": "primitive",
@@ -2495,6 +2533,11 @@ export const tokenInfo = {
     "family": "layout",
     "usage": "Notification centre panel (desktop)."
   },
+  "account-menu-width": {
+    "tier": "semantic",
+    "family": "layout",
+    "usage": "Width of the account menu."
+  },
   "workspace-menu-width": {
     "tier": "semantic",
     "family": "layout",
@@ -2755,21 +2798,6 @@ export const tokenInfo = {
     "family": "component",
     "usage": "Toast width."
   },
-  "glass-blur": {
-    "tier": "component",
-    "family": "component",
-    "usage": "Backdrop blur for glass bars."
-  },
-  "glass-blur-strong": {
-    "tier": "component",
-    "family": "component",
-    "usage": "Backdrop blur for glass menus."
-  },
-  "glass-saturate": {
-    "tier": "component",
-    "family": "component",
-    "usage": "Backdrop saturation behind glass."
-  },
   "listbox-max-height": {
     "tier": "component",
     "family": "component",
@@ -2800,74 +2828,244 @@ export const tokenInfo = {
     "family": "component",
     "usage": "Clear space around the scrollbar thumb inside its track."
   },
+  "glass-blur": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "Backdrop blur for glass bars."
+  },
+  "glass-blur-strong": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "Backdrop blur for glass menus."
+  },
+  "glass-saturate": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "Backdrop saturation behind glass."
+  },
   "blur-scrim": {
     "tier": "component",
-    "family": "component",
+    "family": "effect",
     "usage": "Backdrop blur under a dialog scrim."
+  },
+  "chart-bar-group-gap": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "Share of each category left as space between bar groups."
+  },
+  "chart-bar-gap": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "Space between bars in one group."
+  },
+  "chart-plot-top": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "Clear space above the tallest bar or line."
+  },
+  "chart-axis-label-height": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "Height of the category (x-axis) label row."
+  },
+  "chart-dash-forecast": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "Dash pattern of forecast and target outlines."
+  },
+  "chart-dash-line": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "Dash pattern of dashed series and reference lines."
+  },
+  "illo-dash": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "Dash pattern of construction lines in illustrations."
+  },
+  "illo-stroke-bold": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "Heavier strokes in illustrations (rings)."
+  },
+  "illo-stroke-heavy": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "Heaviest illustration stroke (a magnifier handle)."
+  },
+  "check-tick-weight": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "Stroke of the tick glyph in a checkbox (24-unit icon grid)."
+  },
+  "hero-perspective": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "Perspective of the tilted hero product frame."
+  },
+  "hero-tilt": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "Tilt of the hero product frame."
+  },
+  "glow-height": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "Height of a standalone glow behind marketing media."
+  },
+  "pattern-dots-spacing": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "Grid of the dot pattern."
+  },
+  "pattern-grid-spacing": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "Grid of the line pattern."
+  },
+  "pattern-dot-size": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "Radius of each dot in the dot pattern."
+  },
+  "ring-separation": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "Ring in the surface colour that separates overlapping avatars and count badges from what is under them."
+  },
+  "ring-halo": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "Tinted halo around a live status dot."
+  },
+  "ring-step-edge": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "Edge ring of the current stepper number."
+  },
+  "ring-step-halo": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "Outer tinted ring of the current stepper number."
+  },
+  "progress-ring-stroke": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "Stroke of the small progress ring in the onboarding checklist."
+  },
+  "avatar-initials-scale": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "Initials size as a share of the avatar size."
+  },
+  "avatar-initials-tracking-xs": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "Letter spacing of initials in the xs avatar."
+  },
+  "code-font-scale": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "Inline code size relative to the text around it."
+  },
+  "code-padding-y": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "Vertical padding of inline code."
+  },
+  "listbox-max-height-long": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "Tallest the command palette and notification lists grow (1.5 × listbox-max-height)."
+  },
+  "filter-builder-width": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "Widest the filter builder grows (2 × popover-width)."
+  },
+  "radius-inner-offset": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "Subtract from a radius for a shape nested 1 px inside it, so the corners stay concentric."
+  },
+  "grid-details": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "Label and value columns of a description list on phones."
+  },
+  "grid-footer": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "Marketing footer columns from tablet up: brand, then three link columns."
+  },
+  "grid-filter-row": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "A filter-builder row: connector (control-2xl), field, operator, value, remove (control-sm)."
   },
   "opacity-disabled": {
     "tier": "component",
-    "family": "component",
+    "family": "effect",
     "usage": "Only for disabled icons and images; disabled controls use colour tokens."
   },
   "opacity-logo-strip": {
     "tier": "component",
-    "family": "component",
+    "family": "effect",
     "usage": "Customer logos at rest in a logo strip; full on hover."
   },
   "opacity-band-pattern": {
     "tier": "component",
-    "family": "component",
+    "family": "effect",
     "usage": "The grid pattern on inverse marketing bands."
   },
   "opacity-illo-dash": {
     "tier": "component",
-    "family": "component",
+    "family": "effect",
     "usage": "Dashed construction lines in spot illustrations."
   },
   "opacity-chart-area": {
     "tier": "component",
-    "family": "component",
+    "family": "effect",
     "usage": "Flat area fill under a line chart series."
   },
   "motion-enter-offset": {
     "tier": "component",
-    "family": "component",
+    "family": "effect",
     "usage": "How far a toast or sheet travels as it enters."
   },
   "motion-reveal-offset": {
     "tier": "component",
-    "family": "component",
+    "family": "effect",
     "usage": "How far a marketing section rises as it is revealed."
   },
   "motion-enter-scale": {
     "tier": "component",
-    "family": "component",
+    "family": "effect",
     "usage": "Starting scale of an entering toast or sheet."
   },
   "motion-pop-scale": {
     "tier": "component",
-    "family": "component",
+    "family": "effect",
     "usage": "Starting scale of an entering menu, popover or dialog."
   },
   "motion-check-scale": {
     "tier": "component",
-    "family": "component",
+    "family": "effect",
     "usage": "Starting scale of a checkbox tick or radio dot."
   },
   "card-hover-lift": {
     "tier": "component",
-    "family": "component",
+    "family": "effect",
     "usage": "How far an interactive card rises on hover."
   },
   "illo-stroke": {
     "tier": "component",
-    "family": "component",
+    "family": "effect",
     "usage": "Stroke width in spot illustrations."
   },
   "icon-stroke": {
     "tier": "component",
-    "family": "component",
+    "family": "effect",
     "usage": "Lucide stroke width in the UI."
   }
 } as const;

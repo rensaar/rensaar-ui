@@ -29,16 +29,19 @@ import { Field, NumberInput } from "@rensaar/ui";
 ```
 
 - People can type with or without commas. When the field loses focus, the figure is grouped as `4,82,500` and padded to `fractionDigits`.
-- Arrow Up and Arrow Down change it by `step`, within `min` and `max`. A typed figure outside them is kept, so show a `Field` error.
+- Arrow Up and Arrow Down change it by `step`, within `min` and `max`. With Shift, by ten times that. A typed figure outside them is kept, so show a `Field` error.
 - `onValueChange` gets a number, or `null` for an empty field. Text that isn't a number isn't reported.
 - `onValueCommit` gets the figure once a change is finished: on Enter, on leaving the field, or on a press of − or +. Save there, so that one edit is one step to undo.
 - With several things selected whose figures differ, pass `mixed` and `value={null}`: the field says "Mixed".
 - `size="sm"` is for toolbars, filters and an `Inspector`.
 - The unit is read out with the field.
-- `steppers` adds − and + buttons for small counts. Name them for the figure: `incrementLabel="More inverters"`. Tab skips them, as the arrow keys do the same.
+- `steppers` adds − and + at the ends, for whole numbers people step by one or two. A typed figure out of range is then brought back to the limit, with a line under the field that says so.
+- The buttons are for a mouse or a finger. Name them for the figure: `incrementLabel="More inverters"`. Tab skips them, as the arrow keys do the same.
 - On touch screens the field is 44px tall, with 44px wide steppers.
 
 **Do** put the unit in `unit`, not in the label.
+
+**Don't** add `steppers` to a free value, such as a capacity, a pitch or a tilt.
 
 **Don't** use it for phone numbers, PIN codes or ids: use an `Input`.
 

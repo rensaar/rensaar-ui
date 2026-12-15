@@ -16,6 +16,7 @@ import { phoneQuery } from "../../lib/media.ts";
 import { SheetContent, SheetHeader } from "../../lib/sheet.tsx";
 import { useMedia } from "../../lib/use-media.ts";
 import { Avatar } from "../Avatar/Avatar.tsx";
+import { Count } from "../Badge/Badge.tsx";
 import { Icon } from "../Icon/Icon.tsx";
 import { SearchInput } from "../Input/SearchInput.tsx";
 import {
@@ -50,6 +51,8 @@ export interface WorkspaceAction {
   icon: LucideIcon;
   /** The keys that do the same, shown at the end: "G S". */
   shortcut?: string;
+  /** How many wait for the person, such as pending invitations. Hidden at 0. */
+  count?: number;
   onSelect: () => void;
 }
 
@@ -58,7 +61,7 @@ export interface WorkspaceSwitcherProps {
   currentId: string;
   /** Open the same kind of screen there if it has one, or its Home. */
   onSwitch: (id: string) => void;
-  /** Groups of actions: create and join, then settings. */
+  /** Groups of actions: create and invitations, then settings. */
   actions?: WorkspaceAction[][];
   /** Only the avatar, for a collapsed sidebar or a phone's top bar. */
   compact?: boolean;
@@ -237,6 +240,7 @@ export function WorkspaceSwitcher({
                       >
                         <Icon icon={a.icon} className="text-muted" />
                         {a.label}
+                        <ActionCount>{a.count}</ActionCount>
                       </button>
                     </Dialog.Close>
                   </li>
@@ -290,6 +294,7 @@ export function WorkspaceSwitcher({
             >
               <Icon icon={a.icon} />
               {a.label}
+              <ActionCount>{a.count}</ActionCount>
             </MenuItem>
           ))}
         </div>
@@ -373,6 +378,17 @@ function MenuSearch({ children }: { children: ReactNode }) {
       {children}
     </div>
   );
+}
+
+function ActionCount({ children }: { children: number | undefined }) {
+  return children ? (
+    <>
+      {" "}
+      <Count tone="brand" className="ml-auto">
+        {children}
+      </Count>
+    </>
+  ) : null;
 }
 
 function WorkspaceAvatar({ workspace }: { workspace: Workspace | undefined }) {

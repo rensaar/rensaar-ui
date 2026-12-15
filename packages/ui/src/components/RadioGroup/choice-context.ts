@@ -10,6 +10,8 @@ export interface ChoiceContextValue {
   onValueChange: ((value: string) => void) | undefined;
   disabled: boolean | undefined;
   required: boolean | undefined;
+  /** The group is in error. */
+  invalid: boolean;
 }
 
 export const ChoiceContext = createContext<ChoiceContextValue | null>(null);

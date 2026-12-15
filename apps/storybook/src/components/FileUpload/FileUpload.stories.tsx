@@ -103,10 +103,12 @@ export const DragOver = meta.story({
     zone.dispatchEvent(
       new DragEvent("dragenter", { bubbles: true, dataTransfer: data }),
     );
-    await waitFor(() => expect(zone).toHaveAttribute("data-dragover"));
+    await waitFor(() => expect(zone).toHaveAttribute("data-dragover", "over"));
     await settled(zone);
+    await expect(canvas.getByText("Drop to upload")).toBeVisible();
     const s = getComputedStyle(zone);
     await expect(s.borderTopColor).toBe(rgb("color-brand"));
+    await expect(s.borderTopStyle).toBe("solid");
     await expect(s.backgroundColor).toBe(rgb("color-brand-subtle"));
     zone.dispatchEvent(
       new DragEvent("drop", {
@@ -117,6 +119,33 @@ export const DragOver = meta.story({
     );
     await waitFor(() => expect(zone).not.toHaveAttribute("data-dragover"));
     await expect(args.onFiles).toHaveBeenCalledOnce();
+  },
+});
+
+/** A file of another type: the area says what it takes. */
+export const WrongType = meta.story({
+  play: async ({ canvas, args }) => {
+    const zone = zoneOf(canvas.getByRole("button"));
+    const data = new DataTransfer();
+    data.items.add(new File(["x"], "site.png", { type: "image/png" }));
+    const send = (type: string) =>
+      zone.dispatchEvent(
+        new DragEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          dataTransfer: data,
+        }),
+      );
+    send("dragenter");
+    send("drop");
+    await expect(await canvas.findByRole("alert")).toHaveTextContent(
+      "KML, KMZ or DXF only",
+    );
+    await settled(zone);
+    const s = getComputedStyle(zone);
+    await expect(s.borderTopColor).toBe(rgb("color-danger"));
+    await expect(s.backgroundColor).toBe(rgb("color-danger-subtle"));
+    await expect(args.onFiles).not.toHaveBeenCalled();
   },
 });
 

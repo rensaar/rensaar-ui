@@ -42,7 +42,7 @@ export function Alert({
     <div
       {...props}
       className={cn(
-        "flex items-start gap-3 rounded-md border px-4 py-3 font-sans text-md text-default",
+        "flex items-start gap-3 rounded-md border px-4 py-3 font-sans text-md text-default [&_a]:underline [&_a]:underline-offset-link",
         s.surface,
         className,
       )}

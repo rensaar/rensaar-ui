@@ -1,6 +1,8 @@
-import type { ComponentPropsWithRef } from "react";
+"use client";
+
+import { type ComponentPropsWithRef, useContext } from "react";
 import { Check } from "lucide-react";
-import { DropdownMenu as Primitive } from "radix-ui";
+import { Dialog, DropdownMenu as Primitive, Slot } from "radix-ui";
 import { cn } from "../../lib/cn.ts";
 import {
   floatingMotion,
@@ -9,8 +11,7 @@ import {
 } from "../../lib/floating.ts";
 import { Icon } from "../Icon/Icon.tsx";
 import { Shortcut } from "../Kbd/Shortcut.tsx";
-
-// No "use client" here: these wrap Radix parts, which carry their own.
+import { MenuSheetContext } from "./menu-sheet-context.ts";
 
 /**
  * A menu of actions opened from a button. Keep it to actions, one level.
@@ -87,10 +88,37 @@ export function MenuItem({
   asChild,
   className,
   children,
+  onSelect,
+  disabled,
   ...props
 }: MenuItemProps) {
+  const inSheet = useContext(MenuSheetContext);
+  if (inSheet) {
+    const Comp = asChild ? Slot.Root : "button";
+    return (
+      <Dialog.Close asChild>
+        <Comp
+          {...(asChild ? {} : { type: "button", disabled })}
+          {...(props as ComponentPropsWithRef<"button">)}
+          onClick={(event) => {
+            onSelect?.(event.nativeEvent);
+          }}
+          className={cn(
+            itemClasses,
+            "min-h-touch text-left hover:bg-state-hover disabled:pointer-events-none disabled:text-disabled",
+            danger ? "text-danger hover:bg-danger-subtle" : plainItem,
+            className,
+          )}
+        >
+          {children}
+        </Comp>
+      </Dialog.Close>
+    );
+  }
   return (
     <Primitive.Item
+      onSelect={onSelect}
+      disabled={disabled}
       asChild={asChild}
       {...props}
       className={cn(
@@ -156,6 +184,13 @@ export function MenuSeparator({
   className,
   ...props
 }: ComponentPropsWithRef<typeof Primitive.Separator>) {
+  if (useContext(MenuSheetContext))
+    return (
+      <hr
+        {...(props as ComponentPropsWithRef<"hr">)}
+        className={cn("-mx-2 my-1 border-t border-default", className)}
+      />
+    );
   return (
     <Primitive.Separator
       {...props}

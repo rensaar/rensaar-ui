@@ -1,13 +1,8 @@
 import { textStyle } from "@rensaar/tokens";
-import {
-  Breadcrumb,
-  BreadcrumbGap,
-  BreadcrumbLink,
-  BreadcrumbPage,
-} from "@rensaar/ui";
-import { expect } from "storybook/test";
+import { Breadcrumb, BreadcrumbLink, BreadcrumbPage } from "@rensaar/ui";
+import { expect, screen } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { hasCoarseRule, rgb } from "../checks";
+import { hasCoarseRule, rgb, token } from "../checks";
 import { atDesktop, atMobile, atTablet } from "../viewports";
 
 const meta = preview.meta({
@@ -48,19 +43,25 @@ export const Default = meta.story({
 const Deep = () => (
   <Breadcrumb>
     <BreadcrumbLink href="#projects">Projects</BreadcrumbLink>
-    <BreadcrumbGap />
-    <BreadcrumbLink href="#layouts">Layouts</BreadcrumbLink>
+    <BreadcrumbLink href="#pavagada">Pavagada Phase 2</BreadcrumbLink>
+    <BreadcrumbLink href="#v3">Layout v3</BreadcrumbLink>
+    <BreadcrumbLink href="#b4">Block B4</BreadcrumbLink>
     <BreadcrumbPage>
-      Revision 4, east block with the new inverter yard
+      Strings, east block with the new inverter yard
     </BreadcrumbPage>
   </Breadcrumb>
 );
 
-/** Past three levels, the middle ones give way to a gap. */
+/** Past three levels, a "…" button lists the middle ones. */
 export const Collapsed = meta.story({
   render: Deep,
-  play: async ({ canvas }) => {
-    await expect(canvas.getByText("More levels")).toBeInTheDocument();
+  play: async ({ canvas, userEvent }) => {
+    const more = canvas.getByRole("button", { name: "Show 2 more levels" });
+    await expect(more.getBoundingClientRect().height).toBe(token("control-xs"));
+    await userEvent.click(more);
+    await expect(
+      (await screen.findAllByRole("menuitem")).map((i) => i.textContent),
+    ).toEqual(["Pavagada Phase 2", "Layout v3"]);
   },
 });
 
@@ -82,7 +83,7 @@ export const Mobile = meta.story({
     // The current page is cut short rather than the trail overflowing.
     const list = canvas.getByRole("list");
     await expect(list.scrollWidth).toBeLessThanOrEqual(list.clientWidth);
-    const page = canvas.getByText(/Revision 4/);
+    const page = canvas.getByText(/^Strings/);
     await expect(getComputedStyle(page).textOverflow).toBe("ellipsis");
     await expect(page.scrollWidth).toBeGreaterThan(page.clientWidth);
   },

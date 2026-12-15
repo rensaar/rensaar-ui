@@ -225,6 +225,7 @@ export const themeNames = {
     "auth-form-width",
     "chart-hint-min-width",
     "checklist-width",
+    "account-menu-width",
     "button-padding-xs",
     "button-padding-sm",
     "button-padding-md",
@@ -276,6 +277,13 @@ export const themeNames = {
     "settings-aside-width",
     "scrollbar-size",
     "scrollbar-thumb-inset",
+    "chart-bar-gap",
+    "chart-plot-top",
+    "chart-axis-label-height",
+    "glow-height",
+    "code-padding-y",
+    "listbox-max-height-long",
+    "filter-builder-width",
     "card-hover-lift",
     "input-icon-inset",
     "switch-travel",
@@ -284,8 +292,7 @@ export const themeNames = {
     "canvas-above-tools",
     "canvas-beside-inspector",
     "statusbar-toggle",
-    "panel-list-max-height",
-    "filter-builder-width"
+    "panel-list-max-height"
   ],
   "radius": [
     "xs",
@@ -426,6 +433,7 @@ export const themeNames = {
     "exit",
     "stagger",
     "spinner",
+    "spinner-reduced",
     "skeleton"
   ],
   "zIndex": [

@@ -69,6 +69,22 @@ const pages = (
   </>
 );
 
+/**
+ * Nothing chosen yet. Browsers call the radios of such a group
+ * "indeterminate", which must not make them look chosen.
+ */
+export const NothingChosen = meta.story({
+  args: { defaultValue: undefined },
+  play: async ({ canvas }) => {
+    for (const radio of canvas.getAllByRole("radio")) {
+      await expect(radio.matches(":indeterminate")).toBe(true);
+      const s = getComputedStyle(radio);
+      await expect(s.backgroundColor).toBe(rgb("color-surface"));
+      await expect(s.borderTopColor).toBe(rgb("color-border-control"));
+    }
+  },
+});
+
 export const OneLine = meta.story({
   args: { label: "Apply to", defaultValue: "all", children: pages },
 });

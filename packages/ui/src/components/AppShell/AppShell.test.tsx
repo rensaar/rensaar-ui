@@ -232,7 +232,7 @@ describe("AppShell", () => {
     expect(skip).toHaveAttribute("href", "#main");
     expect(skip).toHaveClass(
       "not-focus:sr-only",
-      "shadow-md",
+      "shadow-lg",
       "bg-surface-raised",
     );
     const main = screen.getByRole("main");

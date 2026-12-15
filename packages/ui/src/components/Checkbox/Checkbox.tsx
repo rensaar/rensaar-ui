@@ -3,9 +3,11 @@
 import {
   type ComponentPropsWithRef,
   type ReactNode,
+  useContext,
   useEffect,
   useRef,
 } from "react";
+import { component } from "@rensaar/tokens";
 import { cn } from "../../lib/cn.ts";
 import {
   checkPath,
@@ -13,8 +15,11 @@ import {
   choiceDescriptionClasses,
   choiceGlyphClasses,
   choiceInputClasses,
+  choiceInvalidClasses,
   choiceLabelClasses,
+  mixedInputClasses,
 } from "./choice-classes.ts";
+import { CheckboxGroupContext } from "./checkbox-group-context.ts";
 
 export interface CheckboxProps extends Omit<
   ComponentPropsWithRef<"input">,
@@ -44,6 +49,7 @@ export function Checkbox({
   ...props
 }: CheckboxProps) {
   const input = useRef<HTMLInputElement>(null);
+  const groupInvalid = useContext(CheckboxGroupContext);
   useEffect(() => {
     if (input.current) input.current.indeterminate = indeterminate;
   }, [indeterminate]);
@@ -63,7 +69,12 @@ export function Checkbox({
             onChange?.(event);
             onCheckedChange?.(event.currentTarget.checked);
           }}
-          className={cn(choiceInputClasses, "rounded-xs")}
+          className={cn(
+            choiceInputClasses,
+            mixedInputClasses,
+            groupInvalid && choiceInvalidClasses,
+            "rounded-xs",
+          )}
         />
         <svg
           viewBox="0 0 24 24"
@@ -77,7 +88,7 @@ export function Checkbox({
             "peer-checked:choice-glyph-on peer-indeterminate:hidden",
           )}
         >
-          <path strokeWidth="3.5" d={checkPath} />
+          <path strokeWidth={component["check-tick-weight"]} d={checkPath} />
         </svg>
         <svg
           viewBox="0 0 24 24"

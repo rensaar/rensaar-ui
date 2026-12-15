@@ -8,7 +8,12 @@ import * as S from "./AccountMenu.stories";
 The signed-in person's avatar, opening a menu of account actions. It goes in the App shell's `account`.
 
 ```tsx
-import { AccountMenu, MenuItem, MenuSeparator } from "@rensaar/ui";
+import {
+  AccountMenu,
+  AccountMenuTheme,
+  MenuItem,
+  MenuSeparator,
+} from "@rensaar/ui";
 
 <AccountMenu
   label={`Account: ${user.fullName}`}
@@ -18,9 +23,18 @@ import { AccountMenu, MenuItem, MenuSeparator } from "@rensaar/ui";
   loading={!isLoaded}
   loadingLabel="Loading account"
 >
-  <MenuItem onSelect={openProfile}>Manage account</MenuItem>
+  <MenuItem onSelect={openProfile}>Profile</MenuItem>
   <MenuItem asChild>
-    <a href="/admin">Admin console</a>
+    <a href="/settings">Settings</a>
+  </MenuItem>
+  <MenuSeparator />
+  <AccountMenuTheme />
+  <MenuItem
+    shortcut="?"
+    className="pointer-coarse:hidden"
+    onSelect={openShortcuts}
+  >
+    Keyboard shortcuts
   </MenuItem>
   <MenuSeparator />
   <MenuItem onSelect={signOut}>Sign out</MenuItem>
@@ -30,9 +44,13 @@ import { AccountMenu, MenuItem, MenuSeparator } from "@rensaar/ui";
 - The menu starts with the person's name and detail, then your items.
 - Without a picture, or when it fails to load, the avatar shows initials. The button's name then starts with them, so voice control users can say what they see.
 - While `loading`, a round skeleton of the same size takes its place, so the bar doesn't move.
+- `AccountMenuTheme` is the theme's row: System, Light and Dark as icons. The menu stays open while people try them. It needs a `ThemeProvider` above it.
+- On a phone the same list opens as a sheet from the bottom.
 - It works with any sign-in provider: you pass the person and wire each item.
 
 **Do** name the person in `label`, and put "Sign out" last, after a separator.
+
+**Don't** make "Sign out" `danger`: it loses nothing. The workspace goes in a `WorkspaceSwitcher`, not here.
 
 **Don't** rely on hiding an item to protect it. Check permissions on the server.
 

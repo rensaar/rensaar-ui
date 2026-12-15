@@ -5,8 +5,9 @@
 // Our conventions on top of the format (ADR 0011):
 //   tiers      primitive → semantic → component, one group each
 //   dark mode  $value is light; $extensions["com.rensaar.mode"].dark is dark
-//   units      the format has px, rem, ms and s only, so em, ch and % are
+//   units      the format has px, rem, ms and s only, so em, ch, % and deg are
 //              numbers with $extensions["com.rensaar.unit"]
+//   css        a grid template or dash pattern, as CSS text
 import { toDtcg } from "./dtcg.ts";
 import { readBundle } from "./reference.ts";
 
@@ -107,6 +108,8 @@ function css(type: string, value: unknown, unit: string | undefined): string {
     case "number":
     case "fontWeight":
       return value === 0 ? "0" : `${String(value)}${unit ?? ""}`;
+    case "css":
+      return value as string;
     case "cubicBezier":
       return `cubic-bezier(${(value as number[]).join(", ")})`;
     case "fontFamily":

@@ -11,6 +11,7 @@ import {
 import { CircleCheck, FileText, TriangleAlert, Upload } from "lucide-react";
 import { cn } from "../../lib/cn.ts";
 import { formatFileSize } from "../../lib/format.ts";
+import { acceptedTypes, matchesAccept, surelyRefused } from "./accept.ts";
 import { FieldError } from "../Field/FieldMessage.tsx";
 import { Icon } from "../Icon/Icon.tsx";
 import { Progress } from "../Progress/Progress.tsx";
@@ -20,12 +21,16 @@ export interface DropZoneProps extends Omit<
   ComponentPropsWithRef<"div">,
   "children" | "title" | "onDrop"
 > {
-  /** Called with the files someone dropped or chose. Check their type and size here. */
+  /** Called with the files someone dropped or chose, without those `accept` refuses. Check their size and contents here. */
   onFiles: (files: File[]) => void;
   /** The words that open the file picker. Default "Upload a file", or "Upload files" for several. */
   buttonLabel?: string;
   /** What follows them. Default "or drag and drop". */
   dropLabel?: ReactNode;
+  /** What the area says while a file is over it. Default "Drop to upload". */
+  overLabel?: ReactNode;
+  /** What it says of a file that `accept` refuses. Default "DXF, KML or KMZ only", from `accept`. */
+  wrongTypeLabel?: ReactNode;
   /** The accepted types and the size limit: "KML, KMZ or DXF, up to 25 MB". */
   hint: ReactNode;
   /** The native input's `accept` list, e.g. ".kmz,.dxf". */
@@ -39,7 +44,7 @@ export interface DropZoneProps extends Omit<
  * A place to add files: a button that opens the native file picker, and a
  * dashed area around it to drop them on. The button always works, from the
  * keyboard and on a phone too. While files are dragged over it, the area
- * takes the brand tint.
+ * takes the brand tint, or the danger one for a type `accept` refuses.
  */
 export function DropZone({
   onFiles,
@@ -48,6 +53,8 @@ export function DropZone({
   multiple = false,
   buttonLabel = multiple ? "Upload files" : "Upload a file",
   dropLabel = "or drag and drop",
+  overLabel = "Drop to upload",
+  wrongTypeLabel,
   disabled = false,
   onDragEnter,
   onDragOver,
@@ -60,6 +67,13 @@ export function DropZone({
   // dragenter and dragleave fire for every child, so count them.
   const depth = useRef(0);
   const [over, setOver] = useState(false);
+  const [wrong, setWrong] = useState(false);
+  const state = wrong ? "wrong" : over ? "over" : undefined;
+  const take = (files: File[]) => {
+    const right = files.filter((file) => matchesAccept(file, accept));
+    setWrong(right.length < files.length);
+    if (right.length > 0) onFiles(multiple ? right : right.slice(0, 1));
+  };
 
   const hasFiles = (event: DragEvent) =>
     event.dataTransfer.types.includes("Files");
@@ -67,7 +81,7 @@ export function DropZone({
   return (
     <div
       {...props}
-      data-dragover={over ? "" : undefined}
+      data-dragover={state}
       aria-disabled={disabled ? true : undefined}
       onDragEnter={(event) => {
         onDragEnter?.(event);
@@ -75,6 +89,7 @@ export function DropZone({
         event.preventDefault();
         depth.current += 1;
         setOver(true);
+        setWrong(surelyRefused(event.dataTransfer.items, accept));
       }}
       onDragOver={(event) => {
         onDragOver?.(event);
@@ -87,28 +102,41 @@ export function DropZone({
         onDragLeave?.(event);
         if (disabled) return;
         depth.current = Math.max(0, depth.current - 1);
-        if (depth.current === 0) setOver(false);
+        if (depth.current > 0) return;
+        setOver(false);
+        setWrong(false);
       }}
       onDrop={(event) => {
         event.preventDefault();
         if (disabled) return;
         depth.current = 0;
         setOver(false);
-        const files = Array.from(event.dataTransfer.files);
-        if (files.length > 0) onFiles(multiple ? files : files.slice(0, 1));
+        take(Array.from(event.dataTransfer.files));
       }}
       className={cn(
         "group/drop flex flex-col items-center gap-2 rounded-md border border-dashed border-control bg-subtle px-6 py-8 text-center font-sans text-md text-muted transition-control",
-        "data-dragover:border-brand data-dragover:bg-brand-subtle",
+        "data-dragover:border-solid data-[dragover=over]:border-brand data-[dragover=over]:bg-brand-subtle",
+        "data-[dragover=wrong]:border-danger data-[dragover=wrong]:bg-danger-subtle",
         className,
       )}
     >
       <Icon
         icon={Upload}
         size="lg"
-        className="group-data-dragover/drop:text-brand-text"
+        className={wrong ? "text-danger" : over ? "text-brand" : undefined}
       />
-      <p>
+      {state ? (
+        <p
+          role={wrong ? "alert" : undefined}
+          className="font-medium text-strong"
+        >
+          {wrong
+            ? (wrongTypeLabel ?? `${acceptedTypes(accept)} only`)
+            : overLabel}
+        </p>
+      ) : null}
+      {/* A dropped file of the wrong type leaves the button to try another. */}
+      <p hidden={over}>
         <button
           type="button"
           disabled={disabled}
@@ -136,7 +164,7 @@ export function DropZone({
           const files = Array.from(event.currentTarget.files ?? []);
           // Clear it so choosing the same file again still fires.
           event.currentTarget.value = "";
-          if (files.length > 0) onFiles(files);
+          if (files.length > 0) take(files);
         }}
       />
     </div>

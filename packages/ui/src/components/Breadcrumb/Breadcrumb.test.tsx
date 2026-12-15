@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { Breadcrumb, BreadcrumbLink, BreadcrumbPage } from "./Breadcrumb.tsx";
 
@@ -33,5 +34,32 @@ describe("Breadcrumb", () => {
       </Breadcrumb>,
     );
     expect(screen.getByRole("link")).toHaveAttribute("data-router");
+  });
+
+  it("keeps the first and last two levels and lists the rest in a menu", async () => {
+    render(
+      <Breadcrumb>
+        <BreadcrumbLink href="/projects">Projects</BreadcrumbLink>
+        <BreadcrumbLink href="/pavagada">Pavagada Phase 2</BreadcrumbLink>
+        <BreadcrumbLink asChild>
+          <a href="/v3" data-router="">
+            Layout v3
+          </a>
+        </BreadcrumbLink>
+        <BreadcrumbLink href="/b4">Block B4</BreadcrumbLink>
+        <BreadcrumbPage>Strings</BreadcrumbPage>
+      </Breadcrumb>,
+    );
+    expect(screen.getAllByRole("listitem")).toHaveLength(4);
+    expect(screen.queryByText("Layout v3")).toBeNull();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Show 2 more levels" }),
+    );
+    const items = screen.getAllByRole("menuitem");
+    expect(items.map((i) => i.getAttribute("href"))).toEqual([
+      "/pavagada",
+      "/v3",
+    ]);
+    expect(items[1]).toHaveAttribute("data-router");
   });
 });

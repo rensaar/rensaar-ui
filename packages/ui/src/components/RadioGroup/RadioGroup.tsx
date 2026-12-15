@@ -12,6 +12,7 @@ import {
   choiceDescriptionClasses,
   choiceGlyphClasses,
   choiceInputClasses,
+  choiceInvalidClasses,
   choiceLabelClasses,
 } from "../Checkbox/choice-classes.ts";
 import { joinIds } from "../Field/field-context.ts";
@@ -64,6 +65,7 @@ export function useChoiceGroup({
   const labelId = `${id}-label`;
   const helpId = help ? `${id}-help` : undefined;
   const errorId = error ? `${id}-error` : undefined;
+  const invalid = Boolean(error);
   const ctx = useMemo(
     () => ({
       name: name ?? id,
@@ -72,8 +74,9 @@ export function useChoiceGroup({
       onValueChange,
       disabled,
       required,
+      invalid,
     }),
-    [name, id, value, defaultValue, onValueChange, disabled, required],
+    [name, id, value, defaultValue, onValueChange, disabled, required, invalid],
   );
   return {
     ctx,
@@ -129,10 +132,7 @@ export function RadioGroup({
     error,
   });
   return (
-    <div
-      className={cn("flex flex-col gap-field-gap font-sans", className)}
-      {...props}
-    >
+    <div className={cn("flex flex-col gap-2 font-sans", className)} {...props}>
       <span id={labelId} className={labelClasses}>
         {label}
       </span>
@@ -141,8 +141,8 @@ export function RadioGroup({
         className={cn(
           "flex",
           orientation === "vertical"
-            ? "flex-col items-start gap-3 py-1 pointer-coarse:gap-0"
-            : "flex-row flex-wrap gap-x-5 gap-y-2 py-1 pointer-coarse:gap-y-0",
+            ? "flex-col items-start gap-2 pointer-coarse:gap-0"
+            : "flex-row flex-wrap gap-x-5 gap-y-2 pointer-coarse:gap-y-0",
         )}
       >
         <ChoiceContext value={ctx}>{children}</ChoiceContext>
@@ -178,7 +178,11 @@ export function Radio({
         <input
           {...props}
           {...radioProps(ctx, value, disabled)}
-          className={cn(choiceInputClasses, "rounded-full")}
+          className={cn(
+            choiceInputClasses,
+            ctx.invalid && choiceInvalidClasses,
+            "rounded-full",
+          )}
         />
         <svg
           viewBox="0 0 24 24"

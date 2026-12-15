@@ -1,5 +1,5 @@
 import type { ComponentPropsWithRef, SVGProps } from "react";
-import { component, space } from "@rensaar/tokens";
+import { component } from "@rensaar/tokens";
 import { cn } from "../../lib/cn.ts";
 
 export type IllustrationProps = Omit<ComponentPropsWithRef<"svg">, "children">;
@@ -33,7 +33,7 @@ const line: SVGProps<SVGPathElement> = {
 const dashed: SVGProps<SVGPathElement> = {
   className: "fill-none stroke-illo-line opacity-illo-dash",
   strokeWidth: component["illo-stroke"],
-  strokeDasharray: space["space-1"],
+  strokeDasharray: component["illo-dash"],
 };
 
 /** A filled rectangle with the set's outline. */
@@ -458,7 +458,11 @@ export function NoResultsArt(props: IllustrationProps) {
         cy="72"
         r="22"
       />
-      <path {...line} d="M120 88 L138 106" strokeWidth={4} />
+      <path
+        {...line}
+        d="M120 88 L138 106"
+        strokeWidth={component["illo-stroke-heavy"]}
+      />
       <path {...line} d="M96 64 L112 80 M112 64 L96 80" />
     </Art>
   );
@@ -481,7 +485,7 @@ export function ExportDoneArt(props: IllustrationProps) {
       <path
         {...line}
         className="fill-none stroke-current text-on-brand"
-        strokeWidth={3}
+        strokeWidth={component["illo-stroke-bold"]}
         d="M97 84 L104 91 L116 78"
       />
     </Art>

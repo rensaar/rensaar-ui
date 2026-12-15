@@ -17,6 +17,7 @@ const TIER_OF = {
   layout: "semantic",
   shadow: "semantic",
   component: "component",
+  effect: "component",
 } as const;
 /** The lists that aren't tokens, or are read on their own. */
 const OTHER = new Set(["name", "version", "color", "type"]);
@@ -63,6 +64,13 @@ function shadow(value: string): Json[] {
   });
 }
 
+/**
+ * CSS that isn't one value: a grid template or a dash pattern. The format has
+ * no type for it, so it is kept as written.
+ */
+const cssText = (value: string): string | undefined =>
+  /\bminmax\(|^[\d.]+ [\d.]+$/.test(value) ? value : undefined;
+
 /** The type, value and unit of one CSS value. */
 function typed(
   family: string,
@@ -71,10 +79,12 @@ function typed(
 ): { $type: string; $value: unknown; unit?: string } {
   if (family === "color") return { $type: "color", $value: color(value) };
   if (family === "shadow") return { $type: "shadow", $value: shadow(value) };
+  const text = cssText(value);
+  if (text !== undefined) return { $type: "css", $value: text };
   const curve = /^cubic-bezier\((.+)\)$/.exec(value)?.[1];
   if (curve)
     return { $type: "cubicBezier", $value: curve.split(",").map(Number) };
-  const m = /^(-?[\d.]+)(px|ms|em|ch|%)?$/.exec(value);
+  const m = /^(-?[\d.]+)(px|ms|em|ch|%|deg)?$/.exec(value);
   if (!m) throw new Error(`${name}: can't read "${value}"`);
   const number = Number(m[1]);
   switch (m[2]) {

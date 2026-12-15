@@ -15,6 +15,7 @@ import { cn } from "../../lib/cn.ts";
 import { useMergedRefs } from "../../lib/refs.ts";
 import { useValidity } from "../../lib/use-validity.ts";
 import { fieldProps, joinIds, useField } from "../Field/field-context.ts";
+import { FieldError } from "../Field/FieldMessage.tsx";
 import { Icon } from "../Icon/Icon.tsx";
 import {
   bareInputClasses,
@@ -97,7 +98,11 @@ export interface NumberInputProps extends Omit<
   step?: number;
   /** Decimal places to show when the field loses focus. Default: as typed. */
   fractionDigits?: number;
-  /** Show the − and + buttons. For small counts and settings, not amounts. */
+  /**
+   * Show − and + at the ends, for whole numbers people step by one or two. A
+   * number out of range is then brought back to the limit when the field is
+   * left, with a line under it that says so.
+   */
   steppers?: boolean;
   /** In a form, the plain number is sent under this name: `482500`. */
   name?: string;
@@ -162,6 +167,7 @@ export function NumberInput({
   const state = fieldProps(field, props);
   const inputId = state.id ?? generated;
   const unitId = `${inputId}-unit`;
+  const clampedId = `${inputId}-range`;
   const controlled = value !== undefined;
   const [inner, setInner] = useState<number | null>(defaultValue);
   const current = controlled ? value : inner;
@@ -174,6 +180,8 @@ export function NumberInput({
   const [typed, setTyped] = useState(false);
   // What was typed is not a number; known once the field is left.
   const [unreadable, setUnreadable] = useState(false);
+  // With steppers, a number out of range was brought back to the limit.
+  const [clamped, setClamped] = useState(false);
   // What the last finished change left, to tell the next one from no change.
   const committed = useRef<number | null>(current);
   const plain = current === null ? "" : String(current);
@@ -204,6 +212,7 @@ export function NumberInput({
     setTyped(true);
     setText(next);
     setUnreadable(false);
+    setClamped(false);
   }
 
   function commit(next: number | null) {
@@ -231,6 +240,7 @@ export function NumberInput({
     // A button pressed from outside the field is a finished change.
     setTyped(false);
     setUnreadable(false);
+    setClamped(false);
     if (next === current) return;
     committed.current = next;
     onValueCommit?.(next);
@@ -251,8 +261,10 @@ export function NumberInput({
   /** Take what was typed, or mark it. */
   function settle() {
     if (!typed) return;
-    const parsed = parseNumber(text);
-    const readable = parsed === null || !Number.isNaN(parsed);
+    const read = parseNumber(text);
+    const readable = read === null || !Number.isNaN(read);
+    const parsed = steppers && readable && read !== null ? clamp(read) : read;
+    setClamped(readable && parsed !== read);
     setUnreadable(!readable);
     // Text that could not be read stays, to be corrected.
     if (!readable) return;
@@ -284,10 +296,36 @@ export function NumberInput({
   );
   const stepperClasses = cn(
     edge,
-    "flex w-control-md shrink-0 cursor-pointer items-center justify-center border-l text-muted transition-control last:rounded-r-xs hover:bg-state-hover hover:text-strong active:bg-state-pressed focus-visible:focus-inside disabled:cursor-not-allowed disabled:bg-transparent disabled:text-disabled pointer-coarse:w-control-lg",
+    "flex w-control-md shrink-0 cursor-pointer items-center justify-center bg-muted text-muted transition-control first:rounded-l-xs first:border-r last:rounded-r-xs last:border-l hover:bg-state-hover hover:text-strong active:bg-state-pressed disabled:cursor-not-allowed disabled:bg-muted disabled:text-disabled pointer-coarse:w-control-lg",
   );
 
-  return (
+  const stepper = (direction: 1 | -1) => {
+    const limit = direction > 0 ? max : min;
+    return (
+      <button
+        type="button"
+        // The field takes the arrow keys, so a keyboard has no need of these.
+        tabIndex={-1}
+        aria-label={direction > 0 ? incrementLabel : decrementLabel}
+        aria-controls={inputId}
+        disabled={
+          (disabled ?? false) ||
+          readOnly ||
+          (limit !== undefined &&
+            current !== null &&
+            (direction > 0 ? current >= limit : current <= limit))
+        }
+        onClick={() => {
+          stepBy(direction);
+        }}
+        className={stepperClasses}
+      >
+        <Icon icon={direction > 0 ? Plus : Minus} size="sm" />
+      </button>
+    );
+  };
+
+  const box = (
     <div
       // The whole box is the control, so its unit and steppers count as part
       // of an inactive control when it is disabled.
@@ -299,8 +337,12 @@ export function NumberInput({
         className,
       )}
     >
+      {steppers ? stepper(-1) : null}
       {unit && unitPosition === "start" ? (
-        <span id={unitId} className={cn(unitClasses, "rounded-l-xs border-r")}>
+        <span
+          id={unitId}
+          className={cn(unitClasses, "border-r first:rounded-l-xs")}
+        >
           {unit}
         </span>
       ) : null}
@@ -315,10 +357,13 @@ export function NumberInput({
         id={inputId}
         aria-describedby={joinIds(
           unit ? unitId : undefined,
+          clamped ? clampedId : undefined,
           state["aria-describedby"],
         )}
         aria-invalid={
-          unreadable || (outOfRange && !editing) ? true : state["aria-invalid"]
+          unreadable || clamped || (outOfRange && !editing)
+            ? true
+            : state["aria-invalid"]
         }
         form={form}
         onPointerDown={(event) => {
@@ -340,6 +385,7 @@ export function NumberInput({
           size === "sm" &&
             "px-2.5 text-sm pointer-coarse:text-input-text-touch",
           mixed && "placeholder:text-muted placeholder:italic",
+          steppers && "text-center",
         )}
       />
       {name ? (
@@ -360,44 +406,17 @@ export function NumberInput({
           {unit}
         </span>
       ) : null}
-      {steppers ? (
-        <>
-          <button
-            type="button"
-            tabIndex={-1}
-            aria-label={decrementLabel}
-            aria-controls={inputId}
-            disabled={
-              (disabled ?? false) ||
-              readOnly ||
-              (min !== undefined && current !== null && current <= min)
-            }
-            onClick={() => {
-              stepBy(-1);
-            }}
-            className={stepperClasses}
-          >
-            <Icon icon={Minus} size="sm" />
-          </button>
-          <button
-            type="button"
-            tabIndex={-1}
-            aria-label={incrementLabel}
-            aria-controls={inputId}
-            disabled={
-              (disabled ?? false) ||
-              readOnly ||
-              (max !== undefined && current !== null && current >= max)
-            }
-            onClick={() => {
-              stepBy(1);
-            }}
-            className={stepperClasses}
-          >
-            <Icon icon={Plus} size="sm" />
-          </button>
-        </>
-      ) : null}
+      {steppers ? stepper(1) : null}
     </div>
+  );
+  return clamped ? (
+    <>
+      {box}
+      <FieldError id={clampedId} role="alert">
+        {invalidMessage ?? rangeMessage(min, max)}
+      </FieldError>
+    </>
+  ) : (
+    box
   );
 }

@@ -16,17 +16,17 @@ import { ThemeProvider, ThemeSwitch } from "@rensaar/ui";
 </ThemeProvider>;
 ```
 
-| `display`        | Use                                             |
-| ---------------- | ----------------------------------------------- |
-| `icon` (default) | A footer or the sidebar's foot: icons alone     |
-| `label`          | A settings page: icons, words and a label above |
+| `display`        | Use                                              |
+| ---------------- | ------------------------------------------------ |
+| `icon` (default) | A site's footer or the account menu: icons alone |
+| `label`          | A settings page: icons, words and a label above  |
 
 - It reads and sets the choice through `useTheme()`, so it needs a `ThemeProvider` above it. The choice is stored for the next visit.
 - System follows the device's setting.
-- With icons alone, the group's name and each word stay for screen readers.
+- With icons alone, each has a tooltip with its word, and the words stay for screen readers.
 - `label` and `labels` change the words, for another language.
 
-**Do** put it where people look for settings: a footer, the sidebar's foot or a settings page.
+**Do** put it where people look for settings: a footer, the account menu or a settings page.
 
 **Don't** use a `Switch` or a button that swaps sun and moon. Both hide System.
 

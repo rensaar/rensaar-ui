@@ -87,7 +87,7 @@ export function SectionHead({
   return (
     <div
       className={cn(
-        "mb-10 flex flex-col gap-3 desktop:max-w-3/5",
+        "mb-10 flex flex-col gap-3 max-w-section-head-measure",
         align === "center" && "mx-auto items-center text-center",
         className,
       )}

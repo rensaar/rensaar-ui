@@ -35,7 +35,7 @@ const many: Workspace[] = [
 const actions: WorkspaceAction[][] = [
   [
     { label: "Create a workspace", icon: Plus, onSelect: fn() },
-    { label: "Join with an invite code", icon: Mail, onSelect: fn() },
+    { label: "Invitations", icon: Mail, count: 1, onSelect: fn() },
   ],
   [
     {

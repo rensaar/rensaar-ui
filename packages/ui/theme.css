@@ -256,28 +256,28 @@
   --text-code: 13px;
   --text-code--line-height: 20px;
   --text-code--font-weight: 400;
-  --text-avatar-xs: max(var(--rw-font-size-2xs), calc(var(--rw-avatar-xs) * 0.4));
+  --text-avatar-xs: max(var(--rw-font-size-2xs), calc(var(--rw-avatar-xs) * var(--rw-avatar-initials-scale)));
   --text-avatar-xs--line-height: 1;
   --text-avatar-xs--font-weight: var(--rw-font-weight-semibold);
-  --text-avatar-sm: max(var(--rw-font-size-2xs), calc(var(--rw-avatar-sm) * 0.4));
+  --text-avatar-sm: max(var(--rw-font-size-2xs), calc(var(--rw-avatar-sm) * var(--rw-avatar-initials-scale)));
   --text-avatar-sm--line-height: 1;
   --text-avatar-sm--font-weight: var(--rw-font-weight-semibold);
-  --text-avatar-md: max(var(--rw-font-size-2xs), calc(var(--rw-avatar-md) * 0.4));
+  --text-avatar-md: max(var(--rw-font-size-2xs), calc(var(--rw-avatar-md) * var(--rw-avatar-initials-scale)));
   --text-avatar-md--line-height: 1;
   --text-avatar-md--font-weight: var(--rw-font-weight-semibold);
-  --text-avatar-lg: max(var(--rw-font-size-2xs), calc(var(--rw-avatar-lg) * 0.4));
+  --text-avatar-lg: max(var(--rw-font-size-2xs), calc(var(--rw-avatar-lg) * var(--rw-avatar-initials-scale)));
   --text-avatar-lg--line-height: 1;
   --text-avatar-lg--font-weight: var(--rw-font-weight-semibold);
-  --text-avatar-xl: max(var(--rw-font-size-2xs), calc(var(--rw-avatar-xl) * 0.4));
+  --text-avatar-xl: max(var(--rw-font-size-2xs), calc(var(--rw-avatar-xl) * var(--rw-avatar-initials-scale)));
   --text-avatar-xl--line-height: 1;
   --text-avatar-xl--font-weight: var(--rw-font-weight-semibold);
-  --text-avatar-2xl: max(var(--rw-font-size-2xs), calc(var(--rw-avatar-2xl) * 0.4));
+  --text-avatar-2xl: max(var(--rw-font-size-2xs), calc(var(--rw-avatar-2xl) * var(--rw-avatar-initials-scale)));
   --text-avatar-2xl--line-height: 1;
   --text-avatar-2xl--font-weight: var(--rw-font-weight-semibold);
-  --text-avatar-3xl: max(var(--rw-font-size-2xs), calc(var(--rw-avatar-3xl) * 0.4));
+  --text-avatar-3xl: max(var(--rw-font-size-2xs), calc(var(--rw-avatar-3xl) * var(--rw-avatar-initials-scale)));
   --text-avatar-3xl--line-height: 1;
   --text-avatar-3xl--font-weight: var(--rw-font-weight-semibold);
-  --text-avatar-xs--letter-spacing: -0.04em;
+  --text-avatar-xs--letter-spacing: var(--rw-avatar-initials-tracking-xs);
   --text-underline-offset-link: var(--rw-space-0-5);
   --text-underline-offset-preview: var(--rw-space-1);
   --text-2xl: var(--rw-font-size-2xl);
@@ -383,6 +383,7 @@
   --spacing-auth-form-width: var(--rw-auth-form-width);
   --spacing-chart-hint-min-width: var(--rw-chart-hint-min-width);
   --spacing-checklist-width: var(--rw-checklist-width);
+  --spacing-account-menu-width: var(--rw-account-menu-width);
   --spacing-button-padding-xs: var(--rw-button-padding-xs);
   --spacing-button-padding-sm: var(--rw-button-padding-sm);
   --spacing-button-padding-md: var(--rw-button-padding-md);
@@ -434,6 +435,13 @@
   --spacing-settings-aside-width: var(--rw-settings-aside-width);
   --spacing-scrollbar-size: var(--rw-scrollbar-size);
   --spacing-scrollbar-thumb-inset: var(--rw-scrollbar-thumb-inset);
+  --spacing-chart-bar-gap: var(--rw-chart-bar-gap);
+  --spacing-chart-plot-top: var(--rw-chart-plot-top);
+  --spacing-chart-axis-label-height: var(--rw-chart-axis-label-height);
+  --spacing-glow-height: var(--rw-glow-height);
+  --spacing-code-padding-y: var(--rw-code-padding-y);
+  --spacing-listbox-max-height-long: var(--rw-listbox-max-height-long);
+  --spacing-filter-builder-width: var(--rw-filter-builder-width);
   --spacing-card-hover-lift: var(--rw-card-hover-lift);
   --spacing-input-icon-inset: calc(var(--rw-space-2-5) + var(--rw-icon-md) + var(--rw-space-2));
   --spacing-switch-travel: calc(var(--rw-switch-width) - var(--rw-switch-thumb) - var(--rw-space-1));
@@ -442,13 +450,12 @@
   --spacing-canvas-above-tools: calc(var(--rw-space-3) * 2 + var(--rw-target-touch));
   --spacing-canvas-beside-inspector: calc(var(--rw-space-3) * 2 + var(--rw-canvas-inspector-width));
   --spacing-statusbar-toggle: calc(var(--rw-canvas-statusbar-height) - var(--rw-space-1));
-  --spacing-panel-list-max-height: calc(var(--rw-listbox-max-height) * 1.5);
-  --spacing-filter-builder-width: calc(var(--rw-popover-width) * 2);
-  --grid-template-columns-filter: var(--rw-control-2xl) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.2fr) var(--rw-control-sm);
+  --spacing-panel-list-max-height: var(--rw-listbox-max-height-long);
+  --grid-template-columns-filter: var(--rw-grid-filter-row);
   --grid-template-columns-filter-stacked: minmax(0, 1fr) var(--rw-control-md);
-  --grid-template-columns-details: minmax(0, 2fr) minmax(0, 3fr);
+  --grid-template-columns-details: var(--rw-grid-details);
   --grid-template-columns-details-wide: var(--rw-details-label-width) minmax(0, 1fr);
-  --grid-template-columns-footer: 2fr repeat(3, minmax(0, 1fr));
+  --grid-template-columns-footer: var(--rw-grid-footer);
   --opacity-disabled: var(--rw-opacity-disabled);
   --opacity-logo-strip: var(--rw-opacity-logo-strip);
   --opacity-band-pattern: var(--rw-opacity-band-pattern);
@@ -491,17 +498,17 @@
   --shadow-hairline: inset 0 0 0 1px var(--rw-color-border);
   --shadow-hairline-strong: inset 0 0 0 1px var(--rw-color-border-strong);
   --shadow-choice-on: inset 0 1px 0 var(--rw-color-sheen);
-  --shadow-avatar-stack: 0 0 0 2px var(--rw-color-surface);
-  --shadow-count: 0 0 0 2px var(--rw-color-surface);
-  --shadow-status-live: 0 0 0 3px var(--rw-color-success-subtle);
-  --shadow-step-current: 0 0 0 1px var(--rw-color-brand), 0 0 0 4px var(--rw-color-brand-subtle);
+  --shadow-avatar-stack: 0 0 0 var(--rw-ring-separation) var(--rw-color-surface);
+  --shadow-count: 0 0 0 var(--rw-ring-separation) var(--rw-color-surface);
+  --shadow-status-live: 0 0 0 var(--rw-ring-halo) var(--rw-color-success-subtle);
+  --shadow-step-current: 0 0 0 var(--rw-ring-step-edge) var(--rw-color-brand), 0 0 0 var(--rw-ring-step-halo) var(--rw-color-brand-subtle);
   --shadow-thumb-hover: var(--rw-shadow-thumb), 0 0 0 var(--rw-space-1) var(--rw-color-state-hover);
   --shadow-thumb-focus: var(--rw-shadow-thumb), var(--rw-shadow-focus);
   --shadow-hero-frame: var(--rw-shadow-2xl), 0 0 0 1px var(--rw-color-border), inset 0 1px 0 var(--rw-color-glass-highlight);
   --shadow-plan-featured: var(--rw-shadow-lg), 0 0 0 1px var(--rw-color-brand);
   --shadow-glass-scrolled: var(--rw-shadow-glass), var(--rw-shadow-md);
-  --radius-md-inner: calc(var(--rw-radius-md) - 1px);
-  --radius-lg-inner: calc(var(--rw-radius-lg) - 1px);
+  --radius-md-inner: calc(var(--rw-radius-md) - var(--rw-radius-inner-offset));
+  --radius-lg-inner: calc(var(--rw-radius-lg) - var(--rw-radius-inner-offset));
   --radius-segment: calc(var(--rw-radius-sm) - var(--rw-segmented-padding));
   --blur-glass: var(--rw-glass-blur);
   --blur-glass-strong: var(--rw-glass-blur-strong);
@@ -525,6 +532,7 @@
   --transition-duration-exit: var(--rw-duration-exit);
   --transition-duration-stagger: var(--rw-duration-stagger);
   --transition-duration-spinner: var(--rw-duration-spinner);
+  --transition-duration-spinner-reduced: var(--rw-duration-spinner-reduced);
   --transition-duration-skeleton: var(--rw-duration-skeleton);
   --ease-standard: var(--rw-ease-standard);
   --ease-enter: var(--rw-ease-enter);
@@ -624,44 +632,40 @@
   background-image: radial-gradient(var(--rw-color-canvas-grid) 1px, transparent 1.5px);
   background-size: var(--rw-space-5) var(--rw-space-5);
 }
+/* Gradients are recipes from the design system's bundle.css, built from its colours. */
 /* Marketing backgrounds: the hero's dawn, the glow on a dark band, and two patterns. */
 @utility hero-backdrop {
-  background-image:
-    radial-gradient(60% 50% at 50% 0%, var(--rw-color-glow-brand), transparent 70%),
-    radial-gradient(35% 30% at 85% 8%, var(--rw-color-glow-teal), transparent 70%),
-    radial-gradient(30% 28% at 14% 12%, var(--rw-color-glow-sun), transparent 70%);
+  background-image: radial-gradient(60% 50% at 50% 0%, var(--rw-color-glow-brand), transparent 70%), radial-gradient(35% 30% at 85% 8%, var(--rw-color-glow-teal), transparent 70%), radial-gradient(30% 28% at 14% 12%, var(--rw-color-glow-sun), transparent 70%);
 }
 @utility band-glow {
   background-image: radial-gradient(60% 120% at 50% 0%, var(--rw-color-glow-brand), transparent 70%);
 }
 @utility cta-glow {
-  background-image:
-    radial-gradient(70% 120% at 50% 0%, var(--rw-color-glow-brand), transparent 60%),
-    radial-gradient(40% 60% at 90% 100%, var(--rw-color-glow-teal), transparent 70%);
+  background-image: radial-gradient(70% 120% at 50% 0%, var(--rw-color-glow-brand), transparent 60%), radial-gradient(40% 60% at 90% 100%, var(--rw-color-glow-teal), transparent 70%);
 }
 @utility plan-glow {
   background-image: linear-gradient(180deg, var(--rw-color-brand-subtle), var(--rw-color-surface) 40%);
 }
 @utility pattern-dots {
-  background-image: radial-gradient(var(--rw-color-pattern) 1px, transparent 1.2px);
-  background-size: var(--rw-space-5) var(--rw-space-5);
+  background-image: radial-gradient(var(--rw-color-pattern) var(--rw-pattern-dot-size), transparent calc(var(--rw-pattern-dot-size) * 1.2));
+  background-size: var(--rw-pattern-dots-spacing) var(--rw-pattern-dots-spacing);
 }
 @utility pattern-grid {
   background-image:
     linear-gradient(var(--rw-color-pattern) 1px, transparent 1px),
     linear-gradient(90deg, var(--rw-color-pattern) 1px, transparent 1px);
-  background-size: var(--rw-space-10) var(--rw-space-10);
+  background-size: var(--rw-pattern-grid-spacing) var(--rw-pattern-grid-spacing);
 }
 /* Fades a pattern out from the top centre. */
 @utility fade-mask {
-  mask-image: radial-gradient(ellipse at 50% 0%, black 30%, transparent 75%);
+  mask-image: radial-gradient(ellipse at 50% 0%, #000 30%, transparent 75%);
 }
-/* The product in a hero leans back 8 degrees; the stage gives it depth. */
+/* The product in a hero leans back; the stage gives it depth. */
 @utility hero-stage {
-  perspective: 2000px;
+  perspective: var(--rw-hero-perspective);
 }
 @utility hero-tilt {
-  transform: rotateX(8deg);
+  transform: rotateX(var(--rw-hero-tilt));
   transform-origin: 50% 0;
 }
 /* The corner mark of a tool that holds variants. */
@@ -708,6 +712,10 @@
 /* The sheen of a hovered primary button: none in dark. */
 @utility sheen-hover {
   background-image: linear-gradient(180deg, var(--rw-color-sheen-hover), transparent);
+}
+/* The glow behind the sign-in panel. */
+@utility auth-glow {
+  background-image: radial-gradient(80% 60% at 70% 0%, var(--rw-color-glow-brand), transparent 70%), radial-gradient(50% 45% at 100% 100%, var(--rw-color-glow-teal), transparent 70%), radial-gradient(30% 25% at 10% 8%, var(--rw-color-glow-sun), transparent 70%);
 }
 /* On color-surface-inverse and color-bg-inverse: every focus ring inside follows. */
 @utility focus-on-inverse {
@@ -763,7 +771,7 @@
 }
 /* Loops slow down, and entrances only fade, under prefers-reduced-motion. */
 @utility animation-reduced {
-  animation-duration: calc(var(--rw-duration-spinner) * 3);
+  animation-duration: var(--rw-duration-spinner-reduced);
 }
 @utility animation-fade-only {
   animation-name: rw-enter-fade;
@@ -882,8 +890,8 @@
   code {
     border-radius: var(--rw-radius-xs);
     background-color: var(--rw-color-bg-muted);
-    padding: 1px var(--rw-space-1);
-    font-size: 0.92em;
+    padding: var(--rw-code-padding-y) var(--rw-space-1);
+    font-size: var(--rw-code-font-scale);
     color: var(--rw-color-text-strong);
   }
   pre code {

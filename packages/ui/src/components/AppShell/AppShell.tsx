@@ -73,7 +73,7 @@ export interface AppShellProps extends ComponentPropsWithRef<"div"> {
  * bar across the top and the page. From 1024px the sidebar is pinned on the
  * left; below that it is a sheet that the bar's menu button opens. Its first
  * focusable element is a skip link to the page. A single-purpose tool keeps
- * the top `Nav`; one app never uses both.
+ * a `SiteNav`; one app never uses both.
  */
 export function AppShell({
   sidebar,

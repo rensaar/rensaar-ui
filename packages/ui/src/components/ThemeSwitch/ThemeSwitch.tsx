@@ -11,7 +11,11 @@ import {
 import { useTheme } from "../ThemeProvider/ThemeProvider.tsx";
 import type { ThemePreference } from "../ThemeProvider/theme-script.ts";
 
-const OPTIONS: readonly { value: ThemePreference; icon: LucideIcon }[] = [
+/** In this order, always. */
+export const themeOptions: readonly {
+  value: ThemePreference;
+  icon: LucideIcon;
+}[] = [
   { value: "system", icon: Monitor },
   { value: "light", icon: Sun },
   { value: "dark", icon: Moon },
@@ -22,6 +26,11 @@ const DEFAULT_LABELS: Record<ThemePreference, string> = {
   light: "Light",
   dark: "Dark",
 };
+
+/** The three words, with the app's own in place of the defaults. */
+export const themeWords = (
+  labels?: Partial<Record<ThemePreference, string>>,
+): Record<ThemePreference, string> => ({ ...DEFAULT_LABELS, ...labels });
 
 export interface ThemeSwitchProps extends Omit<
   SegmentedControlProps,
@@ -37,7 +46,7 @@ export interface ThemeSwitchProps extends Omit<
 > {
   /**
    * `icon` (default): icons alone, each word kept for screen readers, for a
-   * footer or a sidebar foot. `label`: icons and words, where there is room.
+   * footer or a menu. `label`: icons and words, where there is room.
    */
   display?: "icon" | "label";
   /** The group's name. Default "Theme"; on screen only with `display="label"`. */
@@ -63,7 +72,7 @@ export function ThemeSwitch({
   // the browser would let only one of them show a choice.
   const generated = useId();
   const { theme, setTheme } = useTheme();
-  const words = { ...DEFAULT_LABELS, ...labels };
+  const words = themeWords(labels);
   const iconOnly = display === "icon";
   return (
     <SegmentedControl
@@ -76,8 +85,13 @@ export function ThemeSwitch({
         setTheme(v as ThemePreference);
       }}
     >
-      {OPTIONS.map((o) => (
-        <Segment key={o.value} value={o.value} iconOnly={iconOnly}>
+      {themeOptions.map((o) => (
+        <Segment
+          key={o.value}
+          value={o.value}
+          iconOnly={iconOnly}
+          tooltip={iconOnly ? words[o.value] : undefined}
+        >
           <Icon icon={o.icon} size="sm" />
           {iconOnly ? (
             <span className="sr-only">{words[o.value]}</span>

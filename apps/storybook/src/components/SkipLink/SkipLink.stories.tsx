@@ -1,14 +1,5 @@
-import {
-  Button,
-  Container,
-  Heading,
-  Nav,
-  NavBrand,
-  NavLink,
-  NavLinks,
-  SkipLink,
-  Text,
-} from "@rensaar/ui";
+import { Button, Container, Heading, SkipLink, Text } from "@rensaar/ui";
+import { SiteLogo, SiteNav, SiteNavLink } from "@rensaar/ui/marketing";
 import { expect } from "storybook/test";
 import preview from "../../../.storybook/preview";
 import { rgb, token } from "../checks";
@@ -18,24 +9,21 @@ const meta = preview.meta({
   title: "Components/Navigation/Skip link",
   component: SkipLink,
   parameters: { layout: "fullscreen" },
-  // A marketing page: the skip link first, then the top nav, then <main>.
+  // A public page: the skip link first, then the bar, then <main>.
   render: (args) => (
     <div className="relative">
       <SkipLink {...args} />
-      <header>
-        <Nav>
-          <NavBrand asChild>
+      <SiteNav
+        variant="minimal"
+        brand={
+          <SiteLogo asChild name="SolarLayout">
             <a href="#home" />
-          </NavBrand>
-          <NavLinks>
-            <NavLink href="#features" current>
-              Features
-            </NavLink>
-            <NavLink href="#pricing">Pricing</NavLink>
-          </NavLinks>
-          <Button variant="primary">Get started</Button>
-        </Nav>
-      </header>
+          </SiteLogo>
+        }
+        action={<Button size="sm">Sign in</Button>}
+      >
+        <SiteNavLink href="#help">Help</SiteNavLink>
+      </SiteNav>
       <main id="main" tabIndex={-1} className="focus:outline-none">
         <Container className="grid gap-3 py-8">
           <Heading level={1}>Page content</Heading>
@@ -46,7 +34,8 @@ const meta = preview.meta({
   ),
 });
 
-export const WithNav = meta.story({
+/** The approved SkipLink card, on a page. */
+export const Card = meta.story({
   globals: atDesktop,
   play: async ({ canvas, userEvent }) => {
     const skip = canvas.getByRole("link", { name: "Skip to content" });

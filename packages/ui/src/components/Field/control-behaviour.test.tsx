@@ -10,7 +10,6 @@ import { DropZone } from "../FileUpload/FileUpload.tsx";
 import { Input } from "../Input/Input.tsx";
 import { Textarea } from "../Input/Textarea.tsx";
 import { NumberInput } from "../NumberInput/NumberInput.tsx";
-import { PageLink } from "../Pagination/Pagination.tsx";
 import { Select } from "../Select/Select.tsx";
 import { Field } from "./Field.tsx";
 
@@ -349,19 +348,6 @@ describe("a Field's state", () => {
     expect(el).toBeDisabled();
     expect(el).toBeRequired();
     expect(el).toHaveAttribute("aria-invalid", "true");
-  });
-});
-
-describe("a disabled page link", () => {
-  it("can't be followed when it wraps a router link", () => {
-    render(
-      <PageLink asChild disabled>
-        <a href="/page/2">2</a>
-      </PageLink>,
-    );
-    const link = screen.getByRole("link", { name: "2" });
-    expect(link).not.toHaveAttribute("href");
-    expect(link).toHaveAttribute("aria-disabled", "true");
   });
 });
 

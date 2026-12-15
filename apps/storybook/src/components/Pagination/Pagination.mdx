@@ -17,19 +17,19 @@ import { PageNext, PagePrevious, PageSummary, Pagination } from "@rensaar/ui";
 </Pagination>;
 ```
 
-| List                           | Use                                                             |
-| ------------------------------ | --------------------------------------------------------------- |
-| Most lists                     | `PageSummary`, `PagePrevious`, `PageNext`                       |
-| People jump to a page          | A `PageLink` per page between them, `PageGap` for skipped pages |
-| Paged by cursor, with no total | `PageFirst` and `PageNext` alone                                |
+| List            | Use                                                                      |
+| --------------- | ------------------------------------------------------------------------ |
+| Most lists      | `PageSummary` with the total, `PagePrevious`, `PageNext`                 |
+| Paged by cursor | `PageSummary` without a total ("Showing 41–60"), `PageFirst`, `PageNext` |
 
-- `pageRange(current, count)` gives the page numbers to show: the first, the last and two either side of the current one, with `"gap"` where pages are left out.
+A list is paged by cursor when the server can only go forward. "First" takes people back to the start.
+
 - A `disabled` step is an inert link, even with `asChild`.
 - Use `asChild` for a router's link: `<PageNext asChild><Link href="?page=3" /></PageNext>`. The words come from `label`.
 
 **Do** disable "Previous" on the first page and "Next" on the last, rather than hide them.
 
-**Don't** show page numbers when previous and next are enough.
+**Don't** add numbered pages. Filters and search find an item sooner.
 
 <Primary />
 

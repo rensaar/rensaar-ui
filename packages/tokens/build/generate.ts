@@ -138,8 +138,8 @@ export function tokensTs(m: Model): string {
     ),
     constant(
       "component",
-      flat("component"),
-      "Component measurements: each sizes the component it names.",
+      { ...flat("component"), ...flat("effect") },
+      "Component measurements and effects: each belongs to the component it names.",
     ),
     constant("duration", flat("duration"), "Motion durations."),
     constant("easing", flat("easing"), "Motion curves."),
@@ -222,14 +222,18 @@ function colorKey(name: string): string {
 
 /** Component tokens that aren't lengths a part is sized or spaced by. */
 const notSpacing = (name: string): boolean =>
-  /^(opacity|motion)-/.test(name) || NOT_SPACING.has(name);
+  /^(opacity|motion|grid|ring|pattern)-/.test(name) ||
+  /-(dash|dash-\w+|weight|scale|stroke|stroke-\w+|tracking-\w+)$/.test(name) ||
+  NOT_SPACING.has(name);
 const NOT_SPACING = new Set([
   "glass-blur",
   "glass-blur-strong",
   "glass-saturate",
   "blur-scrim",
-  "icon-stroke",
-  "illo-stroke",
+  "chart-bar-group-gap",
+  "hero-perspective",
+  "hero-tilt",
+  "radius-inner-offset",
 ]);
 
 export function themeCss(m: Model): string {
@@ -309,12 +313,12 @@ export function themeCss(m: Model): string {
     .filter((s) => s.name.startsWith("avatar-"))) {
     set(
       `text-${name}`,
-      `max(var(--rw-font-size-2xs), calc(var(--rw-${name}) * 0.4))`,
+      `max(var(--rw-font-size-2xs), calc(var(--rw-${name}) * var(--rw-avatar-initials-scale)))`,
     );
     set(`text-${name}--line-height`, "1");
     ref(`text-${name}--font-weight`, "font-weight-semibold");
   }
-  set("text-avatar-xs--letter-spacing", "-0.04em");
+  ref("text-avatar-xs--letter-spacing", "avatar-initials-tracking-xs");
   ref("text-underline-offset-link", "space-0-5");
   // A dotted line stands a little further off.
   ref("text-underline-offset-preview", "space-1");
@@ -360,9 +364,11 @@ export function themeCss(m: Model): string {
     "auth-form-width",
     "chart-hint-min-width",
     "checklist-width",
+    "account-menu-width",
   ])
     ref(`spacing-${n}`, n);
-  each("component", (n) => (notSpacing(n) ? undefined : `spacing-${n}`));
+  for (const family of ["component", "effect"])
+    each(family, (n) => (notSpacing(n) ? undefined : `spacing-${n}`));
   // Derived lengths, so a part follows the token it depends on.
   // Room for an icon at the start of a field: its inset, the icon, a gap.
   set(
@@ -396,28 +402,21 @@ export function themeCss(m: Model): string {
     "calc(var(--rw-canvas-statusbar-height) - var(--rw-space-1))",
   );
   // A list that fills a panel of its own: a command palette, notifications.
-  set(
-    "spacing-panel-list-max-height",
-    "calc(var(--rw-listbox-max-height) * 1.5)",
-  );
+  ref("spacing-panel-list-max-height", "listbox-max-height-long");
   // Where, field, condition, value, remove; on phones the three fields stack.
-  set("spacing-filter-builder-width", "calc(var(--rw-popover-width) * 2)");
-  set(
-    "grid-template-columns-filter",
-    "var(--rw-control-2xl) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.2fr) var(--rw-control-sm)",
-  );
+  ref("grid-template-columns-filter", "grid-filter-row");
   set(
     "grid-template-columns-filter-stacked",
     "minmax(0, 1fr) var(--rw-control-md)",
   );
-  set("grid-template-columns-details", "minmax(0, 2fr) minmax(0, 3fr)");
+  ref("grid-template-columns-details", "grid-details");
   set(
     "grid-template-columns-details-wide",
     "var(--rw-details-label-width) minmax(0, 1fr)",
   );
   // The marketing footer: the brand, then three columns of links.
-  set("grid-template-columns-footer", "2fr repeat(3, minmax(0, 1fr))");
-  each("component", (n) => (n.startsWith("opacity-") ? n : undefined));
+  ref("grid-template-columns-footer", "grid-footer");
+  each("effect", (n) => (n.startsWith("opacity-") ? n : undefined));
 
   section("Shape, depth, blur and stacking.");
   each("radius", (n) => n);
@@ -442,13 +441,22 @@ export function themeCss(m: Model): string {
     "inset 0 0 0 1px var(--rw-color-border-strong)",
   );
   set("shadow-choice-on", "inset 0 1px 0 var(--rw-color-sheen)");
-  set("shadow-avatar-stack", "0 0 0 2px var(--rw-color-surface)");
+  set(
+    "shadow-avatar-stack",
+    "0 0 0 var(--rw-ring-separation) var(--rw-color-surface)",
+  );
   // A count on a bell stands clear of it.
-  set("shadow-count", "0 0 0 2px var(--rw-color-surface)");
-  set("shadow-status-live", "0 0 0 3px var(--rw-color-success-subtle)");
+  set(
+    "shadow-count",
+    "0 0 0 var(--rw-ring-separation) var(--rw-color-surface)",
+  );
+  set(
+    "shadow-status-live",
+    "0 0 0 var(--rw-ring-halo) var(--rw-color-success-subtle)",
+  );
   set(
     "shadow-step-current",
-    "0 0 0 1px var(--rw-color-brand), 0 0 0 4px var(--rw-color-brand-subtle)",
+    "0 0 0 var(--rw-ring-step-edge) var(--rw-color-brand), 0 0 0 var(--rw-ring-step-halo) var(--rw-color-brand-subtle)",
   );
   // A slider's thumb: a soft halo on hover, the focus halo on focus.
   set(
@@ -467,8 +475,14 @@ export function themeCss(m: Model): string {
   );
   set("shadow-glass-scrolled", "var(--rw-shadow-glass), var(--rw-shadow-md)");
   // Just inside a card's hairline, so a filled footer meets its corners; a dialog's likewise.
-  set("radius-md-inner", "calc(var(--rw-radius-md) - 1px)");
-  set("radius-lg-inner", "calc(var(--rw-radius-lg) - 1px)");
+  set(
+    "radius-md-inner",
+    "calc(var(--rw-radius-md) - var(--rw-radius-inner-offset))",
+  );
+  set(
+    "radius-lg-inner",
+    "calc(var(--rw-radius-lg) - var(--rw-radius-inner-offset))",
+  );
   // A segment's corner is concentric with its track's.
   set(
     "radius-segment",
@@ -629,44 +643,40 @@ export function themeCss(m: Model): string {
     "  background-image: radial-gradient(var(--rw-color-canvas-grid) 1px, transparent 1.5px);",
     "  background-size: var(--rw-space-5) var(--rw-space-5);",
     "}",
+    "/* Gradients are recipes from the design system's bundle.css, built from its colours. */",
     "/* Marketing backgrounds: the hero's dawn, the glow on a dark band, and two patterns. */",
     "@utility hero-backdrop {",
-    "  background-image:",
-    "    radial-gradient(60% 50% at 50% 0%, var(--rw-color-glow-brand), transparent 70%),",
-    "    radial-gradient(35% 30% at 85% 8%, var(--rw-color-glow-teal), transparent 70%),",
-    "    radial-gradient(30% 28% at 14% 12%, var(--rw-color-glow-sun), transparent 70%);",
+    "  background-image: radial-gradient(60% 50% at 50% 0%, var(--rw-color-glow-brand), transparent 70%), radial-gradient(35% 30% at 85% 8%, var(--rw-color-glow-teal), transparent 70%), radial-gradient(30% 28% at 14% 12%, var(--rw-color-glow-sun), transparent 70%);",
     "}",
     "@utility band-glow {",
     "  background-image: radial-gradient(60% 120% at 50% 0%, var(--rw-color-glow-brand), transparent 70%);",
     "}",
     "@utility cta-glow {",
-    "  background-image:",
-    "    radial-gradient(70% 120% at 50% 0%, var(--rw-color-glow-brand), transparent 60%),",
-    "    radial-gradient(40% 60% at 90% 100%, var(--rw-color-glow-teal), transparent 70%);",
+    "  background-image: radial-gradient(70% 120% at 50% 0%, var(--rw-color-glow-brand), transparent 60%), radial-gradient(40% 60% at 90% 100%, var(--rw-color-glow-teal), transparent 70%);",
     "}",
     "@utility plan-glow {",
     "  background-image: linear-gradient(180deg, var(--rw-color-brand-subtle), var(--rw-color-surface) 40%);",
     "}",
     "@utility pattern-dots {",
-    "  background-image: radial-gradient(var(--rw-color-pattern) 1px, transparent 1.2px);",
-    "  background-size: var(--rw-space-5) var(--rw-space-5);",
+    "  background-image: radial-gradient(var(--rw-color-pattern) var(--rw-pattern-dot-size), transparent calc(var(--rw-pattern-dot-size) * 1.2));",
+    "  background-size: var(--rw-pattern-dots-spacing) var(--rw-pattern-dots-spacing);",
     "}",
     "@utility pattern-grid {",
     "  background-image:",
     "    linear-gradient(var(--rw-color-pattern) 1px, transparent 1px),",
     "    linear-gradient(90deg, var(--rw-color-pattern) 1px, transparent 1px);",
-    "  background-size: var(--rw-space-10) var(--rw-space-10);",
+    "  background-size: var(--rw-pattern-grid-spacing) var(--rw-pattern-grid-spacing);",
     "}",
     "/* Fades a pattern out from the top centre. */",
     "@utility fade-mask {",
-    "  mask-image: radial-gradient(ellipse at 50% 0%, black 30%, transparent 75%);",
+    "  mask-image: radial-gradient(ellipse at 50% 0%, #000 30%, transparent 75%);",
     "}",
-    "/* The product in a hero leans back 8 degrees; the stage gives it depth. */",
+    "/* The product in a hero leans back; the stage gives it depth. */",
     "@utility hero-stage {",
-    "  perspective: 2000px;",
+    "  perspective: var(--rw-hero-perspective);",
     "}",
     "@utility hero-tilt {",
-    "  transform: rotateX(8deg);",
+    "  transform: rotateX(var(--rw-hero-tilt));",
     "  transform-origin: 50% 0;",
     "}",
     "/* The corner mark of a tool that holds variants. */",
@@ -713,6 +723,10 @@ export function themeCss(m: Model): string {
     "/* The sheen of a hovered primary button: none in dark. */",
     "@utility sheen-hover {",
     "  background-image: linear-gradient(180deg, var(--rw-color-sheen-hover), transparent);",
+    "}",
+    "/* The glow behind the sign-in panel. */",
+    "@utility auth-glow {",
+    "  background-image: radial-gradient(80% 60% at 70% 0%, var(--rw-color-glow-brand), transparent 70%), radial-gradient(50% 45% at 100% 100%, var(--rw-color-glow-teal), transparent 70%), radial-gradient(30% 25% at 10% 8%, var(--rw-color-glow-sun), transparent 70%);",
     "}",
     "/* On color-surface-inverse and color-bg-inverse: every focus ring inside follows. */",
     "@utility focus-on-inverse {",
@@ -768,7 +782,7 @@ export function themeCss(m: Model): string {
     "}",
     "/* Loops slow down, and entrances only fade, under prefers-reduced-motion. */",
     "@utility animation-reduced {",
-    "  animation-duration: calc(var(--rw-duration-spinner) * 3);",
+    "  animation-duration: var(--rw-duration-spinner-reduced);",
     "}",
     "@utility animation-fade-only {",
     "  animation-name: rw-enter-fade;",
@@ -887,8 +901,8 @@ export function themeCss(m: Model): string {
     "  code {",
     "    border-radius: var(--rw-radius-xs);",
     "    background-color: var(--rw-color-bg-muted);",
-    "    padding: 1px var(--rw-space-1);",
-    "    font-size: 0.92em;",
+    "    padding: var(--rw-code-padding-y) var(--rw-space-1);",
+    "    font-size: var(--rw-code-font-scale);",
     "    color: var(--rw-color-text-strong);",
     "  }",
     "  pre code {",
@@ -966,7 +980,7 @@ function lintTokensJs(m: Model): string {
     ),
     list(
       "componentTokens",
-      m.family("component").map((t) => t.name),
+      [...m.family("component"), ...m.family("effect")].map((t) => t.name),
     ),
   ].join("\n");
 }

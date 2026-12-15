@@ -5,20 +5,35 @@ import * as S from "./Banner.stories";
 
 # Banner
 
-A full-width brand bar at the top of the app, for a message about the whole account.
+A full-width message across the top of the app, about the whole account or product.
 
 ```tsx
-import { Banner } from "@rensaar/ui";
+import { Banner, Button } from "@rensaar/ui";
 
-<Banner role="status">
-  <span>Your trial ends in 5 days.</span>
-  <a href="/plans">Choose a plan</a>
-</Banner>;
+<Banner onDismiss={hide}>
+  Cable routing is here. <a href="/new">See what’s new</a>
+</Banner>
+
+<Banner
+  tone="warning"
+  aria-label="Plan"
+  action={<Button size="sm" onClick={openPlans}>Choose a plan</Button>}
+>
+  Your trial ends in 3 days. Projects stay; exports stop until you choose a plan.
+</Banner>
 ```
 
-Put it above the top bar, edge to edge. A link inside it is underlined and takes the bar's text colour, as does its focus ring.
+| `tone`            | Use                                  | Dismiss |
+| ----------------- | ------------------------------------ | ------- |
+| `brand` (default) | News                                 | Yes     |
+| `warning`         | Something that will happen           | No      |
+| `danger`          | Something that already blocks people | No      |
 
-**Do** show one at a time, with one link that resolves it.
+- Put it above the top bar, edge to edge.
+- Say in one sentence what happens and when, then give one action. On a phone the action sits under the text.
+- `danger` is a `role="alert"`. The others are a region: name it with `aria-label`.
+
+**Do** show one at a time, the most urgent first.
 
 **Don't** use it for a message about one page or section: use an `Alert`.
 

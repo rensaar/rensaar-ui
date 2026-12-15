@@ -13,6 +13,9 @@ import {
   useChoiceGroup,
 } from "../RadioGroup/RadioGroup.tsx";
 
+import { Tooltip, TooltipProvider } from "../Tooltip/Tooltip.tsx";
+import { segmentClasses, trackClasses } from "./segment-classes.ts";
+
 export interface SegmentedControlProps extends ChoiceGroupProps {
   /**
    * Keep the group's label for screen readers but hide it on screen, for a
@@ -65,7 +68,10 @@ export function SegmentedControl({
       </span>
       <div
         {...groupProps}
-        className="inline-flex max-w-full gap-segmented-padding rounded-sm bg-muted p-segmented-padding shadow-field"
+        className={cn(
+          trackClasses,
+          ctx.invalid && "inset-ring inset-ring-danger",
+        )}
       >
         <ChoiceContext value={ctx}>{children}</ChoiceContext>
       </div>
@@ -81,8 +87,10 @@ export interface SegmentProps extends Omit<
   value: string;
   /** A short label, optionally after an Icon. With `iconOnly`: an Icon and its word in an `sr-only` span. */
   children: ReactNode;
-  /** An option that is an icon alone, square. */
+  /** An option that is an icon alone. */
   iconOnly?: boolean;
+  /** A hint on hover and focus. With `iconOnly`, its word. */
+  tooltip?: string;
 }
 
 /** One view. The chosen one lifts off the track. */
@@ -92,18 +100,15 @@ export function Segment({
   className,
   disabled,
   iconOnly = false,
+  tooltip,
   ...props
 }: SegmentProps) {
   const ctx = useChoice("Segment");
-  return (
+  const segment = (
     <label
       className={cn(
-        "relative inline-flex h-segment-height shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-segment text-sm font-medium whitespace-nowrap text-muted transition-control touch-area-y",
-        iconOnly
-          ? "aspect-square pointer-coarse:aspect-auto pointer-coarse:w-touch"
-          : "px-3",
-        "[&_svg]:size-icon-sm",
-        "hover:text-strong has-checked:bg-surface-thumb has-checked:text-strong has-checked:shadow-thumb",
+        segmentClasses(iconOnly),
+        "has-checked:bg-surface-thumb has-checked:text-strong has-checked:shadow-thumb",
         "has-focus-visible:focus-outline",
         "has-disabled:cursor-not-allowed has-disabled:text-disabled",
         className,
@@ -116,6 +121,13 @@ export function Segment({
       />
       {children}
     </label>
+  );
+  return tooltip ? (
+    <TooltipProvider>
+      <Tooltip content={tooltip}>{segment}</Tooltip>
+    </TooltipProvider>
+  ) : (
+    segment
   );
 }
 

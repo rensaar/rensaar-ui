@@ -64,8 +64,8 @@
   },
   "lastChange": {
     "by": "Arun Patra",
-    "at": "2026-12-15T13:45:00Z",
+    "at": "2026-12-15T14:20:00Z",
     "via": "Claude",
-    "note": "v3.11 for the repo import: tokens.json has the full version and ramp refs; new tokens for the remaining opacities and motion offsets and scales (opacity-logo-strip, -band-pattern, -illo-dash, -chart-area, motion-*, card-hover-lift)."
+    "note": "v3.14: the auth brand panel gets the band glow, the statement in display-sm and three product points; no grid, pattern or drawing."
   }
 }

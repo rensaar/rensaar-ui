@@ -1,4 +1,5 @@
-import { SiteNav } from "@rensaar/ui/marketing";
+import { Button } from "@rensaar/ui";
+import { SiteLogo, SiteNav, SiteNavLink } from "@rensaar/ui/marketing";
 import { expect, screen, waitFor } from "storybook/test";
 import preview from "../../.storybook/preview";
 import { atDesktop, atMobile, atTablet } from "../components/viewports";
@@ -78,6 +79,38 @@ export const MenuOpen = meta.story({
     });
   },
 });
+
+/** An app's public page that isn't marketing, such as a shared report. */
+export const Minimal = meta.story({
+  render: () => (
+    <SiteNav
+      variant="minimal"
+      brand={
+        <SiteLogo asChild name="SolarLayout">
+          <a href="#home" />
+        </SiteLogo>
+      }
+      action={
+        <Button variant="secondary" size="sm">
+          Sign in
+        </Button>
+      }
+    >
+      <SiteNavLink href="#help">Help</SiteNavLink>
+    </SiteNav>
+  ),
+  play: async ({ canvas }) => {
+    const bar = canvas.getByRole("banner");
+    await expect(getComputedStyle(bar).backdropFilter).toContain("blur");
+    await expect(canvas.getByRole("link", { name: "Help" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Sign in" })).toBeVisible();
+    await expect(
+      canvas.queryByRole("button", { name: "Open menu" }),
+    ).toBeNull();
+  },
+});
+
+export const MinimalMobile = Minimal.extend({ globals: atMobile });
 
 export const Mobile = meta.story({ globals: atMobile });
 export const Tablet = meta.story({ globals: atTablet });

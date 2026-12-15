@@ -8,13 +8,14 @@ import * as S from "./SkipLink.stories";
 A link that takes keyboard users past the header to the page's content.
 
 ```tsx
-import { Nav, SkipLink } from "@rensaar/ui";
+import { SkipLink } from "@rensaar/ui";
+import { SiteNav } from "@rensaar/ui/marketing";
 
 <>
   <SkipLink />
-  <header>
-    <Nav>…</Nav>
-  </header>
+  <SiteNav variant="minimal" brand={logo}>
+    …
+  </SiteNav>
   <main id="main" tabIndex={-1} className="focus:outline-none">
     …
   </main>
@@ -23,7 +24,7 @@ import { Nav, SkipLink } from "@rensaar/ui";
 
 It is hidden until a keyboard reaches it, then shows at the top left. It goes to `#main` unless you set `href`. Give the page's `<main>` that `id`, `tabIndex={-1}` so it can take focus, and `focus:outline-none` so it shows no ring. Set the children to change the words.
 
-`AppShell` has its own skip link. Add one yourself on a page with the top `Nav`.
+`AppShell` has its own skip link. Add one yourself on a page with a `SiteNav`.
 
 **Do** put it first in the page, before the header.
 

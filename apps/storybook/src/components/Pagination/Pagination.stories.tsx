@@ -1,16 +1,13 @@
 import {
   PageFirst,
-  PageGap,
-  PageLink,
   PageNext,
   PagePrevious,
   PageSummary,
   Pagination,
-  pageRange,
 } from "@rensaar/ui";
 import { expect } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { hasCoarseRule, rgb, token, transparent } from "../checks";
+import { hasCoarseRule, rgb, token } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const SIZE = 20;
@@ -35,9 +32,16 @@ const meta = preview.meta({
 
 /** The approved Pagination card, rebuilt from the component. */
 export const Card = meta.story({
+  render: (args) => (
+    <div className="grid gap-5">
+      <Pages {...args} />
+      <Cursor first={false} last={false} label="Cursor pages" />
+    </div>
+  ),
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Showing 21–40 of 128")).toBeVisible();
-    const next = canvas.getByRole("link", { name: "Next" });
+    const [next] = canvas.getAllByRole("link", { name: "Next" });
+    if (!next) throw new Error("no next");
     const s = getComputedStyle(next);
     await expect(px(s.height)).toBe(token("control-sm"));
     await expect(s.backgroundColor).toBe(rgb("color-surface-raised"));
@@ -68,54 +72,18 @@ export const LastPage = meta.story({
   },
 });
 
-const Numbers = () => (
-  <Pagination>
-    <PagePrevious href="#6" />
-    {pageRange(7, 20).map((p, i) =>
-      p === "gap" ? (
-        <PageGap key={`gap-${String(i)}`} />
-      ) : (
-        <PageLink key={p} href={`#${String(p)}`} current={p === 7}>
-          {p}
-        </PageLink>
-      ),
-    )}
-    <PageNext href="#8" />
-  </Pagination>
-);
-
-export const Numbered = meta.story({
-  render: Numbers,
-  play: async ({ canvas }) => {
-    const current = canvas.getByRole("link", { name: "7" });
-    await expect(current).toHaveAttribute("aria-current", "page");
-    const c = getComputedStyle(current);
-    await expect(c.backgroundColor).toBe(rgb("color-brand-subtle"));
-    await expect(c.color).toBe(rgb("color-brand-text"));
-    await expect(px(c.height)).toBe(token("control-sm"));
-    await expect(c.fontVariantNumeric).toBe("tabular-nums");
-    const other = canvas.getByRole("link", { name: "8" });
-    await expect(getComputedStyle(other).backgroundColor).toBe(transparent());
-    const gaps = canvas.getAllByText("…");
-    await expect(gaps).toHaveLength(2);
-    for (const gap of gaps)
-      await expect(getComputedStyle(gap).color).toBe(rgb("color-text-muted"));
-  },
-});
-
-export const NumberedMobile = meta.story({
-  render: Numbers,
-  globals: atMobile,
-  play: async ({ canvas }) => {
-    const nav = canvas.getByRole("navigation", { name: "Pages" });
-    await expect(getComputedStyle(nav).flexWrap).toBe("wrap");
-    await expect(nav.scrollWidth).toBeLessThanOrEqual(nav.clientWidth);
-  },
-});
-
-/** A list paged by cursor: first page and next page, no numbers or total. */
-const Cursor = ({ first, last }: { first: boolean; last: boolean }) => (
-  <Pagination>
+/** A list paged by cursor: the range without a total, then First and Next. */
+const Cursor = ({
+  first,
+  last,
+  label,
+}: {
+  first: boolean;
+  last: boolean;
+  label?: string;
+}) => (
+  <Pagination label={label}>
+    <PageSummary>Showing {first ? "1–20" : "41–60"}</PageSummary>
     <PageFirst href="#first" disabled={first} />
     <PageNext href="#next" disabled={last} />
   </Pagination>
@@ -125,13 +93,12 @@ export const CursorFirstPage = meta.story({
   name: "Cursor: first page",
   render: () => <Cursor first last={false} />,
   play: async ({ canvas }) => {
-    const first = canvas.getByRole("link", { name: "First page" });
+    const first = canvas.getByRole("link", { name: "First" });
     await expect(first).toHaveAttribute("aria-disabled", "true");
     await expect(canvas.getByRole("link", { name: "Next" })).toHaveAttribute(
       "href",
       "#next",
     );
-    await expect(canvas.queryByRole("link", { name: /^\d+$/ })).toBeNull();
   },
 });
 
@@ -139,7 +106,7 @@ export const CursorLaterPage = meta.story({
   name: "Cursor: later page",
   render: () => <Cursor first={false} last={false} />,
   play: async ({ canvas, userEvent }) => {
-    const first = canvas.getByRole("link", { name: "First page" });
+    const first = canvas.getByRole("link", { name: "First" });
     await expect(first).toHaveAttribute("href", "#first");
     await userEvent.tab();
     await expect(first).toHaveFocus();
@@ -169,14 +136,10 @@ export const KeyboardFocus = meta.story({
 });
 
 export const Touch = meta.story({
-  render: Numbers,
   play: async () => {
     await expect(hasCoarseRule("pointer-coarse:h-control-md", "height")).toBe(
       true,
     );
-    await expect(
-      hasCoarseRule("pointer-coarse:min-w-control-md", "min-width"),
-    ).toBe(true);
   },
 });
 

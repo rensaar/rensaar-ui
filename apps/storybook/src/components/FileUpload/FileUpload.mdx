@@ -43,7 +43,8 @@ import { Button, DropZone, FileItem, FileList, Icon } from "@rensaar/ui";
 | `error`     | A warning and what went wrong                                        | Retry  |
 
 - The button opens the device's own file picker, so it works from the keyboard and on a phone.
-- `onFiles` gets the files. Check their type and size there, because a dropped file can be of any type.
+- While a file is over it, the area says "Drop to upload". If `accept` refuses the file, it says what it takes: "KML, KMZ or DXF only". Browsers hide the name of a file still being dragged, so for most types this shows on the drop.
+- `onFiles` gets the files `accept` allows. Check their size and contents there.
 - Show a file you refuse as a `FileItem` with `status="error"` and the reason.
 
 **Do** give the accepted types and the size limit in the hint, and name each action for its file.

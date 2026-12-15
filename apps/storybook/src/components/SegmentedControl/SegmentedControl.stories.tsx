@@ -147,7 +147,7 @@ export const IconsOnly = meta.story({
     const box = option(
       canvas.getByRole("radio", { name: "Layout" }),
     ).getBoundingClientRect();
-    await expect(box.width).toBeCloseTo(box.height);
+    await expect(box.width).toBe(token("icon-sm") + 2 * token("space-3"));
   },
 });
 

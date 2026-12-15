@@ -176,10 +176,6 @@
       "types": "./dist/components/MultiSelect/index.d.ts",
       "import": "./dist/components/MultiSelect/index.js"
     },
-    "./nav": {
-      "types": "./dist/components/Nav/index.d.ts",
-      "import": "./dist/components/Nav/index.js"
-    },
     "./notification-centre": {
       "types": "./dist/components/NotificationCentre/index.d.ts",
       "import": "./dist/components/NotificationCentre/index.js"

@@ -80,6 +80,17 @@ describe("RadioGroup", () => {
     expect(group).toHaveAccessibleDescription(
       "You can change it later. Choose a plan.",
     );
+    expect(screen.getByRole("radio")).toHaveClass("not-checked:border-danger");
+  });
+
+  it("doesn't look chosen while nothing is", () => {
+    render(
+      <RadioGroup label="Plan">
+        <Radio value="a">A</Radio>
+      </RadioGroup>,
+    );
+    // Browsers call the radios of an empty group indeterminate.
+    expect(screen.getByRole("radio").className).not.toContain("indeterminate:");
   });
 
   it("disables every option, or one", () => {

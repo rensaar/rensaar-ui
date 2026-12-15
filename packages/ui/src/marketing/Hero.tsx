@@ -59,7 +59,7 @@ export function Hero({
       {underNav ? <div className="h-topbar-height" /> : null}
       <div className="relative mx-auto flex max-w-marketing flex-col items-center gap-5 text-center">
         {announcement}
-        <h1 className="text-display-lg text-balance text-strong tablet:text-display-xl desktop:max-w-5/6 desktop:text-display-2xl">
+        <h1 className="text-display-lg text-balance text-strong tablet:text-display-xl max-w-hero-headline-measure desktop:text-display-2xl">
           {title}
         </h1>
         {lead ? (

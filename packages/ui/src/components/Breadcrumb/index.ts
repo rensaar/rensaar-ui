@@ -1,6 +1,5 @@
 export {
   Breadcrumb,
-  BreadcrumbGap,
   BreadcrumbLink,
   BreadcrumbPage,
   type BreadcrumbLinkProps,

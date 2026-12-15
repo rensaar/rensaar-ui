@@ -1,11 +1,21 @@
 import {
   AccountMenu,
+  AccountMenuTheme,
   Icon,
   MenuItem,
   MenuSeparator,
+  ThemeProvider,
   type AccountMenuProps,
 } from "@rensaar/ui";
-import { LogOut, Settings, ShieldCheck } from "lucide-react";
+import {
+  CircleHelp,
+  CreditCard,
+  Keyboard,
+  LogOut,
+  Settings,
+  ShieldCheck,
+  UserRound,
+} from "lucide-react";
 import { expect, screen, waitFor, within } from "storybook/test";
 import preview from "../../../.storybook/preview";
 import { hasCoarseRule, rgb, token } from "../checks";
@@ -81,17 +91,82 @@ async function opens(
   return { button, menu };
 }
 
+/** The approved AccountMenu card: every item an app usually has. */
+export const Card = meta.story({
+  globals: atDesktop,
+  render: (args, { globals }) => (
+    <ThemeProvider
+      defaultTheme={globals.theme === "dark" ? "dark" : "light"}
+      storageKey="rensaar-account-menu-story"
+    >
+      <AccountMenu {...args}>
+        <MenuItem>
+          <Icon icon={UserRound} />
+          Profile
+        </MenuItem>
+        <MenuItem shortcut="G S">
+          <Icon icon={Settings} />
+          Settings
+        </MenuItem>
+        <MenuItem>
+          <Icon icon={CreditCard} />
+          Plan and billing
+        </MenuItem>
+        <MenuSeparator />
+        <AccountMenuTheme />
+        <MenuItem shortcut="?" className="pointer-coarse:hidden">
+          <Icon icon={Keyboard} />
+          Keyboard shortcuts
+        </MenuItem>
+        <MenuItem>
+          <Icon icon={CircleHelp} />
+          Help centre
+        </MenuItem>
+        <MenuSeparator />
+        <MenuItem>
+          <Icon icon={LogOut} />
+          Sign out
+        </MenuItem>
+      </AccountMenu>
+    </ThemeProvider>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button"));
+    const menu = await screen.findByRole("menu");
+    await expect(px(getComputedStyle(menu).width)).toBe(
+      token("account-menu-width"),
+    );
+  },
+});
+
+/** On a phone the same list is a sheet. */
+export const CardMobile = Card.extend({
+  globals: atMobile,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button"));
+    const sheet = await screen.findByRole("dialog", {
+      name: "Account: Asha Rao",
+    });
+    await waitFor(() =>
+      expect(
+        within(sheet).getByRole("radiogroup", { name: "Theme" }),
+      ).toBeVisible(),
+    );
+    await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
+      window.innerWidth,
+    );
+  },
+});
+
 export const Initials = meta.story({
   play: async ({ canvasElement, userEvent }) => {
     const { button } = await opens(canvasElement, (el) => userEvent.click(el));
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(button).toHaveFocus());
     const s = getComputedStyle(button);
-    await expect(px(s.height)).toBe(token("control-sm"));
-    await expect(px(s.width)).toBe(token("control-sm"));
-    await expect(hasCoarseRule("pointer-coarse:h-control-md", "height")).toBe(
-      true,
-    );
+    await expect(px(s.height)).toBe(token("control-md"));
+    await expect(px(s.width)).toBe(token("control-md"));
+    await expect(hasCoarseRule("pointer-coarse:h-touch", "height")).toBe(true);
   },
 });
 
@@ -126,21 +201,12 @@ export const Loading = meta.story({
   play: async ({ canvas }) => {
     const status = canvas.getByRole("status", { name: "Loading account" });
     const s = getComputedStyle(status);
-    await expect(px(s.width)).toBe(token("control-sm"));
-    await expect(px(s.height)).toBe(token("control-sm"));
+    await expect(px(s.width)).toBe(token("control-md"));
+    await expect(px(s.height)).toBe(token("control-md"));
     await expect(canvas.queryByRole("button")).toBeNull();
   },
 });
 
-export const Mobile = meta.story({
-  globals: atMobile,
-  play: async ({ canvasElement, userEvent }) => {
-    await opens(canvasElement, (el) => userEvent.click(el));
-    await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
-      window.innerWidth,
-    );
-  },
-});
 export const Tablet = meta.story({
   globals: atTablet,
   play: async ({ canvasElement, userEvent }) => {

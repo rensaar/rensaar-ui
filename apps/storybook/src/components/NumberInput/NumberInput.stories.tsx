@@ -104,6 +104,47 @@ export const NoUnit = meta.story({
   ),
 });
 
+/** The approved NumberInput card. */
+export const Card = meta.story({
+  render: () => (
+    <div className="flex max-w-popover-width flex-col gap-4">
+      <Field
+        label="Modules per string"
+        help="1 to 40. Arrow keys step by 1, Shift + arrow by 10."
+      >
+        <NumberInput steppers defaultValue={28} min={1} max={40} />
+      </Field>
+      <Field label="Row pitch">
+        <NumberInput steppers defaultValue={6.5} step={0.5} unit="m" />
+      </Field>
+    </div>
+  ),
+});
+
+/** A number past the limit comes back to it, with a line that says so. */
+export const OutOfRange = meta.story({
+  render: () => (
+    <div className="max-w-popover-width">
+      <Field label="Modules per string">
+        <NumberInput steppers defaultValue={28} min={1} max={40} />
+      </Field>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole("textbox");
+    await userEvent.clear(input);
+    await userEvent.type(input, "72");
+    await userEvent.tab();
+    await expect(input).toHaveValue("40");
+    await expect(canvas.getByRole("alert")).toHaveTextContent(
+      "Enter a number from 1 to 40.",
+    );
+    await expect(input).toHaveAccessibleDescription(/from 1 to 40/);
+    await userEvent.click(canvas.getByRole("button", { name: "Decrease" }));
+    await expect(canvas.queryByRole("alert")).toBeNull();
+  },
+});
+
 export const WithSteppers = meta.story({
   args: {
     defaultValue: 11,

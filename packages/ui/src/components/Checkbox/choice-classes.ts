@@ -17,9 +17,18 @@ export const choiceInputClasses = [
   "peer m-0 size-full cursor-pointer appearance-none border border-control bg-surface shadow-field transition-control",
   "hover:border-control-hover aria-invalid:border-danger",
   "checked:border-brand checked:bg-brand checked:shadow-choice-on checked:hover:border-brand",
-  "indeterminate:border-brand indeterminate:bg-brand indeterminate:shadow-choice-on",
   "disabled:cursor-not-allowed disabled:border-default disabled:bg-muted disabled:shadow-none disabled:hover:border-default",
 ].join(" ");
+
+/**
+ * The dash of a mixed checkbox. Not for radios: browsers call every radio of
+ * a group with nothing chosen `:indeterminate`.
+ */
+export const mixedInputClasses =
+  "indeterminate:border-brand indeterminate:bg-brand indeterminate:shadow-choice-on";
+
+/** An option left open in a group that is in error. */
+export const choiceInvalidClasses = "not-checked:border-danger";
 
 /** The check, dash or dot, in the middle of the box. */
 export const choiceGlyphClasses =

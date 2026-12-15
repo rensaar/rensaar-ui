@@ -32,7 +32,8 @@ import { Checkbox } from "@rensaar/ui";
 
 - It is a native checkbox inside its label. Clicking the text or pressing Space toggles it, and it submits with its form.
 - `indeterminate` shows a dash, for a "select all" over a list where only some are ticked.
-- `aria-invalid` turns the edge red. Say what to fix next to it.
+- `CheckboxGroup` puts several under one `label`, with `help` and one `error` for them all: `error="Choose at least one format."` Show it when the form is sent or the group is left, and clear it once they choose.
+- For one box alone, `aria-invalid` turns the edge red. Say what to fix next to it.
 - On touch screens each row is 44px tall.
 
 **Do** use it to pick any number of options from a list.

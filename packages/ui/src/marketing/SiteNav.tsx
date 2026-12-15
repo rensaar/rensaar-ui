@@ -27,17 +27,26 @@ const onScroll = (notify: () => void) => {
   };
 };
 
+const innerClasses =
+  "mx-auto flex h-topbar-height max-w-marketing items-center gap-6 px-margin-mobile tablet:px-margin-tablet desktop:px-margin-desktop";
+
 /** Set inside the sheet, where a link is a full row and closes it. */
 const SheetContext = createContext<(() => void) | null>(null);
 
 export interface SiteNavProps extends ComponentPropsWithRef<"header"> {
+  /**
+   * `minimal` for an app's public pages that aren't marketing, such as a
+   * shared report: the logo, a Help link and Sign in, always on glass, with
+   * nothing to fold away.
+   */
+  variant?: "full" | "minimal";
   /** A `SiteLogo` that links home. */
   brand: ReactNode;
-  /** The pages, as `SiteNavLink`s: about five. */
+  /** The pages, as `SiteNavLink`s: about five. In `minimal`, Help alone. */
   children: ReactNode;
   /** A `SiteNavLink` to the app's sign-in page. On a phone it moves into the sheet. */
   signIn?: ReactNode;
-  /** The one primary action: `<Button variant="primary" size="sm">Start free</Button>`. */
+  /** The one primary action: `<Button variant="primary" size="sm">Start free</Button>`. In `minimal`, a secondary Sign in. */
   action?: ReactNode;
   /** Names the links for screen readers. Default "Main". */
   navLabel?: string;
@@ -53,6 +62,7 @@ export interface SiteNavProps extends ComponentPropsWithRef<"header"> {
  * fold into a menu button that opens them in a sheet.
  */
 export function SiteNav({
+  variant = "full",
   brand,
   signIn,
   action,
@@ -70,6 +80,24 @@ export function SiteNav({
   );
   const [open, setOpen] = useState(false);
   useCloseWhenWide(open, setOpen);
+  if (variant === "minimal")
+    return (
+      <header
+        className={cn(
+          "sticky top-0 z-sticky font-sans text-md glass",
+          className,
+        )}
+        {...props}
+      >
+        <div className={innerClasses}>
+          {brand}
+          <div className="ml-auto flex items-center gap-6">
+            <nav aria-label={navLabel}>{children}</nav>
+            {action}
+          </div>
+        </div>
+      </header>
+    );
   return (
     <header
       data-scrolled={scrolled || undefined}
@@ -80,7 +108,7 @@ export function SiteNav({
       )}
       {...props}
     >
-      <div className="mx-auto flex h-topbar-height max-w-marketing items-center gap-6 px-margin-mobile tablet:px-margin-tablet desktop:px-margin-desktop">
+      <div className={innerClasses}>
         {brand}
         <nav
           aria-label={navLabel}

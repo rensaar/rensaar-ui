@@ -16,7 +16,7 @@ const messages: Record<StatusTone, [title: string, description: string]> = {
   info: ["Layout saved as a draft", "Pavagada Phase 2, revision C"],
   success: ["Layout exported", "Pavagada Phase 2 · DXF, PDF"],
   warning: ["Exported without cable routing", "Pavagada Phase 2 · DXF"],
-  danger: ["Couldn’t reach the server", "Your changes are kept on this device"],
+  danger: ["Export failed", "Pavagada Phase 2 · DXF. The layout is unchanged."],
 };
 
 const Stack = ({ tones }: { tones: StatusTone[] }) => (
@@ -65,6 +65,14 @@ export const Card = meta.story({
       >
         Project archived
       </Toast>
+      <Toast
+        tone="danger"
+        description="Pavagada Phase 2 · DXF. The layout is unchanged."
+        action={<Button variant="link">Try again</Button>}
+        actionAltText="Try again from the project's Exports tab"
+      >
+        Export failed
+      </Toast>
       <ToastViewport />
     </ToastProvider>
   ),
@@ -96,7 +104,7 @@ export const Stacked = meta.story({
       [/draft/, "color-brand-text"],
       [/Layout exported/, "color-success"],
       [/without cable/, "color-warning"],
-      [/server/, "color-danger"],
+      [/Export failed/, "color-danger"],
     ] as const;
     const boxes: DOMRect[] = [];
     for (const [text, colour] of expected) {
@@ -152,6 +160,14 @@ export const WithUndo = meta.story({
         actionAltText="Undo archiving the project"
       >
         Project archived
+      </Toast>
+      <Toast
+        tone="danger"
+        description="Pavagada Phase 2 · DXF. The layout is unchanged."
+        action={<Button variant="link">Try again</Button>}
+        actionAltText="Try again from the project's Exports tab"
+      >
+        Export failed
       </Toast>
       <ToastViewport />
     </ToastProvider>

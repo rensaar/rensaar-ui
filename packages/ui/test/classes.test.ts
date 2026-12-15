@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 const SRC = new URL("../src/", import.meta.url).pathname;
 /** Markers for selectors, names of variants and tokens, and Tailwind Merge's own groups. */
 const NOT_UTILITIES =
-  /^(?:(?:peer|group)(?:\/\w+)?|danger-secondary|md-strong|figure-(?:lg|xl)|icon-stroke|illo-stroke|inverse-outline|rensaar-theme|font-weight|bg-image|space-[124]|bp-(?:tablet|desktop)|chart-[1-5]|scale-bar-segment|is-not|any-of|at-least|at-most|one-time-code|radius-xs|chart-min-height)$/;
+  /^(?:(?:peer|group)(?:\/\w+)?|danger-secondary|md-strong|figure-(?:lg|xl)|icon-stroke|illo-stroke|inverse-outline|rensaar-theme|font-weight|bg-image|space-[124]|bp-(?:tablet|desktop)|chart-[1-5]|scale-bar-segment|is-not|any-of|at-least|at-most|one-time-code|radius-xs|chart-min-height|check-tick-weight|illo-dash|illo-stroke-(?:bold|heavy))$/;
 /** A string of classes: no capitals, sentences, file paths or attribute names. */
 const CLASSES =
   /^[a-z0-9*@[\]:/.()%=>&+_~"',-]+(?: +[a-zA-Z0-9*@[\]:/.()%=>&+_~"',-]+)*$/;
@@ -16,6 +16,8 @@ const CLASSES =
 function classesIn(file: string): string[] {
   const code = readFileSync(`${SRC}${file}`, "utf8")
     .replace(/\/\*[\s\S]*?\*\//g, "")
+    // A plain attribute is a class list only when it is a className.
+    .replace(/className="([^"\n]+)"/g, 'className={"$1"}')
     .replace(/^\s*(?:\/\/|import |export \* |\} from ).*$/gm, "");
   return (
     [...code.matchAll(/(?<![=\w-]=)"([^"\n]+)"/g)]
