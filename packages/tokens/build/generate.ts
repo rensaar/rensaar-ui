@@ -440,7 +440,13 @@ export function themeCss(m: Model): string {
     "grid-template-columns-details-wide",
     "var(--rw-details-label-width) minmax(0, 1fr)",
   );
+  // The marketing footer: the brand, then three columns of links.
+  set("grid-template-columns-footer", "2fr repeat(3, minmax(0, 1fr))");
   ref("opacity-disabled", "opacity-disabled");
+  // Fixed by the design cards: a customer's logo, the grid on a dark band, a drawing's dashes.
+  set("opacity-logo", "70%");
+  set("opacity-band-pattern", "25%");
+  set("opacity-illo-dash", "60%");
 
   section("Shape, depth, blur and stacking.");
   each("radius", (n) => n);
@@ -479,6 +485,15 @@ export function themeCss(m: Model): string {
     "var(--rw-shadow-thumb), 0 0 0 var(--rw-space-1) var(--rw-color-state-hover)",
   );
   set("shadow-thumb-focus", "var(--rw-shadow-thumb), var(--rw-shadow-focus)");
+  // Marketing: the product's frame in a hero, and the recommended plan.
+  set(
+    "shadow-hero-frame",
+    "var(--rw-shadow-2xl), 0 0 0 1px var(--rw-color-border), inset 0 1px 0 var(--rw-color-glass-highlight)",
+  );
+  set(
+    "shadow-plan-featured",
+    "var(--rw-shadow-lg), 0 0 0 1px var(--rw-color-brand)",
+  );
   set("shadow-glass-scrolled", "var(--rw-shadow-glass), var(--rw-shadow-md)");
   // Just inside a card's hairline, so a filled footer meets its corners; a dialog's likewise.
   set("radius-md-inner", "calc(var(--rw-radius-md) - 1px)");
@@ -534,6 +549,11 @@ export function themeCss(m: Model): string {
     "animate-sheet",
     "rw-enter-up var(--rw-duration-slower) var(--rw-ease-enter) both",
   );
+  // A marketing block arriving as it scrolls into view; it sets --i to take its turn.
+  set(
+    "animate-reveal",
+    "rw-reveal var(--rw-duration-slower) var(--rw-ease-enter) calc(var(--i, 0) * var(--rw-duration-stagger)) both",
+  );
   set(
     "animate-accordion-open",
     "rw-accordion-open var(--rw-duration-base) var(--rw-ease-standard)",
@@ -550,6 +570,7 @@ export function themeCss(m: Model): string {
     "  @keyframes rw-spin { to { transform: rotate(360deg); } }",
     "  @keyframes rw-shimmer { to { transform: translateX(100%); } }",
     "  @keyframes rw-enter-up { from { opacity: 0; transform: translateY(var(--rw-space-2)) scale(0.98); } }",
+    "  @keyframes rw-reveal { from { opacity: 0; transform: translateY(var(--rw-space-3)); } }",
     "  @keyframes rw-enter-pop { from { opacity: 0; transform: scale(0.96); } }",
     "  @keyframes rw-enter-fade { from { opacity: 0; } }",
     "  @keyframes rw-enter-right { from { transform: translateX(100%); } }",
@@ -636,6 +657,46 @@ export function themeCss(m: Model): string {
     "@utility canvas-dots {",
     "  background-image: radial-gradient(var(--rw-color-canvas-grid) 1px, transparent 1.5px);",
     "  background-size: var(--rw-space-5) var(--rw-space-5);",
+    "}",
+    "/* Marketing backgrounds: the hero's dawn, the glow on a dark band, and two patterns. */",
+    "@utility hero-backdrop {",
+    "  background-image:",
+    "    radial-gradient(60% 50% at 50% 0%, var(--rw-color-glow-brand), transparent 70%),",
+    "    radial-gradient(35% 30% at 85% 8%, var(--rw-color-glow-teal), transparent 70%),",
+    "    radial-gradient(30% 28% at 14% 12%, var(--rw-color-glow-sun), transparent 70%);",
+    "}",
+    "@utility band-glow {",
+    "  background-image: radial-gradient(60% 120% at 50% 0%, var(--rw-color-glow-brand), transparent 70%);",
+    "}",
+    "@utility cta-glow {",
+    "  background-image:",
+    "    radial-gradient(70% 120% at 50% 0%, var(--rw-color-glow-brand), transparent 60%),",
+    "    radial-gradient(40% 60% at 90% 100%, var(--rw-color-glow-teal), transparent 70%);",
+    "}",
+    "@utility plan-glow {",
+    "  background-image: linear-gradient(180deg, var(--rw-color-brand-subtle), var(--rw-color-surface) 40%);",
+    "}",
+    "@utility pattern-dots {",
+    "  background-image: radial-gradient(var(--rw-color-pattern) 1px, transparent 1.2px);",
+    "  background-size: var(--rw-space-5) var(--rw-space-5);",
+    "}",
+    "@utility pattern-grid {",
+    "  background-image:",
+    "    linear-gradient(var(--rw-color-pattern) 1px, transparent 1px),",
+    "    linear-gradient(90deg, var(--rw-color-pattern) 1px, transparent 1px);",
+    "  background-size: var(--rw-space-10) var(--rw-space-10);",
+    "}",
+    "/* Fades a pattern out from the top centre. */",
+    "@utility fade-mask {",
+    "  mask-image: radial-gradient(ellipse at 50% 0%, black 30%, transparent 75%);",
+    "}",
+    "/* The product in a hero leans back 8 degrees; the stage gives it depth. */",
+    "@utility hero-stage {",
+    "  perspective: 2000px;",
+    "}",
+    "@utility hero-tilt {",
+    "  transform: rotateX(8deg);",
+    "  transform-origin: 50% 0;",
     "}",
     "/* The corner mark of a tool that holds variants. */",
     "@utility flyout-mark {",

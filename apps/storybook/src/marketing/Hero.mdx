@@ -1,0 +1,54 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Hero.stories";
+
+<Meta of={S} name="Docs" />
+
+# Hero
+
+The top of a marketing page.
+
+```tsx
+import { Button } from "@rensaar/ui";
+import { Hero, HeroAnnouncement, HeroFrame } from "@rensaar/ui/marketing";
+
+<Hero
+  announcement={
+    <HeroAnnouncement href="/changelog">
+      Cable routing for central inverters
+    </HeroAnnouncement>
+  }
+  title="Lay out a 100 MW solar plant before lunch"
+  lead="Upload a site boundary and get a bill of quantities in about a minute."
+  actions={
+    <>
+      <Button variant="primary" size="xl">
+        Start free trial
+      </Button>
+      <Button size="xl">Book a demo</Button>
+    </>
+  }
+  note="14 days free · no card needed"
+  media={
+    <HeroFrame>
+      <img src="/product.png" alt="A plant laid out in SolarLayout" />
+    </HeroFrame>
+  }
+/>;
+```
+
+- `title` is the page's `h1`. Write the outcome in eight to ten words.
+- The headline is 48px on a phone, 60px on a tablet and 72px on a desktop.
+- `HeroFrame` is a browser window that leans back 8 degrees.
+- **The product drawing in these stories is a placeholder.** Use a real screen.
+
+**Do** put the primary button first.
+
+**Don't** use a stock photo, people or an abstract 3D render.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

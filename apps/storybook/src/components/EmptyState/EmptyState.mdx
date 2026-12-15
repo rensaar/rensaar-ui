@@ -9,11 +9,11 @@ What a list or a page shows when there is nothing in it.
 
 ```tsx
 import { Search } from "lucide-react";
-import { Button, Card, EmptyState } from "@rensaar/ui";
+import { Button, Card, EmptyState, SiteBoundaryArt } from "@rensaar/ui";
 
 <Card>
   <EmptyState
-    art={<SiteBoundary />}
+    art={<SiteBoundaryArt />}
     title="No projects yet"
     description="Upload a site boundary to generate the first layout."
     action={<Button variant="primary">Upload boundary</Button>}
@@ -35,7 +35,7 @@ import { Button, Card, EmptyState } from "@rensaar/ui";
 | First run  | `art`  | A 160px spot illustration, the value of adding one, an action |
 | No results | `icon` | An icon in a tile, what didn't match, "Clear filters"         |
 
-Give `art` one `svg` in the design system's illustration style, hidden with `aria-hidden` when the title says it all. The title is an `h3`: set `titleLevel` to fit the page outline, and `1` when the empty state is the whole page. It has no frame of its own, so put it in the `Card` or table it stands in for.
+Give `art` one of the illustrations, such as `SiteBoundaryArt`. The title is an `h3`: set `titleLevel` to fit the page outline, and `1` when the empty state is the whole page. It has no frame of its own, so put it in the `Card` or table it stands in for.
 
 **Do** name what is missing and give one primary action, with at most one secondary.
 

@@ -1,0 +1,42 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./CtaBand.stories";
+
+<Meta of={S} name="Docs" />
+
+# CTA band
+
+The last call to action on the page.
+
+```tsx
+import { Button } from "@rensaar/ui";
+import { CtaBand } from "@rensaar/ui/marketing";
+
+<CtaBand
+  title="Your next site, laid out by this afternoon"
+  text="Start with a sample site. No card needed."
+  actions={
+    <>
+      <Button variant="primary" size="xl">
+        Start free trial
+      </Button>
+      <Button variant="inverse-outline" size="xl">
+        Book a demo
+      </Button>
+    </>
+  }
+/>;
+```
+
+- The second button is `variant="inverse-outline"`, which only works on a dark band.
+
+**Do** use it once a page, just above the footer.
+
+**Don't** add a third button or a form.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

@@ -136,6 +136,8 @@ theme variables.
 - `src/components/<Name>/`: the component, its unit tests and `index.ts`.
   Stories and docs pages live in `apps/storybook/src/components/<Name>/`, so
   the package carries no Storybook code (ADR 0005).
+- `src/marketing/`: the blocks of a marketing page, exported only from
+  `@rensaar/ui/marketing` (ADR 0018).
 - `src/lib/`: `cn()` for merging classes, number and date formatting, and the
   shared settings for floating panels.
 - Peers: `react`, `react-dom`, `tailwindcss`.
@@ -277,12 +279,13 @@ Tailwind v4 sets the browser support: Safari 16.4+, Chrome 111+, Firefox 128+.
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Actions               | Button, Menu, AccountMenu, ThemeSwitch                                                                                                                                                                                             |
 | Forms                 | Field, Input, SearchInput, Textarea, NumberInput, Select, Combobox, MultiSelect, Checkbox, RadioGroup, Switch, Slider, RangeSlider, SegmentedControl, DatePicker, DateRangePicker, FileUpload, OtpInput, InlineEdit, StickySaveBar |
-| Content               | Card, Badge, Count, StatusDot, Avatar, AvatarStack, DescriptionList, EmptyState, StatCard, Timeline, Accordion, Heading, Text, Amount, Icon, Kbd, Shortcut                                                                         |
+| Content               | Card, Badge, Count, StatusDot, Avatar, AvatarStack, DescriptionList, EmptyState, Illustrations, StatCard, Timeline, Accordion, Heading, Text, Amount, Icon, Kbd, Shortcut                                                          |
 | Data                  | Table, BulkBar, RecordList, Pagination, FilterBuilder, SavedViews, Tree, BarChart, ChartLegend                                                                                                                                     |
 | Navigation and layout | AppShell, Nav, PageHeader, Breadcrumb, Tabs, Stepper, CommandPalette, WorkspaceSwitcher, Container, Grid, SkipLink, BrandMark                                                                                                      |
 | Canvas                | Canvas, CanvasToolbar, ZoomControls, LayerPanel, CanvasLegend, ScaleBar, NorthArrow, Inspector, SplitPane, JobProgress, StatusBar                                                                                                  |
 | Feedback              | Alert, Banner, Toast, NotificationCentre, Progress, Spinner, Skeleton                                                                                                                                                              |
 | Overlays              | Dialog, Drawer, Popover, HoverCard, Tooltip                                                                                                                                                                                        |
+| Marketing (subpath)   | SiteNav, SiteLogo, Hero, LogoStrip, FeatureGrid, StatsBand, Pricing, CtaBand, SiteFooter, Section, Reveal                                                                                                                          |
 | Setup                 | ThemeProvider, ThemeScript                                                                                                                                                                                                         |
 
 Most have a card in `design/web-ds-v3.1/components/`. The rest follow the
@@ -329,7 +332,7 @@ nearest card and the brand book.
 ## 10. Build and package shape
 
 - ESM-only, `"type": "module"`, TypeScript declarations, source maps.
-- An `exports` map with a root entry, per-component subpaths and
+- An `exports` map with a root entry, per-component subpaths, `./marketing` and
   `./theme.css` (fonts come from `@rensaar/tokens/fonts/*`).
 - `"sideEffects": ["**/*.css"]` so JavaScript tree-shakes and CSS doesn't.
 - Build with `tsc`, one ES module per source file, so `"use client"`
@@ -411,6 +414,9 @@ Storybook is the documentation site.
   the design system" lists what changed from the approved reference, and why.
 - **Components:** a `Card` story matching the design card, every variant and
   state, prop tables, and when to use what.
+- **Marketing** and **Pages:** the marketing blocks, and whole pages composed
+  from components: the dashboard, a project, settings, the editor and the
+  landing page.
 - Every story is also a test, in both themes.
 
 In the repo:
@@ -477,7 +483,7 @@ Vercel, behind deployment protection, waits for a linked project.
 | [0002](adr/0002-typescript-6.md)                          | TypeScript 6                                                    | Accepted           |
 | [0003](adr/0003-tokens-and-theme-build.md)                | How version 1 built its tokens                                  | Superseded by 0011 |
 | [0004](adr/0004-storybook-11.md)                          | Storybook 11                                                    | Accepted           |
-| [0005](adr/0005-component-layout-and-build.md)            | Stories in the app, unbundled build with `tsc`                  | Accepted           |
+| [0005](adr/0005-component-layout-and-build.md)            | Stories in the app, unbundled build with `tsc`                  | Amended by 0018    |
 | [0006](adr/0006-combobox-and-date-libraries.md)           | downshift, DayPicker and date-fns                               | Accepted           |
 | [0007](adr/0007-packaging-and-release.md)                 | Package checks and the release workflow                         | Amended by 0012    |
 | [0008](adr/0008-registry-token-in-user-npmrc.md)          | The registry token stays in the user's `~/.npmrc`               | Accepted           |
@@ -487,3 +493,7 @@ Vercel, behind deployment protection, waits for a linked project.
 | [0012](adr/0012-versions-follow-the-web-design-system.md) | Version 2 in one release, no aliases                            | Accepted           |
 | [0013](adr/0013-no-design-literals.md)                    | A lint rule against handwritten values                          | Accepted           |
 | [0014](adr/0014-compare-components-with-their-cards.md)   | Compare with the design cards by eye                            | Accepted           |
+| [0015](adr/0015-soft-edges-for-text-fields.md)            | Softer edges for text fields at rest                            | Accepted           |
+| [0016](adr/0016-accepted-accessibility-exceptions.md)     | The accessibility exceptions the owner accepted                 | Accepted           |
+| [0017](adr/0017-recharts-for-charts.md)                   | Recharts for charts                                             | Accepted           |
+| [0018](adr/0018-marketing-subpath.md)                     | Marketing blocks in their own subpath                           | Accepted           |

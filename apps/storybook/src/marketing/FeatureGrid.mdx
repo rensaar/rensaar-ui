@@ -1,0 +1,38 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./FeatureGrid.stories";
+
+<Meta of={S} name="Docs" />
+
+# Feature grid
+
+What the product does, in three or six cards.
+
+```tsx
+import { Feature, FeatureGrid } from "@rensaar/ui/marketing";
+import { Map } from "lucide-react";
+
+<FeatureGrid
+  tone="subtle"
+  eyebrow="Ground-mount PV"
+  title="Everything your design team does by hand, in one pass"
+>
+  <Feature icon={Map} title="Boundary to layout">
+    Import KML, KMZ or DXF and get a full table layout in seconds.
+  </Feature>
+</FeatureGrid>;
+```
+
+- Cards are one, two, then three across.
+- `art` takes a spot illustration in place of `icon`, such as `<SolarFieldArt />` from `@rensaar/ui`.
+
+**Do** use three or six features, with one or two sentences each.
+
+**Don't** use four or five, or mix icons and illustrations in one grid.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

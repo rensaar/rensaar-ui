@@ -7,10 +7,8 @@ import remarkGfm from "remark-gfm";
 // same paths): docgen reads the TypeScript props, edits reload at once, and
 // lint and typecheck never see a stale build. The built package is exercised
 // by its own tests and by the reference app.
-const source = (pkg: string) =>
-  fileURLToPath(
-    new URL(`../../../packages/${pkg}/src/index.ts`, import.meta.url),
-  );
+const source = (path: string) =>
+  fileURLToPath(new URL(`../../../packages/${path}`, import.meta.url));
 
 export default defineMain({
   framework: "@storybook/react-vite",
@@ -36,8 +34,15 @@ export default defineMain({
     resolve: {
       ...config.resolve,
       alias: [
-        { find: /^@rensaar\/ui$/, replacement: source("ui") },
-        { find: /^@rensaar\/tokens$/, replacement: source("tokens") },
+        { find: /^@rensaar\/ui$/, replacement: source("ui/src/index.ts") },
+        {
+          find: /^@rensaar\/ui\/marketing$/,
+          replacement: source("ui/src/marketing/index.ts"),
+        },
+        {
+          find: /^@rensaar\/tokens$/,
+          replacement: source("tokens/src/index.ts"),
+        },
       ],
     },
     // Storybook is a browser-only site, so the "use client" lines in Radix

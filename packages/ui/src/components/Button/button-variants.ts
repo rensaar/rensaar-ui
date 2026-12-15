@@ -42,6 +42,12 @@ export const buttonVariants = cva(
           "bg-surface-raised text-danger shadow-button-secondary hover:bg-danger-subtle",
           PRESS,
         ],
+        /** The second button on a dark marketing band (`bg-inverse`), and nowhere else. */
+        "inverse-outline": [
+          "bg-transparent text-inverse inset-ring inset-ring-inverse-ring hover:bg-inverse-band-hover",
+          "disabled:inset-ring-0 aria-disabled:inset-ring-0",
+          PRESS,
+        ],
         link: [
           "bg-transparent text-brand-text underline-offset-link hover:underline",
           "disabled:bg-transparent disabled:no-underline aria-disabled:bg-transparent aria-disabled:no-underline",

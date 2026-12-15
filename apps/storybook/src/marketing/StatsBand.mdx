@@ -1,0 +1,31 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./StatsBand.stories";
+
+<Meta of={S} name="Docs" />
+
+# Stats band
+
+Three or four headline figures on a dark band.
+
+```tsx
+import { StatsBand, StatsBandItem } from "@rensaar/ui/marketing";
+
+<StatsBand title="Built for utility scale">
+  <StatsBandItem value="60 s" label="boundary to layout" />
+</StatsBand>;
+```
+
+- Figures are two across on a phone and in one row from 600px, with dividers.
+- **The figures in these stories are placeholders.** Use only real figures that you can source.
+
+**Do** keep to one dark band a page.
+
+**Don't** use it for figures inside the app. `StatCard` is for that.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

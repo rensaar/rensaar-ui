@@ -1,0 +1,49 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./SiteNav.stories";
+
+<Meta of={S} name="Docs" />
+
+# Site nav
+
+The bar across the top of a marketing site.
+
+```tsx
+import { Button } from "@rensaar/ui";
+import { SiteLogo, SiteNav, SiteNavLink } from "@rensaar/ui/marketing";
+
+<SiteNav
+  brand={
+    <SiteLogo asChild name="SolarLayout">
+      <a href="/" />
+    </SiteLogo>
+  }
+  signIn={<SiteNavLink href="/sign-in">Sign in</SiteNavLink>}
+  action={
+    <Button variant="primary" size="sm">
+      Start free
+    </Button>
+  }
+>
+  <SiteNavLink href="/product">Product</SiteNavLink>
+  <SiteNavLink href="/pricing" current>
+    Pricing
+  </SiteNavLink>
+</SiteNav>;
+```
+
+- It sticks to the top. It is clear at the very top of the page and turns to glass after 8px of scroll.
+- Below 1024px the links move into a sheet behind the menu button. On a phone "Sign in" moves there too.
+- Choosing a link, Escape and the scrim all close the sheet.
+- For your router's link, use `asChild`: `<SiteNavLink asChild><Link href="/product">Product</Link></SiteNavLink>`.
+
+**Do** keep about five links and one primary button.
+
+**Don't** use it inside an app. `AppShell` and `Nav` are for that.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

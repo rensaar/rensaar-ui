@@ -1,0 +1,30 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Illustrations.stories";
+
+<Meta of={S} name="Docs" />
+
+# Illustrations
+
+Small drawings for a first-run empty state, onboarding, a success screen or a marketing feature.
+
+```tsx
+import { EmptyState, SiteBoundaryArt } from "@rensaar/ui";
+
+<EmptyState art={<SiteBoundaryArt />} title="No layouts yet" />;
+```
+
+- They fill the width you give them. An empty state shows one at 160px.
+- They change colour with the theme.
+- They are hidden from screen readers because a title always says the same thing. Pass `aria-label` if one stands alone.
+
+**Do** pair each one with a title.
+
+**Don't** use them in tables, forms or navigation, or in a filtered list with no results.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

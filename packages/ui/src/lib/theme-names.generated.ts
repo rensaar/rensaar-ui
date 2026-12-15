@@ -327,6 +327,8 @@ export const themeNames = {
     "step-current",
     "thumb-hover",
     "thumb-focus",
+    "hero-frame",
+    "plan-featured",
     "glass-scrolled"
   ],
   "blur": [
@@ -403,6 +405,7 @@ export const themeNames = {
     "drawer",
     "nav-sheet",
     "sheet",
+    "reveal",
     "accordion-open",
     "accordion-close",
     "exit"

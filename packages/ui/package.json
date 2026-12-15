@@ -140,6 +140,10 @@
       "types": "./dist/components/Icon/index.d.ts",
       "import": "./dist/components/Icon/index.js"
     },
+    "./illustrations": {
+      "types": "./dist/components/Illustrations/index.d.ts",
+      "import": "./dist/components/Illustrations/index.js"
+    },
     "./inline-edit": {
       "types": "./dist/components/InlineEdit/index.d.ts",
       "import": "./dist/components/InlineEdit/index.js"
@@ -303,6 +307,10 @@
     "./zoom-controls": {
       "types": "./dist/components/ZoomControls/index.d.ts",
       "import": "./dist/components/ZoomControls/index.js"
+    },
+    "./marketing": {
+      "types": "./dist/marketing/index.d.ts",
+      "import": "./dist/marketing/index.js"
     },
     "./theme.css": "./theme.css",
     "./package.json": "./package.json"

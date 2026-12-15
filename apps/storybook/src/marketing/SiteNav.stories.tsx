@@ -1,0 +1,85 @@
+import { SiteNav } from "@rensaar/ui/marketing";
+import { expect, screen, waitFor } from "storybook/test";
+import preview from "../../.storybook/preview";
+import { atDesktop, atMobile, atTablet } from "../components/viewports";
+import { DemoNav } from "./demo";
+
+const meta = preview.meta({
+  title: "Marketing/Site nav",
+  component: SiteNav,
+  parameters: { bleed: true },
+  args: { brand: undefined, children: undefined },
+  render: (args) => <DemoNav {...args} />,
+});
+
+/** The approved SiteNav card. */
+export const Card = meta.story({});
+
+const Page = () => (
+  <>
+    <DemoNav />
+    <main className="bg-subtle px-margin-mobile py-24">
+      <h1 className="text-heading-1 text-strong">Product</h1>
+      {Array.from({ length: 24 }, (_, i) => (
+        <p key={i} className="py-4">
+          Block E-{i + 1}: 3.30 MW, 24 strings, checked.
+        </p>
+      ))}
+    </main>
+  </>
+);
+
+/** Clear at the top of the page, glass once it has scrolled. */
+export const OnScroll = meta.story({
+  render: Page,
+  play: async ({ canvas }) => {
+    const bar = canvas.getByRole("banner");
+    await expect(getComputedStyle(bar).backdropFilter).toBe("none");
+    window.scrollTo({ top: 200, behavior: "instant" });
+    await waitFor(async () => {
+      await expect(getComputedStyle(bar).backdropFilter).toContain("blur");
+    });
+    await expect(bar.getBoundingClientRect().top).toBe(0);
+    window.scrollTo({ top: 0, behavior: "instant" });
+    await waitFor(async () => {
+      await expect(getComputedStyle(bar).backdropFilter).toBe("none");
+    });
+  },
+});
+
+/** On a phone the links and "Sign in" are in the sheet. */
+export const MenuOpen = meta.story({
+  globals: atMobile,
+  render: Page,
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.queryByRole("link", { name: "Sign in" })).toBeNull();
+    const menu = canvas.getByRole("button", { name: "Open menu" });
+    await userEvent.click(menu);
+    await screen.findByRole("dialog", { name: "Main" });
+    const link = screen.getByRole("link", { name: "Pricing" });
+    // Following it would change the story frame's address.
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+    });
+    await userEvent.click(link);
+    await waitFor(async () => {
+      await expect(screen.queryByRole("dialog")).toBeNull();
+    });
+    await userEvent.click(menu);
+    await userEvent.keyboard("{Escape}");
+    await waitFor(async () => {
+      await expect(screen.queryByRole("dialog")).toBeNull();
+    });
+    await expect(menu).toHaveFocus();
+    await userEvent.click(menu);
+    const signIn = await screen.findByRole("link", { name: "Sign in" });
+    await waitFor(async () => {
+      await expect(signIn).toBeVisible();
+    });
+  },
+});
+
+export const Mobile = meta.story({ globals: atMobile });
+export const Tablet = meta.story({ globals: atTablet });
+export const Desktop = meta.story({ globals: atDesktop });
+export const Dark = meta.story({ globals: { theme: "dark" } });

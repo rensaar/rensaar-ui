@@ -8,8 +8,6 @@ import {
   createContext,
   isValidElement,
   useContext,
-  useEffect,
-  useRef,
   useState,
   useSyncExternalStore,
 } from "react";
@@ -17,9 +15,9 @@ import { Dialog as Primitive, Slot } from "radix-ui";
 import { ChevronDown, Menu } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "../../lib/cn.ts";
-import { desktopQuery } from "../../lib/media.ts";
 import { HintedButton } from "../../lib/hinted-button.tsx";
 import { scrimClasses } from "../../lib/floating.ts";
+import { useCloseWhenWide } from "../../lib/use-close-when-wide.ts";
 import { Count, type CountProps } from "../Badge/Badge.tsx";
 import { BrandMark } from "../BrandMark/BrandMark.tsx";
 import { Button } from "../Button/Button.tsx";
@@ -96,24 +94,7 @@ export function AppShell({
     if (openProp === undefined) setOpenState(next);
     onOpenChange?.(next);
   };
-  // The sheet is for narrow windows. Left open in a wide one it would be
-  // hidden but still block the page, so it closes as the sidebar appears.
-  const close = useRef(setOpen);
-  useEffect(() => {
-    close.current = setOpen;
-  });
-  useEffect(() => {
-    if (!open) return;
-    const wide = window.matchMedia(desktopQuery);
-    const closeIfWide = () => {
-      if (wide.matches) close.current(false);
-    };
-    closeIfWide();
-    wide.addEventListener("change", closeIfWide);
-    return () => {
-      wide.removeEventListener("change", closeIfWide);
-    };
-  }, [open]);
+  useCloseWhenWide(open, setOpen);
   return (
     <ShellContext.Provider
       value={{ open, setOpen, navLabel, closeLabel, mainId, account }}

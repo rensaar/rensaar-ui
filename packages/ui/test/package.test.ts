@@ -22,9 +22,24 @@ describe("package entries (ARCHITECTURE §8.1: root and subpath)", () => {
     expect(index).toContain(`export * from "./components/${name}/index.ts";`);
   });
 
+  it("keeps the marketing blocks in one subpath of their own, out of the root", () => {
+    expect(pkg.exports["./marketing"]).toEqual({
+      types: "./dist/marketing/index.d.ts",
+      import: "./dist/marketing/index.js",
+    });
+    expect(index).not.toContain("marketing");
+    const marketing = readFileSync(
+      join(root, "src", "marketing", "index.ts"),
+      "utf8",
+    );
+    for (const file of readdirSync(join(root, "src", "marketing")))
+      if (/^[A-Z]\w*\.tsx$/.test(file))
+        expect(marketing).toContain(`export * from "./${file}";`);
+  });
+
   it("has no subpath for a component that does not exist", () => {
     const subpaths = Object.keys(pkg.exports).filter(
-      (k) => k !== "." && !/\.(css|json)$/.test(k),
+      (k) => k !== "." && k !== "./marketing" && !/\.(css|json)$/.test(k),
     );
     expect(subpaths.sort()).toEqual(
       components.map((c) => `./${kebab(c)}`).sort(),

@@ -41,6 +41,7 @@ export * from "./components/Grid/index.ts";
 export * from "./components/Heading/index.ts";
 export * from "./components/HoverCard/index.ts";
 export * from "./components/Icon/index.ts";
+export * from "./components/Illustrations/index.ts";
 export * from "./components/InlineEdit/index.ts";
 export * from "./components/Input/index.ts";
 export * from "./components/Inspector/index.ts";

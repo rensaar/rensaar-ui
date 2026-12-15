@@ -26,6 +26,7 @@ const meta = preview.meta({
         "ghost",
         "danger",
         "danger-secondary",
+        "inverse-outline",
         "link",
       ],
     },
@@ -132,6 +133,16 @@ export const Secondary = meta.story({
 
 export const Soft = meta.story({
   args: { variant: "soft", children: "Preview change" },
+});
+
+/** Only on a dark band, beside a primary button. */
+export const InverseOutline = meta.story({
+  args: { variant: "inverse-outline", children: "Book a demo" },
+  render: (args) => (
+    <div className="bg-inverse p-6">
+      <Button {...args} />
+    </div>
+  ),
 });
 export const Ghost = meta.story({
   args: { variant: "ghost", children: "Cancel" },

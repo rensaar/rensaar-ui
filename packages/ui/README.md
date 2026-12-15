@@ -61,11 +61,12 @@ For light and dark themes, wrap the app in `ThemeProvider` (and add
 
 ## Entry points
 
-| Import                    | What it is                                     |
-| ------------------------- | ---------------------------------------------- |
-| `@rensaar/ui`             | Every component                                |
-| `@rensaar/ui/<component>` | One component, e.g. `@rensaar/ui/dialog`       |
-| `@rensaar/ui/theme.css`   | The Tailwind theme: tokens as utilities, fonts |
+| Import                    | What it is                                                 |
+| ------------------------- | ---------------------------------------------------------- |
+| `@rensaar/ui`             | Every component                                            |
+| `@rensaar/ui/<component>` | One component, e.g. `@rensaar/ui/dialog`                   |
+| `@rensaar/ui/marketing`   | The blocks of a marketing page: nav, hero, pricing, footer |
+| `@rensaar/ui/theme.css`   | The Tailwind theme: tokens as utilities, fonts             |
 
 ## Documentation
 

@@ -96,11 +96,14 @@ import {
   DialogTrigger,
 } from "@rensaar/ui/dialog";
 
+import { Hero } from "@rensaar/ui/marketing";
+
 export function Showcase() {
   return (
     <main className="p-6">
-      <Heading level={1}>Smoke test</Heading>
-      <Text>Installed from the packed tarballs.</Text>
+      <Hero title="Smoke test" lead="Installed from the packed tarballs." />
+      <Heading level={2}>Components</Heading>
+      <Text>From the package root.</Text>
       <Card>
         <CardTitle>Total</CardTitle>
         <CardBody>

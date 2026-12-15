@@ -1,0 +1,34 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./LogoStrip.stories";
+
+<Meta of={S} name="Docs" />
+
+# Logo strip
+
+A row of customers' logos under the hero.
+
+```tsx
+import { LogoStrip, LogoStripItem } from "@rensaar/ui/marketing";
+
+<LogoStrip label="Trusted by EPC teams across India">
+  <LogoStripItem>
+    <AcmeLogo role="img" aria-label="Acme Solar" />
+  </LogoStripItem>
+</LogoStrip>;
+```
+
+- Draw each logo as an inline SVG filled with `currentColor`, so they all have one quiet colour.
+- Give each the customer's name with `role="img"` and an `aria-label`.
+- **"Logo 1" to "Logo 6" are placeholders.** Never ship them.
+
+**Do** make the logos look equally heavy.
+
+**Don't** show a logo without the customer's permission.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

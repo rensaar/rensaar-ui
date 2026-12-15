@@ -57,6 +57,7 @@ export default definePreview({
           "Foundations",
           "Components",
           "Patterns",
+          "Marketing",
           "Pages",
         ],
       },

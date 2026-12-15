@@ -1,6 +1,6 @@
 # 0005. Where component stories live, and how the library builds
 
-- Status: accepted
+- Status: amended by [0018](0018-marketing-subpath.md) (the marketing blocks)
 - Date: 2026-12-13
 
 ## Context
