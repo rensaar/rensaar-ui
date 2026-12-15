@@ -1,7 +1,7 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "../../lib/cn.ts";
-import { Icon } from "../Icon/Icon.tsx";
+import { EmptyIcon } from "./EmptyIcon.tsx";
 
 interface SharedProps extends Omit<ComponentPropsWithRef<"div">, "title"> {
   /** What is missing: "No projects yet", `No projects match "Kar"`. */
@@ -52,9 +52,7 @@ export function EmptyState({
       {...props}
     >
       {icon ? (
-        <span className="mb-2 flex size-empty-icon-tile items-center justify-center rounded-md bg-surface-raised text-muted shadow-button-secondary">
-          <Icon icon={icon} size="lg" />
-        </span>
+        <EmptyIcon icon={icon} className="mb-2" />
       ) : (
         <div className="mb-2 w-empty-art-width">{art}</div>
       )}

@@ -3,6 +3,7 @@ import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { cn } from "../../lib/cn.ts";
 import { Card } from "../Card/Card.tsx";
 import { Icon } from "../Icon/Icon.tsx";
+import { Sparkline } from "./Sparkline.tsx";
 
 export interface DeltaProps extends ComponentPropsWithRef<"span"> {
   /** Which way the number moved. */
@@ -58,6 +59,11 @@ export interface StatCardProps extends Omit<
   delta?: ReactNode;
   /** What the change is measured against: "vs November". */
   period?: ReactNode;
+  /**
+   * Its last few values, oldest first, as a small line under the number. Use
+   * the same period as the change: the last 12 months for "vs November".
+   */
+  trend?: number[];
   /** Goes under the number, such as a `Progress` bar. */
   children?: ReactNode;
 }
@@ -69,6 +75,7 @@ export function StatCard({
   suffix,
   delta,
   period,
+  trend,
   className,
   children,
   ...props
@@ -93,6 +100,7 @@ export function StatCard({
           </dd>
         ) : null}
       </dl>
+      {trend ? <Sparkline values={trend} /> : null}
       {children ? <div className="mt-3">{children}</div> : null}
     </Card>
   );

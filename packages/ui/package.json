@@ -76,6 +76,10 @@
       "types": "./dist/components/Card/index.d.ts",
       "import": "./dist/components/Card/index.js"
     },
+    "./chart": {
+      "types": "./dist/components/Chart/index.d.ts",
+      "import": "./dist/components/Chart/index.js"
+    },
     "./checkbox": {
       "types": "./dist/components/Checkbox/index.d.ts",
       "import": "./dist/components/Checkbox/index.js"
@@ -103,6 +107,10 @@
     "./dialog": {
       "types": "./dist/components/Dialog/index.d.ts",
       "import": "./dist/components/Dialog/index.js"
+    },
+    "./donut-chart": {
+      "types": "./dist/components/DonutChart/index.d.ts",
+      "import": "./dist/components/DonutChart/index.js"
     },
     "./drawer": {
       "types": "./dist/components/Drawer/index.d.ts",
@@ -167,6 +175,10 @@
     "./layer-panel": {
       "types": "./dist/components/LayerPanel/index.d.ts",
       "import": "./dist/components/LayerPanel/index.js"
+    },
+    "./line-chart": {
+      "types": "./dist/components/LineChart/index.d.ts",
+      "import": "./dist/components/LineChart/index.js"
     },
     "./menu": {
       "types": "./dist/components/Menu/index.d.ts",
@@ -239,6 +251,10 @@
     "./split-pane": {
       "types": "./dist/components/SplitPane/index.d.ts",
       "import": "./dist/components/SplitPane/index.js"
+    },
+    "./stacked-bar-chart": {
+      "types": "./dist/components/StackedBarChart/index.d.ts",
+      "import": "./dist/components/StackedBarChart/index.js"
     },
     "./stat-card": {
       "types": "./dist/components/StatCard/index.d.ts",

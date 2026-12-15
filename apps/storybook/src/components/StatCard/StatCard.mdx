@@ -25,6 +25,7 @@ import { Amount, Delta, StatCard, StatGrid } from "@rensaar/ui";
 - `Delta` is green for up and red for down. For a number that should fall, such as a cost, set `good`.
 - The arrow is read out as "Up" or "Down".
 - Anything else, such as a `Progress` bar, goes inside the card.
+- `trend` draws the last few values as a small line, over the same period as the change. It never turns red or green: the change says which way it went. If the trend matters on its own, link to a [line chart](?path=/docs/components-line-chart--docs).
 
 **Do** say what the change is measured against.
 

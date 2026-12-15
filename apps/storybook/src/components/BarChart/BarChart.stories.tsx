@@ -8,10 +8,8 @@ import {
   CardTitle,
   ChartLegend,
   type ChartSeries,
-  EmptyState,
-  Skeleton,
 } from "@rensaar/ui";
-import { ChartColumn } from "lucide-react";
+import { useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import preview from "../../../.storybook/preview";
 import { rgb, token } from "../checks";
@@ -41,6 +39,8 @@ const meta = preview.meta({
     category: "month",
     categoryLabel: "Month",
     series,
+    format: (value) => `${value.toLocaleString("en-IN")} MWh`,
+    formatTitle: (row) => `${String(row.month ?? row.quarter)} 2026`,
   },
   render: (args) => (
     <CardBox>
@@ -96,11 +96,8 @@ export const Hint = meta.story({
       canvas.getByRole("application", { name: /^Energy yield/ }),
     ).toHaveFocus();
     await userEvent.keyboard("{ArrowRight}{ArrowRight}");
-    const hint = canvasElement.querySelector<HTMLElement>(
-      ".recharts-tooltip-wrapper",
-    );
-    if (!hint) throw new Error("no hint");
-    const value = within(hint).getByText("8,280");
+    const hint = canvas.getByRole("status");
+    const value = await within(hint).findByText("8,280 MWh");
     await expect(value).toBeVisible();
     await expect(getComputedStyle(value).color).toBe(rgb("color-text-strong"));
     await expect(getComputedStyle(within(hint).getByText("Actual")).color).toBe(
@@ -132,41 +129,47 @@ export const Grouped = meta.story({
   },
 });
 
-/** While it loads, a block as tall as the chart. */
-export const Loading = meta.story({
-  render: () => (
-    <CardBox aria-busy="true" aria-label="Energy yield">
-      <CardHeader>
-        <CardHeading>
-          <CardTitle>Energy yield</CardTitle>
-          <CardDescription>MWh per month, 2026</CardDescription>
-        </CardHeading>
-      </CardHeader>
-      <CardBody>
-        <Skeleton className="h-chart-min-height" />
-      </CardBody>
-    </CardBox>
-  ),
-});
-
-/** With nothing to show, say why instead of drawing empty axes. */
-export const Empty = meta.story({
-  render: () => (
-    <CardBox>
-      <CardHeader>
-        <CardHeading>
-          <CardTitle>Energy yield</CardTitle>
-        </CardHeading>
-      </CardHeader>
-      <CardBody>
-        <EmptyState
-          icon={ChartColumn}
-          title="No yield yet"
-          description="Numbers appear here a day after the site starts."
-        />
-      </CardBody>
-    </CardBox>
-  ),
+/** The names in the legend switch their series off and on. One always stays. */
+export const Toggles = meta.story({
+  args: Grouped.composed.args,
+  render: function Toggles(args) {
+    const [off, setOff] = useState<string[]>([]);
+    return (
+      <CardBox>
+        <CardHeader>
+          <CardHeading>
+            <CardTitle>Energy yield by site</CardTitle>
+            <CardDescription>MWh per quarter, 2026</CardDescription>
+          </CardHeading>
+          <ChartLegend
+            series={args.series}
+            hiddenSeries={off}
+            onHiddenSeriesChange={setOff}
+          />
+        </CardHeader>
+        <CardBody>
+          <BarChart {...args} hiddenSeries={off} />
+        </CardBody>
+      </CardBox>
+    );
+  },
+  play: async ({ canvas, canvasElement }) => {
+    const before = await bars(canvasElement);
+    await expect(before).toHaveLength(12);
+    const bhadla = canvas.getByRole("button", { name: "Bhadla" });
+    await userEvent.click(bhadla);
+    await expect(bhadla).toHaveAttribute("aria-pressed", "false");
+    await expect(getComputedStyle(bhadla).textDecorationLine).toBe(
+      "line-through",
+    );
+    await waitFor(async () => {
+      await expect(await bars(canvasElement)).toHaveLength(8);
+    });
+    // The others keep their colours.
+    const rewa = (await bars(canvasElement)).at(-1);
+    if (!rewa) throw new Error("no bars");
+    await expect(getComputedStyle(rewa).fill).toBe(rgb("color-chart-3"));
+  },
 });
 
 export const Dark = meta.story({ globals: { theme: "dark" } });

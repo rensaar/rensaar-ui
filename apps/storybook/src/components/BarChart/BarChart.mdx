@@ -31,7 +31,9 @@ const series = [
 - Put it in a [card](?path=/docs/components-card--docs): the unit in the description, the legend on the right of the header.
 - Series take their colours in order. Keep the order the same on every page, so that a site keeps its colour.
 - A `forecast` is slate and outlined. It stands where the first series has no bar yet, and beside it where a row has both, as with a target.
-- Hover, or the arrow keys, show a group’s numbers. Screen readers get them all as a table.
+- Over a group, or with the arrow keys, the hint shows its numbers. Home and End go to the ends, and Escape puts it away. Screen readers get every number as a table.
+- To let people switch series off, give the [legend](?path=/docs/components-chart-parts--docs) and the chart the same `hiddenSeries`.
+- While it loads, or with nothing to draw, use `ChartLoading`, `ChartEmpty` or `ChartError` in its place.
 - Give it a height with `className` if the card needs a taller one.
 
 **Do** start from zero, and say the unit once, in the description.

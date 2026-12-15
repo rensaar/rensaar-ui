@@ -1,0 +1,39 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./DonutChart.stories";
+
+<Meta of={S} name="Docs" />
+
+# Donut chart
+
+One whole split into a few parts, when the share matters more than the exact value.
+
+```tsx
+import { DonutChart } from "@rensaar/ui";
+
+<DonutChart
+  aria-label="Capital cost by category"
+  totalLabel="Total capex"
+  data={[
+    { label: "Modules", value: 112.4 },
+    { label: "Inverters", value: 27.1 },
+    { label: "Other", value: 13.6, other: true },
+  ]}
+  format={(value) => `₹ ${value.toFixed(1)} Cr`}
+/>;
+```
+
+- It sorts the parts, largest first. Mark what is left over as `other`: it is slate and comes last.
+- The list is the data, so it is always there. In a narrow card it goes under the ring.
+- Over a part or its row, or with the arrow keys, the others fade and the hint shows its value and share.
+
+**Do** keep to five parts. With more, use a [bar chart](?path=/docs/components-bar-chart--docs).
+
+**Don't** put two side by side to compare them. Use one bar chart.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

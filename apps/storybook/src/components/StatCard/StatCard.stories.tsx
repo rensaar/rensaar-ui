@@ -139,3 +139,45 @@ export const Desktop = meta.story({
   render: () => <Four />,
   globals: atDesktop,
 });
+
+/** The approved Sparkline card: the last 12 months under each number. */
+export const WithTrend = meta.story({
+  render: () => (
+    <StatGrid columns={3}>
+      <StatCard
+        label="Capacity designed"
+        value="1.84 GWp"
+        delta={<Delta direction="up">12.4%</Delta>}
+        period="vs November"
+        trend={[30, 34, 32, 38, 37, 42, 44, 43, 48, 51, 50, 54]}
+      />
+      <StatCard
+        label="Layouts exported"
+        value="318"
+        delta={<Delta direction="down">3.1%</Delta>}
+        period="vs November"
+        trend={[50, 48, 51, 46, 47, 44, 45, 42, 44, 41, 42, 40]}
+      />
+      <StatCard
+        label="Active seats"
+        value="42 / 50"
+        delta={<Delta direction="up">4 new</Delta>}
+        period="this month"
+        trend={[32, 32, 34, 35, 35, 38, 40, 40, 42, 44, 45, 48]}
+      />
+    </StatGrid>
+  ),
+  play: async ({ canvasElement }) => {
+    const lines = [...canvasElement.querySelectorAll("polyline")];
+    await expect(lines).toHaveLength(3);
+    for (const line of lines) {
+      // The same blue, whichever way it goes.
+      await expect(getComputedStyle(line).stroke).toBe(rgb("color-chart-1"));
+      const svg = line.ownerSVGElement;
+      await expect(svg).toHaveAttribute("aria-hidden", "true");
+      await expect(svg?.getBoundingClientRect().height).toBe(
+        token("sparkline-height"),
+      );
+    }
+  },
+});

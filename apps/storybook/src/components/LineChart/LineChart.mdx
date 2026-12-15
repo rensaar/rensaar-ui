@@ -1,0 +1,52 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./LineChart.stories";
+
+<Meta of={S} name="Docs" />
+
+# Line chart
+
+Change over time, with a line for each series.
+
+```tsx
+import { ChartLegend, LineChart } from "@rensaar/ui";
+
+const [hidden, setHidden] = useState<string[]>([]);
+
+<ChartLegend
+  chart="line"
+  series={series}
+  hiddenSeries={hidden}
+  onHiddenSeriesChange={setHidden}
+/>;
+<LineChart
+  aria-label="Energy yield per month, 2026"
+  data={data}
+  category="month"
+  categoryLabel="Month"
+  series={series}
+  hiddenSeries={hidden}
+  area
+  reference={{ value: 8000, label: "Target 8k" }}
+  format={(value) => `${value.toLocaleString("en-IN")} MWh`}
+/>;
+```
+
+- Put it in a [card](?path=/docs/components-card--docs): the unit in the description, the legend on the right of the header.
+- `area` fills the space under the first series. Use it when its total matters.
+- A `forecast` is slate and dashed. `reference` is a level, such as a target, with a short name at its right end.
+- `comparison` adds one line to the hint: "6.7% above forecast".
+- The chart is one tab stop. The arrow keys move along it, Home and End go to its ends, and Escape puts the hint away. The hint is read out as it changes.
+- In a narrow card the plot keeps its width and scrolls sideways.
+- Screen readers get every number as a table. Give everyone else the same numbers too: link an export, or offer a [table](?path=/docs/components-table--docs).
+
+**Do** keep to four lines, in the same order on every page.
+
+**Don't** use it for things that don't follow each other, such as sites. Use a [bar chart](?path=/docs/components-bar-chart--docs).
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

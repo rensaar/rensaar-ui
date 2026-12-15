@@ -43,6 +43,7 @@ export function Card({
   const Tag = asChild ? Slot.Root : "div";
   return (
     <Tag
+      data-card=""
       className={cn(cardVariants({ variant, interactive }), className)}
       {...props}
     />

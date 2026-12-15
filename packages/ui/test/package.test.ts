@@ -63,8 +63,9 @@ describe('"use client" only where needed (ARCHITECTURE §8.1)', () => {
     rel: p.slice(root.length + 1),
     text: readFileSync(p, "utf8"),
   }));
-  // Hooks (React's or ours) and context need the client.
-  const CLIENT_ONLY = /\buse[A-Z]\w*\(|\bcreateContext\(/;
+  // Hooks (React's or ours), context and Recharts, which doesn't say so itself
+  // (ADR 0017), need the client.
+  const CLIENT_ONLY = /\buse[A-Z]\w*\(|\bcreateContext\(|from "recharts"/;
 
   it.each(files.map((f) => [f.rel, f] as const))("%s", (_, f) => {
     const needsClient = CLIENT_ONLY.test(f.text);
