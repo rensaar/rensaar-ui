@@ -13,6 +13,48 @@ const regions: MultiSelectOption[] = [
 ];
 
 describe("MultiSelect with a mouse", () => {
+  it("stays on the option it chose once the search is cleared", async () => {
+    const user = userEvent.setup();
+    const onValuesChange = vi.fn();
+    render(
+      <MultiSelect
+        aria-label="Regions"
+        options={regions}
+        allLabel="All regions"
+        onValuesChange={onValuesChange}
+      />,
+    );
+    await user.click(screen.getByRole("combobox"));
+    await user.keyboard("raj{ArrowDown}{Enter}");
+    expect(onValuesChange).toHaveBeenLastCalledWith(["rj"]);
+    await user.keyboard("{Enter}");
+    expect(onValuesChange).toHaveBeenLastCalledWith([]);
+  });
+
+  it("leaves no text behind, and keeps values it has no option for", async () => {
+    const user = userEvent.setup();
+    const onValuesChange = vi.fn();
+    render(
+      <MultiSelect
+        aria-label="Regions"
+        options={regions}
+        defaultValues={["ka", "archived"]}
+        onValuesChange={onValuesChange}
+      />,
+    );
+    const input = screen.getByRole("combobox");
+    await user.click(input);
+    await user.click(screen.getByRole("option", { name: "Rajasthan 31" }));
+    expect(onValuesChange).toHaveBeenLastCalledWith(["ka", "archived", "rj"]);
+    await user.keyboard("{ArrowDown}");
+    await user.tab();
+    expect(input).toHaveValue("");
+    await user.click(input);
+    await user.keyboard("raj{Escape}");
+    await user.tab();
+    expect(input).toHaveValue("");
+  });
+
   it("adds choices as removable tags and keeps the list open", async () => {
     const user = userEvent.setup();
     const onValuesChange = vi.fn();

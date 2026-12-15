@@ -124,12 +124,15 @@ function Handle() {
       onPointerCancel={() => {
         start.current = undefined;
       }}
-      onClick={() => {
-        // The click that ends a drag has already done its work.
-        if (dragged.current) dragged.current = false;
-        else setOpen(!open);
+      onClick={(event) => {
+        // The click that ends a drag has already done its work. One from
+        // assistive technology (no detail) always counts.
+        const ended = dragged.current && event.detail > 0;
+        dragged.current = false;
+        if (!ended) setOpen(!open);
       }}
-      className="flex shrink-0 cursor-pointer touch-none justify-center pt-2 pb-1 touch-area-y focus-visible:focus-inside tablet:hidden"
+      // Within reach when the sheet scrolls.
+      className="sticky top-0 z-1 flex rounded-t-lg bg-surface shrink-0 cursor-pointer touch-none justify-center pt-2 pb-1 touch-area-y focus-visible:focus-inside tablet:hidden"
     >
       <span className="h-1 w-control-md rounded-full bg-rule-strong" />
     </button>

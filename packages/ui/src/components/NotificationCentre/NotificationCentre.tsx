@@ -17,6 +17,7 @@ import { Avatar } from "../Avatar/Avatar.tsx";
 import { Count } from "../Badge/Badge.tsx";
 import { Button } from "../Button/Button.tsx";
 import { Icon } from "../Icon/Icon.tsx";
+import { Skeleton } from "../Skeleton/Skeleton.tsx";
 import { Tab, TabList } from "../Tabs/Tabs.tsx";
 
 export interface NotificationItem {
@@ -48,6 +49,8 @@ export interface NotificationItem {
 export interface NotificationCentreProps {
   /** Newest first. */
   items: NotificationItem[];
+  /** The first ones are on their way, so they aren't announced as new. */
+  loading?: boolean;
   /** Called with an item's id when it is opened or acted on. Mark it read. */
   onRead: (id: string) => void;
   onReadAll: () => void;
@@ -95,6 +98,7 @@ const TONES = {
  */
 export function NotificationCentre({
   items,
+  loading = false,
   open: openProp,
   onOpenChange,
   title = "Notifications",
@@ -114,7 +118,7 @@ export function NotificationCentre({
   };
   const unread = items.filter((i) => i.unread).length;
   const badge = unread > 9 ? "9+" : String(unread);
-  const arrived = useArrivals(items);
+  const arrived = useArrivals(items, loading);
 
   const bell = (
     <Button
@@ -136,6 +140,7 @@ export function NotificationCentre({
     <Panel
       {...props}
       items={items}
+      loading={loading}
       unread={unread}
       title={title}
       phone={phone}
@@ -174,22 +179,27 @@ export function NotificationCentre({
         </Popover.Root>
       )}
       <span role="status" className="sr-only">
-        {arrived > 0 ? arrivedLabel(arrived) : null}
+        {/* A new element each time, so that the same words are said again. */}
+        {arrived.count > 0 ? (
+          <span key={arrived.turn}>{arrivedLabel(arrived.count)}</span>
+        ) : null}
       </span>
     </>
   );
 }
 
 /** How many unread items the last change brought. */
-function useArrivals(items: NotificationItem[]): number {
+function useArrivals(items: NotificationItem[], loading: boolean) {
   const known = useRef<Set<string>>(undefined);
-  const [arrived, setArrived] = useState(0);
+  const [arrived, setArrived] = useState({ count: 0, turn: 0 });
   useEffect(() => {
+    if (loading) return;
     const before = known.current;
     known.current = new Set(items.map((i) => i.id));
-    if (before)
-      setArrived(items.filter((i) => i.unread && !before.has(i.id)).length);
-  }, [items]);
+    if (!before) return;
+    const count = items.filter((i) => i.unread && !before.has(i.id)).length;
+    setArrived(({ turn }) => ({ count, turn: turn + 1 }));
+  }, [items, loading]);
   return arrived;
 }
 
@@ -200,6 +210,7 @@ type PanelProps = Omit<
 
 function Panel({
   items,
+  loading = false,
   unread,
   onRead,
   onReadAll,
@@ -281,7 +292,13 @@ function Panel({
           phone ? "min-h-0 flex-1" : "max-h-panel-list-max-height",
         )}
       >
-        {shown.length === 0 ? (
+        {loading && items.length === 0 ? (
+          <div className="grid gap-4 px-4 py-4">
+            <Skeleton className="h-control-lg" />
+            <Skeleton className="h-control-lg" />
+            <Skeleton className="h-control-lg" />
+          </div>
+        ) : shown.length === 0 ? (
           <div className="flex flex-col items-center gap-2 px-4 py-12 text-muted">
             <Icon icon={Bell} size="lg" />
             <p>{emptyLabel}</p>

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  type PointerEvent,
   type ReactNode,
   type Ref,
   useEffect,
@@ -247,6 +248,17 @@ export function WorkspaceSwitcher({
       </Dialog.Root>
     );
 
+  const rowClasses = cn(
+    "min-h-control-lg",
+    searchable && "hover:bg-state-hover",
+  );
+  // A menu moves the focus with the pointer. Not away from someone typing.
+  const keepTyping = (event: PointerEvent) => {
+    if (document.activeElement?.id === searchId) event.preventDefault();
+  };
+  const quiet = searchable
+    ? { onPointerMove: keepTyping, onPointerLeave: keepTyping }
+    : {};
   const list = (
     <>
       <MenuLabel>{listLabel}</MenuLabel>
@@ -257,7 +269,8 @@ export function WorkspaceSwitcher({
             value={w.id}
             textValue={w.name}
             checkAt="end"
-            className="min-h-control-lg"
+            className={rowClasses}
+            {...quiet}
           >
             {content(w)}
           </MenuRadioItem>
@@ -272,7 +285,8 @@ export function WorkspaceSwitcher({
               key={a.label}
               onSelect={a.onSelect}
               shortcut={a.shortcut}
-              className="min-h-control-lg"
+              className={rowClasses}
+              {...quiet}
             >
               <Icon icon={a.icon} />
               {a.label}
@@ -299,7 +313,19 @@ export function WorkspaceSwitcher({
         {searchable ? (
           <>
             <MenuSearch>{search}</MenuSearch>
-            <div role="menu" aria-label={listLabel}>
+            <div
+              role="menu"
+              aria-label={listLabel}
+              onKeyDownCapture={(event) => {
+                const first =
+                  event.currentTarget.querySelector('[role^="menuitem"]');
+                const up = event.key === "ArrowUp" && event.target === first;
+                if (!up && !(event.key === "Tab" && event.shiftKey)) return;
+                event.preventDefault();
+                event.stopPropagation();
+                document.getElementById(searchId)?.focus();
+              }}
+            >
               {list}
             </div>
           </>
@@ -316,7 +342,8 @@ const sheetRow =
 
 /**
  * A search at the top of a menu. It takes the focus as the menu opens, keeps
- * its letters from the menu's own type-to-find, and Arrow Down goes to the list.
+ * its letters from the menu's own type-to-find, and Arrow Down or Tab goes to
+ * the list.
  */
 function MenuSearch({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -333,9 +360,10 @@ function MenuSearch({ children }: { children: ReactNode }) {
     <div
       ref={ref}
       onKeyDown={(event) => {
-        if (event.key === "Escape" || event.key === "Tab") return;
+        const tab = event.key === "Tab" && !event.shiftKey;
+        if (event.key === "Escape" || (event.key === "Tab" && !tab)) return;
         event.stopPropagation();
-        if (event.key !== "ArrowDown") return;
+        if (event.key !== "ArrowDown" && !tab) return;
         event.preventDefault();
         ref.current?.parentElement
           ?.querySelector<HTMLElement>('[role^="menuitem"]')

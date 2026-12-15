@@ -125,7 +125,11 @@ export function RangeSlider({
   );
 }
 
-const decimals = (n: number) => (String(n).split(".")[1] ?? "").length;
+/** Decimal places, also of a number written as 1e-7. */
+function decimals(n: number): number {
+  const [digits = "", exponent = "0"] = String(n).split("e");
+  return Math.max(0, (digits.split(".")[1] ?? "").length - Number(exponent));
+}
 
 interface TrackProps extends SharedProps {
   values: number[];
@@ -155,8 +159,17 @@ function Track({
   const id = useId();
   const track = useRef<HTMLDivElement>(null);
   const thumbs = useRef<(HTMLSpanElement | null)[]>([]);
-  /** The thumb being dragged, and the values it has reached. */
-  const drag = useRef<{ thumb: number; values: number[] }>(undefined);
+  /**
+   * The thumb being dragged, how far from its middle it was taken, and the
+   * values before and now. No thumb yet: two lie in one place, and the first
+   * move says which.
+   */
+  const drag = useRef<{
+    thumb: number | undefined;
+    offset: number;
+    before: number[];
+    values: number[];
+  }>(undefined);
   const percent = (v: number) =>
     max > min ? Math.min(100, Math.max(0, ((v - min) / (max - min)) * 100)) : 0;
   const places = Math.max(decimals(step), decimals(min));
@@ -180,7 +193,15 @@ function Track({
 
   function dragTo(event: PointerEvent) {
     if (!drag.current) return;
-    const next = moved(drag.current.values, drag.current.thumb, at(event));
+    const to = at(event) - drag.current.offset;
+    const [low = min] = drag.current.values;
+    if (drag.current.thumb === undefined && to !== low) {
+      drag.current.thumb = to < low ? 0 : 1;
+      thumbs.current[drag.current.thumb]?.focus();
+    }
+    const { thumb } = drag.current;
+    if (thumb === undefined) return;
+    const next = moved(drag.current.values, thumb, to);
     if (next.every((v, i) => v === drag.current?.values[i])) return;
     drag.current.values = next;
     onMove(next);
@@ -190,29 +211,34 @@ function Track({
     if (disabled || event.button !== 0) return;
     const to = at(event);
     const distance = values.map((v) => Math.abs(v - to));
-    const nearest = Math.min(...distance);
-    // Two thumbs in one place: the one that can go that way.
-    const thumb =
-      values.length > 1 && values[0] === values[1]
-        ? to < (values[0] ?? min)
-          ? 0
-          : 1
-        : distance.indexOf(nearest);
+    const nearest = distance.indexOf(Math.min(...distance));
+    const together = values.length > 1 && values[0] === values[1];
+    // Taken by its edge, a thumb doesn't jump to the pointer.
+    const held = thumbs.current.findIndex((el) => el === event.target);
+    const near = held < 0 ? nearest : held;
+    const thumb = together ? undefined : near;
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
-    thumbs.current[thumb]?.focus();
-    drag.current = { thumb, values };
+    thumbs.current[near]?.focus();
+    drag.current = {
+      thumb,
+      offset: held < 0 ? 0 : to - (values[held] ?? to),
+      before: values,
+      values,
+    };
     dragTo(event);
   }
 
   function finish() {
     if (!drag.current) return;
-    const { values: reached } = drag.current;
+    const { before, values: reached } = drag.current;
     drag.current = undefined;
-    onCommit(reached);
+    if (reached.some((v, i) => v !== before[i])) onCommit(reached);
   }
 
   function handleKeys(event: KeyboardEvent, thumb: number) {
+    // Alt and the left arrow is the browser's Back.
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
     const value = values[thumb] ?? min;
     const to = {
       ArrowRight: value + step,

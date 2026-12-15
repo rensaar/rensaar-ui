@@ -124,7 +124,7 @@ export const Default = meta.story({
   },
 });
 
-/** Pulled well past its smallest size the panel snaps shut; a double click restores it. */
+/** Pulled well past its smallest size the panel snaps shut; a double click brings back the size it had before. */
 export const SnapsShut = meta.story({
   globals: atDesktop,
   play: async ({ canvas }) => {
@@ -146,7 +146,7 @@ export const SnapsShut = meta.story({
     await fireEvent.pointerUp(divider, at(x - 200));
     await expect(divider).toHaveAttribute("aria-valuenow", "0");
     await fireEvent.doubleClick(divider);
-    await expect(divider).toHaveAttribute("aria-valuenow", "260");
+    await expect(divider).toHaveAttribute("aria-valuenow", "220");
   },
 });
 

@@ -98,7 +98,7 @@ export function Segment({
   return (
     <label
       className={cn(
-        "relative inline-flex h-segment-height min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-segment text-sm font-medium whitespace-nowrap text-muted transition-control touch-area-y",
+        "relative inline-flex h-segment-height shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-segment text-sm font-medium whitespace-nowrap text-muted transition-control touch-area-y",
         iconOnly
           ? "aspect-square pointer-coarse:aspect-auto pointer-coarse:w-touch"
           : "px-3",

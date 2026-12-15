@@ -204,6 +204,8 @@ export function FilterBuilder({
     },
     onCloseAutoFocus: (event: Event) => {
       event.preventDefault();
+      // A click on another field has already moved the focus there.
+      if (document.activeElement !== document.body) return;
       // Its chip may be gone.
       const back = opener.current?.isConnected
         ? opener.current
@@ -501,7 +503,7 @@ function ConditionRow({
           const operator = event.target.value as FilterOperator;
           // One value still fits another condition on one value.
           const keep = operator === "any-of" ? row.values : [];
-          const one = !["any-of", "between", "empty"].includes(operator);
+          const one = operator !== "any-of" && operator !== "empty";
           onChange({
             operator,
             values: one ? row.values.slice(0, 1) : keep,

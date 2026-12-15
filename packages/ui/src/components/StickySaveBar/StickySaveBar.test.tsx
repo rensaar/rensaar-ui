@@ -4,6 +4,34 @@ import { describe, expect, it, vi } from "vitest";
 import { LeavePageDialog, StickySaveBar } from "./StickySaveBar.tsx";
 
 describe("StickySaveBar", () => {
+  it("gives the focus back when it goes, and waits behind a dialog", async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    const page = (changes: string[], hidden = false) => (
+      <>
+        <input aria-label="Name" />
+        <div aria-hidden={hidden}>
+          <StickySaveBar
+            changes={changes}
+            onSave={onSave}
+            onDiscard={vi.fn()}
+          />
+        </div>
+      </>
+    );
+    const { rerender } = render(page(["Name"]));
+    await user.click(screen.getByRole("textbox"));
+    await user.tab();
+    await user.tab();
+    await user.keyboard("{Enter}");
+    expect(onSave).toHaveBeenCalledOnce();
+    rerender(page([]));
+    expect(screen.getByRole("textbox")).toHaveFocus();
+    rerender(page(["Name"], true));
+    await user.keyboard("{Meta>}s{/Meta}");
+    expect(onSave).toHaveBeenCalledOnce();
+  });
+
   it("shows only while there are changes, and says which", () => {
     const { rerender } = render(
       <StickySaveBar changes={[]} onSave={vi.fn()} onDiscard={vi.fn()} />,

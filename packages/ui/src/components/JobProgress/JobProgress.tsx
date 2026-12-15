@@ -6,6 +6,7 @@ import {
   type LucideIcon,
   Minus,
   TriangleAlert,
+  X,
 } from "lucide-react";
 import { cn } from "../../lib/cn.ts";
 import { HintedButton } from "../../lib/hinted-button.tsx";
@@ -79,6 +80,7 @@ export function JobProgress({
   ...props
 }: JobProgressProps) {
   const running = status === "running";
+  const onCorner = running ? onMinimise : onDismiss;
   return (
     <div
       className={cn(
@@ -111,15 +113,13 @@ export function JobProgress({
             </p>
           ) : null}
         </div>
-        {running && onMinimise ? (
+        {/* One button, so it keeps the focus when the job finishes. */}
+        {onCorner ? (
           <HintedButton
-            icon={Minus}
-            label={minimiseLabel}
-            onClick={onMinimise}
+            icon={running ? Minus : X}
+            label={running ? minimiseLabel : dismissLabel}
+            onClick={onCorner}
           />
-        ) : null}
-        {!running && onDismiss ? (
-          <HintedButton label={dismissLabel} onClick={onDismiss} />
         ) : null}
       </div>
       {running && value !== undefined ? (

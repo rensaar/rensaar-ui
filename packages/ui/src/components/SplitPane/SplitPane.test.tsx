@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SplitPane, type SplitPaneProps } from "./SplitPane.tsx";
@@ -20,6 +20,27 @@ const divider = () =>
   screen.getByRole("separator", { name: "Resize layers", hidden: true });
 
 describe("SplitPane", () => {
+  it("comes back at its last size after being dragged shut", () => {
+    show();
+    const at = (clientX: number) => ({ clientX, button: 0, pointerId: 1 });
+    divider().setPointerCapture = vi.fn();
+    fireEvent.pointerDown(divider(), at(280));
+    fireEvent.pointerMove(divider(), at(150));
+    fireEvent.pointerMove(divider(), at(20));
+    fireEvent.pointerUp(divider(), at(20));
+    expect(divider()).toHaveAttribute("aria-valuenow", "0");
+    fireEvent.doubleClick(divider());
+    expect(divider()).toHaveAttribute("aria-valuenow", "280");
+  });
+
+  it("keeps to limits that change, and tells the app what it restored", () => {
+    localStorage.setItem("layers", '{"size":380,"shut":false}');
+    const onSizeChange = vi.fn();
+    show({ storageKey: "layers", max: 300, onSizeChange });
+    expect(divider()).toHaveAttribute("aria-valuenow", "300");
+    expect(onSizeChange).toHaveBeenLastCalledWith(300);
+  });
+
   beforeEach(() => {
     localStorage.clear();
   });

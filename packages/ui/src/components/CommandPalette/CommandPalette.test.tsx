@@ -55,6 +55,22 @@ function Demo(props: Partial<CommandPaletteProps>) {
 }
 
 describe("CommandPalette", () => {
+  it("names its groups, and tells the app when the search is gone", async () => {
+    const user = userEvent.setup();
+    const onQueryChange = vi.fn();
+    render(
+      <Demo
+        groups={[{ label: "Go to", items: projects }]}
+        onQueryChange={onQueryChange}
+      />,
+    );
+    await user.keyboard("{Meta>}k{/Meta}pa");
+    expect(screen.getByRole("group", { name: "Go to" })).toBeInTheDocument();
+    expect(onQueryChange).toHaveBeenLastCalledWith("pa");
+    await user.keyboard("{Escape}");
+    expect(onQueryChange).toHaveBeenLastCalledWith("");
+  });
+
   it("opens with ⌘K and Ctrl K, and closes with Escape", async () => {
     const user = userEvent.setup();
     render(<Demo />);

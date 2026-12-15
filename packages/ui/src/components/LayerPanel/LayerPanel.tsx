@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { cn } from "../../lib/cn.ts";
 import { HintedButton } from "../../lib/hinted-button.tsx";
+import { useEscapeToClose } from "../../lib/use-escape-to-close.ts";
 import {
   LayerSwatch,
   type LayerSwatchStyle,
@@ -29,6 +30,7 @@ import {
 import { Icon } from "../Icon/Icon.tsx";
 import { Input } from "../Input/Input.tsx";
 import { SearchInput } from "../Input/SearchInput.tsx";
+import { Tooltip, TooltipProvider } from "../Tooltip/Tooltip.tsx";
 
 export interface CanvasLayer {
   id: string;
@@ -109,10 +111,21 @@ function rowsOf(
   });
 }
 
-const groupIds = (layers: CanvasLayer[]): string[] =>
-  layers.flatMap((l) =>
-    l.children?.length ? [l.id, ...groupIds(l.children)] : [],
-  );
+function flip(set: ReadonlySet<string>, ids: string[]): Set<string> {
+  const next = new Set(set);
+  for (const id of new Set(ids)) if (!next.delete(id)) next.add(id);
+  return next;
+}
+
+/** The groups a layer sits in, outermost first. */
+function groupsAbove(layers: CanvasLayer[], id: string): string[] | undefined {
+  for (const layer of layers) {
+    if (layer.id === id) return [];
+    const inside = groupsAbove(layer.children ?? [], id);
+    if (inside) return [layer.id, ...inside];
+  }
+  return undefined;
+}
 
 /**
  * What is on the canvas, in drawing order, with hiding and locking. A tree
@@ -140,9 +153,13 @@ export function LayerPanel({
   const titleId = useId();
   const tree = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
-  const [expanded, setExpanded] = useState(
-    () => new Set(defaultExpandedIds ?? groupIds(layers)),
+  // Groups that differ from the default, so that ones loaded later open too.
+  const [openAtFirst] = useState(() =>
+    defaultExpandedIds ? new Set(defaultExpandedIds) : undefined,
   );
+  const [toggled, setToggled] = useState<ReadonlySet<string>>(new Set());
+  const isExpanded = (id: string) =>
+    (openAtFirst?.has(id) ?? true) !== toggled.has(id);
   const [visited, setVisited] = useState<string>();
   const [renaming, setRenaming] = useState<string>();
   const [dragged, setDragged] = useState<Row>();
@@ -150,10 +167,31 @@ export function LayerPanel({
 
   const q = query.trim().toLowerCase();
   // A search opens every group it finds something in.
-  const rows = rowsOf(
-    matching(layers, q),
-    (id) => q !== "" || expanded.has(id),
-  );
+  const rows = rowsOf(matching(layers, q), (id) => q !== "" || isExpanded(id));
+
+  // A layer selected on the canvas comes into view here.
+  const selection = selectedIds.join("\n");
+  const [revealed, setRevealed] = useState(selection);
+  if (revealed !== selection) {
+    setRevealed(selection);
+    const shut = selectedIds
+      .flatMap((id) => groupsAbove(layers, id) ?? [])
+      .filter((id) => !isExpanded(id));
+    if (shut.length > 0) setToggled(flip(toggled, shut));
+  }
+  const latest = selectedIds.at(-1);
+  useEffect(() => {
+    const box = tree.current;
+    const row =
+      latest !== undefined &&
+      box?.querySelector(`[data-layer="${CSS.escape(latest)}"]`);
+    if (!box || !row) return;
+    // Only the list scrolls, not the page around it.
+    const view = box.getBoundingClientRect();
+    const at = row.getBoundingClientRect();
+    if (at.top < view.top) box.scrollTop -= view.top - at.top;
+    else if (at.bottom > view.bottom) box.scrollTop += at.bottom - view.bottom;
+  }, [selection, latest]);
   const stop = [visited, ...selectedIds].find((id) =>
     rows.some((r) => r.layer.id === id),
   );
@@ -165,11 +203,8 @@ export function LayerPanel({
       ?.querySelector<HTMLElement>(`[data-layer="${CSS.escape(id)}"]`)
       ?.focus();
   };
-  const toggle = (id: string, open: boolean) => {
-    const next = new Set(expanded);
-    if (open) next.add(id);
-    else next.delete(id);
-    setExpanded(next);
+  const toggle = (id: string) => {
+    setToggled(flip(toggled, [id]));
   };
   const select = (id: string, add: boolean) => {
     if (!add) onSelectedChange([id]);
@@ -197,11 +232,11 @@ export function LayerPanel({
           return true;
         }
         case "ArrowRight":
-          if (group && !row.open) toggle(layer.id, true);
+          if (group && !row.open) toggle(layer.id);
           else if (group) focusRow(rows[at + 1]?.layer.id);
           return true;
         case "ArrowLeft":
-          if (row.open && q === "") toggle(layer.id, false);
+          if (row.open && q === "") toggle(layer.id);
           else focusRow(row.parent);
           return true;
         case "Home":
@@ -239,7 +274,10 @@ export function LayerPanel({
     dragged.layer.id !== row.layer.id;
 
   function dragOver(event: DragEvent<HTMLDivElement>, row: Row) {
-    if (!canDropOn(row)) return;
+    if (!canDropOn(row)) {
+      setDrop(undefined);
+      return;
+    }
     event.preventDefault();
     const box = event.currentTarget.getBoundingClientRect();
     setDrop({
@@ -289,159 +327,169 @@ export function LayerPanel({
           aria-multiselectable="true"
           className="min-h-0 flex-1 overflow-auto px-2 pt-1 pb-2"
         >
-          {rows.map((row) => {
-            const { layer } = row;
-            const group = Boolean(layer.children?.length);
-            const selected = selectedIds.includes(layer.id);
-            return (
-              <div
-                key={layer.id}
-                role="treeitem"
-                data-layer={layer.id}
-                aria-level={row.depth + 1}
-                aria-posinset={row.index + 1}
-                aria-setsize={row.siblings.length}
-                aria-expanded={group ? row.open : undefined}
-                aria-selected={selected}
-                aria-label={[
-                  layer.name,
-                  typeof layer.count === "string" ||
-                  typeof layer.count === "number"
-                    ? String(layer.count)
-                    : "",
-                  layer.hidden ? "hidden" : "",
-                  layer.locked ? "locked" : "",
-                ]
-                  .filter(Boolean)
-                  .join(", ")}
-                tabIndex={layer.id === stopId ? 0 : -1}
-                draggable={
-                  onMove && q === "" && renaming !== layer.id ? true : undefined
-                }
-                onFocus={() => {
-                  setVisited(layer.id);
-                }}
-                onClick={(event) => {
-                  select(layer.id, event.ctrlKey || event.metaKey);
-                }}
-                onKeyDown={(event) => {
-                  handleKeys(event, row);
-                }}
-                onDragStart={(event) => {
-                  event.dataTransfer.effectAllowed = "move";
-                  event.dataTransfer.setData("text/plain", layer.name);
-                  setDragged(row);
-                }}
-                onDragOver={(event) => {
-                  dragOver(event, row);
-                }}
-                onDrop={(event) => {
-                  if (!dragged || !drop || !canDropOn(row)) return;
-                  event.preventDefault();
-                  onMove?.(dragged.layer.id, layer.id, drop.place);
-                }}
-                onDragEnd={() => {
-                  setDragged(undefined);
-                  setDrop(undefined);
-                }}
-                // How deep the row sits is data.
-                style={{ "--depth": row.depth } as CSSProperties}
-                className={cn(
-                  "group/layer relative flex h-menu-item-height cursor-default items-center gap-2 rounded-xs pr-1 pl-depth select-none focus-visible:focus-inside pointer-coarse:h-touch",
-                  selected
-                    ? "bg-brand-subtle text-strong"
-                    : "hover:bg-state-hover",
-                )}
-              >
-                {drop?.id === layer.id && dragged ? (
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "pointer-events-none absolute inset-x-0 h-0.5 bg-focus-ring",
-                      drop.place === "before" ? "top-0" : "bottom-0",
-                    )}
-                  />
-                ) : null}
-                {group ? (
-                  // The keyboard uses the arrow keys; this is for a pointer.
-                  <button
-                    type="button"
-                    tabIndex={-1}
-                    aria-label={`${row.open ? "Collapse" : "Expand"} ${layer.name}`}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      toggle(layer.id, !row.open);
-                    }}
-                    className="grid size-icon-md shrink-0 cursor-pointer place-items-center rounded-xs text-muted touch-area"
-                  >
-                    <Icon
-                      icon={ChevronDown}
-                      size="sm"
+          <TooltipProvider>
+            {" "}
+            {rows.map((row) => {
+              const { layer } = row;
+              const group = Boolean(layer.children?.length);
+              const selected = selectedIds.includes(layer.id);
+              return (
+                <div
+                  key={layer.id}
+                  role="treeitem"
+                  data-layer={layer.id}
+                  aria-level={row.depth + 1}
+                  aria-posinset={row.index + 1}
+                  aria-setsize={row.siblings.length}
+                  aria-expanded={group ? row.open : undefined}
+                  aria-selected={selected}
+                  aria-label={[
+                    layer.name,
+                    typeof layer.count === "string" ||
+                    typeof layer.count === "number"
+                      ? String(layer.count)
+                      : "",
+                    layer.hidden ? "hidden" : "",
+                    layer.locked ? "locked" : "",
+                  ]
+                    .filter(Boolean)
+                    .join(", ")}
+                  tabIndex={layer.id === stopId ? 0 : -1}
+                  draggable={
+                    onMove && q === "" && renaming !== layer.id
+                      ? true
+                      : undefined
+                  }
+                  onFocus={() => {
+                    setVisited(layer.id);
+                  }}
+                  onClick={(event) => {
+                    select(layer.id, event.ctrlKey || event.metaKey);
+                  }}
+                  onKeyDown={(event) => {
+                    handleKeys(event, row);
+                  }}
+                  onDragStart={(event) => {
+                    event.dataTransfer.effectAllowed = "move";
+                    event.dataTransfer.setData("text/plain", layer.name);
+                    setDragged(row);
+                  }}
+                  onDragOver={(event) => {
+                    dragOver(event, row);
+                  }}
+                  onDrop={(event) => {
+                    if (!dragged || !drop || !canDropOn(row)) return;
+                    event.preventDefault();
+                    onMove?.(dragged.layer.id, layer.id, drop.place);
+                  }}
+                  onDragEnd={() => {
+                    setDragged(undefined);
+                    setDrop(undefined);
+                  }}
+                  // How deep the row sits is data.
+                  style={{ "--depth": row.depth } as CSSProperties}
+                  className={cn(
+                    "group/layer relative flex h-menu-item-height cursor-default items-center gap-2 rounded-xs pr-1 pl-depth select-none focus-visible:focus-inside pointer-coarse:h-touch",
+                    selected
+                      ? "bg-brand-subtle text-strong"
+                      : "hover:bg-state-hover",
+                  )}
+                >
+                  {drop?.id === layer.id && dragged ? (
+                    <span
+                      aria-hidden="true"
                       className={cn(
-                        "transition-transform",
-                        !row.open && "-rotate-90",
+                        "pointer-events-none absolute inset-x-0 h-0.5 bg-focus-ring",
+                        drop.place === "before" ? "top-0" : "bottom-0",
                       )}
                     />
-                  </button>
-                ) : (
-                  <span className="size-icon-md shrink-0" />
-                )}
-                <LayerSwatch
-                  {...layer.swatch}
-                  className={layer.hidden ? "opacity-disabled" : undefined}
-                />
-                {renaming === layer.id ? (
-                  <Rename
-                    name={layer.name}
-                    onDone={(name, refocus) => {
-                      setRenaming(undefined);
-                      if (name && name !== layer.name)
-                        onRename?.(layer.id, name);
-                      if (refocus) focusRow(layer.id);
+                  ) : null}
+                  {group ? (
+                    // The keyboard uses the arrow keys; this is for a pointer.
+                    <button
+                      type="button"
+                      tabIndex={-1}
+                      aria-label={`${row.open ? "Collapse" : "Expand"} ${layer.name}`}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        // While searching, every group stays open.
+                        if (q === "") toggle(layer.id);
+                        focusRow(layer.id);
+                      }}
+                      aria-disabled={q === "" ? undefined : true}
+                      className="grid size-icon-md shrink-0 cursor-pointer place-items-center rounded-xs text-muted touch-area aria-disabled:cursor-default"
+                    >
+                      <Icon
+                        icon={ChevronDown}
+                        size="sm"
+                        className={cn(
+                          "transition-transform",
+                          !row.open && "-rotate-90",
+                        )}
+                      />
+                    </button>
+                  ) : (
+                    <span className="size-icon-md shrink-0" />
+                  )}
+                  <LayerSwatch
+                    {...layer.swatch}
+                    className={layer.hidden ? "opacity-disabled" : undefined}
+                  />
+                  {renaming === layer.id ? (
+                    <Rename
+                      name={layer.name}
+                      onDone={(name, refocus) => {
+                        setRenaming(undefined);
+                        if (name && name !== layer.name)
+                          onRename?.(layer.id, name);
+                        if (refocus) focusRow(layer.id);
+                      }}
+                    />
+                  ) : (
+                    <span
+                      onDoubleClick={() => {
+                        if (onRename) setRenaming(layer.id);
+                      }}
+                      className={cn(
+                        "min-w-0 flex-1 truncate",
+                        layer.hidden && "text-muted",
+                      )}
+                    >
+                      {layer.name}
+                    </span>
+                  )}
+                  {/* The space keeps the name and the count two words. */}{" "}
+                  {layer.count === undefined ? null : (
+                    <span className="text-xs text-muted tabular-nums">
+                      {layer.count}
+                    </span>
+                  )}
+                  <RowToggle
+                    label={`Lock ${layer.name}`}
+                    pressed={layer.locked ?? false}
+                    on={Lock}
+                    off={LockOpen}
+                    shown={selected}
+                    onPressedChange={(next) => {
+                      onLockedChange(layer.id, next);
+                      focusRow(layer.id);
                     }}
                   />
-                ) : (
-                  <span
-                    onDoubleClick={() => {
-                      if (onRename) setRenaming(layer.id);
+                  <RowToggle
+                    label={`Hide ${layer.name}`}
+                    pressed={layer.hidden ?? false}
+                    on={EyeOff}
+                    off={Eye}
+                    shown={selected}
+                    onPressedChange={(next) => {
+                      onHiddenChange(layer.id, next);
+                      focusRow(layer.id);
                     }}
-                    className={cn(
-                      "min-w-0 flex-1 truncate",
-                      layer.hidden && "text-muted",
-                    )}
-                  >
-                    {layer.name}
-                  </span>
-                )}
-                {/* The space keeps the name and the count two words. */}{" "}
-                {layer.count === undefined ? null : (
-                  <span className="text-xs text-muted tabular-nums">
-                    {layer.count}
-                  </span>
-                )}
-                <RowToggle
-                  label={`Lock ${layer.name}`}
-                  pressed={layer.locked ?? false}
-                  on={Lock}
-                  off={LockOpen}
-                  shown={selected}
-                  onPressedChange={(next) => {
-                    onLockedChange(layer.id, next);
-                  }}
-                />
-                <RowToggle
-                  label={`Hide ${layer.name}`}
-                  pressed={layer.hidden ?? false}
-                  on={EyeOff}
-                  off={Eye}
-                  shown={selected}
-                  onPressedChange={(next) => {
-                    onHiddenChange(layer.id, next);
-                  }}
-                />
-              </div>
-            );
-          })}
+                  />
+                </div>
+              );
+            })}
+          </TooltipProvider>
         </div>
       )}
     </section>
@@ -467,24 +515,26 @@ function RowToggle({
   onPressedChange,
 }: RowToggleProps) {
   return (
-    <button
-      type="button"
-      tabIndex={-1}
-      aria-label={label}
-      aria-pressed={pressed}
-      onClick={(event) => {
-        event.stopPropagation();
-        onPressedChange(!pressed);
-      }}
-      className={cn(
-        "grid size-control-xs shrink-0 cursor-pointer place-items-center rounded-xs text-muted touch-area-y hover:bg-state-hover hover:text-strong pointer-coarse:w-control-md",
-        !pressed &&
-          !shown &&
-          "opacity-0 group-focus-within/layer:opacity-100 group-hover/layer:opacity-100 pointer-coarse:opacity-100",
-      )}
-    >
-      <Icon icon={pressed ? on : off} size="sm" />
-    </button>
+    <Tooltip content={label}>
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-label={label}
+        aria-pressed={pressed}
+        onClick={(event) => {
+          event.stopPropagation();
+          onPressedChange(!pressed);
+        }}
+        className={cn(
+          "grid size-control-xs shrink-0 cursor-pointer place-items-center rounded-xs text-muted touch-area-y hover:bg-state-hover hover:text-strong pointer-coarse:w-control-md",
+          !pressed &&
+            !shown &&
+            "opacity-0 group-focus-within/layer:opacity-100 group-hover/layer:opacity-100 pointer-coarse:opacity-100",
+        )}
+      >
+        <Icon icon={pressed ? on : off} size="sm" />
+      </button>
+    </Tooltip>
   );
 }
 
@@ -508,6 +558,9 @@ function Rename({
     done.current = true;
     onDone(next?.trim(), refocus);
   };
+  useEscapeToClose(true, () => {
+    finish(undefined, true);
+  });
   return (
     <Input
       ref={input}
@@ -527,7 +580,6 @@ function Rename({
       onKeyDown={(event) => {
         event.stopPropagation();
         if (event.key === "Enter") finish(text, true);
-        if (event.key === "Escape") finish(undefined, true);
       }}
     />
   );

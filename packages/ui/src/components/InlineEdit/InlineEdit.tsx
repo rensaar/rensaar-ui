@@ -23,7 +23,7 @@ export interface InlineEditProps extends Omit<
   ComponentPropsWithRef<"div">,
   "children" | "onChange"
 > {
-  /** What it changes: "Rename Pavagada Phase 2", "Change the tilt". */
+  /** What it changes, with the value it shows: "Rename Pavagada Phase 2", "Change the tilt, 18°". */
   editLabel: string;
   /** The field's name: "Project name". */
   label: string;
@@ -128,12 +128,18 @@ export function InlineEdit({
     setState(next);
   };
   // Escape cancels the edit, not the dialog around it as well.
-  useEscapeToClose(state === "editing", () => {
-    close("rest", true);
-  });
+  useEscapeToClose(
+    state === "editing",
+    () => {
+      close("rest", true);
+    },
+    box,
+  );
   /** `focus`: the person is still here, not on their way elsewhere. */
   const save = async (focus: boolean) => {
     if (state !== "editing") return;
+    // The Save button goes while it saves; the field stays.
+    if (focus) input.current?.focus();
     const next = text.trim();
     if (next === value) {
       close("rest", focus);

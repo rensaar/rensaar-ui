@@ -51,8 +51,31 @@ export function isComplete({ operator, values }: Filter): boolean {
   return values.some(Boolean);
 }
 
+/** Any of A and B is any of B and A. */
+const ordered = (filters: Filter[]): Filter[] =>
+  filters.map((f) =>
+    f.operator === "any-of" ? { ...f, values: f.values.toSorted() } : f,
+  );
+
 export const sameFilters = (a: Filter[], b: Filter[]): boolean =>
-  serializeFilters(a).join() === serializeFilters(b).join();
+  serializeFilters(ordered(a)).join() === serializeFilters(ordered(b)).join();
+
+/** What an address may say about a field: its own options, and real numbers. */
+function readable(
+  field: FilterField,
+  operator: FilterOperator,
+  values: string[],
+): string[] {
+  if (field.type === "choice" && field.options)
+    return values.filter((v) => field.options?.some((o) => o.value === v));
+  if (field.type !== "number") return values;
+  const numbers = values.filter(
+    (v) => v.trim() !== "" && Number.isFinite(Number(v)),
+  );
+  return operator === "between"
+    ? numbers.toSorted((a, b) => Number(a) - Number(b))
+    : numbers;
+}
 
 /**
  * Filters as short texts for the page's address, one per condition, so that a
@@ -71,7 +94,7 @@ export function serializeFilters(filters: Filter[]): string[] {
 
 /**
  * Reads them back: `parseFilters(params.getAll("filter"), fields)`. Anything
- * that isn't one of your fields and its conditions is left out.
+ * that isn't one of your fields, its conditions and its options is left out.
  */
 export function parseFilters(texts: string[], fields: FilterField[]): Filter[] {
   return texts.flatMap((text) => {
@@ -83,7 +106,11 @@ export function parseFilters(texts: string[], fields: FilterField[]): Filter[] {
       const filter: Filter = {
         field: field.key,
         operator: known,
-        values: list ? list.split(",").map(decodeURIComponent) : [],
+        values: readable(
+          field,
+          known,
+          list ? list.split(",").map(decodeURIComponent) : [],
+        ),
       };
       return isComplete(filter) ? [filter] : [];
     } catch {

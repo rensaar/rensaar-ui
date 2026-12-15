@@ -4,8 +4,8 @@ export interface ChartSeries {
   /** Its name in the legend and the hint: "Actual". */
   label: string;
   /**
-   * A forecast, a target or "other": slate and outlined, and it stands where
-   * the first series has no bar.
+   * A forecast or a target: slate and outlined. It takes the first series'
+   * place where that has no bar, and stands beside it if a row has both.
    */
   forecast?: boolean;
 }
@@ -18,7 +18,10 @@ const COLORS = [
 ];
 const FORECAST = "var(--rw-color-chart-5)";
 
-/** Each series with its colour: in order, and never the same one twice. */
+/**
+ * Each series with its colour, in order. There are four: any more share slate,
+ * so add those up as one "Other".
+ */
 export function styledSeries(
   series: ChartSeries[],
 ): (ChartSeries & { color: string })[] {

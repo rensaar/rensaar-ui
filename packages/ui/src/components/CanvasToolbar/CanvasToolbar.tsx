@@ -10,11 +10,10 @@ import {
   useState,
 } from "react";
 import type { LucideIcon } from "lucide-react";
-import { duration, space } from "@rensaar/tokens";
+import { duration } from "@rensaar/tokens";
 import { cn } from "../../lib/cn.ts";
-import { useCanvasCompact } from "../Canvas/canvas-context.ts";
+import { useCanvasCompact, useCanvasShort } from "../Canvas/canvas-context.ts";
 import { Icon } from "../Icon/Icon.tsx";
-import { Kbd } from "../Kbd/Kbd.tsx";
 import {
   Menu,
   MenuContent,
@@ -22,8 +21,9 @@ import {
   MenuRadioItem,
   MenuTrigger,
 } from "../Menu/Menu.tsx";
-import { Tooltip, TooltipProvider } from "../Tooltip/Tooltip.tsx";
+import { TooltipProvider } from "../Tooltip/Tooltip.tsx";
 import { ToolButton } from "./ToolButton.tsx";
+import { ToolHint, toolOffset } from "./ToolHint.tsx";
 
 export interface CanvasToolVariant {
   /** What `onValueChange` reports when it is picked. */
@@ -76,14 +76,13 @@ export interface CanvasToolbarProps extends Omit<
   onValueChange: (value: string) => void;
   /** Undo and Redo, at the end. */
   actions?: CanvasToolbarAction[];
-  /** The phone form: a row, with folded groups. Follows the `Canvas` around it. */
+  /** The phone form: a row, with folded groups. Follows the `Canvas` around it: narrow or short. */
   compact?: boolean;
 }
 
 /** How long a press opens a tool's variants, like a system long press. */
 const HOLD = 400;
 const tooltipDelay = Number.parseFloat(duration["duration-base"]);
-const tooltipOffset = Number.parseFloat(space["space-2"]);
 
 interface Entry {
   key: string;
@@ -164,8 +163,9 @@ export function CanvasToolbar({
   "aria-label": label = "Tools",
   ...props
 }: CanvasToolbarProps) {
-  const around = useCanvasCompact();
-  const compact = compactProp ?? around;
+  const narrow = useCanvasCompact();
+  const short = useCanvasShort();
+  const compact = compactProp ?? (narrow || short);
   // Newest first, so a button shows the variant last used, however it was picked.
   const [recent, setRecent] = useState([value]);
   if (recent[0] !== value)
@@ -217,22 +217,9 @@ export function CanvasToolbar({
     compact ? (
       el
     ) : (
-      <Tooltip
-        side="right"
-        sideOffset={tooltipOffset}
-        content={
-          <span className="flex items-center gap-2">
-            {text}
-            {shortcut ? (
-              <Kbd className="bg-inverse-hover text-on-inverse-muted shadow-none">
-                {shortcut}
-              </Kbd>
-            ) : null}
-          </span>
-        }
-      >
+      <ToolHint label={text} shortcut={shortcut} side="right">
         {el}
-      </Tooltip>
+      </ToolHint>
     );
   const shared = (key: string) => ({
     "data-tool": "",
@@ -420,7 +407,7 @@ function FlyoutTool({
       <MenuContent
         side={compact ? "top" : "right"}
         align={compact ? "center" : "start"}
-        sideOffset={tooltipOffset}
+        sideOffset={toolOffset}
         aria-label={entry.menuLabel}
       >
         <MenuRadioGroup value={value} onValueChange={onValueChange}>

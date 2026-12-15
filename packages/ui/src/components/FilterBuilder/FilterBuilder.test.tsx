@@ -136,6 +136,12 @@ describe("filters in the address", () => {
     expect(parseFilters(serializeFilters(filters), fields)).toEqual(filters);
   });
 
+  it("keep only real numbers and known options", () => {
+    expect(
+      parseFilters(["mwp:at-least:abc", "mwp:between:90,10"], fields),
+    ).toEqual([{ field: "mwp", operator: "between", values: ["10", "90"] }]);
+  });
+
   it("drop what isn't known, or is broken", () => {
     expect(
       parseFilters(

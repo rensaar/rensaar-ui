@@ -4,6 +4,7 @@ import { cn } from "../../lib/cn.ts";
 import { StatusDot } from "../Badge/Badge.tsx";
 import { Icon } from "../Icon/Icon.tsx";
 import { Progress } from "../Progress/Progress.tsx";
+import { Tooltip, TooltipProvider } from "../Tooltip/Tooltip.tsx";
 
 export interface StatusBarProps extends ComponentPropsWithRef<"section"> {
   /** Names the bar. Default "Status". */
@@ -120,23 +121,28 @@ export function StatusToggle({
   ...props
 }: StatusToggleProps) {
   return (
-    <button
-      type="button"
-      aria-pressed={pressed}
-      onClick={(event) => {
-        onClick?.(event);
-        if (!event.defaultPrevented) onPressedChange(!pressed);
-      }}
-      className={cn(
-        "relative inline-flex h-statusbar-toggle cursor-pointer items-center justify-center gap-1 rounded-xs px-1.5 transition-control hover:bg-state-hover hover:text-strong focus-visible:focus-inside aria-pressed:text-brand-text pointer-coarse:min-w-touch",
-        optional && OPTIONAL,
-        className,
-      )}
-      {...props}
-    >
-      <Icon icon={icon} size="xs" />
-      <span className={LABEL}>{label}</span>
-    </button>
+    <TooltipProvider>
+      {/* Only while its text is hidden. */}
+      <Tooltip content={label} className="desktop:hidden">
+        <button
+          type="button"
+          aria-pressed={pressed}
+          onClick={(event) => {
+            onClick?.(event);
+            if (!event.defaultPrevented) onPressedChange(!pressed);
+          }}
+          className={cn(
+            "relative inline-flex h-statusbar-toggle cursor-pointer items-center justify-center gap-1 rounded-xs px-1.5 transition-control hover:bg-state-hover hover:text-strong focus-visible:focus-inside aria-pressed:text-brand-text pointer-coarse:min-w-touch",
+            optional && OPTIONAL,
+            className,
+          )}
+          {...props}
+        >
+          <Icon icon={icon} size="xs" />
+          <span className={LABEL}>{label}</span>
+        </button>
+      </Tooltip>
+    </TooltipProvider>
   );
 }
 
@@ -174,11 +180,13 @@ export function StatusJob({
         className="size-icon-xs shrink-0 animate-spinner spinner-track motion-reduce:animation-reduced"
       />
       <span className={LABEL}>{label}</span>
-      <Progress
-        value={value}
-        aria-label={label}
-        className="h-1 w-control-2xl"
-      />
+      <span aria-hidden="true">
+        <Progress
+          value={value}
+          aria-label={label}
+          className="h-1 w-control-2xl"
+        />
+      </span>
       <b className="font-medium text-default tabular-nums">
         {Math.round(value)}%
       </b>

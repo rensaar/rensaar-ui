@@ -1,12 +1,17 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { type RefObject, useEffect, useRef } from "react";
 
 /**
  * One Escape closes this and nothing else. A dialog around it listens on the
- * document, so this has to hear the key first, on the window.
+ * document, so this has to hear the key first, on the window. With `within`,
+ * only while the focus is in there.
  */
-export function useEscapeToClose(isOpen: boolean, onEscape: () => void) {
+export function useEscapeToClose(
+  isOpen: boolean,
+  onEscape: () => void,
+  within?: RefObject<Element | null>,
+) {
   const close = useRef(onEscape);
   useEffect(() => {
     close.current = onEscape;
@@ -15,6 +20,7 @@ export function useEscapeToClose(isOpen: boolean, onEscape: () => void) {
     if (!isOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.isComposing) return;
+      if (within && !within.current?.contains(document.activeElement)) return;
       event.stopPropagation();
       close.current();
     };
@@ -22,5 +28,5 @@ export function useEscapeToClose(isOpen: boolean, onEscape: () => void) {
     return () => {
       window.removeEventListener("keydown", onKeyDown, { capture: true });
     };
-  }, [isOpen]);
+  }, [isOpen, within]);
 }

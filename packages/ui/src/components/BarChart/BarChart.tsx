@@ -69,6 +69,12 @@ export function BarChart({
 }: BarChartProps) {
   const styled = styledSeries(series);
   const first = styled.find((s) => !s.forecast)?.key;
+  // They share a place only if no row has both: bars on top of each other
+  // would add a target to what was reached.
+  const inFirst = styled.filter((s) => s.forecast === true || s.key === first);
+  const share = !data.some(
+    (row) => inFirst.filter((s) => typeof row[s.key] === "number").length > 1,
+  );
   const cell = (row: ChartRow, key: string): string => {
     const value = row[key];
     return typeof value === "number" ? format(value) : "–";
@@ -143,7 +149,7 @@ export function BarChart({
             dataKey={s.key}
             name={s.label}
             // One place for the first series and its forecast.
-            stackId={s.forecast || s.key === first ? "first" : s.key}
+            stackId={share && inFirst.includes(s) ? "first" : s.key}
             fill={s.forecast ? "none" : s.color}
             stroke={s.forecast ? s.color : undefined}
             strokeWidth={s.forecast ? 1.25 : undefined}

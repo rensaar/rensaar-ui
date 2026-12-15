@@ -167,15 +167,20 @@ export function NumberInput({
   const current = controlled ? value : inner;
   const shown = (n: number | null) =>
     n === null ? "" : format(n, fractionDigits);
-  const [text, setText] = useState(() => shown(current));
+  const [text, setText] = useState("");
   const [editing, setEditing] = useState(false);
+  // Until something is typed, the field follows the value, even while it has
+  // the focus: an undo or another person may change it.
+  const [typed, setTyped] = useState(false);
   // What was typed is not a number; known once the field is left.
   const [unreadable, setUnreadable] = useState(false);
   // What the last finished change left, to tell the next one from no change.
   const committed = useRef<number | null>(current);
-  // Follow a controlled value while the person is not typing.
-  const display = editing || unreadable ? text : shown(current);
+  const plain = current === null ? "" : String(current);
+  const display =
+    (editing && typed) || unreadable ? text : editing ? plain : shown(current);
   const disabled = state.disabled;
+  const readOnly = props.readOnly ?? false;
   const input = useRef<HTMLInputElement>(null);
   const mergedRef = useMergedRefs(input, ref);
   const outOfRange =
@@ -194,6 +199,13 @@ export function NumberInput({
     pressed.current = false;
   }, [editing]);
 
+  function type(next: string) {
+    if (!typed) committed.current = current;
+    setTyped(true);
+    setText(next);
+    setUnreadable(false);
+  }
+
   function commit(next: number | null) {
     if (!controlled) setInner(next);
     if (next !== current) onValueChange?.(next);
@@ -204,24 +216,28 @@ export function NumberInput({
   }
 
   function stepBy(direction: number) {
-    const parsed = parseNumber(text);
+    if (readOnly) return;
+    const parsed = parseNumber(display);
     // Different values have no one value to step from.
-    if (mixed && (editing ? parsed : current) === null) return;
+    if (mixed && parsed === null) return;
     const base =
-      editing && parsed !== null && !Number.isNaN(parsed)
-        ? parsed
-        : (current ?? 0);
+      parsed !== null && !Number.isNaN(parsed) ? parsed : (current ?? 0);
     const next = clamp(addStep(base, direction * step));
     commit(next);
+    if (editing) {
+      type(String(next));
+      return;
+    }
+    // A button pressed from outside the field is a finished change.
+    setTyped(false);
     setUnreadable(false);
-    setText(editing ? String(next) : shown(next));
+    if (next === current) return;
+    committed.current = next;
+    onValueCommit?.(next);
   }
 
   function handleFocus(event: FocusEvent<HTMLInputElement>) {
     setEditing(true);
-    committed.current = current;
-    // Text that could not be read stays, to be corrected.
-    if (!unreadable) setText(current === null ? "" : String(current));
     onFocus?.(event);
   }
 
@@ -234,10 +250,13 @@ export function NumberInput({
 
   /** Take what was typed, or mark it. */
   function settle() {
+    if (!typed) return;
     const parsed = parseNumber(text);
     const readable = parsed === null || !Number.isNaN(parsed);
     setUnreadable(!readable);
+    // Text that could not be read stays, to be corrected.
     if (!readable) return;
+    setTyped(false);
     commit(parsed);
     if (parsed === committed.current) return;
     committed.current = parsed;
@@ -308,8 +327,7 @@ export function NumberInput({
         }}
         value={display}
         onChange={(event) => {
-          setText(event.target.value);
-          setUnreadable(false);
+          type(event.target.value);
           const parsed = parseNumber(event.target.value);
           if (parsed === null || !Number.isNaN(parsed)) commit(parsed);
         }}
@@ -351,6 +369,7 @@ export function NumberInput({
             aria-controls={inputId}
             disabled={
               (disabled ?? false) ||
+              readOnly ||
               (min !== undefined && current !== null && current <= min)
             }
             onClick={() => {
@@ -367,6 +386,7 @@ export function NumberInput({
             aria-controls={inputId}
             disabled={
               (disabled ?? false) ||
+              readOnly ||
               (max !== undefined && current !== null && current >= max)
             }
             onClick={() => {

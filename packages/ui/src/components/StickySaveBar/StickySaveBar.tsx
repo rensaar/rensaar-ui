@@ -66,6 +66,14 @@ export function StickySaveBar({
   const count = changes.length;
   const shown = count > 0;
   const save = useRef<() => void>(undefined);
+  const bar = useRef<HTMLDivElement>(null);
+  // Where the focus goes back to when the bar leaves with it.
+  const back = useRef<HTMLElement>(undefined);
+  useEffect(() => {
+    if (shown) return;
+    if (document.activeElement === document.body) back.current?.focus();
+    back.current = undefined;
+  }, [shown]);
   useEffect(() => {
     save.current = saving ? undefined : onSave;
   });
@@ -77,7 +85,8 @@ export function StickySaveBar({
       if (event.key.toLowerCase() !== "s") return;
       // Never the browser's own "save page".
       event.preventDefault();
-      save.current?.();
+      // A dialog over the page hides the page, and this with it.
+      if (!bar.current?.closest('[aria-hidden="true"]')) save.current?.();
     };
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
       event.preventDefault();
@@ -99,6 +108,20 @@ export function StickySaveBar({
       </span>
       {shown ? (
         <div
+          ref={bar}
+          onFocus={(event) => {
+            const from = event.relatedTarget;
+            if (
+              from instanceof HTMLElement &&
+              !event.currentTarget.contains(from)
+            )
+              back.current = from;
+          }}
+          onBlur={(event) => {
+            const to = event.relatedTarget;
+            if (to && !event.currentTarget.contains(to))
+              back.current = undefined;
+          }}
           className={cn(
             "pointer-events-none @container sticky bottom-0 z-sticky font-sans",
             className,

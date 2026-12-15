@@ -10,6 +10,42 @@ const code = () =>
     .join("");
 
 describe("OtpInput", () => {
+  it("starts again when a check ends with the same error", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const wrong = { error: "Wrong", onValueChange };
+    const { rerender } = render(<OtpInput {...wrong} />);
+    await user.click(boxes()[0] as HTMLElement);
+    await user.keyboard("222222");
+    rerender(<OtpInput {...wrong} checking />);
+    rerender(<OtpInput {...wrong} />);
+    await vi.waitFor(() => {
+      expect(code()).toBe("------");
+    });
+    expect(boxes()[0]).toHaveFocus();
+    // Its own clearing isn't typing.
+    expect(onValueChange).toHaveBeenLastCalledWith("222222");
+  });
+
+  it("has the whole code in the form by the time it is complete", async () => {
+    const user = userEvent.setup();
+    const sent = vi.fn();
+    const { container } = render(
+      <form>
+        <OtpInput
+          name="code"
+          onComplete={() => {
+            const form = container.querySelector("form");
+            if (form) sent(new FormData(form).get("code"));
+          }}
+        />
+      </form>,
+    );
+    await user.click(boxes()[0] as HTMLElement);
+    await user.keyboard("482915");
+    expect(sent).toHaveBeenCalledExactlyOnceWith("482915");
+  });
+
   it("moves on as you type and sends the code on the sixth digit", async () => {
     const user = userEvent.setup();
     const onComplete = vi.fn();

@@ -59,6 +59,18 @@ function Demo() {
 }
 
 describe("NotificationCentre", () => {
+  it("doesn't announce the first load", () => {
+    const shared = { onRead: vi.fn(), onReadAll: vi.fn() };
+    const { rerender } = render(
+      <NotificationCentre {...shared} items={[]} loading />,
+    );
+    rerender(<NotificationCentre {...shared} items={first} />);
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    const more = { ...first[0], id: "4" } as NotificationItem;
+    rerender(<NotificationCentre {...shared} items={[more, ...first]} />);
+    expect(screen.getByRole("status")).toHaveTextContent("1 new notification");
+  });
+
   it("says how many are unread, and groups by day", async () => {
     const user = userEvent.setup();
     render(<Demo />);

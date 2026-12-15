@@ -21,6 +21,29 @@ const many = [
 ];
 
 describe("WorkspaceSwitcher", () => {
+  it("keeps the focus in the search under the mouse, and goes back to it", async () => {
+    const user = userEvent.setup();
+    render(
+      <WorkspaceSwitcher workspaces={many} currentId="r" onSwitch={vi.fn()} />,
+    );
+    await user.click(screen.getByRole("button"));
+    const search = screen.getByRole("searchbox");
+    await vi.waitFor(() => {
+      expect(search).toHaveFocus();
+    });
+    await user.hover(screen.getByRole("menuitemradio", { name: /Alpha/ }));
+    await user.hover(screen.getByRole("menuitemradio", { name: /Beta/ }));
+    expect(search).toHaveFocus();
+    await user.keyboard("{ArrowDown}");
+    expect(search).not.toHaveFocus();
+    await user.keyboard("{ArrowUp}");
+    expect(search).toHaveFocus();
+    await user.tab();
+    expect(search).not.toHaveFocus();
+    await user.tab({ shift: true });
+    expect(search).toHaveFocus();
+  });
+
   it("names the current one and switches", async () => {
     const user = userEvent.setup();
     const onSwitch = vi.fn();

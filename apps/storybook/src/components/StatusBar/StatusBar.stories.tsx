@@ -133,7 +133,7 @@ export const Tablet = meta.story({
       token("control-md"),
     );
     await expect(
-      canvas.getByRole("progressbar", { name: "Exporting PDF" }),
+      canvas.getByRole("button", { name: "Exporting PDF 42%" }),
     ).toBeVisible();
   },
 });

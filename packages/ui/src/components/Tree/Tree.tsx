@@ -47,7 +47,11 @@ export interface TreeProps extends Omit<
   selectedId?: string;
   /** Open an item: a click, or Enter. A parent opens and closes as well. */
   onSelect?: (id: string) => void;
-  /** Chosen items with nothing inside them. Passing it adds checkboxes. */
+  /**
+   * Chosen items with nothing inside them. Passing it adds checkboxes. A `lazy`
+   * parent chosen before its children have loaded is in here itself, and stands
+   * for all of them.
+   */
   checkedIds?: string[];
   /** Called with every chosen item that has nothing inside it. */
   onCheckedChange?: (ids: string[]) => void;
@@ -93,6 +97,30 @@ function rowsOf(
 const leavesOf = (node: TreeNode): string[] =>
   node.children?.length ? node.children.flatMap(leavesOf) : [node.id];
 
+/**
+ * The chosen items that have nothing inside. A `lazy` parent chosen before its
+ * children were there stands for all of them.
+ */
+function chosenIn(nodes: TreeNode[], ids: string[]): string[] {
+  const covered = (list: TreeNode[]): TreeNode[] =>
+    list.flatMap((n) =>
+      n.children?.length
+        ? ids.includes(n.id)
+          ? [n]
+          : covered(n.children)
+        : [],
+    );
+  const parents = covered(nodes);
+  if (parents.length === 0) return ids;
+  const gone = parents.map((n) => n.id);
+  return [
+    ...new Set([
+      ...ids.filter((id) => !gone.includes(id)),
+      ...parents.flatMap(leavesOf),
+    ]),
+  ];
+}
+
 /** Letters typed within this time of each other are one word. */
 const TYPING = 500;
 
@@ -122,6 +150,7 @@ export function Tree({
   const expanded = expandedIds ?? inner;
   const rows = rowsOf(nodes, (id) => expanded.includes(id));
   const choosing = checkedIds !== undefined;
+  const chosen = chosenIn(nodes, checkedIds ?? []);
   const stop =
     [visited, selectedId].find((id) => rows.some((r) => r.node.id === id)) ??
     rows[0]?.node.id;
@@ -150,7 +179,7 @@ export function Tree({
   };
   const stateOf = (node: TreeNode): boolean | "mixed" => {
     const leaves = leavesOf(node);
-    const on = leaves.filter((id) => checkedIds?.includes(id)).length;
+    const on = leaves.filter((id) => chosen.includes(id)).length;
     return on === leaves.length ? true : on > 0 ? "mixed" : false;
   };
   const use = (row: Row) => {
@@ -160,7 +189,7 @@ export function Tree({
       return;
     }
     const leaves = leavesOf(row.node);
-    const others = checkedIds.filter((id) => !leaves.includes(id));
+    const others = chosen.filter((id) => !leaves.includes(id));
     onCheckedChange?.(
       stateOf(row.node) === true ? others : [...others, ...leaves],
     );

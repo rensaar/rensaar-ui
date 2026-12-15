@@ -25,6 +25,34 @@ const nodes: TreeNode[] = [
 const item = (name: string) => screen.getByRole("treeitem", { name });
 
 describe("Tree", () => {
+  it("keeps a folder chosen before its children load", async () => {
+    const user = userEvent.setup();
+    const onCheckedChange = vi.fn();
+    const folder = (children?: TreeNode[]): TreeNode[] => [
+      { id: "f", label: "Inputs", lazy: true, children },
+    ];
+    const shared = {
+      "aria-label": "Files",
+      defaultExpandedIds: ["f"],
+      checkedIds: ["f"],
+      onCheckedChange,
+    };
+    const { rerender } = render(<Tree {...shared} nodes={folder()} />);
+    expect(item("Inputs")).toBeChecked();
+    rerender(
+      <Tree
+        {...shared}
+        nodes={folder([
+          { id: "a", label: "Survey" },
+          { id: "b", label: "Soil" },
+        ])}
+      />,
+    );
+    expect(item("Survey")).toBeChecked();
+    await user.click(item("Survey"));
+    expect(onCheckedChange).toHaveBeenLastCalledWith(["b"]);
+  });
+
   it("moves, opens and closes with the arrow keys", async () => {
     const user = userEvent.setup();
     render(<Tree aria-label="Files" nodes={nodes} />);

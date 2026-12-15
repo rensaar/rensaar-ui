@@ -6,18 +6,20 @@ import {
   useRef,
   useState,
 } from "react";
-import { breakpoint } from "@rensaar/tokens";
+import { breakpoint, component } from "@rensaar/tokens";
 import { cn } from "../../lib/cn.ts";
 import { useMergedRefs } from "../../lib/refs.ts";
-import { CompactContext } from "./canvas-context.ts";
+import { CompactContext, ShortContext } from "./canvas-context.ts";
 
 const TABLET = Number.parseFloat(breakpoint["bp-tablet"]);
+/** Below this, a column of tools doesn't fit: a phone on its side. */
+const SHORT = 2 * Number.parseFloat(component["chart-min-height"]);
 
 /**
  * The surface a plan is drawn on: a quiet ground with a dot grid. Your drawing
  * fills it, and the tools float over it in `CanvasSlot`s. When the canvas is
  * narrower than a tablet, whatever the window's width, the tools inside it
- * take their phone form.
+ * take their phone form; when it is only too short, the toolbar does.
  */
 export function Canvas({
   className,
@@ -28,11 +30,14 @@ export function Canvas({
   const own = useRef<HTMLDivElement>(null);
   const mergedRef = useMergedRefs(own, ref);
   const [compact, setCompact] = useState(false);
+  const [short, setShort] = useState(false);
   useLayoutEffect(() => {
     const el = own.current;
     if (!el || typeof ResizeObserver === "undefined") return;
     const measure = () => {
-      setCompact(el.clientWidth > 0 && el.clientWidth < TABLET);
+      const { clientWidth: width, clientHeight: height } = el;
+      setCompact(width > 0 && width < TABLET);
+      setShort(height > 0 && height < SHORT);
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -50,7 +55,9 @@ export function Canvas({
       )}
       {...props}
     >
-      <CompactContext value={compact}>{children}</CompactContext>
+      <CompactContext value={compact}>
+        <ShortContext value={short}>{children}</ShortContext>
+      </CompactContext>
     </div>
   );
 }

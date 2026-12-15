@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { RangeSlider, Slider } from "./Slider.tsx";
@@ -59,6 +59,32 @@ describe("Slider", () => {
 });
 
 describe("RangeSlider", () => {
+  it("moves whichever thumb the drag needs when both are in one place", () => {
+    const onValueChange = vi.fn();
+    const onValueCommit = vi.fn();
+    render(
+      <RangeSlider
+        label="Tilt"
+        defaultValue={[50, 50]}
+        {...{ onValueChange, onValueCommit }}
+      />,
+    );
+    const track = screen.getByRole("group");
+    track.getBoundingClientRect = () => new DOMRect(0, 0, 100, 20);
+    track.setPointerCapture = vi.fn();
+    const at = (clientX: number) => ({ clientX, button: 0, pointerId: 1 });
+    const thumb = screen.getByRole("slider", { name: "Tilt to" });
+    fireEvent.pointerDown(thumb, at(53));
+    fireEvent.pointerMove(track, at(33));
+    fireEvent.pointerUp(track, at(33));
+    // From where it was taken, not to the pointer.
+    expect(onValueChange).toHaveBeenLastCalledWith([30, 50]);
+    expect(onValueCommit).toHaveBeenCalledExactlyOnceWith([30, 50]);
+    fireEvent.pointerDown(thumb, at(53));
+    fireEvent.pointerUp(track, at(53));
+    expect(onValueCommit).toHaveBeenCalledOnce();
+  });
+
   it("has two thumbs that can't cross, and sends both in a form", async () => {
     const user = userEvent.setup();
     const onValueCommit = vi.fn();

@@ -23,6 +23,7 @@ export interface OtpInputProps extends Omit<
 > {
   /** The digits so far, for a controlled field. */
   value?: string;
+  /** Called as the person types. Not when a wrong code clears the boxes. */
   onValueChange?: (value: string) => void;
   /** Called with the code as soon as it is whole. Check it here. */
   onComplete?: (code: string) => void;
@@ -30,7 +31,8 @@ export interface OtpInputProps extends Omit<
   checking?: boolean;
   /**
    * What to do about a wrong code. Setting it clears the boxes and puts the
-   * focus back in the first one.
+   * focus back in the first one. So does the end of `checking` while it is
+   * set, so a second wrong code with the same message starts again too.
    */
   error?: ReactNode;
   disabled?: boolean;
@@ -86,12 +88,20 @@ export function OtpInput({
   const focus = (index: number) => {
     inputs.current[Math.min(Math.max(index, 0), LENGTH - 1)]?.focus();
   };
+  // Told once the boxes hold it, so that sending the form sends all of it.
+  const whole = useRef<string>(undefined);
+  useEffect(() => {
+    const code = whole.current;
+    whole.current = undefined;
+    if (code !== undefined) onComplete?.(code);
+  });
   const change = (next: string[]) => {
     const code = next.join("");
     setDigits(next);
     setSeen(value === undefined ? undefined : code);
     onValueChange?.(code);
-    if (code.length === LENGTH && code !== digits.join("")) onComplete?.(code);
+    if (code.length === LENGTH && code !== digits.join(""))
+      whole.current = code;
   };
   /** Puts digits in from a box on. A whole code starts at the first. */
   const fill = (text: string, from: number) => {
@@ -106,19 +116,15 @@ export function OtpInput({
     focus(start + typed.length);
   };
 
-  // A new error starts the code again.
-  const reset = useRef<() => void>(undefined);
+  // A wrong code starts again: a new error, or a check that ends with one.
+  const before = useRef({ error, checking });
   useEffect(() => {
-    reset.current = () => {
-      change(boxes.map(() => ""));
-      focus(0);
-    };
-  });
-  const before = useRef(error);
-  useEffect(() => {
-    if (error && error !== before.current) reset.current?.();
-    before.current = error;
-  }, [error]);
+    const { error: last, checking: was } = before.current;
+    before.current = { error, checking };
+    if (!error || checking || (error === last && !was)) return;
+    setDigits(boxes.map(() => ""));
+    inputs.current[0]?.focus();
+  }, [error, checking]);
 
   function handleKeys(event: KeyboardEvent<HTMLInputElement>, index: number) {
     if (event.key === "ArrowLeft") focus(index - 1);
@@ -242,6 +248,11 @@ export function OtpResend({
 }: OtpResendProps) {
   const [left, setLeft] = useState(seconds);
   const [round, setRound] = useState(0);
+  const wait = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    // The button has gone; its place takes the focus.
+    if (round > 0) wait.current?.focus();
+  }, [round]);
   useEffect(() => {
     const end = Date.now() + seconds * 1000;
     setLeft(seconds);
@@ -260,11 +271,14 @@ export function OtpResend({
     <p className={cn("font-sans text-sm text-muted", className)} {...props}>
       {question}{" "}
       {left > 0 ? (
-        <span className="tabular-nums">{waitLabel(time)}</span>
+        <span ref={wait} tabIndex={-1} className="rounded-xs tabular-nums">
+          {waitLabel(time)}
+        </span>
       ) : (
         <button
           type="button"
           onClick={() => {
+            setLeft(seconds);
             setRound(round + 1);
             onResend();
           }}

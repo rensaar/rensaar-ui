@@ -17,6 +17,53 @@ describe("parseNumber", () => {
 });
 
 describe("NumberInput", () => {
+  it("finishes a change with each press of + and −", async () => {
+    const user = userEvent.setup();
+    const onValueCommit = vi.fn();
+    render(
+      <NumberInput
+        aria-label="Rows"
+        steppers
+        value={5}
+        onValueCommit={onValueCommit}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Increase" }));
+    expect(onValueCommit).toHaveBeenCalledExactlyOnceWith(6);
+  });
+
+  it("follows the value while focused, until something is typed", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const field = (value: number) => (
+      <NumberInput aria-label="X" value={value} onValueChange={onValueChange} />
+    );
+    const { rerender } = render(field(10));
+    await user.tab();
+    rerender(field(20));
+    expect(screen.getByRole("textbox")).toHaveValue("20");
+    await user.tab();
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it("doesn't step when read-only", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <NumberInput
+        aria-label="X"
+        readOnly
+        steppers
+        defaultValue={5}
+        onValueChange={onValueChange}
+      />,
+    );
+    await user.click(screen.getByRole("textbox"));
+    await user.keyboard("{ArrowUp}");
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Increase" })).toBeDisabled();
+  });
+
   it("is a decimal text field with dense, right-aligned, tabular figures", () => {
     render(<NumberInput aria-label="Capacity" defaultValue={50} unit="MW" />);
     const input = screen.getByRole("textbox", { name: "Capacity" });

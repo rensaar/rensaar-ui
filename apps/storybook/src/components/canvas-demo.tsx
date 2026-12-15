@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import {
   Badge,
   Button,
@@ -208,10 +208,24 @@ const reorder = (
   return [...rest.slice(0, at), moved, ...rest.slice(at)];
 };
 
-/** The layers, with everything working. */
-export function DemoLayers({ className }: { className?: string }) {
+export function useDemoLayers() {
   const [layers, setLayers] = useState(LAYERS);
   const [selected, setSelected] = useState(["b7"]);
+  return { layers, setLayers, selected, setSelected };
+}
+
+interface DemoLayersProps {
+  className?: string;
+  /** Shared, when the layers show in two places. */
+  state?: ReturnType<typeof useDemoLayers>;
+  /** A drawer's close button. */
+  close?: ReactNode;
+}
+
+/** The layers, with everything working. */
+export function DemoLayers({ className, state, close }: DemoLayersProps) {
+  const own = useDemoLayers();
+  const { layers, setLayers, selected, setSelected } = state ?? own;
   return (
     <LayerPanel
       className={className}
@@ -232,7 +246,12 @@ export function DemoLayers({ className }: { className?: string }) {
         setLayers((l) => reorder(l, id, target, place));
       }}
       onAdd={() => undefined}
-      actions={<MoreMenu label="Layer options" items={["Show all layers"]} />}
+      actions={
+        <>
+          <MoreMenu label="Layer options" items={["Show all layers"]} />
+          {close}
+        </>
+      }
     />
   );
 }

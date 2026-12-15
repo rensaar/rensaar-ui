@@ -150,6 +150,8 @@ export function CommandPalette({
       if (!mod || event.altKey || event.shiftKey) return;
       if (event.key.toLowerCase() !== "k") return;
       event.preventDefault();
+      // Held down, it would open and close again and again.
+      if (event.repeat) return;
       toggle.current?.();
     };
     window.addEventListener("keydown", onKeyDown);
@@ -213,12 +215,32 @@ function Palette({
   const [whole, setWhole] = useState<string[]>([]);
   const q = query.trim();
 
+  /** The last search the app was told of. It hears when that is gone, too. */
+  const told = useRef("");
+  const tell = (next: string) => {
+    if (next === told.current) return;
+    told.current = next;
+    onQueryChange?.(next);
+  };
+  const forget = useRef<() => void>(undefined);
+  useEffect(() => {
+    forget.current = () => {
+      tell("");
+    };
+  });
+  useEffect(
+    () => () => {
+      forget.current?.();
+    },
+    [],
+  );
   const setQuery = (next: string) => {
     setQueryState(next);
     setActive(0);
-    if (!step) onQueryChange?.(next);
+    if (!step) tell(next);
   };
   const enter = (next: CommandStep | undefined) => {
+    tell("");
     setStep(next);
     setQueryState(next?.defaultValue ?? "");
     setActive(0);
@@ -330,7 +352,7 @@ function Palette({
 
   function handleKeys(event: KeyboardEvent<HTMLInputElement>) {
     if (event.nativeEvent.isComposing) return;
-    const last = rows.length - 1;
+    const last = Math.max(rows.length - 1, 0);
     const act = () => {
       switch (event.key) {
         case "ArrowDown":
@@ -404,8 +426,10 @@ function Palette({
           rows.length > 0 && "px-2 pt-1 pb-2",
         )}
       >
-        {sections.map((section) => {
-          const heading = section.label ? `${id}-${section.label}` : undefined;
+        {sections.map((section, place) => {
+          const heading = section.label
+            ? `${id}-group-${String(place)}`
+            : undefined;
           const options = section.rows.map((row) => {
             index += 1;
             const here = index;

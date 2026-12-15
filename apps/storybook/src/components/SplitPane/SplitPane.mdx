@@ -25,7 +25,8 @@ import { SplitPane } from "@rensaar/ui";
 - `panel` has the size; `children` takes the rest. Set `side="end"` for a panel on the right or below.
 - Set `storageKey` to remember the size in this browser.
 - Keys on the divider: arrows move it, Home and End go to the limits, Enter shuts the panel or brings it back.
-- Dragged below half its smallest size, the panel snaps shut.
+- Dragged below half its smallest size, the panel snaps shut. A double click on the divider brings it back at its last size.
+- The main pane keeps at least `mainMin`, as much as the panel's `min` unless you say otherwise.
 
 **Do** offer the panel as a sheet or a tab on phones, where it is hidden.
 

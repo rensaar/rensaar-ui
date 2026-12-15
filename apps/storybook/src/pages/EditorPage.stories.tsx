@@ -4,6 +4,7 @@ import {
   CanvasLegend,
   CanvasSlot,
   Drawer,
+  DrawerClose,
   DrawerContent,
   DrawerDescription,
   DrawerTitle,
@@ -14,7 +15,7 @@ import {
   Segment,
   SegmentedControl,
 } from "@rensaar/ui";
-import { ArrowLeft, Download, Layers, Share2 } from "lucide-react";
+import { ArrowLeft, Download, Layers, Share2, X } from "lucide-react";
 import { expect, screen, userEvent, waitFor } from "storybook/test";
 import preview from "../../.storybook/preview";
 import {
@@ -22,6 +23,7 @@ import {
   DemoLayers,
   DemoToolbar,
   DemoZoom,
+  useDemoLayers,
 } from "../components/canvas-demo";
 import { LEGEND, PlanCanvas } from "../components/plan-drawing";
 import { DemoStatusBar } from "../components/StatusBar/StatusBar.stories";
@@ -33,96 +35,120 @@ const none = () => undefined;
  * The layout editor, composed from the canvas components. Copy the
  * arrangement, not the plan: that drawing is a placeholder.
  */
-const EditorPage = () => (
-  <div className="flex h-dvh flex-col bg-page font-sans text-md text-default">
-    <header className="flex h-topbar-height shrink-0 items-center gap-3 border-b border-default bg-surface px-3">
-      <Button variant="ghost" iconOnly aria-label="Back to projects">
-        <Icon icon={ArrowLeft} />
-      </Button>
-      <BrandMark className="hidden tablet:block" />
-      <div className="flex min-w-0 flex-col">
-        <h1 className="truncate font-semibold text-strong">Pavagada Phase 2</h1>
-        <p className="hidden truncate text-xs text-muted tablet:block">
-          Layout · 50.04 MWp · edited by Kavya S.
-        </p>
-      </div>
-      <Drawer>
-        <DrawerTrigger asChild>
-          <Button
-            variant="ghost"
-            size="sm"
-            iconOnly
-            aria-label="Layers"
-            className="desktop:hidden"
+const EditorPage = () => {
+  // The docked panel and the drawer show the same layers.
+  const layers = useDemoLayers();
+  return (
+    <div className="flex h-dvh flex-col bg-page font-sans text-md text-default">
+      <header className="flex h-topbar-height shrink-0 items-center gap-3 border-b border-default bg-surface px-3">
+        <Button variant="ghost" iconOnly aria-label="Back to projects">
+          <Icon icon={ArrowLeft} />
+        </Button>
+        <BrandMark className="hidden tablet:block" />
+        <div className="flex min-w-20 flex-col">
+          <h1 className="truncate font-semibold text-strong">
+            Pavagada Phase 2
+          </h1>
+          <p className="hidden truncate text-xs text-muted tablet:block">
+            Layout · 50.04 MWp · edited by Kavya S.
+          </p>
+        </div>
+        <Drawer>
+          <DrawerTrigger asChild>
+            <Button
+              variant="ghost"
+              size="sm"
+              iconOnly
+              aria-label="Layers"
+              className="desktop:hidden"
+            >
+              <Icon icon={Layers} />
+            </Button>
+          </DrawerTrigger>
+          <DrawerContent side="left">
+            <DrawerTitle className="sr-only">Layers</DrawerTitle>
+            <DrawerDescription className="sr-only">
+              What is on the canvas, in drawing order.
+            </DrawerDescription>
+            <DemoLayers
+              state={layers}
+              className="flex-1"
+              close={
+                <DrawerClose asChild>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    iconOnly
+                    aria-label="Close layers"
+                  >
+                    <Icon icon={X} />
+                  </Button>
+                </DrawerClose>
+              }
+            />
+          </DrawerContent>
+        </Drawer>
+        <span className="flex-1" />
+        <SegmentedControl
+          label="View"
+          hideLabel
+          defaultValue="layout"
+          className="hidden min-w-0 overflow-x-auto tablet:flex"
+        >
+          <Segment value="layout">Layout</Segment>
+          <Segment value="strings">Strings</Segment>
+          <Segment value="cables">Cables</Segment>
+          <Segment value="boq">BOQ</Segment>
+        </SegmentedControl>
+        <span className="hidden flex-1 tablet:block" />
+        <Button className="hidden tablet:inline-flex">
+          <Icon icon={Share2} />
+          Share
+        </Button>
+        <Button variant="primary">
+          <Icon icon={Download} />
+          <span className="sr-only tablet:not-sr-only">Export</span>
+        </Button>
+      </header>
+      <main className="relative flex min-h-0 flex-1 flex-col tablet:flex-row">
+        <DemoLayers
+          state={layers}
+          className="hidden w-canvas-panel-width shrink-0 border-r border-default desktop:flex"
+        />
+        <PlanCanvas
+          tall
+          className="min-h-0 flex-1"
+          artClassName="@tablet/canvas:max-desktop:pr-canvas-beside-inspector"
+        >
+          <CanvasSlot position="tools">
+            <DemoToolbar />
+          </CanvasSlot>
+          <CanvasSlot
+            position="legend"
+            // One row that wraps upwards where the inspector leaves it no room.
+            className="pointer-events-none right-3 flex-wrap-reverse *:pointer-events-auto tablet:max-desktop:right-canvas-beside-inspector"
           >
-            <Icon icon={Layers} />
-          </Button>
-        </DrawerTrigger>
-        <DrawerContent side="left">
-          <DrawerTitle className="sr-only">Layers</DrawerTitle>
-          <DrawerDescription className="sr-only">
-            What is on the canvas, in drawing order.
-          </DrawerDescription>
-          <DemoLayers className="flex-1" />
-        </DrawerContent>
-      </Drawer>
-      <span className="flex-1" />
-      <SegmentedControl
-        label="View"
-        hideLabel
-        defaultValue="layout"
-        className="hidden tablet:flex"
-      >
-        <Segment value="layout">Layout</Segment>
-        <Segment value="strings">Strings</Segment>
-        <Segment value="cables">Cables</Segment>
-        <Segment value="boq">BOQ</Segment>
-      </SegmentedControl>
-      <span className="hidden flex-1 tablet:block" />
-      <Button className="hidden tablet:inline-flex">
-        <Icon icon={Share2} />
-        Share
-      </Button>
-      <Button variant="primary">
-        <Icon icon={Download} />
-        <span className="sr-only tablet:not-sr-only">Export</span>
-      </Button>
-    </header>
-    <main className="relative flex min-h-0 flex-1 flex-col tablet:flex-row">
-      <DemoLayers className="hidden w-canvas-panel-width shrink-0 border-r border-default desktop:flex" />
-      <PlanCanvas
-        tall
-        className="min-h-0 flex-1"
-        artClassName="@tablet/canvas:max-desktop:pr-canvas-beside-inspector"
-      >
-        <CanvasSlot position="tools">
-          <DemoToolbar />
-        </CanvasSlot>
-        <CanvasSlot
-          position="legend"
-          className="flex-col items-start @tablet/canvas:flex-row @tablet/canvas:items-end"
-        >
-          <CanvasLegend items={LEGEND} />
-          <div className="flex flex-col gap-2">
-            <NorthArrow onReset={none} />
-            <ScaleBar metresPerPixel={1.04} />
-          </div>
-        </CanvasSlot>
-        <CanvasSlot
-          position="zoom"
-          className="tablet:max-desktop:right-canvas-beside-inspector"
-        >
-          <DemoZoom />
-        </CanvasSlot>
-      </PlanCanvas>
-      <DemoInspector
-        sheet
-        className="max-h-1/2 overflow-auto tablet:absolute tablet:inset-y-3 tablet:right-3 tablet:z-sticky tablet:max-h-none tablet:w-canvas-inspector-width desktop:static desktop:shrink-0 desktop:border-l desktop:border-default"
-      />
-    </main>
-    <DemoStatusBar />
-  </div>
-);
+            <div className="flex flex-col items-start gap-2 @tablet/canvas:contents">
+              <CanvasLegend items={LEGEND} />
+              <div className="flex flex-col gap-2">
+                <NorthArrow onReset={none} />
+                <ScaleBar metresPerPixel={1.04} />
+              </div>
+            </div>
+            <div className="ml-auto">
+              <DemoZoom />
+            </div>
+          </CanvasSlot>
+        </PlanCanvas>
+        <DemoInspector
+          sheet
+          className="max-h-1/2 overflow-auto tablet:absolute tablet:inset-y-3 tablet:right-3 tablet:z-sticky tablet:max-h-none tablet:w-canvas-inspector-width desktop:static desktop:shrink-0 desktop:border-l desktop:border-default"
+        />
+      </main>
+      <DemoStatusBar />
+    </div>
+  );
+};
 
 const meta = preview.meta({
   title: "Pages/EditorPage",
@@ -154,6 +180,11 @@ export const Tablet = meta.story({
     // Nothing on the canvas is under the inspector.
     await expect(zoom.getBoundingClientRect().right).toBeLessThan(
       inspector.getBoundingClientRect().left,
+    );
+    // Nor over the legend's row: the zoom wraps above it.
+    const north = canvas.getByRole("button", { name: /^North/ });
+    await expect(zoom.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      north.getBoundingClientRect().top,
     );
     await userEvent.click(canvas.getByRole("button", { name: "Layers" }));
     const sheet = await screen.findByRole("dialog", { name: "Layers" });

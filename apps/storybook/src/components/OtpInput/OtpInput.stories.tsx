@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { OtpInput, OtpResend } from "@rensaar/ui";
-import { expect, fn, userEvent } from "storybook/test";
+import { expect, fn, userEvent, waitFor } from "storybook/test";
 import preview from "../../../.storybook/preview";
 import { rgb, settled, token } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
@@ -75,11 +75,17 @@ export const Pasting = meta.story({
 export const WrongCode = meta.story({
   render: function Demo() {
     const [error, setError] = useState<string>();
+    const [checking, setChecking] = useState(false);
     return (
       <OtpInput
         error={error}
+        checking={checking}
         onComplete={() => {
-          setError(wrong);
+          setChecking(true);
+          setTimeout(() => {
+            setChecking(false);
+            setError(wrong);
+          }, 300);
         }}
       />
     );
@@ -89,13 +95,21 @@ export const WrongCode = meta.story({
     await userEvent.click(first);
     await userEvent.keyboard("482916");
     await expect(await canvas.findByRole("alert")).toHaveTextContent(wrong);
-    await expect(first).toHaveValue("");
+    await waitFor(async () => {
+      await expect(first).toHaveValue("");
+    });
     await expect(first).toHaveFocus();
     await settled();
     await expect(
       getComputedStyle(canvas.getByRole("textbox", { name: "Digit 3 of 6" }))
         .borderTopColor,
     ).toBe(rgb("color-danger"));
+    // The same message again starts again, too.
+    await userEvent.keyboard("482917");
+    await waitFor(async () => {
+      await expect(first).toHaveValue("");
+    });
+    await expect(first).toHaveFocus();
   },
 });
 

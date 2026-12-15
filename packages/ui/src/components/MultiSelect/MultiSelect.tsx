@@ -142,7 +142,12 @@ export function MultiSelect(props: MultiSelectProps) {
     [chosenValues, options],
   );
   const commit = (next: MultiSelectOption[]) => {
-    const nextValues = next.map((o) => o.value);
+    const picked = next.map((o) => o.value);
+    // Values without an option, which may still be loading, stay.
+    const kept = chosenValues.filter(
+      (v) => picked.includes(v) || !options.some((o) => o.value === v),
+    );
+    const nextValues = [...kept, ...picked.filter((v) => !kept.includes(v))];
     if (values === undefined) setInner(nextValues);
     onValuesChange?.(nextValues);
   };
@@ -233,10 +238,14 @@ function TagsField({ own, chosen, commit }: LayoutProps) {
   const chosenCount = chosen.length;
   const allChosen =
     enabled.length > 0 && enabled.every((o) => chosen.includes(o));
-  const shown = useMemo(() => {
-    if (query !== "") return options.filter((o) => filter(o, query));
-    return allLabel ? [{ value: ALL, label: allLabel }, ...options] : options;
-  }, [options, query, filter, allLabel]);
+  const unfiltered = useMemo(
+    () => (allLabel ? [{ value: ALL, label: allLabel }, ...options] : options),
+    [options, allLabel],
+  );
+  const shown = useMemo(
+    () => (query === "" ? unfiltered : options.filter((o) => filter(o, query))),
+    [options, unfiltered, query, filter],
+  );
 
   const choose = (option: MultiSelectOption) => {
     if (option.value !== ALL) commit(toggled(chosen, option));
@@ -271,7 +280,9 @@ function TagsField({ own, chosen, commit }: LayoutProps) {
           {
             ...changes,
             isOpen: true,
-            highlightedIndex: before.highlightedIndex,
+            highlightedIndex: unfiltered.findIndex(
+              (o) => o.value === shown[before.highlightedIndex]?.value,
+            ),
             inputValue: "",
           }
         : changes,
@@ -282,10 +293,7 @@ function TagsField({ own, chosen, commit }: LayoutProps) {
       ) {
         if (selectedItem) choose(selectedItem);
         setQuery("");
-      } else if (
-        type === useCombobox.stateChangeTypes.InputChange ||
-        type === useCombobox.stateChangeTypes.InputBlur
-      )
+      } else if (type === useCombobox.stateChangeTypes.InputChange)
         setQuery(inputValue ?? "");
     },
   });
@@ -347,7 +355,11 @@ function TagsField({ own, chosen, commit }: LayoutProps) {
             ref: mergedRef,
             placeholder,
             onFocus,
-            onBlur,
+            onBlur: (event: FocusEvent<HTMLElement>) => {
+              // What was typed only searches; left behind it would look chosen.
+              setQuery("");
+              onBlur?.(event);
+            },
             onKeyDown: (event) => {
               const active = shown[highlightedIndex];
               if (event.key === " " && isOpen && active && !active.disabled) {

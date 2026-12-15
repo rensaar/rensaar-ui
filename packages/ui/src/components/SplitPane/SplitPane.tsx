@@ -6,12 +6,14 @@ import {
   type PointerEvent,
   type ReactNode,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
 import { GripHorizontal, GripVertical } from "lucide-react";
 import { space } from "@rensaar/tokens";
 import { cn } from "../../lib/cn.ts";
+import { useMergedRefs } from "../../lib/refs.ts";
 import { Icon } from "../Icon/Icon.tsx";
 
 const STEP = Number.parseFloat(space["space-4"]);
@@ -34,9 +36,11 @@ export interface SplitPaneProps extends Omit<
   defaultSize: number;
   min: number;
   max: number;
+  /** The least the main pane keeps, in pixels, whatever `max` says. Default: `min`. */
+  mainMin?: number;
   /** Remember the size, and whether it is shut, in this browser under this key. */
   storageKey?: string;
-  /** Called when the size settles; 0 while the panel is shut. */
+  /** Called when the size settles, or is restored; 0 while the panel is shut. */
   onSizeChange?: (size: number) => void;
 }
 
@@ -72,29 +76,54 @@ export function SplitPane({
   defaultSize,
   min,
   max,
+  mainMin = min,
   storageKey,
   onSizeChange,
   className,
+  ref,
   ...props
 }: SplitPaneProps) {
   const columns = orientation === "columns";
-  const clamp = (n: number) => Math.min(max, Math.max(min, n));
-  const [state, setState] = useState<Saved>({
-    size: clamp(defaultSize),
-    shut: false,
-  });
+  const own = useRef<HTMLDivElement>(null);
+  const mergedRef = useMergedRefs(own, ref);
+  // How much there is to share; unknown until it is measured.
+  const [room, setRoom] = useState(Number.POSITIVE_INFINITY);
+  useLayoutEffect(() => {
+    const el = own.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const measure = () => {
+      setRoom(
+        (columns ? el.clientWidth : el.clientHeight) ||
+          Number.POSITIVE_INFINITY,
+      );
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+    };
+  }, [columns]);
+  const limit = Math.max(min, Math.min(max, room - mainMin));
+  const clamp = (n: number) => Math.min(limit, Math.max(min, n));
+  const [state, setState] = useState<Saved>({ size: defaultSize, shut: false });
   const [dragging, setDragging] = useState(false);
-  const start = useRef({ at: 0, size: 0 });
-  const { size, shut } = state;
+  const start = useRef({ at: 0, ...state });
+  const { shut } = state;
+  // The size asked for is kept, so it comes back when there is room again.
+  const size = clamp(state.size);
+
+  const report = useRef(onSizeChange);
+  useEffect(() => {
+    report.current = onSizeChange;
+  });
 
   // After hydration, so the server's markup and the browser's first agree.
   useEffect(() => {
     const saved = storageKey ? read(storageKey) : undefined;
-    if (saved)
-      setState({
-        size: Math.min(max, Math.max(min, saved.size)),
-        shut: saved.shut,
-      });
+    if (!saved) return;
+    setState(saved);
+    report.current?.(saved.shut ? 0 : Math.min(max, Math.max(min, saved.size)));
   }, [storageKey, min, max]);
 
   function settle(next: Saved) {
@@ -114,10 +143,11 @@ export function SplitPane({
   function drag(event: PointerEvent): Saved {
     const by =
       (position(event) - start.current.at) * (side === "start" ? 1 : -1);
-    const raw = start.current.size + by;
-    // Past the smallest size it holds, then snaps shut half way.
+    const raw = (start.current.shut ? 0 : start.current.size) + by;
+    // Past the smallest size it holds, then snaps shut half way. It opens
+    // again at the size it had before the drag.
     return raw < min / 2
-      ? { size, shut: true }
+      ? { size: start.current.size, shut: true }
       : { size: clamp(Math.round(raw)), shut: false };
   }
 
@@ -133,7 +163,7 @@ export function SplitPane({
     if (event.key === shrink && !shut)
       next = { size: clamp(size - STEP), shut: false };
     if (event.key === "Home") next = { size: min, shut: false };
-    if (event.key === "End") next = { size: max, shut: false };
+    if (event.key === "End") next = { size: limit, shut: false };
     if (event.key === "Enter") next = { size, shut: !shut };
     if (!next) return;
     event.preventDefault();
@@ -159,12 +189,12 @@ export function SplitPane({
       aria-orientation={columns ? "vertical" : "horizontal"}
       aria-valuenow={shut ? 0 : size}
       aria-valuemin={shut ? 0 : min}
-      aria-valuemax={max}
+      aria-valuemax={limit}
       data-dragging={dragging || undefined}
       onPointerDown={(event) => {
         if (event.button !== 0) return;
         event.currentTarget.setPointerCapture(event.pointerId);
-        start.current = { at: position(event), size: shut ? 0 : size };
+        start.current = { at: position(event), size, shut };
         setDragging(true);
       }}
       onPointerMove={(event) => {
@@ -176,7 +206,9 @@ export function SplitPane({
         if (position(event) !== start.current.at) settle(drag(event));
       }}
       onPointerCancel={() => {
+        if (!dragging) return;
         setDragging(false);
+        setState({ size: start.current.size, shut: start.current.shut });
       }}
       onDoubleClick={() => {
         if (shut) settle({ size, shut: false });
@@ -227,6 +259,7 @@ export function SplitPane({
   );
   return (
     <div
+      ref={mergedRef}
       className={cn("flex min-h-0 min-w-0", !columns && "flex-col", className)}
       {...props}
     >

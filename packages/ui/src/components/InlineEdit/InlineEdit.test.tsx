@@ -23,6 +23,25 @@ const rest = () => screen.getByRole("button", { name: "Rename Pavagada" });
 const field = () => screen.getByRole("textbox", { name: "Project name" });
 
 describe("InlineEdit", () => {
+  it("leaves Escape alone once the focus is elsewhere", async () => {
+    const { user } = setup({ validate: (v) => (v ? undefined : "Name it.") });
+    await user.click(rest());
+    await user.keyboard("{Backspace}");
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    await user.keyboard("{Escape}");
+    expect(field()).toBeInTheDocument();
+  });
+
+  it("keeps the focus when saved from the Save button", async () => {
+    const { user } = setup({ buttons: true });
+    await user.click(rest());
+    await user.keyboard("Rewa");
+    await user.tab();
+    await user.keyboard("{Enter}");
+    expect(await screen.findByText("Saved")).toBeInTheDocument();
+    expect(rest()).toHaveFocus();
+  });
+
   it("edits with F2, with the text selected, and saves on Enter", async () => {
     const { user, onSave } = setup();
     await user.tab();
