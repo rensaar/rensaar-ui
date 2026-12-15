@@ -37,9 +37,20 @@ describe("package entries (ARCHITECTURE §8.1: root and subpath)", () => {
         expect(marketing).toContain(`export * from "./${file}";`);
   });
 
+  it("has Clerk's look in a subpath of its own, with no Clerk dependency", () => {
+    expect(pkg.exports["./clerk"]).toEqual({
+      types: "./dist/clerk/index.d.ts",
+      import: "./dist/clerk/index.js",
+    });
+    expect(index).not.toContain("clerk");
+    expect(JSON.stringify(pkg)).not.toContain("@clerk/");
+  });
+
   it("has no subpath for a component that does not exist", () => {
     const subpaths = Object.keys(pkg.exports).filter(
-      (k) => k !== "." && k !== "./marketing" && !/\.(css|json)$/.test(k),
+      (k) =>
+        ![".", "./marketing", "./clerk"].includes(k) &&
+        !/\.(css|json)$/.test(k),
     );
     expect(subpaths.sort()).toEqual(
       components.map((c) => `./${kebab(c)}`).sort(),
@@ -75,7 +86,8 @@ describe('"use client" only where needed (ARCHITECTURE §8.1)', () => {
     ).toBe(needsClient);
   });
 
-  it("never imports from next/*", () => {
-    for (const f of files) expect(f.text, f.rel).not.toMatch(/from "next\//);
+  it("never imports from next/* or @clerk/*", () => {
+    for (const f of files)
+      expect(f.text, f.rel).not.toMatch(/from "(next|@clerk)\//);
   });
 });

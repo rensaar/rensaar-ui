@@ -32,6 +32,10 @@
       "types": "./dist/components/AppShell/index.d.ts",
       "import": "./dist/components/AppShell/index.js"
     },
+    "./auth-shell": {
+      "types": "./dist/components/AuthShell/index.d.ts",
+      "import": "./dist/components/AuthShell/index.js"
+    },
     "./avatar": {
       "types": "./dist/components/Avatar/index.d.ts",
       "import": "./dist/components/Avatar/index.js"
@@ -343,6 +347,10 @@
     "./marketing": {
       "types": "./dist/marketing/index.d.ts",
       "import": "./dist/marketing/index.js"
+    },
+    "./clerk": {
+      "types": "./dist/clerk/index.d.ts",
+      "import": "./dist/clerk/index.js"
     },
     "./theme.css": "./theme.css",
     "./package.json": "./package.json"

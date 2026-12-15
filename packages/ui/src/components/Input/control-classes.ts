@@ -14,6 +14,8 @@ export const fieldClasses = [
 
 export const fieldSizes = {
   md: "h-control-md text-input-text pointer-coarse:h-control-lg pointer-coarse:text-input-text-touch",
+  /** Sign-in pages. */
+  lg: "h-control-lg px-3 text-md pointer-coarse:text-input-text-touch",
   /** Toolbars and table filters only. */
   sm: "h-control-sm px-2.5 text-sm pointer-coarse:h-control-lg pointer-coarse:text-input-text-touch",
 } as const;

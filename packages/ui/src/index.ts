@@ -14,6 +14,7 @@ export * from "./components/AccountMenu/index.ts";
 export * from "./components/Alert/index.ts";
 export * from "./components/Amount/index.ts";
 export * from "./components/AppShell/index.ts";
+export * from "./components/AuthShell/index.ts";
 export * from "./components/Avatar/index.ts";
 export * from "./components/Badge/index.ts";
 export * from "./components/Banner/index.ts";

@@ -55,7 +55,7 @@ const meta = preview.meta({
     ),
   },
   parameters: {
-    layout: "fullscreen",
+    bleed: true,
     docs: { story: { inline: false, height: component["dialog-width-lg"] } },
   },
 });

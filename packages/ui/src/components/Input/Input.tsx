@@ -9,7 +9,7 @@ export interface InputProps extends Omit<
   ComponentPropsWithRef<"input">,
   "size"
 > {
-  /** `sm` only in toolbars and table filters. */
+  /** `sm` only in toolbars and table filters, `lg` only on sign-in pages. */
   size?: FieldSize;
 }
 
