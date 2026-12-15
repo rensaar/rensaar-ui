@@ -1,6 +1,8 @@
-# Rensaar Web Design System v3.2 — reference bundle
+# Rensaar Web Design System v3.3 — reference bundle
 
 The folder keeps its v3.1 name so open sessions and the build prompt still find it.
+
+**v3.3 (15 Dec 2026):** the owner's answers to the rensaar-ui build review. Item-by-item decisions are in `REVIEW-ANSWERS-v3.3.md`. In short: contrast fixes so every 3:1 token passes on all six grounds; focus-ring tokens for inverse surfaces and bands; no sheen on the dark primary hover; dark field edge raised to about 1.7:1; the light-steel sun mark on dark grounds everywhere; a typeable date field; a close button on mobile sheets; an "Accessibility rules" section in the brand book; four component tokens for values that were hand-written. All screenshots re-shot.
 
 **v3.2 (15 Dec 2026), on top of the approved v3.1:**
 - Scrollbars: new tokens `color-scrollbar-thumb`, `color-scrollbar-thumb-hover`, `scrollbar-size`, `scrollbar-thumb-inset`; the theme root sets `color-scheme` (light/dark); a "Scrollbars" rule in the brand book (Glass section) and in `bundle.css`.

@@ -3,7 +3,7 @@
 A modal for a decision or a short task that blocks the page.
 
 ## Anatomy
-`.rw-scrim` backdrop, `.rw-dialog` (480px, `radius-lg`, `shadow-xl`) → header (title, optional `.rw-dialog-icon` for destructive confirmations), body, footer on `color-bg-subtle` with Cancel then the action on the right.
+`.rw-scrim` backdrop, `.rw-dialog` (`dialog-width-md`, 520px, `radius-lg`, `shadow-xl`) → header (title, optional `.rw-dialog-icon` for destructive confirmations), body, footer on `color-bg-subtle` with Cancel then the action on the right.
 
 ## Rules
 - Title is the question or task ("Delete Pavagada Phase 2?"); the action button repeats the verb ("Delete project"), never "OK" or "Yes".
