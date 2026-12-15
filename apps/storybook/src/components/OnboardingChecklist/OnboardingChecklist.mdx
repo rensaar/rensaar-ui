@@ -1,0 +1,51 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./OnboardingChecklist.stories";
+
+<Meta of={S} name="Docs" />
+
+# Onboarding checklist
+
+Takes a new workspace to its first result, at the top of Home.
+
+```tsx
+import { Button, OnboardingChecklist, SetupPill } from "@rensaar/ui";
+
+<OnboardingChecklist
+  title="Get started with SolarLayout"
+  onHide={hide}
+  tasks={[
+    { id: "workspace", title: "Create your workspace", done: true },
+    {
+      id: "boundary",
+      title: "Upload a site boundary",
+      estimate: "2 min",
+      description: "Upload a KML, KMZ or DXF of the site.",
+      actions: (
+        <Button variant="primary" size="sm">
+          Upload boundary
+        </Button>
+      ),
+    },
+    { id: "team", title: "Invite your team", link: <a href="/team" /> },
+  ]}
+/>;
+
+<SetupPill done={2} total={5} onClick={show} />;
+```
+
+- The first task that isn't done is the current one. Only it shows its description and actions.
+- A task with a `link` is a link while it isn't current. Without one it is a plain row.
+- Hidden, show a `SetupPill` in the top bar. Clicking it brings the card back.
+- When everything is done the title says so. Show that once, then leave the card out.
+
+**Do** keep to five tasks with honest, short estimates, and set `done` when the app sees the thing happen.
+
+**Don't** let people tick a task off, or block the product behind the list.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

@@ -1,7 +1,6 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
-import { Check } from "lucide-react";
 import { Badge } from "../components/Badge/Badge.tsx";
-import { Icon } from "../components/Icon/Icon.tsx";
+import { CheckList } from "../lib/check-list.tsx";
 import { cn } from "../lib/cn.ts";
 import {
   Section,
@@ -93,14 +92,7 @@ export function PricePlan({
         {unit}
       </p>
       {action}
-      <ul className="flex flex-col gap-2">
-        {features.map((feature, index) => (
-          <li key={index} className="flex items-start gap-2">
-            <Icon icon={Check} className="mt-0.5 text-brand-text" />
-            <span>{feature}</span>
-          </li>
-        ))}
-      </ul>
+      <CheckList items={features} />
     </div>
   );
 }

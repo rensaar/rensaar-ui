@@ -137,6 +137,7 @@
   --text-decoration-color-control: var(--rw-color-border-control);
   --background-color-rule-strong: var(--rw-color-border-strong);
   --background-color-rule-control: var(--rw-color-border-control);
+  --stroke-control: var(--rw-color-border-control);
 
   /* Type: text styles carry size, line height, weight and tracking. */
   --font-sans: var(--rw-font-sans);

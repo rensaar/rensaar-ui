@@ -290,6 +290,7 @@ export function themeCss(m: Model): string {
   ref("text-decoration-color-control", "color-border-control");
   ref("background-color-rule-strong", "color-border-strong");
   ref("background-color-rule-control", "color-border-control");
+  ref("stroke-control", "color-border-control");
 
   section("Type: text styles carry size, line height, weight and tracking.");
   for (const f of m.family("fontFamily")) ref(f.name, f.name);

@@ -92,6 +92,10 @@
       "types": "./dist/components/CommandPalette/index.d.ts",
       "import": "./dist/components/CommandPalette/index.js"
     },
+    "./connection-banner": {
+      "types": "./dist/components/ConnectionBanner/index.d.ts",
+      "import": "./dist/components/ConnectionBanner/index.js"
+    },
     "./container": {
       "types": "./dist/components/Container/index.d.ts",
       "import": "./dist/components/Container/index.js"
@@ -172,6 +176,10 @@
       "types": "./dist/components/Kbd/index.d.ts",
       "import": "./dist/components/Kbd/index.js"
     },
+    "./keyboard-shortcuts": {
+      "types": "./dist/components/KeyboardShortcuts/index.d.ts",
+      "import": "./dist/components/KeyboardShortcuts/index.js"
+    },
     "./layer-panel": {
       "types": "./dist/components/LayerPanel/index.d.ts",
       "import": "./dist/components/LayerPanel/index.js"
@@ -195,6 +203,10 @@
     "./number-input": {
       "types": "./dist/components/NumberInput/index.d.ts",
       "import": "./dist/components/NumberInput/index.js"
+    },
+    "./onboarding-checklist": {
+      "types": "./dist/components/OnboardingChecklist/index.d.ts",
+      "import": "./dist/components/OnboardingChecklist/index.js"
     },
     "./otp-input": {
       "types": "./dist/components/OtpInput/index.d.ts",
@@ -276,6 +288,10 @@
       "types": "./dist/components/Switch/index.d.ts",
       "import": "./dist/components/Switch/index.js"
     },
+    "./system-page": {
+      "types": "./dist/components/SystemPage/index.d.ts",
+      "import": "./dist/components/SystemPage/index.js"
+    },
     "./table": {
       "types": "./dist/components/Table/index.d.ts",
       "import": "./dist/components/Table/index.js"
@@ -311,6 +327,10 @@
     "./tree": {
       "types": "./dist/components/Tree/index.d.ts",
       "import": "./dist/components/Tree/index.js"
+    },
+    "./upgrade-prompt": {
+      "types": "./dist/components/UpgradePrompt/index.d.ts",
+      "import": "./dist/components/UpgradePrompt/index.js"
     },
     "./workspace-switcher": {
       "types": "./dist/components/WorkspaceSwitcher/index.d.ts",

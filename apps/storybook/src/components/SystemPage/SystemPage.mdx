@@ -1,0 +1,45 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./SystemPage.stories";
+
+<Meta of={S} name="Docs" />
+
+# System page
+
+A whole page that says why there is nothing else on it.
+
+```tsx
+import { Button, NoResultsArt, OfflinePage, SystemPage } from "@rensaar/ui";
+
+<SystemPage
+  code="404"
+  art={<NoResultsArt />}
+  title="This page isn't on the map"
+  actions={<Button variant="primary">Go to projects</Button>}
+  links={<a href="/support">Contact support</a>}
+>
+  The link may be old, or the project may have been moved or deleted.
+</SystemPage>;
+```
+
+| Page         | `code`      | Shows                 | Says                                                                |
+| ------------ | ----------- | --------------------- | ------------------------------------------------------------------- |
+| Not found    | "404"       | `<NoResultsArt />`    | What may have happened, and the way to projects and search          |
+| Server error | "500"       | `<CableRouteArt />`   | It's our fault, what is safe, and a reference and time in `meta`    |
+| No access    | "No access" | `<SiteBoundaryArt />` | Whose it is, how to ask for access, and who is signed in, in `meta` |
+| Offline      | "Offline"   | a `wifi-off` icon     | What needs the connection. Use `OfflinePage`                        |
+
+`OfflinePage` is for when the app can't start. It calls `onRetry` after 2, 4 and 8 seconds, then every 30, at once when the network is back, and from its button. Once the app is open, use a [connection banner](?path=/docs/components-feedback-connection-banner--docs).
+
+It fills the screen. Inside the app, keep the shell around it and pass `className="min-h-full"`.
+
+**Do** say what happened in the product's words, and what to do next. After someone asks for access, the button becomes "Request sent", disabled, and the text says who will answer.
+
+**Don't** write "Something went wrong" or "Oops", joke, blame the person or show a stack trace. If naming a project would leak that it exists, show "not found" in place of "no access".
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />
