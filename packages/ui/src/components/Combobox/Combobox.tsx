@@ -142,11 +142,11 @@ export interface ComboboxProps extends SharedProps {
 
 /**
  * An input that filters a list as you type, for choosing one item from more
- * than about eight, or from any long list. The chosen option carries a
- * check, and the part of each name that matches what was typed is picked
- * out. Arrows move the highlight, Enter chooses, Escape closes. Inside a
- * `Field` it takes the field's id, label, description and states; on its own,
- * give it an `aria-label`.
+ * than about eight, or from any long list. The chosen option carries a check,
+ * and the part of each name that matches what was typed is picked out. Typing
+ * highlights the first match, arrows move the highlight, Enter chooses and
+ * Escape closes. Inside a `Field` it takes the field's id, label, description
+ * and states; on its own, give it an `aria-label`.
  */
 export function Combobox({
   options,
@@ -172,6 +172,11 @@ export function Combobox({
     () => (query === null ? options : options.filter((o) => filter(o, query))),
     [options, query, filter],
   );
+  // The match that typing highlights: the first that can be chosen, or -1.
+  const firstMatch = (text: string) =>
+    text.trim() === ""
+      ? -1
+      : options.filter((o) => filter(o, text)).findIndex((o) => !o.disabled);
   const state = fieldProps(field, props);
   const named = naming(field?.labelId, ariaLabel, ariaLabelledBy);
 
@@ -200,15 +205,34 @@ export function Combobox({
         !state.isOpen
       )
         return state;
+      if (type === useCombobox.stateChangeTypes.InputChange)
+        return {
+          ...changes,
+          highlightedIndex: firstMatch(changes.inputValue ?? ""),
+        };
+      // With nothing highlighted, Enter does nothing. (downshift would close.)
+      if (
+        type === useCombobox.stateChangeTypes.InputKeyDownEnter &&
+        state.highlightedIndex < 0
+      )
+        return state;
       // Leaving the field settles its text, so that it always shows what is
       // chosen: emptied, nothing is; otherwise the chosen option's name.
       if (type !== useCombobox.stateChangeTypes.InputBlur) return changes;
-      const picked = changes.selectedItem ?? state.selectedItem;
+      // The match that typing highlighted is an offer: leaving doesn't take it.
+      const offered =
+        query !== null && state.highlightedIndex === firstMatch(query);
+      const picked =
+        (offered ? null : changes.selectedItem) ?? state.selectedItem;
       const emptied =
         state.inputValue === "" && picked?.value === state.selectedItem?.value;
       return emptied
         ? { ...changes, selectedItem: null, inputValue: "" }
-        : { ...changes, inputValue: picked?.label ?? "" };
+        : {
+            ...changes,
+            selectedItem: picked,
+            inputValue: picked?.label ?? "",
+          };
     },
     onSelectedItemChange: ({ selectedItem }) => {
       const next = selectedItem?.value ?? null;

@@ -67,7 +67,7 @@ describe("Combobox", () => {
       "SG3400HV-MV",
       "SG3600UD-MV (discontinued)",
     ]);
-    await user.keyboard("{ArrowDown}{ArrowDown}");
+    await user.keyboard("{ArrowDown}");
     expect(screen.getAllByRole("option")[1]).toHaveClass("bg-state-hover");
     await user.keyboard("{Enter}");
     expect(onValueChange).toHaveBeenCalledWith("sg3300");
@@ -112,7 +112,6 @@ describe("Combobox", () => {
     const input = screen.getByRole("combobox");
     await user.clear(input);
     await user.type(input, "sg3");
-    await user.keyboard("{ArrowDown}");
     const [first, second] = screen.getAllByRole("option");
     expect(input).toHaveAttribute("aria-activedescendant", first?.id);
     expect(first).toHaveAttribute("aria-selected", "false");
