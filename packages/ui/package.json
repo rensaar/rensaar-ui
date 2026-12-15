@@ -52,6 +52,18 @@
       "types": "./dist/components/Button/index.d.ts",
       "import": "./dist/components/Button/index.js"
     },
+    "./canvas": {
+      "types": "./dist/components/Canvas/index.d.ts",
+      "import": "./dist/components/Canvas/index.js"
+    },
+    "./canvas-legend": {
+      "types": "./dist/components/CanvasLegend/index.d.ts",
+      "import": "./dist/components/CanvasLegend/index.js"
+    },
+    "./canvas-toolbar": {
+      "types": "./dist/components/CanvasToolbar/index.d.ts",
+      "import": "./dist/components/CanvasToolbar/index.js"
+    },
     "./card": {
       "types": "./dist/components/Card/index.d.ts",
       "import": "./dist/components/Card/index.js"
@@ -112,9 +124,21 @@
       "types": "./dist/components/Input/index.d.ts",
       "import": "./dist/components/Input/index.js"
     },
+    "./inspector": {
+      "types": "./dist/components/Inspector/index.d.ts",
+      "import": "./dist/components/Inspector/index.js"
+    },
+    "./job-progress": {
+      "types": "./dist/components/JobProgress/index.d.ts",
+      "import": "./dist/components/JobProgress/index.js"
+    },
     "./kbd": {
       "types": "./dist/components/Kbd/index.d.ts",
       "import": "./dist/components/Kbd/index.js"
+    },
+    "./layer-panel": {
+      "types": "./dist/components/LayerPanel/index.d.ts",
+      "import": "./dist/components/LayerPanel/index.js"
     },
     "./menu": {
       "types": "./dist/components/Menu/index.d.ts",
@@ -172,9 +196,17 @@
       "types": "./dist/components/Spinner/index.d.ts",
       "import": "./dist/components/Spinner/index.js"
     },
+    "./split-pane": {
+      "types": "./dist/components/SplitPane/index.d.ts",
+      "import": "./dist/components/SplitPane/index.js"
+    },
     "./stat-card": {
       "types": "./dist/components/StatCard/index.d.ts",
       "import": "./dist/components/StatCard/index.js"
+    },
+    "./status-bar": {
+      "types": "./dist/components/StatusBar/index.d.ts",
+      "import": "./dist/components/StatusBar/index.js"
     },
     "./stepper": {
       "types": "./dist/components/Stepper/index.d.ts",
@@ -215,6 +247,10 @@
     "./tooltip": {
       "types": "./dist/components/Tooltip/index.d.ts",
       "import": "./dist/components/Tooltip/index.js"
+    },
+    "./zoom-controls": {
+      "types": "./dist/components/ZoomControls/index.d.ts",
+      "import": "./dist/components/ZoomControls/index.js"
     },
     "./theme.css": "./theme.css",
     "./package.json": "./package.json"

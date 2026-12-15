@@ -6,9 +6,9 @@ import { compile } from "@tailwindcss/node";
 import { describe, expect, it } from "vitest";
 
 const SRC = new URL("../src/", import.meta.url).pathname;
-/** Markers for selectors, names of variants, and Tailwind Merge's own groups. */
+/** Markers for selectors, names of variants and tokens, and Tailwind Merge's own groups. */
 const NOT_UTILITIES =
-  /^(?:(?:peer|group)(?:\/\w+)?|danger-secondary|md-strong|figure-(?:lg|xl)|icon-stroke|rensaar-theme|font-weight|bg-image|space-1|bp-desktop)$/;
+  /^(?:(?:peer|group)(?:\/\w+)?|danger-secondary|md-strong|figure-(?:lg|xl)|icon-stroke|rensaar-theme|font-weight|bg-image|space-[124]|bp-(?:tablet|desktop)|chart-[1-5]|scale-bar-segment)$/;
 /** A string of classes: no capitals, sentences, file paths or attribute names. */
 const CLASSES =
   /^[a-z0-9*@[\]:/.()%=>&+_~"',-]+(?: +[a-zA-Z0-9*@[\]:/.()%=>&+_~"',-]+)*$/;

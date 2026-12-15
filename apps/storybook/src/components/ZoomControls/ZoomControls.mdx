@@ -1,0 +1,39 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./ZoomControls.stories";
+
+<Meta of={S} name="Docs" />
+
+# ZoomControls
+
+Zoom out, the level, zoom in, and fit to site, at the canvas's bottom right.
+
+```tsx
+import { CanvasSlot, ZoomControls } from "@rensaar/ui";
+
+<CanvasSlot position="zoom">
+  <ZoomControls
+    value={zoom}
+    onValueChange={setZoom}
+    onZoomIn={zoomIn}
+    onZoomOut={zoomOut}
+    onFit={fitSite}
+    onFitSelection={selection ? fitSelection : undefined}
+  />
+</CanvasSlot>;
+```
+
+- Pass the zoom as it changes. The figure shows a whole percentage and never counts through numbers.
+- Your app listens for the shortcuts: + and −, ⇧1 to fit the site, ⇧2 to fit the selection, ⇧0 for 100%.
+- Leave `onFitSelection` out when nothing is selected, and its menu item is disabled.
+
+**Do** zoom about the pointer for a pinch and for ⌘ with the wheel.
+
+**Don't** hide the group at 100%. It stays where people expect it.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

@@ -13,9 +13,15 @@ export const DrawerTrigger = Primitive.Trigger;
 /** Closes the drawer. Use `asChild` with a `Button`. */
 export const DrawerClose = Primitive.Close;
 
-export type DrawerContentProps = ComponentPropsWithRef<
+export interface DrawerContentProps extends ComponentPropsWithRef<
   typeof Primitive.Content
->;
+> {
+  /**
+   * `left` is for a panel that is docked on the left of wider screens, such as
+   * a `LayerPanel`: it slides in from there, and from the bottom on a phone.
+   */
+  side?: "right" | "left";
+}
 
 /**
  * A panel that slides in from the right, for one item's details or a form of
@@ -24,6 +30,7 @@ export type DrawerContentProps = ComponentPropsWithRef<
  * trigger.
  */
 export function DrawerContent({
+  side = "right",
   className,
   children,
   ...props
@@ -31,13 +38,19 @@ export function DrawerContent({
   return (
     <Primitive.Portal>
       <Primitive.Overlay
-        className={cn(scrimClasses, "flex justify-end overflow-hidden")}
+        className={cn(
+          scrimClasses,
+          "flex overflow-hidden",
+          side === "left" ? "items-end tablet:items-stretch" : "justify-end",
+        )}
       >
         <Primitive.Content
           className={cn(
-            "flex h-full w-full flex-col bg-surface-overlay font-sans text-md text-default shadow-xl outline-hidden",
-            "tablet:w-drawer-width tablet:border-l tablet:border-default",
-            "animate-drawer data-[state=closed]:animate-exit motion-reduce:animate-fade",
+            "flex w-full flex-col bg-surface-overlay font-sans text-md text-default shadow-xl outline-hidden",
+            side === "left"
+              ? "h-3/4 animate-sheet overflow-hidden rounded-t-lg tablet:h-full tablet:w-canvas-panel-width tablet:animate-nav-sheet tablet:rounded-none tablet:border-r tablet:border-default"
+              : "h-full animate-drawer tablet:w-drawer-width tablet:border-l tablet:border-default",
+            "data-[state=closed]:animate-exit motion-reduce:animate-fade",
             className,
           )}
           {...props}

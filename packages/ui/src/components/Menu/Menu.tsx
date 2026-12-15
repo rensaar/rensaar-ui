@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef } from "react";
+import { Check } from "lucide-react";
 import { DropdownMenu as Primitive } from "radix-ui";
 import { cn } from "../../lib/cn.ts";
 import {
@@ -6,6 +7,7 @@ import {
   floatingOffset,
   sheetClasses,
 } from "../../lib/floating.ts";
+import { Icon } from "../Icon/Icon.tsx";
 import { Kbd } from "../Kbd/Kbd.tsx";
 
 // No "use client" here: these wrap Radix parts, which carry their own.
@@ -41,6 +43,8 @@ export function MenuContent({
       <Primitive.Content
         align={align}
         sideOffset={sideOffset}
+        // Radix names a menu after its trigger, which would win over a name given here.
+        {...(props["aria-label"] ? { "aria-labelledby": undefined } : {})}
         {...props}
         className={cn(
           sheetClasses,
@@ -62,6 +66,17 @@ export interface MenuItemProps extends ComponentPropsWithRef<
   shortcut?: string;
 }
 
+/** One choice of several, of which one is on: `value` and `onValueChange`. */
+export const MenuRadioGroup = Primitive.RadioGroup;
+
+const itemClasses = [
+  "flex min-h-menu-item-height w-full cursor-pointer items-center gap-2 rounded-xs px-2 text-md no-underline outline-hidden select-none",
+  "data-disabled:pointer-events-none data-disabled:text-disabled",
+  "pointer-coarse:min-h-touch [&_svg]:shrink-0",
+];
+const plainItem =
+  "text-default data-highlighted:bg-state-hover data-highlighted:text-strong not-data-disabled:[&_svg]:text-muted";
+
 /**
  * One action, 44px tall on touch. Icons are optional, but give one to every
  * item in the menu or to none.
@@ -79,12 +94,8 @@ export function MenuItem({
       asChild={asChild}
       {...props}
       className={cn(
-        "flex min-h-menu-item-height w-full cursor-pointer items-center gap-2 rounded-xs px-2 text-md no-underline outline-hidden select-none",
-        "data-disabled:pointer-events-none data-disabled:text-disabled",
-        "pointer-coarse:min-h-touch [&_svg]:shrink-0",
-        danger
-          ? "text-danger data-highlighted:bg-danger-subtle"
-          : "text-default data-highlighted:bg-state-hover data-highlighted:text-strong not-data-disabled:[&_svg]:text-muted",
+        itemClasses,
+        danger ? "text-danger data-highlighted:bg-danger-subtle" : plainItem,
         className,
       )}
     >
@@ -97,6 +108,34 @@ export function MenuItem({
         </>
       )}
     </Primitive.Item>
+  );
+}
+
+export interface MenuRadioItemProps extends ComponentPropsWithRef<
+  typeof Primitive.RadioItem
+> {
+  /** A shortcut that does the same, shown at the end. */
+  shortcut?: string;
+}
+
+/** One choice in a `MenuRadioGroup`: a check marks the one that is on. */
+export function MenuRadioItem({
+  shortcut,
+  className,
+  children,
+  ...props
+}: MenuRadioItemProps) {
+  return (
+    <Primitive.RadioItem
+      {...props}
+      className={cn(itemClasses, plainItem, className)}
+    >
+      <Primitive.ItemIndicator asChild>
+        <Icon icon={Check} />
+      </Primitive.ItemIndicator>
+      {children}
+      {shortcut ? <Kbd className="ml-auto">{shortcut}</Kbd> : null}
+    </Primitive.RadioItem>
   );
 }
 

@@ -312,6 +312,7 @@ export function themeCss(m: Model): string {
   // A field's edge darkens to the muted text colour on hover.
   ref("border-color-control-hover", "color-text-muted");
   // A drawn line or handle, such as a stepper's line or a sheet's grabber.
+  ref("background-color-rule", "color-border");
   ref("background-color-rule-strong", "color-border-strong");
 
   section("Type: text styles carry size, line height, weight and tracking.");
@@ -609,6 +610,10 @@ export function themeCss(m: Model): string {
     "/* A tree row's indent, one step a level; the row sets --depth. */",
     "@utility pl-depth {",
     "  padding-left: calc(var(--rw-space-1) + var(--depth, 0) * var(--rw-space-5));",
+    "}",
+    "/* A dashed line in the text colour, as a cable or a boundary is drawn. */",
+    "@utility line-dashed {",
+    "  border-top: var(--rw-canvas-line-weight) dashed currentcolor;",
     "}",
     "/* Room for a finger across a divider, without widening it. */",
     "@utility splitter-area {",

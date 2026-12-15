@@ -1,0 +1,60 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Inspector.stories";
+
+<Meta of={S} name="Docs" />
+
+# Inspector
+
+The properties of what is selected on the canvas, edited in place.
+
+```tsx
+import {
+  Field,
+  Inspector,
+  InspectorFields,
+  InspectorHeader,
+  InspectorSection,
+  NumberInput,
+} from "@rensaar/ui";
+import { Zap } from "lucide-react";
+
+<Inspector>
+  <InspectorHeader
+    icon={Zap}
+    color="chart-4"
+    title="Inverter B-07"
+    description="Central inverter · Block B"
+  />
+  <InspectorSection title="Position">
+    <InspectorFields>
+      <Field label="X">
+        <NumberInput
+          size="sm"
+          unit="m"
+          step={0.1}
+          value={x}
+          onValueCommit={moveTo}
+        />
+      </Field>
+    </InspectorFields>
+  </InspectorSection>
+</Inspector>;
+```
+
+- Save in `onValueCommit`: it is called once, on Enter or on leaving the field, so one edit is one step to undo.
+- Several things selected: count them in the title, show totals, and set `mixed` on a field whose values differ. Say in a `FieldHelp` that a value entered applies to all of them.
+- Nothing selected: show the site's own properties, never an empty panel.
+- Put results people can't edit in a `DescriptionList` with `size="sm"`.
+- Set `sheet` in an editor: on phones it then shows only its header until opened.
+
+**Do** put Delete at the footer's far end.
+
+**Don't** add a Save button. Changes apply as they are made.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

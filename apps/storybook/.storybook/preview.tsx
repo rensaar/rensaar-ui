@@ -52,7 +52,13 @@ export default definePreview({
     docs: { theme: rensaarTheme },
     options: {
       storySort: {
-        order: ["Introduction", "Foundations", "Components", "Patterns"],
+        order: [
+          "Introduction",
+          "Foundations",
+          "Components",
+          "Patterns",
+          "Pages",
+        ],
       },
     },
   },

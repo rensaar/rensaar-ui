@@ -5,6 +5,9 @@ export {
   MenuItem,
   type MenuItemProps,
   MenuLabel,
+  MenuRadioGroup,
+  MenuRadioItem,
+  type MenuRadioItemProps,
   MenuSeparator,
   MenuTrigger,
 } from "./Menu.tsx";

@@ -16,7 +16,11 @@ import { useMergedRefs } from "../../lib/refs.ts";
 import { useValidity } from "../../lib/use-validity.ts";
 import { fieldProps, joinIds, useField } from "../Field/field-context.ts";
 import { Icon } from "../Icon/Icon.tsx";
-import { bareInputClasses, fieldBoxClasses } from "../Input/control-classes.ts";
+import {
+  bareInputClasses,
+  fieldBoxClasses,
+  type FieldSize,
+} from "../Input/control-classes.ts";
 
 const grouping = new Map<number | undefined, Intl.NumberFormat>();
 
@@ -56,7 +60,14 @@ function addStep(value: number, step: number): number {
 
 export interface NumberInputProps extends Omit<
   ComponentPropsWithRef<"input">,
-  "value" | "defaultValue" | "onChange" | "type" | "min" | "max" | "step"
+  | "value"
+  | "defaultValue"
+  | "onChange"
+  | "type"
+  | "min"
+  | "max"
+  | "step"
+  | "size"
 > {
   /** The value, for a controlled field. `null` is empty. */
   value?: number | null;
@@ -64,13 +75,25 @@ export interface NumberInputProps extends Omit<
   defaultValue?: number | null;
   /** Called with the number whenever it changes; `null` when emptied. Not called while the text is not a number. */
   onValueChange?: (value: number | null) => void;
+  /**
+   * Called once a change is finished: on Enter, or on leaving the field. Save
+   * here when one edit should be one step to undo.
+   */
+  onValueCommit?: (value: number | null) => void;
+  /** `sm` only in toolbars, filters and an `Inspector`. */
+  size?: FieldSize;
+  /**
+   * Several things are selected and their values differ: the empty field says
+   * "Mixed" (or your `placeholder`). Pass `value={null}` with it.
+   */
+  mixed?: boolean;
   /** The unit, outside the figure: `MW`, `kV`, `°`, `₹`. */
   unit?: ReactNode;
   /** `end` (the default) for units; `start` for a currency sign. */
   unitPosition?: "start" | "end";
   min?: number;
   max?: number;
-  /** How far Arrow Up and Down and the steppers move the value. Default 1. */
+  /** How far Arrow Up and Down and the steppers move the value; ten times that with Shift. Default 1. */
   step?: number;
   /** Decimal places to show when the field loses focus. Default: as typed. */
   fractionDigits?: number;
@@ -110,6 +133,10 @@ export function NumberInput({
   value,
   defaultValue = null,
   onValueChange,
+  onValueCommit,
+  size = "md",
+  mixed = false,
+  placeholder = mixed ? "Mixed" : undefined,
   unit,
   unitPosition = "end",
   min,
@@ -144,6 +171,8 @@ export function NumberInput({
   const [editing, setEditing] = useState(false);
   // What was typed is not a number; known once the field is left.
   const [unreadable, setUnreadable] = useState(false);
+  // What the last finished change left, to tell the next one from no change.
+  const committed = useRef<number | null>(current);
   // Follow a controlled value while the person is not typing.
   const display = editing || unreadable ? text : shown(current);
   const disabled = state.disabled;
@@ -174,8 +203,10 @@ export function NumberInput({
     return Math.min(max ?? Infinity, Math.max(min ?? -Infinity, n));
   }
 
-  function stepBy(direction: 1 | -1) {
+  function stepBy(direction: number) {
     const parsed = parseNumber(text);
+    // Different values have no one value to step from.
+    if (mixed && (editing ? parsed : current) === null) return;
     const base =
       editing && parsed !== null && !Number.isNaN(parsed)
         ? parsed
@@ -188,6 +219,7 @@ export function NumberInput({
 
   function handleFocus(event: FocusEvent<HTMLInputElement>) {
     setEditing(true);
+    committed.current = current;
     // Text that could not be read stays, to be corrected.
     if (!unreadable) setText(current === null ? "" : String(current));
     onFocus?.(event);
@@ -205,7 +237,11 @@ export function NumberInput({
     const parsed = parseNumber(text);
     const readable = parsed === null || !Number.isNaN(parsed);
     setUnreadable(!readable);
-    if (readable) commit(parsed);
+    if (!readable) return;
+    commit(parsed);
+    if (parsed === committed.current) return;
+    committed.current = parsed;
+    onValueCommit?.(parsed);
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -215,7 +251,7 @@ export function NumberInput({
     if (event.key === "Enter") settle();
     if (event.key === "ArrowUp" || event.key === "ArrowDown") {
       event.preventDefault();
-      stepBy(event.key === "ArrowUp" ? 1 : -1);
+      stepBy((event.key === "ArrowUp" ? 1 : -1) * (event.shiftKey ? 10 : 1));
     }
   }
 
@@ -239,7 +275,8 @@ export function NumberInput({
       aria-disabled={disabled ? true : undefined}
       className={cn(
         fieldBoxClasses,
-        "flex h-control-md items-stretch pointer-coarse:h-control-lg",
+        "flex items-stretch pointer-coarse:h-control-lg",
+        size === "sm" ? "h-control-sm" : "h-control-md",
         className,
       )}
     >
@@ -254,6 +291,7 @@ export function NumberInput({
         autoComplete="off"
         {...props}
         {...state}
+        placeholder={placeholder}
         ref={mergedRef}
         id={inputId}
         aria-describedby={joinIds(
@@ -278,7 +316,13 @@ export function NumberInput({
         onFocus={handleFocus}
         onBlur={handleBlur}
         onKeyDown={handleKeyDown}
-        className={cn(bareInputClasses, "px-input-padding tabular-nums")}
+        className={cn(
+          bareInputClasses,
+          "px-input-padding tabular-nums",
+          size === "sm" &&
+            "px-2.5 text-sm pointer-coarse:text-input-text-touch",
+          mixed && "placeholder:text-muted placeholder:italic",
+        )}
       />
       {name ? (
         // The form gets the number, not the grouped text.

@@ -1,0 +1,43 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./JobProgress.stories";
+
+<Meta of={S} name="Docs" />
+
+# JobProgress
+
+Long work, such as an export or a layout run, that people can leave and come back to.
+
+```tsx
+import { Button, JobProgress } from "@rensaar/ui";
+
+<JobProgress
+  status="running"
+  title="Exporting layout PDF"
+  description="Step 2 of 3 · about 40 s left"
+  value={42}
+  steps={[
+    { label: "Prepare geometry", state: "done", detail: "3 s" },
+    { label: "Render sheets", state: "active", detail: "3 of 8" },
+    { label: "Package and upload", state: "waiting" },
+  ]}
+  onMinimise={moveToStatusBar}
+  actions={<Button size="sm">Cancel export</Button>}
+/>;
+```
+
+- Put it at the bottom right, above the zoom controls.
+- Minimised, the job is a `StatusJob` in the [status bar](?path=/docs/components-statusbar--docs). A click there opens it again.
+- Keep the job going when people leave the editor.
+- Ask before cancelling only when finished work would be thrown away.
+
+**Do** give the reason for a failure, and what to do about it.
+
+**Don't** write "Something went wrong".
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

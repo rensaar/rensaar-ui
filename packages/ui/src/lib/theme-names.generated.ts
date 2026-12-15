@@ -89,6 +89,7 @@ export const themeNames = {
     "subtle",
     "muted",
     "inverse",
+    "rule",
     "rule-strong",
     "on-inverse",
     "on-inverse-muted",

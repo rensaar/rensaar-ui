@@ -161,4 +161,43 @@ describe("NumberInput", () => {
       "has-[input:focus]:border-focus-ring",
     );
   });
+
+  it("commits one edit once, on Enter or on leaving the field", async () => {
+    const user = userEvent.setup();
+    const onValueCommit = vi.fn();
+    render(
+      <NumberInput
+        aria-label="Pitch"
+        defaultValue={5.8}
+        onValueCommit={onValueCommit}
+      />,
+    );
+    const input = screen.getByRole("textbox");
+    await user.click(input);
+    await user.tab();
+    expect(onValueCommit).not.toHaveBeenCalled();
+    await user.clear(input);
+    await user.type(input, "6.2{Enter}");
+    await user.tab();
+    expect(onValueCommit).toHaveBeenCalledOnce();
+    expect(onValueCommit).toHaveBeenCalledWith(6.2);
+  });
+
+  it("says Mixed for differing values, and has nothing to step from", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <NumberInput
+        aria-label="Tilt"
+        value={null}
+        mixed
+        onValueChange={onValueChange}
+      />,
+    );
+    const input = screen.getByRole("textbox");
+    expect(input).toHaveAttribute("placeholder", "Mixed");
+    await user.click(input);
+    await user.keyboard("{ArrowUp}");
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
 });

@@ -1,0 +1,40 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./SplitPane.stories";
+
+<Meta of={S} name="Docs" />
+
+# SplitPane
+
+Two panes with a divider people can drag: layers beside the canvas, the bill of quantities under it.
+
+```tsx
+import { SplitPane } from "@rensaar/ui";
+
+<SplitPane
+  label="Resize layers"
+  panel={<Layers />}
+  defaultSize={280}
+  min={200}
+  max={400}
+  storageKey="editor-layers"
+>
+  <PlanView />
+</SplitPane>;
+```
+
+- `panel` has the size; `children` takes the rest. Set `side="end"` for a panel on the right or below.
+- Set `storageKey` to remember the size in this browser.
+- Keys on the divider: arrows move it, Home and End go to the limits, Enter shuts the panel or brings it back.
+- Dragged below half its smallest size, the panel snaps shut.
+
+**Do** offer the panel as a sheet or a tab on phones, where it is hidden.
+
+**Don't** nest more than two. Three panes are plenty.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

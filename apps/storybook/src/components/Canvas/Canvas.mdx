@@ -1,0 +1,35 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Canvas.stories";
+
+<Meta of={S} name="Docs" />
+
+# Canvas
+
+The surface a plan is drawn on, and the places its tools float in.
+
+```tsx
+import { Canvas, CanvasSlot } from "@rensaar/ui";
+
+<Canvas className="flex-1">
+  <PlanView />
+  <CanvasSlot position="tools">…</CanvasSlot>
+  <CanvasSlot position="legend">…</CanvasSlot>
+  <CanvasSlot position="zoom">…</CanvasSlot>
+</Canvas>;
+```
+
+- Draw what is selected with `selection`: an outline and handles in `stroke-selection`, and `fill-selection-fill` inside.
+- Take the plan's colours from tokens: tables `chart-1`, DC `chart-2`, AC cables `chart-3` dashed, inverters `chart-4`.
+- The tools follow the canvas's width, not the window's. Below 600px they take their phone form.
+
+**Do** give the drawing an accessible name.
+
+**Don't** put panels in a slot. Dock them beside the canvas.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />
