@@ -51,5 +51,5 @@ export function GridCell({
   ...props
 }: GridCellProps) {
   const Comp = asChild ? Slot.Root : "div";
-  return <Comp className={cn(SPANS[span], className)} {...props} />;
+  return <Comp className={cn("min-w-0", SPANS[span], className)} {...props} />;
 }

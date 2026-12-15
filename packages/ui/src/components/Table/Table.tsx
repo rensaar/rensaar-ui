@@ -51,7 +51,7 @@ export function TableWrap({
         aria-label={label}
         tabIndex={0}
         className={cn(
-          "isolate min-h-0 overflow-auto *:min-w-table-min-width focus-visible:focus-inside",
+          "isolate min-h-0 overflow-auto [&>table]:min-w-table-min-width focus-visible:focus-inside",
           !plain && "first:rounded-t-md-inner last:rounded-b-md-inner",
         )}
       >
@@ -343,7 +343,7 @@ export function BulkBar({
       role="region"
       aria-label={label}
       className={cn(
-        "sticky bottom-4 z-sticky mx-auto flex w-fit max-w-full flex-wrap items-center gap-2 rounded-md bg-surface-inverse py-1.5 pr-1.5 pl-4 font-sans text-sm text-on-inverse shadow-lg *:focus-on-inverse",
+        "sticky bottom-4 z-sticky mx-auto flex w-fit max-w-full flex-wrap items-center justify-center gap-2 rounded-md bg-surface-inverse py-1.5 pr-1.5 pl-4 font-sans text-sm text-on-inverse shadow-lg *:focus-on-inverse",
         "animate-toast motion-reduce:animate-fade",
         className,
       )}
@@ -358,7 +358,7 @@ export function BulkBar({
       </span>
       <span
         aria-hidden="true"
-        className="mx-1 h-icon-lg w-px bg-inverse-divider"
+        className="mx-1 hidden h-icon-lg w-px bg-inverse-divider tablet:block"
       />
       {children}
       <BulkBarAction iconOnly aria-label={clearLabel} onClick={onClear}>

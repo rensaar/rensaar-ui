@@ -57,7 +57,7 @@ export function CardHeader({
   return (
     <div
       className={cn(
-        "flex items-center gap-3 border-b border-default px-5 py-4",
+        "flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-default px-5 py-4",
         className,
       )}
       {...props}
@@ -70,7 +70,7 @@ export function CardHeading({
   className,
   ...props
 }: ComponentPropsWithRef<"div">) {
-  return <div className={cn("min-w-0 flex-1", className)} {...props} />;
+  return <div className={cn("max-w-full flex-1", className)} {...props} />;
 }
 
 export interface CardTitleProps extends ComponentPropsWithRef<"h3"> {
