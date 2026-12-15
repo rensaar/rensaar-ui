@@ -3,12 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { MapPin } from "lucide-react";
 import { describe, expect, it, vi } from "vitest";
 import { Field } from "../Field/Field.tsx";
-import {
-  Combobox,
-  type ComboboxOption,
-  matchesLabel,
-  MultiCombobox,
-} from "./Combobox.tsx";
+import { Combobox, type ComboboxOption, matchesLabel } from "./Combobox.tsx";
 
 const inverters: ComboboxOption[] = [
   { value: "sg3125", label: "SG3125HV-MV" },
@@ -194,119 +189,6 @@ describe("Combobox", () => {
   });
 });
 
-const modules: ComboboxOption[] = [
-  { value: "bif580", label: "Bifacial 580 W" },
-  { value: "mono545", label: "Mono 545 W" },
-  { value: "topcon600", label: "TOPCon 600 W" },
-];
-
-describe("MultiCombobox", () => {
-  it("adds choices as removable neutral badges and keeps the list open", async () => {
-    const user = userEvent.setup();
-    const onValuesChange = vi.fn();
-    render(
-      <MultiCombobox
-        aria-label="Module types"
-        options={modules}
-        onValuesChange={onValuesChange}
-      />,
-    );
-    const input = screen.getByRole("combobox");
-    await user.click(input);
-    expect(screen.getByRole("listbox")).toHaveAttribute(
-      "aria-multiselectable",
-      "true",
-    );
-    await user.click(screen.getByRole("option", { name: "Mono 545 W" }));
-    await user.click(screen.getByRole("option", { name: "Bifacial 580 W" }));
-    expect(onValuesChange).toHaveBeenLastCalledWith(["mono545", "bif580"]);
-    expect(input).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByRole("option", { name: "Mono 545 W" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-    const remove = screen.getByRole("button", { name: "Remove Mono 545 W" });
-    expect(remove.parentElement).toHaveClass("bg-muted");
-    await user.click(remove);
-    expect(onValuesChange).toHaveBeenLastCalledWith(["bif580"]);
-  });
-
-  it("swaps the chips for a count that opens the list on touch screens", async () => {
-    const user = userEvent.setup();
-    render(
-      <MultiCombobox
-        aria-label="Module types"
-        options={modules}
-        defaultValues={["bif580", "mono545"]}
-      />,
-    );
-    const input = screen.getByRole("combobox");
-    const count = screen.getByText("2 selected");
-    expect(count).toHaveClass("hidden", "pointer-coarse:inline");
-    expect(input).toHaveAccessibleDescription("2 selected");
-    const chip = screen.getByRole("button", {
-      name: "Remove Mono 545 W",
-    }).parentElement;
-    expect(chip).toHaveClass("pointer-coarse:hidden");
-    await user.click(count);
-    expect(input).toHaveFocus();
-    expect(input).toHaveAttribute("aria-expanded", "true");
-    await user.click(screen.getByRole("option", { name: "Mono 545 W" }));
-    expect(input).toHaveAttribute("aria-expanded", "true");
-    expect(input).toHaveAccessibleDescription("1 selected");
-  });
-
-  it("takes its own count wording, and shows none with nothing chosen", () => {
-    const { rerender } = render(
-      <MultiCombobox
-        aria-label="Module types"
-        options={modules}
-        values={["bif580"]}
-        countLabel={(n) => `${String(n)} chosen`}
-      />,
-    );
-    expect(screen.getByText("1 chosen")).toBeInTheDocument();
-    rerender(
-      <MultiCombobox aria-label="Module types" options={modules} values={[]} />,
-    );
-    expect(screen.queryByText(/chosen|selected/)).toBeNull();
-    expect(screen.getByRole("combobox")).not.toHaveAccessibleDescription();
-  });
-
-  it("removes a choice when chosen again, and the last chip with Backspace", async () => {
-    const user = userEvent.setup();
-    const onValuesChange = vi.fn();
-    render(
-      <MultiCombobox
-        aria-label="Module types"
-        options={modules}
-        defaultValues={["bif580", "mono545"]}
-        onValuesChange={onValuesChange}
-      />,
-    );
-    const input = screen.getByRole("combobox");
-    await user.click(input);
-    await user.click(screen.getByRole("option", { name: "Bifacial 580 W" }));
-    expect(onValuesChange).toHaveBeenLastCalledWith(["mono545"]);
-    await user.keyboard("{Escape}");
-    await user.keyboard("{Backspace}{Backspace}");
-    expect(onValuesChange).toHaveBeenLastCalledWith([]);
-  });
-
-  it("filters on what was typed and clears the query once you choose", async () => {
-    const user = userEvent.setup();
-    render(<MultiCombobox aria-label="Module types" options={modules} />);
-    const input = screen.getByRole("combobox");
-    await user.type(input, "top");
-    expect(screen.getAllByRole("option")).toHaveLength(1);
-    await user.keyboard("{ArrowDown}{Enter}");
-    expect(input).toHaveValue("");
-    expect(
-      screen.getByRole("button", { name: "Remove TOPCon 600 W" }),
-    ).toBeInTheDocument();
-  });
-});
-
 describe("in a form", () => {
   const submitted = (form: HTMLFormElement) => new FormData(form);
 
@@ -322,24 +204,6 @@ describe("in a form", () => {
     await user.type(screen.getByRole("combobox"), "3300");
     await user.click(screen.getByRole("option", { name: "SG3300UD-MV" }));
     expect(submitted(form).getAll("inverter")).toEqual(["sg3300"]);
-  });
-
-  it("MultiCombobox sends one entry per chosen value", () => {
-    render(
-      <form aria-label="Test">
-        <MultiCombobox
-          aria-label="Inverters"
-          name="inverters"
-          options={inverters}
-          defaultValues={["sg3125", "pvs800"]}
-        />
-      </form>,
-    );
-    expect(
-      submitted(
-        screen.getByRole<HTMLFormElement>("form", { name: "Test" }),
-      ).getAll("inverters"),
-    ).toEqual(["sg3125", "pvs800"]);
   });
 
   it("without a name, sends nothing", () => {

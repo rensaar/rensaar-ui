@@ -56,12 +56,13 @@ export function Field({
     () => ({
       id: controlId,
       labelId: `${controlId}-label`,
+      label,
       describedBy: joinIds(helpId, errorId),
       invalid,
       disabled,
       required,
     }),
-    [controlId, helpId, errorId, invalid, disabled, required],
+    [controlId, label, helpId, errorId, invalid, disabled, required],
   );
   return (
     <div

@@ -2,7 +2,8 @@ import { createRef, useState } from "react";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { Combobox, MultiCombobox } from "../Combobox/Combobox.tsx";
+import { Combobox } from "../Combobox/Combobox.tsx";
+import { MultiSelect } from "../MultiSelect/MultiSelect.tsx";
 import { DatePicker, DateRangePicker } from "../DatePicker/DatePicker.tsx";
 import { Dialog, DialogContent, DialogTitle } from "../Dialog/Dialog.tsx";
 import { DropZone } from "../FileUpload/FileUpload.tsx";
@@ -193,8 +194,8 @@ describe("Combobox keys", () => {
   it.each([
     ["Combobox", <Combobox key="c" aria-label="Pick" options={options} />],
     [
-      "MultiCombobox",
-      <MultiCombobox key="m" aria-label="Pick" options={options} />,
+      "MultiSelect",
+      <MultiSelect key="m" aria-label="Pick" options={options} />,
     ],
   ])("%s: Escape closes the list, then the dialog", async (_name, control) => {
     const user = userEvent.setup();
@@ -235,22 +236,17 @@ describe("Combobox keys", () => {
   });
 });
 
-describe("MultiCombobox", () => {
+describe("MultiSelect", () => {
   it("is valid once something is chosen, and still says it is required", () => {
     const { container } = render(
       <form>
-        <MultiCombobox
-          key="none"
-          aria-label="None"
-          options={options}
-          required
-        />
+        <MultiSelect key="none" aria-label="None" options={options} required />
       </form>,
     );
     expect(formOf(container).checkValidity()).toBe(false);
     const { container: filled } = render(
       <form>
-        <MultiCombobox
+        <MultiSelect
           aria-label="One"
           options={options}
           defaultValues={["a"]}
@@ -265,7 +261,7 @@ describe("MultiCombobox", () => {
   it("focuses the input from anywhere in the box, with a ref too", async () => {
     const user = userEvent.setup();
     const ref = createRef<HTMLInputElement>();
-    render(<MultiCombobox ref={ref} aria-label="Pick" options={options} />);
+    render(<MultiSelect ref={ref} aria-label="Pick" options={options} />);
     const input = screen.getByRole("combobox");
     expect(ref.current).toBe(input);
     if (!input.parentElement) throw new Error("no box");
@@ -332,8 +328,8 @@ describe("a Field's state", () => {
       />,
     ],
     [
-      "MultiCombobox",
-      <MultiCombobox
+      "MultiSelect",
+      <MultiSelect
         key="c"
         options={options}
         disabled={undefined}

@@ -1,0 +1,36 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./StickySaveBar.stories";
+
+<Meta of={S} name="Docs" />
+
+# StickySaveBar
+
+Says that a long form has unsaved changes, and saves or discards them.
+
+```tsx
+import { LeavePageDialog, StickySaveBar } from "@rensaar/ui";
+
+<StickySaveBar
+  changes={["Workspace name", "Default units"]}
+  onSave={save}
+  onDiscard={reset}
+  saving={saving}
+/>;
+```
+
+- It shows from the first change, and goes when `changes` is empty.
+- Put it last inside the element that scrolls.
+- ⌘S or Ctrl S saves. Closing the tab with changes makes the browser ask first.
+- For a link inside the app, open `LeavePageDialog` from your router.
+
+**Do** name the fields that changed.
+
+**Don't** use it in a dialog or on a short form. Put the buttons at the end of the form.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

@@ -1,12 +1,19 @@
 "use client";
 
-import { type AriaAttributes, createContext, useContext } from "react";
+import {
+  type AriaAttributes,
+  createContext,
+  type ReactNode,
+  useContext,
+} from "react";
 
 /** What a Field tells the control inside it. */
 export interface FieldContextValue {
   id: string;
   /** The label's id, for controls whose popup is named by it (Combobox). */
   labelId: string;
+  /** The label itself, for controls that open a sheet titled with it. */
+  label?: ReactNode;
   /** Ids of the help and error messages, space separated. */
   describedBy: string | undefined;
   invalid: boolean;

@@ -40,6 +40,7 @@ what doesn't.
 | `Spinner variant`                                                     | Removed. `size="md"` or `"lg"`; the colour follows the text                       |
 | `DialogContent` with a title and actions                              | Put the title and description in `DialogHeader`, the content in `DialogBody`      |
 | `DropZone title`                                                      | Removed. The prompt is made from `buttonLabel` and `dropLabel`                    |
+| `MultiCombobox`                                                       | `MultiSelect`, with the same options and values                                   |
 | `RecordCard figure`                                                   | Removed. Put the figure in `meta`                                                 |
 | `RecordCard meta`                                                     | A list of items: `meta={["50.04 MWp", "12 Dec 2026"]}`                            |
 | `TableWrap sticky`                                                    | Removed: the header always sticks                                                 |

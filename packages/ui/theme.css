@@ -132,7 +132,9 @@
   --color-chart-5: var(--rw-color-chart-5);
   --border-color-control-hover: var(--rw-color-text-muted);
   --background-color-rule: var(--rw-color-border);
+  --text-decoration-color-control: var(--rw-color-border-control);
   --background-color-rule-strong: var(--rw-color-border-strong);
+  --background-color-rule-control: var(--rw-color-border-control);
 
   /* Type: text styles carry size, line height, weight and tracking. */
   --font-sans: var(--rw-font-sans);
@@ -275,6 +277,7 @@
   --text-avatar-3xl--font-weight: var(--rw-font-weight-semibold);
   --text-avatar-xs--letter-spacing: -0.04em;
   --text-underline-offset-link: var(--rw-space-0-5);
+  --text-underline-offset-preview: var(--rw-space-1);
   --text-2xl: var(--rw-font-size-2xl);
   --text-2xl--line-height: var(--rw-line-height-2xl);
   --text-3xl: var(--rw-font-size-3xl);
@@ -428,6 +431,10 @@
   --spacing-canvas-above-tools: calc(var(--rw-space-3) * 2 + var(--rw-target-touch));
   --spacing-canvas-beside-inspector: calc(var(--rw-space-3) * 2 + var(--rw-canvas-inspector-width));
   --spacing-statusbar-toggle: calc(var(--rw-canvas-statusbar-height) - var(--rw-space-1));
+  --spacing-panel-list-max-height: calc(var(--rw-listbox-max-height) * 1.5);
+  --spacing-filter-builder-width: calc(var(--rw-popover-width) * 2);
+  --grid-template-columns-filter: var(--rw-control-2xl) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.2fr) var(--rw-control-sm);
+  --grid-template-columns-filter-stacked: minmax(0, 1fr) var(--rw-control-md);
   --grid-template-columns-details: minmax(0, 2fr) minmax(0, 3fr);
   --grid-template-columns-details-wide: var(--rw-details-label-width) minmax(0, 1fr);
   --opacity-disabled: var(--rw-opacity-disabled);
@@ -469,8 +476,11 @@
   --shadow-hairline-strong: inset 0 0 0 1px var(--rw-color-border-strong);
   --shadow-choice-on: inset 0 1px 0 var(--rw-color-sheen);
   --shadow-avatar-stack: 0 0 0 2px var(--rw-color-surface);
+  --shadow-count: 0 0 0 2px var(--rw-color-surface);
   --shadow-status-live: 0 0 0 3px var(--rw-color-success-subtle);
   --shadow-step-current: 0 0 0 1px var(--rw-color-brand), 0 0 0 4px var(--rw-color-brand-subtle);
+  --shadow-thumb-hover: var(--rw-shadow-thumb), 0 0 0 var(--rw-space-1) var(--rw-color-state-hover);
+  --shadow-thumb-focus: var(--rw-shadow-thumb), var(--rw-shadow-focus);
   --shadow-glass-scrolled: var(--rw-shadow-glass), var(--rw-shadow-md);
   --radius-md-inner: calc(var(--rw-radius-md) - 1px);
   --radius-lg-inner: calc(var(--rw-radius-lg) - 1px);
@@ -511,6 +521,8 @@
   --animate-drawer: rw-enter-right var(--rw-duration-slow) var(--rw-ease-enter) both;
   --animate-nav-sheet: rw-enter-left var(--rw-duration-slower) var(--rw-ease-enter) both;
   --animate-sheet: rw-enter-up var(--rw-duration-slower) var(--rw-ease-enter) both;
+  --animate-accordion-open: rw-accordion-open var(--rw-duration-base) var(--rw-ease-standard);
+  --animate-accordion-close: rw-accordion-close var(--rw-duration-base) var(--rw-ease-standard);
   --animate-exit: rw-exit var(--rw-duration-exit) var(--rw-ease-exit) both;
   @keyframes rw-spin { to { transform: rotate(360deg); } }
   @keyframes rw-shimmer { to { transform: translateX(100%); } }
@@ -519,6 +531,8 @@
   @keyframes rw-enter-fade { from { opacity: 0; } }
   @keyframes rw-enter-right { from { transform: translateX(100%); } }
   @keyframes rw-enter-left { from { transform: translateX(-100%); } }
+  @keyframes rw-accordion-open { from { height: 0; } to { height: var(--radix-accordion-content-height); } }
+  @keyframes rw-accordion-close { from { height: var(--radix-accordion-content-height); } to { height: 0; } }
   @keyframes rw-exit { to { opacity: 0; } }
 
   /* Viewports, and container queries at the same widths. */

@@ -1,0 +1,32 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./OtpInput.stories";
+
+<Meta of={S} name="Docs" />
+
+# OtpInput
+
+The 6-digit code from an email or an authenticator app.
+
+```tsx
+import { OtpInput, OtpResend } from "@rensaar/ui";
+
+<OtpInput onComplete={check} checking={checking} error={error} />
+<OtpResend onResend={sendAgain} />;
+```
+
+- A paste, or the phone’s own suggestion, fills every box.
+- The sixth digit calls `onComplete`. There is no button to press.
+- A new `error` clears the boxes and puts the cursor in the first.
+- `OtpResend` counts down from 60 seconds before it offers a new code.
+
+**Do** say where the code went: "Enter the 6-digit code we sent to kavya@example.com".
+
+**Don't** use it for a password or a longer code. Use an [Input](?path=/docs/components-forms-field-and-input--docs).
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

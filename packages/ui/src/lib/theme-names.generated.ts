@@ -91,6 +91,7 @@ export const themeNames = {
     "inverse",
     "rule",
     "rule-strong",
+    "rule-control",
     "on-inverse",
     "on-inverse-muted",
     "strong",
@@ -105,6 +106,7 @@ export const themeNames = {
     "control-hover"
   ],
   "text": [
+    "decoration-color-control",
     "display-3xl",
     "display-2xl",
     "display-xl",
@@ -270,7 +272,9 @@ export const themeNames = {
     "canvas-beside-tools",
     "canvas-above-tools",
     "canvas-beside-inspector",
-    "statusbar-toggle"
+    "statusbar-toggle",
+    "panel-list-max-height",
+    "filter-builder-width"
   ],
   "radius": [
     "xs",
@@ -314,8 +318,11 @@ export const themeNames = {
     "hairline-strong",
     "choice-on",
     "avatar-stack",
+    "count",
     "status-live",
     "step-current",
+    "thumb-hover",
+    "thumb-focus",
     "glass-scrolled"
   ],
   "blur": [
@@ -392,6 +399,8 @@ export const themeNames = {
     "drawer",
     "nav-sheet",
     "sheet",
+    "accordion-open",
+    "accordion-close",
     "exit"
   ],
   "duration": [

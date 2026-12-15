@@ -8,6 +8,7 @@ Version 2 moves every component to the Rensaar Web Design System: Inter, rounded
 
 - New: `Badge`, `Count`, `StatusDot`, `Banner`, `Kbd`, `AvatarStack`, `ButtonGroup`, `InputGroup`, `PillGroup`, `MenuGroup`, `PageSummary`, `SearchInput`, `PageHeader`, `StatCard`, `StatGrid`, `Delta` and `Timeline`. Dialogs have a header, a body and a footer; tables have a toolbar, a footer and a compact size; buttons have a loading state.
 - New for editors: `Canvas`, `CanvasToolbar`, `ZoomControls`, `LayerPanel`, `CanvasLegend`, `ScaleBar`, `NorthArrow`, `Inspector`, `SplitPane`, `JobProgress` and `StatusBar`. `NumberInput` has a small size, `onValueCommit` and `mixed`; `Drawer` can open from the left.
+- New for larger apps: `MultiSelect` (instead of `MultiCombobox`), `CommandPalette`, `NotificationCentre`, `WorkspaceSwitcher`, `Slider`, `RangeSlider`, `OtpInput`, `FilterBuilder`, `SavedViews`, `InlineEdit`, `StickySaveBar`, `Accordion`, `Tree` and `HoverCard`.
 - New package `@rensaar/eslint-config`: reports colours and sizes written by hand in an app.
 - Breaking: `Tag` is `Badge`; `Blueprint`, `Figure`, `Duotone`, `CardKicker` and `CardMeta` are removed; the `error` tone is `danger`; class names and CSS variables have new names; spacing steps are 4px instead of 3.4px.
 

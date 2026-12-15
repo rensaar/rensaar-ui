@@ -4,6 +4,16 @@ const measures = { ...component, ...layout, ...size, ...space };
 
 type ColourName = keyof (typeof color)["light"];
 
+/** Once every opening or closing animation on the page is over. */
+export async function settled(): Promise<void> {
+  await Promise.all(
+    document
+      .getAnimations()
+      .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+      .map((a) => a.finished.catch(() => undefined)),
+  );
+}
+
 /** A component or size token in px, for comparing with computed sizes. */
 export function token(name: keyof typeof measures): number {
   const value: string = measures[name];

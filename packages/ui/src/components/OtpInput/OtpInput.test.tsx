@@ -1,0 +1,98 @@
+import { act, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { OtpInput, OtpResend } from "./OtpInput.tsx";
+
+const boxes = () => screen.getAllByRole<HTMLInputElement>("textbox");
+const code = () =>
+  boxes()
+    .map((b) => b.value || "-")
+    .join("");
+
+describe("OtpInput", () => {
+  it("moves on as you type and sends the code on the sixth digit", async () => {
+    const user = userEvent.setup();
+    const onComplete = vi.fn();
+    render(<OtpInput onComplete={onComplete} />);
+    expect(
+      screen.getByRole("textbox", { name: "Digit 1 of 6" }),
+    ).toHaveAttribute("autocomplete", "one-time-code");
+    await user.click(screen.getByRole("textbox", { name: "Digit 1 of 6" }));
+    await user.keyboard("48x2 915");
+    expect(code()).toBe("482915");
+    expect(onComplete).toHaveBeenCalledExactlyOnceWith("482915");
+  });
+
+  it("goes back with Backspace and moves with the arrows", async () => {
+    const user = userEvent.setup();
+    render(<OtpInput />);
+    await user.click(boxes()[0] as HTMLElement);
+    await user.keyboard("123{Backspace}");
+    expect(code()).toBe("12----");
+    expect(boxes()[2]).toHaveFocus();
+    await user.keyboard("{Backspace}");
+    expect(code()).toBe("1-----");
+    await user.keyboard("{ArrowLeft}7");
+    expect(code()).toBe("7-----");
+  });
+
+  it("fills every box from a paste, wherever it lands", async () => {
+    const user = userEvent.setup();
+    const onComplete = vi.fn();
+    render(<OtpInput onComplete={onComplete} />);
+    await user.click(boxes()[3] as HTMLElement);
+    await user.paste("482 915");
+    expect(onComplete).toHaveBeenCalledWith("482915");
+    expect(code()).toBe("482915");
+  });
+
+  it("clears and starts again on an error", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<OtpInput />);
+    await user.click(boxes()[0] as HTMLElement);
+    await user.keyboard("482915");
+    rerender(<OtpInput error="That code isn’t right." />);
+    await vi.waitFor(() => {
+      expect(code()).toBe("------");
+    });
+    expect(boxes()[0]).toHaveFocus();
+    expect(boxes()[0]).toBeInvalid();
+    expect(
+      screen.getByRole("group", { name: "Verification code" }),
+    ).toHaveAccessibleDescription("That code isn’t right.");
+  });
+
+  it("can't be typed in while it is checked", async () => {
+    const user = userEvent.setup();
+    render(<OtpInput value="482915" checking />);
+    await user.click(boxes()[5] as HTMLElement);
+    await user.keyboard("{Backspace}1");
+    expect(code()).toBe("482915");
+    expect(
+      screen.getByRole("status", { name: "Checking the code" }),
+    ).toBeInTheDocument();
+  });
+});
+
+describe("OtpResend", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("counts down in plain words, then becomes a button", () => {
+    vi.useFakeTimers();
+    const onResend = vi.fn();
+    render(<OtpResend seconds={42} onResend={onResend} />);
+    expect(screen.getByText("Send a new code in 0:42")).toBeInTheDocument();
+    expect(screen.queryByRole("button")).toBeNull();
+    act(() => {
+      vi.advanceTimersByTime(42_000);
+    });
+    const send = screen.getByRole("button", { name: "Send a new code" });
+    act(() => {
+      send.click();
+    });
+    expect(onResend).toHaveBeenCalledOnce();
+    expect(screen.getByText("Send a new code in 0:42")).toBeInTheDocument();
+  });
+});

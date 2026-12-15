@@ -1,9 +1,4 @@
-import {
-  Combobox,
-  type ComboboxOption,
-  Field,
-  MultiCombobox,
-} from "@rensaar/ui";
+import { Combobox, type ComboboxOption, Field } from "@rensaar/ui";
 import { MapPin } from "lucide-react";
 import { expect, userEvent, within } from "storybook/test";
 import preview from "../../../.storybook/preview";
@@ -29,13 +24,6 @@ const inverters: ComboboxOption[] = [
   { value: "hems", label: "HEMK 3.6 MW" },
   { value: "fs3430", label: "FS3430K" },
   { value: "cpsc", label: "CPS SCH275KTL" },
-];
-
-const modules: ComboboxOption[] = [
-  { value: "bif545", label: "Bifacial 545 Wp" },
-  { value: "perc540", label: "Mono PERC 540 Wp" },
-  { value: "topcon600", label: "TOPCon 600 Wp" },
-  { value: "hjt700", label: "HJT 700 Wp" },
 ];
 
 const meta = preview.meta({
@@ -203,65 +191,9 @@ export const KeyboardFocus = meta.story({
   },
 });
 
-export const Multiple = meta.story({
-  render: () => (
-    <div className="max-w-popover-width">
-      <Field label="Module types" help="Choose every module the site may use.">
-        <MultiCombobox options={modules} defaultValues={["bif545"]} />
-      </Field>
-    </div>
-  ),
-  play: async ({ canvas }) => {
-    const input = canvas.getByRole("combobox", { name: "Module types" });
-    await userEvent.click(input);
-    const list = canvas.getByRole("listbox", { name: "Module types" });
-    await expect(list).toHaveAttribute("aria-multiselectable", "true");
-    await userEvent.click(
-      canvas.getByRole("option", { name: "TOPCon 600 Wp" }),
-    );
-    // The list stays open; each choice is a badge with a remove button.
-    await expect(input).toHaveAttribute("aria-expanded", "true");
-    const remove = canvas.getByRole("button", { name: "Remove TOPCon 600 Wp" });
-    const chip = remove.parentElement;
-    if (!chip) throw new Error("no chip");
-    await expect(getComputedStyle(chip).backgroundColor).toBe(
-      rgb("color-bg-muted"),
-    );
-    // Drawn small, but 24px to click.
-    const area = getComputedStyle(remove, "::before");
-    await expect(px(area.width)).toBeGreaterThanOrEqual(token("target-min"));
-    await expect(px(area.height)).toBeGreaterThanOrEqual(token("target-min"));
-    await userEvent.click(remove);
-    await expect(
-      canvas.queryByRole("button", { name: "Remove TOPCon 600 Wp" }),
-    ).toBeNull();
-    // On a touch screen a count takes the place of the badges.
-    await expect(hasCoarseRule("pointer-coarse:hidden", "display")).toBe(true);
-    await expect(hasCoarseRule("pointer-coarse:inline", "display")).toBe(true);
-  },
-});
-
-export const MultipleDisabled = meta.story({
-  render: () => (
-    <div className="max-w-popover-width">
-      <Field label="Module types" disabled>
-        <MultiCombobox
-          options={modules}
-          defaultValues={["bif545", "topcon600"]}
-        />
-      </Field>
-    </div>
-  ),
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("combobox")).toBeDisabled();
-    for (const b of canvas.getAllByRole("button"))
-      await expect(b).toBeDisabled();
-  },
-});
-
 /**
  * In a plain `<form>`, give the combobox a `name`: the form sends the chosen
- * option's `value`, not its label. A `MultiCombobox` sends one entry per value.
+ * option's `value`, not its label.
  */
 export const InAForm = meta.story({
   render: () => (
@@ -269,20 +201,12 @@ export const InAForm = meta.story({
       <Field label="Inverter">
         <Combobox name="inverter" options={inverters} defaultValue="pvs800" />
       </Field>
-      <Field label="Module types">
-        <MultiCombobox
-          name="modules"
-          options={modules}
-          defaultValues={["bif545", "topcon600"]}
-        />
-      </Field>
     </form>
   ),
   play: async ({ canvas }) => {
     const form = canvas.getByRole<HTMLFormElement>("form", { name: "Site" });
     const data = new FormData(form);
     await expect(data.get("inverter")).toBe("pvs800");
-    await expect(data.getAll("modules")).toEqual(["bif545", "topcon600"]);
   },
 });
 

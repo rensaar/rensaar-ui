@@ -272,17 +272,17 @@ Tailwind v4 sets the browser support: Safari 16.4+, Chrome 111+, Firefox 128+.
 
 ### 8.2 Catalogue
 
-| Group                 | Components                                                                                                                                                                 |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Actions               | Button, Menu, AccountMenu, ThemeSwitch                                                                                                                                     |
-| Forms                 | Field, Input, SearchInput, Textarea, NumberInput, Select, Combobox, MultiCombobox, Checkbox, RadioGroup, Switch, SegmentedControl, DatePicker, DateRangePicker, FileUpload |
-| Content               | Card, Badge, Count, StatusDot, Avatar, AvatarStack, DescriptionList, EmptyState, StatCard, Timeline, Heading, Text, Amount, Icon, Kbd                                      |
-| Data                  | Table, BulkBar, RecordList, Pagination                                                                                                                                     |
-| Navigation and layout | AppShell, Nav, PageHeader, Breadcrumb, Tabs, Stepper, Container, Grid, SkipLink, BrandMark                                                                                 |
-| Canvas                | Canvas, CanvasToolbar, ZoomControls, LayerPanel, CanvasLegend, ScaleBar, NorthArrow, Inspector, SplitPane, JobProgress, StatusBar                                          |
-| Feedback              | Alert, Banner, Toast, Progress, Spinner, Skeleton                                                                                                                          |
-| Overlays              | Dialog, Drawer, Popover, Tooltip                                                                                                                                           |
-| Setup                 | ThemeProvider, ThemeScript                                                                                                                                                 |
+| Group                 | Components                                                                                                                                                                                                                         |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Actions               | Button, Menu, AccountMenu, ThemeSwitch                                                                                                                                                                                             |
+| Forms                 | Field, Input, SearchInput, Textarea, NumberInput, Select, Combobox, MultiSelect, Checkbox, RadioGroup, Switch, Slider, RangeSlider, SegmentedControl, DatePicker, DateRangePicker, FileUpload, OtpInput, InlineEdit, StickySaveBar |
+| Content               | Card, Badge, Count, StatusDot, Avatar, AvatarStack, DescriptionList, EmptyState, StatCard, Timeline, Accordion, Heading, Text, Amount, Icon, Kbd                                                                                   |
+| Data                  | Table, BulkBar, RecordList, Pagination, FilterBuilder, SavedViews, Tree                                                                                                                                                            |
+| Navigation and layout | AppShell, Nav, PageHeader, Breadcrumb, Tabs, Stepper, CommandPalette, WorkspaceSwitcher, Container, Grid, SkipLink, BrandMark                                                                                                      |
+| Canvas                | Canvas, CanvasToolbar, ZoomControls, LayerPanel, CanvasLegend, ScaleBar, NorthArrow, Inspector, SplitPane, JobProgress, StatusBar                                                                                                  |
+| Feedback              | Alert, Banner, Toast, NotificationCentre, Progress, Spinner, Skeleton                                                                                                                                                              |
+| Overlays              | Dialog, Drawer, Popover, HoverCard, Tooltip                                                                                                                                                                                        |
+| Setup                 | ThemeProvider, ThemeScript                                                                                                                                                                                                         |
 
 Most have a card in `design/web-ds-v3.1/components/`. The rest follow the
 nearest card and the brand book.

@@ -7,10 +7,13 @@ import { checkPath } from "./choice-classes.ts";
  */
 export function CheckboxMark({
   checked,
+  indeterminate = false,
   disabled = false,
   className,
 }: {
   checked: boolean;
+  /** Some of what it stands for is chosen: a dash. */
+  indeterminate?: boolean;
   disabled?: boolean;
   className?: string;
 }) {
@@ -21,13 +24,17 @@ export function CheckboxMark({
         "inline-flex size-choice-size shrink-0 items-center justify-center rounded-xs border",
         disabled
           ? "border-default bg-muted text-disabled"
-          : checked
+          : checked || indeterminate
             ? "border-brand bg-brand text-on-brand shadow-choice-on"
             : "border-control bg-surface shadow-field",
         className,
       )}
     >
-      {checked ? (
+      {indeterminate ? (
+        <svg viewBox="0 0 24 24" fill="currentColor" className="size-icon-2xs">
+          <path d="M4 10h16v4H4z" />
+        </svg>
+      ) : checked ? (
         <svg
           viewBox="0 0 24 24"
           fill="none"

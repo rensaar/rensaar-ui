@@ -116,24 +116,36 @@ export interface MenuRadioItemProps extends ComponentPropsWithRef<
 > {
   /** A shortcut that does the same, shown at the end. */
   shortcut?: string;
+  /** Where the check sits. `end` for items that start with a picture. */
+  checkAt?: "start" | "end";
 }
 
 /** One choice in a `MenuRadioGroup`: a check marks the one that is on. */
 export function MenuRadioItem({
   shortcut,
+  checkAt = "start",
   className,
   children,
   ...props
 }: MenuRadioItemProps) {
+  const check = (
+    <Primitive.ItemIndicator asChild>
+      <span className={checkAt === "end" ? "ml-auto flex" : "flex"}>
+        <Icon
+          icon={Check}
+          className={checkAt === "end" ? "text-brand-text!" : undefined}
+        />
+      </span>
+    </Primitive.ItemIndicator>
+  );
   return (
     <Primitive.RadioItem
       {...props}
       className={cn(itemClasses, plainItem, className)}
     >
-      <Primitive.ItemIndicator asChild>
-        <Icon icon={Check} />
-      </Primitive.ItemIndicator>
+      {checkAt === "start" ? check : null}
       {children}
+      {checkAt === "end" ? check : null}
       {shortcut ? <Kbd className="ml-auto">{shortcut}</Kbd> : null}
     </Primitive.RadioItem>
   );

@@ -1,0 +1,47 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Slider.stories";
+
+<Meta of={S} name="Docs" />
+
+# Slider
+
+A value people set by feel, in a known range. `RangeSlider` sets a lowest and a highest.
+
+```tsx
+import { RangeSlider, Slider } from "@rensaar/ui";
+
+<Slider
+  label="Ground coverage ratio"
+  min={0.2}
+  max={0.7}
+  step={0.01}
+  value={ratio}
+  onValueChange={setRatio}
+  onValueCommit={runLayout}
+/>;
+
+<RangeSlider
+  label="Tilt range"
+  max={40}
+  defaultValue={[10, 25]}
+  format={(v) => `${v}°`}
+  valueText={(v) => `${v} degrees`}
+/>;
+```
+
+- `onValueChange` runs while people drag. `onValueCommit` runs once, when they let go: start slow work there.
+- Arrow keys move one step, Page Up and Page Down ten, Home and End to the ends.
+- `valueText` is what a screen reader says. Give the unit in words.
+- With `marks`, show the ends and at most one in between.
+
+**Do** put a [NumberInput](?path=/docs/components-forms-number-input--docs) beside it, with `hideValue`, when the exact value matters.
+
+**Don't** use it for a value with no natural range, such as a price.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

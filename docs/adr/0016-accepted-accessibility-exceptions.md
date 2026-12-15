@@ -43,5 +43,5 @@ list, and choices are removed there.
 ## Consequences
 
 - A new exception needs the owner's approval and a line here.
-- `MultiCombobox` looks different on a touch screen. Its count has its own
+- `MultiSelect` looks different on a touch screen. Its count has its own
   wording, `countLabel`.

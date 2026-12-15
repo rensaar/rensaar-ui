@@ -1,0 +1,38 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./InlineEdit.stories";
+
+<Meta of={S} name="Docs" />
+
+# InlineEdit
+
+Changes one value where it is shown, without opening a form.
+
+```tsx
+import { InlineEdit } from "@rensaar/ui";
+
+<InlineEdit
+  size="title"
+  headingLevel={1}
+  editLabel={`Rename ${project.name}`}
+  label="Project name"
+  value={project.name}
+  onSave={rename}
+/>;
+```
+
+- Enter, or leaving the field, saves. Escape puts the old value back.
+- `onSave` may return a promise. If it gives a text, that is shown as the error and the field stays open.
+- `size="title"` is for a page’s name. The default fits a [DescriptionList](?path=/docs/components-description-list--docs).
+- Pass children to show the value another way, such as with its unit.
+
+**Do** say in `editLabel` what it changes: "Rename Pavagada Phase 2".
+
+**Don't** use it where a wrong value costs money or can’t be undone. Use a form with a Save button.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

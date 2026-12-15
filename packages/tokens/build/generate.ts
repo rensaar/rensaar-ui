@@ -313,7 +313,9 @@ export function themeCss(m: Model): string {
   ref("border-color-control-hover", "color-text-muted");
   // A drawn line or handle, such as a stepper's line or a sheet's grabber.
   ref("background-color-rule", "color-border");
+  ref("text-decoration-color-control", "color-border-control");
   ref("background-color-rule-strong", "color-border-strong");
+  ref("background-color-rule-control", "color-border-control");
 
   section("Type: text styles carry size, line height, weight and tracking.");
   for (const f of m.family("fontFamily")) ref(f.name, f.name);
@@ -344,6 +346,8 @@ export function themeCss(m: Model): string {
   }
   set("text-avatar-xs--letter-spacing", "-0.04em");
   ref("text-underline-offset-link", "space-0-5");
+  // A dotted line stands a little further off.
+  ref("text-underline-offset-preview", "space-1");
   for (const n of ["2xl", "3xl"]) {
     ref(`text-${n}`, `font-size-${n}`);
     ref(`text-${n}--line-height`, `line-height-${n}`);
@@ -416,6 +420,21 @@ export function themeCss(m: Model): string {
     "spacing-statusbar-toggle",
     "calc(var(--rw-canvas-statusbar-height) - var(--rw-space-1))",
   );
+  // A list that fills a panel of its own: a command palette, notifications.
+  set(
+    "spacing-panel-list-max-height",
+    "calc(var(--rw-listbox-max-height) * 1.5)",
+  );
+  // Where, field, condition, value, remove; on phones the three fields stack.
+  set("spacing-filter-builder-width", "calc(var(--rw-popover-width) * 2)");
+  set(
+    "grid-template-columns-filter",
+    "var(--rw-control-2xl) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.2fr) var(--rw-control-sm)",
+  );
+  set(
+    "grid-template-columns-filter-stacked",
+    "minmax(0, 1fr) var(--rw-control-md)",
+  );
   set("grid-template-columns-details", "minmax(0, 2fr) minmax(0, 3fr)");
   set(
     "grid-template-columns-details-wide",
@@ -447,11 +466,19 @@ export function themeCss(m: Model): string {
   );
   set("shadow-choice-on", "inset 0 1px 0 var(--rw-color-sheen)");
   set("shadow-avatar-stack", "0 0 0 2px var(--rw-color-surface)");
+  // A count on a bell stands clear of it.
+  set("shadow-count", "0 0 0 2px var(--rw-color-surface)");
   set("shadow-status-live", "0 0 0 3px var(--rw-color-success-subtle)");
   set(
     "shadow-step-current",
     "0 0 0 1px var(--rw-color-brand), 0 0 0 4px var(--rw-color-brand-subtle)",
   );
+  // A slider's thumb: a soft halo on hover, the focus halo on focus.
+  set(
+    "shadow-thumb-hover",
+    "var(--rw-shadow-thumb), 0 0 0 var(--rw-space-1) var(--rw-color-state-hover)",
+  );
+  set("shadow-thumb-focus", "var(--rw-shadow-thumb), var(--rw-shadow-focus)");
   set("shadow-glass-scrolled", "var(--rw-shadow-glass), var(--rw-shadow-md)");
   // Just inside a card's hairline, so a filled footer meets its corners; a dialog's likewise.
   set("radius-md-inner", "calc(var(--rw-radius-md) - 1px)");
@@ -508,6 +535,14 @@ export function themeCss(m: Model): string {
     "rw-enter-up var(--rw-duration-slower) var(--rw-ease-enter) both",
   );
   set(
+    "animate-accordion-open",
+    "rw-accordion-open var(--rw-duration-base) var(--rw-ease-standard)",
+  );
+  set(
+    "animate-accordion-close",
+    "rw-accordion-close var(--rw-duration-base) var(--rw-ease-standard)",
+  );
+  set(
     "animate-exit",
     "rw-exit var(--rw-duration-exit) var(--rw-ease-exit) both",
   );
@@ -519,6 +554,8 @@ export function themeCss(m: Model): string {
     "  @keyframes rw-enter-fade { from { opacity: 0; } }",
     "  @keyframes rw-enter-right { from { transform: translateX(100%); } }",
     "  @keyframes rw-enter-left { from { transform: translateX(-100%); } }",
+    "  @keyframes rw-accordion-open { from { height: 0; } to { height: var(--radix-accordion-content-height); } }",
+    "  @keyframes rw-accordion-close { from { height: var(--radix-accordion-content-height); } to { height: 0; } }",
     "  @keyframes rw-exit { to { opacity: 0; } }",
   );
 

@@ -12,6 +12,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./accordion": {
+      "types": "./dist/components/Accordion/index.d.ts",
+      "import": "./dist/components/Accordion/index.js"
+    },
     "./account-menu": {
       "types": "./dist/components/AccountMenu/index.d.ts",
       "import": "./dist/components/AccountMenu/index.js"
@@ -76,6 +80,10 @@
       "types": "./dist/components/Combobox/index.d.ts",
       "import": "./dist/components/Combobox/index.js"
     },
+    "./command-palette": {
+      "types": "./dist/components/CommandPalette/index.d.ts",
+      "import": "./dist/components/CommandPalette/index.js"
+    },
     "./container": {
       "types": "./dist/components/Container/index.d.ts",
       "import": "./dist/components/Container/index.js"
@@ -108,6 +116,10 @@
       "types": "./dist/components/FileUpload/index.d.ts",
       "import": "./dist/components/FileUpload/index.js"
     },
+    "./filter-builder": {
+      "types": "./dist/components/FilterBuilder/index.d.ts",
+      "import": "./dist/components/FilterBuilder/index.js"
+    },
     "./grid": {
       "types": "./dist/components/Grid/index.d.ts",
       "import": "./dist/components/Grid/index.js"
@@ -116,9 +128,17 @@
       "types": "./dist/components/Heading/index.d.ts",
       "import": "./dist/components/Heading/index.js"
     },
+    "./hover-card": {
+      "types": "./dist/components/HoverCard/index.d.ts",
+      "import": "./dist/components/HoverCard/index.js"
+    },
     "./icon": {
       "types": "./dist/components/Icon/index.d.ts",
       "import": "./dist/components/Icon/index.js"
+    },
+    "./inline-edit": {
+      "types": "./dist/components/InlineEdit/index.d.ts",
+      "import": "./dist/components/InlineEdit/index.js"
     },
     "./input": {
       "types": "./dist/components/Input/index.d.ts",
@@ -144,13 +164,25 @@
       "types": "./dist/components/Menu/index.d.ts",
       "import": "./dist/components/Menu/index.js"
     },
+    "./multi-select": {
+      "types": "./dist/components/MultiSelect/index.d.ts",
+      "import": "./dist/components/MultiSelect/index.js"
+    },
     "./nav": {
       "types": "./dist/components/Nav/index.d.ts",
       "import": "./dist/components/Nav/index.js"
     },
+    "./notification-centre": {
+      "types": "./dist/components/NotificationCentre/index.d.ts",
+      "import": "./dist/components/NotificationCentre/index.js"
+    },
     "./number-input": {
       "types": "./dist/components/NumberInput/index.d.ts",
       "import": "./dist/components/NumberInput/index.js"
+    },
+    "./otp-input": {
+      "types": "./dist/components/OtpInput/index.d.ts",
+      "import": "./dist/components/OtpInput/index.js"
     },
     "./page-header": {
       "types": "./dist/components/PageHeader/index.d.ts",
@@ -192,6 +224,10 @@
       "types": "./dist/components/SkipLink/index.d.ts",
       "import": "./dist/components/SkipLink/index.js"
     },
+    "./slider": {
+      "types": "./dist/components/Slider/index.d.ts",
+      "import": "./dist/components/Slider/index.js"
+    },
     "./spinner": {
       "types": "./dist/components/Spinner/index.d.ts",
       "import": "./dist/components/Spinner/index.js"
@@ -211,6 +247,10 @@
     "./stepper": {
       "types": "./dist/components/Stepper/index.d.ts",
       "import": "./dist/components/Stepper/index.js"
+    },
+    "./sticky-save-bar": {
+      "types": "./dist/components/StickySaveBar/index.d.ts",
+      "import": "./dist/components/StickySaveBar/index.js"
     },
     "./switch": {
       "types": "./dist/components/Switch/index.d.ts",
@@ -247,6 +287,14 @@
     "./tooltip": {
       "types": "./dist/components/Tooltip/index.d.ts",
       "import": "./dist/components/Tooltip/index.js"
+    },
+    "./tree": {
+      "types": "./dist/components/Tree/index.d.ts",
+      "import": "./dist/components/Tree/index.js"
+    },
+    "./workspace-switcher": {
+      "types": "./dist/components/WorkspaceSwitcher/index.d.ts",
+      "import": "./dist/components/WorkspaceSwitcher/index.js"
     },
     "./zoom-controls": {
       "types": "./dist/components/ZoomControls/index.d.ts",
