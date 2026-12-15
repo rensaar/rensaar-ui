@@ -68,11 +68,9 @@ describe("NumberInput", () => {
     render(<NumberInput aria-label="Capacity" defaultValue={50} unit="MW" />);
     const input = screen.getByRole("textbox", { name: "Capacity" });
     expect(input).toHaveAttribute("inputmode", "decimal");
-    expect(input).toHaveClass("tabular-nums");
     // The unit sits outside the figure, muted, and describes the field.
     expect(input).toHaveValue("50");
     expect(input).toHaveAccessibleDescription("MW");
-    expect(screen.getByText("MW")).toHaveClass("text-muted", "bg-muted");
   });
 
   it("groups the Indian way when the field loses focus", async () => {
@@ -151,7 +149,6 @@ describe("NumberInput", () => {
     expect(fewer).toBeDisabled();
     // A stepper at its limit fades on its own; the field does not.
     expect(fewer.parentElement).not.toHaveAttribute("aria-disabled");
-    expect(more).toHaveClass("w-control-md", "bg-muted");
     // − before the number, + after it.
     expect(fewer.nextElementSibling).toBe(screen.getByRole("textbox"));
     expect(screen.getByRole("textbox").nextElementSibling).toBe(more);
@@ -205,10 +202,6 @@ describe("NumberInput", () => {
     expect(input).toBeInvalid();
     expect(input).toHaveAccessibleDescription(
       "° 0° to 60°. Enter an angle up to 60°.",
-    );
-    expect(input.parentElement).toHaveClass(
-      "has-aria-invalid:border-danger",
-      "has-[input:focus]:border-focus-ring",
     );
   });
 

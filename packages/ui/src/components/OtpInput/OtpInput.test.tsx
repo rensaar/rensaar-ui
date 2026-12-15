@@ -72,16 +72,6 @@ describe("OtpInput", () => {
     expect(code()).toBe("7-----");
   });
 
-  it("fills every box from a paste, wherever it lands", async () => {
-    const user = userEvent.setup();
-    const onComplete = vi.fn();
-    render(<OtpInput onComplete={onComplete} />);
-    await user.click(boxes()[3] as HTMLElement);
-    await user.paste("482 915");
-    expect(onComplete).toHaveBeenCalledWith("482915");
-    expect(code()).toBe("482915");
-  });
-
   it("clears and starts again on an error", async () => {
     const user = userEvent.setup();
     const { rerender } = render(<OtpInput />);

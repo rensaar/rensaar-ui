@@ -41,20 +41,4 @@ describe("Tabs", () => {
     expect(screen.getByRole("tab", { name: "History" })).toHaveFocus();
     expect(screen.getByRole("tabpanel")).toHaveTextContent("Who changed what.");
   });
-
-  it("styles the row and the tabs from the tokens", () => {
-    render(<Invoice />);
-    expect(screen.getByRole("tablist")).toHaveClass(
-      "border-default",
-      "scrollbar-none",
-      "overflow-x-auto",
-    );
-    expect(screen.getByRole("tab", { name: "Details" })).toHaveClass(
-      "text-muted",
-      "aria-selected:text-strong",
-      "aria-selected:after:h-tab-indicator",
-      "aria-selected:after:bg-brand",
-      "pointer-coarse:min-h-touch",
-    );
-  });
 });

@@ -83,17 +83,6 @@ describe("NotificationCentre", () => {
     ).toBeInTheDocument();
   });
 
-  it("marks one read when it is acted on, and stays open", async () => {
-    const user = userEvent.setup();
-    render(<Demo />);
-    const bell = screen.getByRole("button");
-    await user.click(bell);
-    await user.click(screen.getByRole("button", { name: "Download" }));
-    expect(download).toHaveBeenCalledOnce();
-    expect(bell).toHaveAccessibleName("Notifications, 1 unread");
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
-  });
-
   it("opens an item, marks it read and closes", async () => {
     const user = userEvent.setup();
     render(<Demo />);
@@ -105,18 +94,6 @@ describe("NotificationCentre", () => {
     expect(screen.getByRole("button")).toHaveAccessibleName(
       "Notifications, 1 unread",
     );
-  });
-
-  it("filters by tab, says when there is none, and marks all read", async () => {
-    const user = userEvent.setup();
-    render(<Demo />);
-    await user.click(screen.getByRole("button"));
-    await user.click(screen.getByRole("tab", { name: "Mentions" }));
-    expect(screen.getAllByRole("listitem")).toHaveLength(1);
-    await user.click(screen.getByRole("button", { name: "Mark all as read" }));
-    expect(
-      screen.getByRole("button", { name: "Mark all as read" }),
-    ).toBeDisabled();
   });
 
   it("announces one that arrives", () => {

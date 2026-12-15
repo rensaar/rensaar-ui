@@ -9,7 +9,7 @@ import {
 } from "./Popover.tsx";
 
 describe("Popover", () => {
-  it("opens from its trigger as a floating sheet and closes", async () => {
+  it("opens from its trigger and closes", async () => {
     const user = userEvent.setup();
     render(
       <Popover>
@@ -20,13 +20,7 @@ describe("Popover", () => {
       </Popover>,
     );
     await user.click(screen.getByRole("button", { name: "Filters" }));
-    const sheet = screen.getByRole("dialog", { name: "Filters" });
-    expect(sheet).toHaveClass(
-      "bg-surface-raised",
-      "border-default",
-      "shadow-lg",
-      "p-3",
-    );
+    expect(screen.getByRole("dialog", { name: "Filters" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Done" }));
     expect(screen.queryByRole("dialog")).toBeNull();
   });

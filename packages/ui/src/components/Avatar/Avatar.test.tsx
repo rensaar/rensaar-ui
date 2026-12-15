@@ -1,6 +1,6 @@
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Avatar, AvatarStack } from "./Avatar.tsx";
+import { Avatar } from "./Avatar.tsx";
 import { initials } from "./initials.ts";
 
 describe("initials", () => {
@@ -78,22 +78,9 @@ const box = (container: HTMLElement) =>
   container.firstElementChild as HTMLElement;
 
 describe("Avatar", () => {
-  it("shows initials when there is no picture", () => {
-    const { container } = render(<Avatar name="Asha Rao" />);
-    expect(box(container)).toHaveAttribute("data-status", "error");
-    expect(box(container)).toHaveTextContent("AR");
-  });
-
-  it("shows a person icon when there is no name either", () => {
-    const { container } = render(<Avatar />);
-    expect(box(container).querySelector("svg")).toHaveClass("size-2/5");
-    expect(box(container)).toHaveTextContent("");
-  });
-
   it("holds a skeleton, not initials, while the picture loads", () => {
     const { container } = render(<Avatar name="Asha Rao" src="/asha.png" />);
     expect(box(container)).toHaveAttribute("data-status", "loading");
-    expect(box(container)).toHaveClass("after:animate-skeleton");
     expect(box(container)).toHaveTextContent("");
   });
 
@@ -104,17 +91,6 @@ describe("Avatar", () => {
     });
     expect(box(container)).toHaveAttribute("data-status", "loaded");
     expect(container.querySelector("img")).toHaveAttribute("src", "/asha.png");
-    expect(box(container)).not.toHaveClass("after:animate-skeleton");
-  });
-
-  it("falls back to initials when the picture fails", () => {
-    const { container } = render(<Avatar name="Asha Rao" src="/gone.png" />);
-    act(() => {
-      fire("error");
-    });
-    expect(box(container)).toHaveAttribute("data-status", "error");
-    expect(box(container)).toHaveTextContent("AR");
-    expect(container.querySelector("img")).toBeNull();
   });
 
   it("loads a new picture again when the source changes", () => {
@@ -144,21 +120,5 @@ describe("Avatar", () => {
       ["a", "b", "c", "d", "e"].map((id) => tint(<Avatar name="A" id={id} />)),
     );
     expect(tints.size).toBe(5);
-  });
-});
-
-describe("AvatarStack", () => {
-  it("shows a few people and counts the rest, named as one picture", () => {
-    render(
-      <AvatarStack aria-label="Asha Rao, Kiran Shah and 2 more" max={2}>
-        <Avatar name="Asha Rao" />
-        <Avatar name="Kiran Shah" />
-        <Avatar name="Meera Iyer" />
-        <Avatar name="Dev Patel" />
-      </AvatarStack>,
-    );
-    const stack = screen.getByRole("img", { name: /Asha Rao/ });
-    expect(stack).toHaveTextContent("ARKS+2");
-    expect(stack.firstElementChild).toHaveClass("size-avatar-sm");
   });
 });

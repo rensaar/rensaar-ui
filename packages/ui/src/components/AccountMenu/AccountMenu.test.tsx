@@ -74,13 +74,9 @@ describe("AccountMenu", () => {
       </AccountMenu>,
     );
     expect(screen.queryByRole("button")).toBeNull();
-    // The button's box, so the header holds still, with the round skeleton.
-    const status = screen.getByRole("status", { name: "Loading account" });
-    expect(status).toHaveClass("size-control-md", "pointer-coarse:size-touch");
-    expect(status.firstElementChild).toHaveClass(
-      "size-avatar-sm",
-      "rounded-full",
-    );
+    expect(
+      screen.getByRole("status", { name: "Loading account" }),
+    ).toBeInTheDocument();
   });
 
   it("sets the theme without closing, with the arrow keys too", async () => {

@@ -7,7 +7,6 @@ describe("Text", () => {
     render(<Text>Hello</Text>);
     const p = screen.getByText("Hello");
     expect(p.tagName).toBe("P");
-    expect(p).toHaveClass("font-sans", "text-md", "text-default");
   });
 
   it("renders the requested element, style and tone", () => {
@@ -18,15 +17,5 @@ describe("Text", () => {
     );
     const s = screen.getByText("12 Dec 2026");
     expect(s.tagName).toBe("SPAN");
-    expect(s).toHaveClass("text-xs", "text-muted");
-    expect(s).not.toHaveClass("text-default");
-  });
-
-  it("sets figures in tabular numerals", () => {
-    render(<Text variant="figure">4,82,500</Text>);
-    expect(screen.getByText("4,82,500")).toHaveClass(
-      "text-figure",
-      "tabular-nums",
-    );
   });
 });

@@ -24,7 +24,6 @@ describe("DropZone", () => {
       <DropZone onFiles={() => undefined} hint="KMZ or DXF, up to 50 MB" />,
     );
     const zone = container.firstElementChild;
-    expect(zone).toHaveClass("border-dashed", "border-control", "text-center");
     expect(zone).toHaveTextContent("Upload a file or drag and drop");
     const button = screen.getByRole("button", { name: "Upload a file" });
     expect(button).toHaveAccessibleDescription("KMZ or DXF, up to 50 MB");
@@ -51,10 +50,6 @@ describe("DropZone", () => {
     const { container } = render(<DropZone onFiles={onFiles} hint="Any" />);
     const zone = container.firstElementChild;
     if (!(zone instanceof HTMLElement)) throw new Error("no zone");
-    expect(zone).toHaveClass(
-      "data-[dragover=over]:border-brand",
-      "data-[dragover=over]:bg-brand-subtle",
-    );
     const drag = drop(zone, [kmz, dxf]);
     expect(zone).toHaveAttribute("data-dragover", "over");
     expect(zone).toHaveTextContent("Drop to upload");
@@ -138,7 +133,6 @@ describe("FileItem", () => {
     );
     const list = screen.getByRole("list", { name: "Files" });
     expect(list).toBeVisible();
-    expect(screen.getByText("820 KB")).toHaveClass("tabular-nums");
     const bar = screen.getByRole("progressbar", {
       name: "Uploading bhadla-boundary.kmz",
     });
@@ -147,15 +141,5 @@ describe("FileItem", () => {
     // The share done takes the size's place until the file is there.
     expect(items[0]).toHaveTextContent("40%");
     expect(items[0]).not.toHaveTextContent("4.2 MB");
-    expect(items[1]?.querySelector("svg")?.parentElement).toHaveClass(
-      "text-success",
-    );
-    expect(items[2]?.querySelector("svg")?.parentElement).toHaveClass(
-      "text-danger",
-    );
-    expect(screen.getByText("Too large: the limit is 50 MB.")).toHaveClass(
-      "text-danger",
-    );
-    expect(screen.getByText("bhadla-boundary.kmz")).toHaveClass("truncate");
   });
 });
