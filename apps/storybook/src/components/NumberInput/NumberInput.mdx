@@ -31,6 +31,7 @@ import { Field, NumberInput } from "@rensaar/ui";
 - People can type with or without commas. When the field loses focus, the figure is grouped as `4,82,500` and padded to `fractionDigits`.
 - Arrow Up and Arrow Down change it by `step`, within `min` and `max`. With Shift, by ten times that. A typed figure outside them is kept, so show a `Field` error.
 - `onValueChange` gets a number, or `null` for an empty field. Text that isn't a number isn't reported.
+- With a `name`, a form sends the plain number, `482500`. Text that isn't a number stops the form. In a form with `noValidate` it is sent as typed, so check it on the server.
 - `onValueCommit` gets the figure once a change is finished: on Enter, on leaving the field, or on a press of − or +. Save there, so that one edit is one step to undo.
 - With several things selected whose figures differ, pass `mixed` and `value={null}`: the field says "Mixed".
 - `size="sm"` is for toolbars, filters and an `Inspector`.
