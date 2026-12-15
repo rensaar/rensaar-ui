@@ -30,7 +30,7 @@ describe("cn", () => {
     expect(cn("gap-gutter-mobile", "gap-gutter-desktop")).toBe(
       "gap-gutter-desktop",
     );
-    expect(cn("min-h-min", "min-h-textarea-min-height")).toBe(
+    expect(cn("min-h-target-min", "min-h-textarea-min-height")).toBe(
       "min-h-textarea-min-height",
     );
   });

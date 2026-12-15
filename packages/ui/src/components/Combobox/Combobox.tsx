@@ -593,7 +593,7 @@ export function MultiCombobox({
               ...named,
             }),
           )}
-          className={cn(bareInputClasses, "min-w-min px-1")}
+          className={cn(bareInputClasses, "min-w-control-2xl px-1")}
         />
         {name
           ? // One entry per chosen value, as a native multiple select sends.

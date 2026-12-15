@@ -13,7 +13,7 @@ lint rule, Storybook and the artifact. Written by hand in each, they drift.
 
 1. **Format.** `tokens.json` follows the W3C Design Tokens format (`$value`,
    `$type`, `$description`), in three tiers: primitive, semantic, component.
-   Token names are v3.4's.
+   Token names are v3.5's.
 2. **Themes.** `$value` is the light value; the dark one sits beside it in
    `$extensions["com.rensaar.mode"].dark`. One token, both values, one place to
    review. Two files per theme would let a token exist in one and not the
@@ -26,7 +26,7 @@ lint rule, Storybook and the artifact. Written by hand in each, they drift.
    the semantic tokens to point to, but there is no `bg-brand-600`. Tailwind's
    own defaults are removed, so `bg-blue-500` and `md:` produce nothing.
 5. **Text styles** are Tailwind utilities (`text-heading-1`). The type classes
-   in v3.4's CSS are written only to the artifact.
+   in v3.5's CSS are written only to the artifact.
 6. **Fonts** ship in `@rensaar/tokens`, beside the CSS that declares them:
    Inter, JetBrains Mono, and Hind for Devanagari.
 7. **A bare `border` draws a hairline.** Tailwind's default is the text colour,

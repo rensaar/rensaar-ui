@@ -238,6 +238,12 @@
   --rw-avatar-3xl: 96px;
   --rw-target-min: 36px;
   --rw-target-touch: 44px;
+  --rw-target-compact: 24px;
+  --rw-tag-height: 24px;
+  --rw-slider-track: 4px;
+  --rw-slider-thumb: 20px;
+  --rw-otp-cell-width: 44px;
+  --rw-otp-cell-height: 52px;
   --rw-grid-columns-mobile: 4;
   --rw-grid-columns-tablet: 8;
   --rw-grid-columns-desktop: 12;
@@ -261,6 +267,10 @@
   --rw-splitter-size: 8px;
   --rw-scale-bar-segment: 24px;
   --rw-canvas-line-weight: 2px;
+  --rw-command-palette-width: 640px;
+  --rw-notifications-width: 400px;
+  --rw-workspace-menu-width: 288px;
+  --rw-save-bar-width: 720px;
   --rw-button-padding-xs: 8px;
   --rw-button-padding-sm: 10px;
   --rw-button-padding-md: 14px;

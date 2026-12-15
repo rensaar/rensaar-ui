@@ -25,7 +25,7 @@ SubstationLayout) and the marketing site. It lives here (ADR 0010):
 | What each component should look like          | `design/web-ds-v3.1/components/<Name>/`, a frozen approved reference |
 
 **When they disagree:** brand book, then tokens, then the component's card,
-then this document, then the code. A value differs from v3.4 only with the
+then this document, then the code. A value differs from v3.5 only with the
 owner's approval; the token records why, and Storybook lists every difference.
 
 **Nothing invented.** If the system has no answer, add a token or a component
@@ -200,7 +200,7 @@ Foundations pages read the same files.
 | `font-size-*`, `font-*`                                   | `text-sm`, `text-md`, `font-sans`, `font-display`, `font-mono`                                    |
 | `space-*`                                                 | `p-4`, `gap-2`, `mt-0.5`: the number times 4px, only steps on the scale                           |
 | `control-*`, `icon-*`, `avatar-*`                         | `h-control-md`, `size-icon-md`, `size-avatar-lg`                                                  |
-| `target-touch`, `target-min`                              | `min-h-touch`, `size-min`                                                                         |
+| `target-touch`, `target-compact`                          | `min-h-touch`, `size-target-compact`                                                              |
 | `grid-gutter-*`, `page-margin-*`                          | `gap-gutter-desktop`, `px-margin-mobile`                                                          |
 | `container-*`, `measure-*`                                | `max-w-app`, `max-w-prose`, `max-w-lead`                                                          |
 | `radius-*`, `shadow-*`                                    | `rounded-md`, `shadow-lg`, `shadow-button-primary`                                                |

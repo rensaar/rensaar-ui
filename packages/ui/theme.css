@@ -343,8 +343,14 @@
   --spacing-avatar-xl: var(--rw-avatar-xl);
   --spacing-avatar-2xl: var(--rw-avatar-2xl);
   --spacing-avatar-3xl: var(--rw-avatar-3xl);
-  --spacing-min: var(--rw-target-min);
+  --spacing-target-min: var(--rw-target-min);
   --spacing-touch: var(--rw-target-touch);
+  --spacing-target-compact: var(--rw-target-compact);
+  --spacing-tag-height: var(--rw-tag-height);
+  --spacing-slider-track: var(--rw-slider-track);
+  --spacing-slider-thumb: var(--rw-slider-thumb);
+  --spacing-otp-cell-width: var(--rw-otp-cell-width);
+  --spacing-otp-cell-height: var(--rw-otp-cell-height);
   --spacing-gutter-mobile: var(--rw-grid-gutter-mobile);
   --spacing-margin-mobile: var(--rw-page-margin-mobile);
   --spacing-gutter-tablet: var(--rw-grid-gutter-tablet);
@@ -360,6 +366,10 @@
   --spacing-canvas-line-weight: var(--rw-canvas-line-weight);
   --spacing-splitter-size: var(--rw-splitter-size);
   --spacing-scale-bar-segment: var(--rw-scale-bar-segment);
+  --spacing-command-palette-width: var(--rw-command-palette-width);
+  --spacing-notifications-width: var(--rw-notifications-width);
+  --spacing-workspace-menu-width: var(--rw-workspace-menu-width);
+  --spacing-save-bar-width: var(--rw-save-bar-width);
   --spacing-button-padding-xs: var(--rw-button-padding-xs);
   --spacing-button-padding-sm: var(--rw-button-padding-sm);
   --spacing-button-padding-md: var(--rw-button-padding-md);
@@ -640,8 +650,8 @@
     position: absolute;
     top: 50%;
     left: 50%;
-    width: max(100%, var(--rw-target-min));
-    height: max(100%, var(--rw-target-min));
+    width: max(100%, var(--rw-target-compact));
+    height: max(100%, var(--rw-target-compact));
     translate: -50% -50%;
     @media (pointer: coarse) {
       width: max(100%, var(--rw-target-touch));
@@ -657,7 +667,7 @@
     position: absolute;
     inset-inline: 0;
     top: 50%;
-    height: max(100%, var(--rw-target-min));
+    height: max(100%, var(--rw-target-compact));
     translate: 0 -50%;
     @media (pointer: coarse) {
       height: max(100%, var(--rw-target-touch));
@@ -672,8 +682,8 @@
     position: absolute;
     top: 50%;
     left: 50%;
-    width: max(100%, var(--rw-target-min));
-    height: max(100%, var(--rw-target-min));
+    width: max(100%, var(--rw-target-compact));
+    height: max(100%, var(--rw-target-compact));
     translate: -50% -50%;
   }
 }

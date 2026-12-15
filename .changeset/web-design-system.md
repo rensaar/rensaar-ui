@@ -4,7 +4,7 @@
 "@rensaar/eslint-config": major
 ---
 
-Version 2 moves every component to the Rensaar Web Design System: Inter, rounded corners, a blue accent, layered shadows, thin scrollbars, and both themes redrawn (design system 3.4). This package set now owns the design system.
+Version 2 moves every component to the Rensaar Web Design System: Inter, rounded corners, a blue accent, layered shadows, thin scrollbars, and both themes redrawn (design system 3.5). This package set now owns the design system.
 
 - New: `Badge`, `Count`, `StatusDot`, `Banner`, `Kbd`, `AvatarStack`, `ButtonGroup`, `InputGroup`, `PillGroup`, `MenuGroup`, `PageSummary`, `SearchInput`, `PageHeader`, `StatCard`, `StatGrid`, `Delta` and `Timeline`. Dialogs have a header, a body and a footer; tables have a toolbar, a footer and a compact size; buttons have a loading state.
 - New for editors: `Canvas`, `CanvasToolbar`, `ZoomControls`, `LayerPanel`, `CanvasLegend`, `ScaleBar`, `NorthArrow`, `Inspector`, `SplitPane`, `JobProgress` and `StatusBar`. `NumberInput` has a small size, `onValueCommit` and `mixed`; `Drawer` can open from the left.

@@ -361,7 +361,8 @@ export function themeCss(m: Model): string {
   );
   set("spacing-0", "0px");
   each("spacing", (n) => `spacing-${spaceKey(n)}`);
-  each("size", (n) => `spacing-${n.replace(/^target-/, "")}`);
+  // Not "min": Tailwind's `w-min` means the content's own width.
+  each("size", (n) => `spacing-${n.replace("target-touch", "touch")}`);
   for (const vp of ["mobile", "tablet", "desktop"]) {
     ref(`spacing-gutter-${vp}`, `grid-gutter-${vp}`);
     ref(`spacing-margin-${vp}`, `page-margin-${vp}`);
@@ -376,6 +377,10 @@ export function themeCss(m: Model): string {
     "canvas-line-weight",
     "splitter-size",
     "scale-bar-segment",
+    "command-palette-width",
+    "notifications-width",
+    "workspace-menu-width",
+    "save-bar-width",
   ])
     ref(`spacing-${n}`, n);
   each("component", (n) => (NOT_SPACING.has(n) ? undefined : `spacing-${n}`));
@@ -655,8 +660,8 @@ export function themeCss(m: Model): string {
     "    position: absolute;",
     "    top: 50%;",
     "    left: 50%;",
-    "    width: max(100%, var(--rw-target-min));",
-    "    height: max(100%, var(--rw-target-min));",
+    "    width: max(100%, var(--rw-target-compact));",
+    "    height: max(100%, var(--rw-target-compact));",
     "    translate: -50% -50%;",
     "    @media (pointer: coarse) {",
     "      width: max(100%, var(--rw-target-touch));",
@@ -672,7 +677,7 @@ export function themeCss(m: Model): string {
     "    position: absolute;",
     "    inset-inline: 0;",
     "    top: 50%;",
-    "    height: max(100%, var(--rw-target-min));",
+    "    height: max(100%, var(--rw-target-compact));",
     "    translate: 0 -50%;",
     "    @media (pointer: coarse) {",
     "      height: max(100%, var(--rw-target-touch));",
@@ -687,8 +692,8 @@ export function themeCss(m: Model): string {
     "    position: absolute;",
     "    top: 50%;",
     "    left: 50%;",
-    "    width: max(100%, var(--rw-target-min));",
-    "    height: max(100%, var(--rw-target-min));",
+    "    width: max(100%, var(--rw-target-compact));",
+    "    height: max(100%, var(--rw-target-compact));",
     "    translate: -50% -50%;",
     "  }",
     "}",

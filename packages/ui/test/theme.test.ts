@@ -87,7 +87,7 @@ describe("token utilities exist and point at the tokens", () => {
     ["sheen-hover", "var(--rw-color-sheen-hover)"],
     ["focus-on-inverse", "var(--rw-color-focus-ring-on-inverse)"],
     ["focus-on-band", "var(--rw-color-focus-ring-on-band)"],
-    ["hit-area", "var(--rw-target-min)"],
+    ["hit-area", "var(--rw-target-compact)"],
   ])("%s uses %s", (cls, expected) => {
     expect(cssFor(cls)).toContain(expected);
   });

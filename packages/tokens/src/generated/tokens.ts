@@ -370,7 +370,13 @@ export const size = {
   "avatar-2xl": "80px",
   "avatar-3xl": "96px",
   "target-min": "36px",
-  "target-touch": "44px"
+  "target-touch": "44px",
+  "target-compact": "24px",
+  "tag-height": "24px",
+  "slider-track": "4px",
+  "slider-thumb": "20px",
+  "otp-cell-width": "44px",
+  "otp-cell-height": "52px"
 } as const;
 
 /** Grid, page margins, containers and the app frame. */
@@ -397,7 +403,11 @@ export const layout = {
   "canvas-statusbar-height": "28px",
   "splitter-size": "8px",
   "scale-bar-segment": "24px",
-  "canvas-line-weight": "2px"
+  "canvas-line-weight": "2px",
+  "command-palette-width": "640px",
+  "notifications-width": "400px",
+  "workspace-menu-width": "288px",
+  "save-bar-width": "720px"
 } as const;
 
 /** Component measurements: each sizes the component it names. */
@@ -2178,6 +2188,36 @@ export const tokenInfo = {
     "family": "size",
     "usage": "Smallest hit area on touch devices; small controls get an invisible 44px hit area."
   },
+  "target-compact": {
+    "tier": "semantic",
+    "family": "size",
+    "usage": "Smallest hit area of a small inline control (a tag's remove button) with a fine pointer: WCAG 2.5.8."
+  },
+  "tag-height": {
+    "tier": "semantic",
+    "family": "size",
+    "usage": "Tags in a multi-select field and filter chips."
+  },
+  "slider-track": {
+    "tier": "semantic",
+    "family": "size",
+    "usage": "Slider track thickness."
+  },
+  "slider-thumb": {
+    "tier": "semantic",
+    "family": "size",
+    "usage": "Slider thumb; its hit area is target-touch under pointer: coarse."
+  },
+  "otp-cell-width": {
+    "tier": "semantic",
+    "family": "size",
+    "usage": "One digit of a one-time code input."
+  },
+  "otp-cell-height": {
+    "tier": "semantic",
+    "family": "size",
+    "usage": "Height of a one-time code input."
+  },
   "grid-columns-mobile": {
     "tier": "semantic",
     "family": "layout",
@@ -2292,6 +2332,26 @@ export const tokenInfo = {
     "tier": "semantic",
     "family": "layout",
     "usage": "Line swatches in the canvas legend (cables, roads)."
+  },
+  "command-palette-width": {
+    "tier": "semantic",
+    "family": "layout",
+    "usage": "Command palette (desktop)."
+  },
+  "notifications-width": {
+    "tier": "semantic",
+    "family": "layout",
+    "usage": "Notification centre panel (desktop)."
+  },
+  "workspace-menu-width": {
+    "tier": "semantic",
+    "family": "layout",
+    "usage": "Workspace switcher menu."
+  },
+  "save-bar-width": {
+    "tier": "semantic",
+    "family": "layout",
+    "usage": "Widest a sticky save bar grows."
   },
   "shadow-xs": {
     "tier": "semantic",

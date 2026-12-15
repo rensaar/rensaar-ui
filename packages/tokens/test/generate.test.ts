@@ -30,7 +30,7 @@ const normAll = (v: unknown): unknown =>
 describe("the approved reference", () => {
   const changed = m.tokens.filter((t) => t.changed);
 
-  it("differs from v3.4 only in these tokens", () => {
+  it("differs from v3.5 only in these tokens", () => {
     expect(changed.map((t) => t.name)).toEqual([]);
     for (const t of changed) expect(t.changed?.why).not.toBe("");
   });
