@@ -1,13 +1,13 @@
 import { Search } from "lucide-react";
 import { cn } from "../../lib/cn.ts";
 import { Icon } from "../Icon/Icon.tsx";
-import { Kbd } from "../Kbd/Kbd.tsx";
+import { Shortcut } from "../Kbd/Shortcut.tsx";
 import { Input, type InputProps } from "./Input.tsx";
 
 export interface SearchInputProps extends Omit<InputProps, "type"> {
   /**
-   * The key that moves focus here, such as "⌘K", shown at the end from tablet
-   * width. The app listens for it.
+   * The keys that move focus here, as a Mac prints them: "⌘K". Shown at the
+   * end from tablet width. The app listens for them.
    */
   shortcut?: string;
 }
@@ -30,15 +30,14 @@ export function SearchInput({
       <Input
         type="search"
         {...props}
-        className={cn("pl-input-icon-inset", shortcut && "tablet:pr-10")}
+        className={cn("pl-input-icon-inset", shortcut && "tablet:pr-16")}
       />
       {shortcut ? (
-        <Kbd
+        <Shortcut
+          keys={shortcut}
           aria-hidden
           className="pointer-events-none absolute right-2 hidden tablet:inline-flex"
-        >
-          {shortcut}
-        </Kbd>
+        />
       ) : null}
     </div>
   );

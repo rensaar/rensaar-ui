@@ -8,7 +8,7 @@ import {
   sheetClasses,
 } from "../../lib/floating.ts";
 import { Icon } from "../Icon/Icon.tsx";
-import { Kbd } from "../Kbd/Kbd.tsx";
+import { Shortcut } from "../Kbd/Shortcut.tsx";
 
 // No "use client" here: these wrap Radix parts, which carry their own.
 
@@ -62,7 +62,7 @@ export interface MenuItemProps extends ComponentPropsWithRef<
 > {
   /** A destructive action: last, after a `MenuSeparator`; confirm it with a Dialog. */
   danger?: boolean;
-  /** A shortcut that does the same, shown at the end: "⌘D". */
+  /** A shortcut that does the same, shown at the end, as a Mac prints it: "⌘D". */
   shortcut?: string;
 }
 
@@ -104,7 +104,7 @@ export function MenuItem({
       ) : (
         <>
           {children}
-          <Kbd className="ml-auto">{shortcut}</Kbd>
+          <Shortcut keys={shortcut} className="ml-auto" />
         </>
       )}
     </Primitive.Item>
@@ -146,7 +146,7 @@ export function MenuRadioItem({
       {checkAt === "start" ? check : null}
       {children}
       {checkAt === "end" ? check : null}
-      {shortcut ? <Kbd className="ml-auto">{shortcut}</Kbd> : null}
+      {shortcut ? <Shortcut keys={shortcut} className="ml-auto" /> : null}
     </Primitive.RadioItem>
   );
 }

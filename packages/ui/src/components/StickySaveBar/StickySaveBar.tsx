@@ -8,6 +8,7 @@ import {
 } from "react";
 import { CircleAlert, Info } from "lucide-react";
 import { cn } from "../../lib/cn.ts";
+import { useMergedRefs } from "../../lib/refs.ts";
 import { Button } from "../Button/Button.tsx";
 import {
   Dialog,
@@ -61,12 +62,16 @@ export function StickySaveBar({
   saveLabel = "Save changes",
   discardLabel = "Discard",
   className,
+  ref,
+  onFocus,
+  onBlur,
   ...props
 }: StickySaveBarProps) {
   const count = changes.length;
   const shown = count > 0;
   const save = useRef<() => void>(undefined);
   const bar = useRef<HTMLDivElement>(null);
+  const mergedRef = useMergedRefs(bar, ref);
   // Where the focus goes back to when the bar leaves with it.
   const back = useRef<HTMLElement>(undefined);
   useEffect(() => {
@@ -108,8 +113,9 @@ export function StickySaveBar({
       </span>
       {shown ? (
         <div
-          ref={bar}
+          ref={mergedRef}
           onFocus={(event) => {
+            onFocus?.(event);
             const from = event.relatedTarget;
             if (
               from instanceof HTMLElement &&
@@ -118,6 +124,7 @@ export function StickySaveBar({
               back.current = from;
           }}
           onBlur={(event) => {
+            onBlur?.(event);
             const to = event.relatedTarget;
             if (to && !event.currentTarget.contains(to))
               back.current = undefined;

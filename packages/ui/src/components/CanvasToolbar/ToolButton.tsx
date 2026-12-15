@@ -1,11 +1,10 @@
+"use client";
+
 import type { ComponentPropsWithRef } from "react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "../../lib/cn.ts";
+import { keyText, useKeyPlatform } from "../../lib/shortcut.ts";
 import { Icon } from "../Icon/Icon.tsx";
-
-/** "Draw boundary" and "B" make "Draw boundary (B)". */
-export const withShortcut = (label: string, shortcut: string | undefined) =>
-  shortcut ? `${label} (${shortcut})` : label;
 
 export interface ToolButtonProps extends Omit<
   ComponentPropsWithRef<"button">,
@@ -13,6 +12,7 @@ export interface ToolButtonProps extends Omit<
 > {
   icon: LucideIcon;
   label: string;
+  /** Part of its name: "Draw boundary (B)". */
   shortcut?: string;
   /** It holds variants: a small mark in its corner. */
   flyout?: boolean;
@@ -27,10 +27,13 @@ export function ToolButton({
   className,
   ...props
 }: ToolButtonProps) {
+  const platform = useKeyPlatform();
   return (
     <button
       type="button"
-      aria-label={withShortcut(label, shortcut)}
+      aria-label={
+        shortcut ? `${label} (${keyText(shortcut, platform)})` : label
+      }
       className={cn(
         "relative grid size-control-md shrink-0 cursor-pointer touch-manipulation place-items-center rounded-sm text-muted transition-control select-none pointer-coarse:size-touch",
         "not-aria-disabled:hover:bg-state-hover not-aria-disabled:hover:text-strong not-aria-disabled:active:bg-state-pressed",

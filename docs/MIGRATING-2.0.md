@@ -61,7 +61,7 @@ Behaviour that changed without a new name, so TypeScript won't point it out:
 - **Scrollbars:** every scrolling region gets a thin scrollbar in the theme's
   colours. Use `scrollbar-none` to hide one.
 
-New in version 2: `Badge`, `Count`, `StatusDot`, `Banner`, `Kbd`, `AvatarStack`,
+New in version 2: `Badge`, `Count`, `StatusDot`, `Banner`, `Kbd`, `Shortcut`, `AvatarStack`,
 `ButtonGroup`, `InputGroup`, `PillGroup`, `MenuGroup`, `PageSummary`,
 `SearchInput`.
 

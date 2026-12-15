@@ -85,6 +85,13 @@ describe("CommandPalette", () => {
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 
+  it("shows ⌘K only while it listens for it", () => {
+    const { rerender } = render(<Demo open />);
+    expect(screen.getByText(/anywhere/)).toBeInTheDocument();
+    rerender(<Demo open shortcut={false} />);
+    expect(screen.queryByText(/anywhere/)).toBeNull();
+  });
+
   it("starts with the suggestions, then searches every group", async () => {
     const user = userEvent.setup();
     render(<Demo />);

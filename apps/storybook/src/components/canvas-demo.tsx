@@ -146,7 +146,6 @@ export function DemoToolbar(props: Partial<CanvasToolbarProps>) {
           shortcut: "⇧⌘Z",
           onSelect: () => undefined,
           disabled: true,
-          wideOnly: true,
         },
       ]}
       {...props}

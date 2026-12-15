@@ -1,7 +1,7 @@
 import type { ComponentPropsWithRef } from "react";
 import { cn } from "../../lib/cn.ts";
 
-/** A key or a shortcut, as printed on the keyboard: "⌘K", "Esc". */
+/** One key, as printed on the keyboard: "R", "Esc". For a combination, a `Shortcut`. */
 export function Kbd({ className, ...props }: ComponentPropsWithRef<"kbd">) {
   return (
     <kbd

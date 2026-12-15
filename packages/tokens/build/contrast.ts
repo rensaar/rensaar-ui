@@ -152,6 +152,12 @@ export const PAIRS: readonly Pair[] = [
     3,
     "selection outline on the canvas",
   ),
+  ...on(
+    ["color-selection-tag"],
+    ["color-selection-tag-text"],
+    4.5,
+    "name tag of a selection on the canvas",
+  ),
   ...on(GROUNDS, ["color-switch-track"], 3, "switch, off"),
   ...on(
     ["color-switch-track", "color-brand"],

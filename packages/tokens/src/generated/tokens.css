@@ -239,6 +239,8 @@
   --rw-target-min: 36px;
   --rw-target-touch: 44px;
   --rw-target-compact: 24px;
+  --rw-chart-line-weight: 2px;
+  --rw-chart-outline-weight: 1.25px;
   --rw-tag-height: 24px;
   --rw-slider-track: 4px;
   --rw-slider-thumb: 20px;
@@ -378,6 +380,8 @@
   --rw-color-canvas: #eef1f5;
   --rw-color-canvas-grid: rgba(25, 31, 38, 0.14);
   --rw-color-selection: #4b8ccd;
+  --rw-color-selection-tag: #1f6db9;
+  --rw-color-selection-tag-text: #ffffff;
   --rw-color-selection-fill: rgba(75, 140, 205, 0.12);
   --rw-color-surface-raised-1: #ffffff;
   --rw-color-brand: var(--rw-brand-600);
@@ -505,6 +509,8 @@
   --rw-color-canvas: #0b0e12;
   --rw-color-canvas-grid: rgba(255, 255, 255, 0.08);
   --rw-color-selection: #7baee2;
+  --rw-color-selection-tag: #7baee2;
+  --rw-color-selection-tag-text: #0e1217;
   --rw-color-selection-fill: rgba(123, 174, 226, 0.14);
   --rw-color-surface-raised-1: #1b2026;
   --rw-color-brand: var(--rw-brand-600);

@@ -1,3 +1,4 @@
+import { createRef } from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -30,6 +31,29 @@ describe("StickySaveBar", () => {
     rerender(page(["Name"], true));
     await user.keyboard("{Meta>}s{/Meta}");
     expect(onSave).toHaveBeenCalledOnce();
+  });
+
+  it("still waits behind a dialog when the app has its own ref and handlers", async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    const ref = createRef<HTMLDivElement>();
+    const onFocus = vi.fn();
+    render(
+      <div aria-hidden="true">
+        <StickySaveBar
+          ref={ref}
+          onFocus={onFocus}
+          changes={["Name"]}
+          onSave={onSave}
+          onDiscard={vi.fn()}
+        />
+      </div>,
+    );
+    expect(ref.current).not.toBeNull();
+    await user.tab();
+    expect(onFocus).toHaveBeenCalled();
+    await user.keyboard("{Meta>}s{/Meta}");
+    expect(onSave).not.toHaveBeenCalled();
   });
 
   it("shows only while there are changes, and says which", () => {

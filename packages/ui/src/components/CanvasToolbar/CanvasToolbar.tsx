@@ -10,7 +10,6 @@ import {
   useState,
 } from "react";
 import type { LucideIcon } from "lucide-react";
-import { duration } from "@rensaar/tokens";
 import { cn } from "../../lib/cn.ts";
 import { useCanvasCompact, useCanvasShort } from "../Canvas/canvas-context.ts";
 import { Icon } from "../Icon/Icon.tsx";
@@ -59,8 +58,6 @@ export interface CanvasToolbarAction {
   onSelect: () => void;
   /** Nothing to undo. The button stays. */
   disabled?: boolean;
-  /** Leave it out of the narrow row: Redo. */
-  wideOnly?: boolean;
 }
 
 export interface CanvasToolbarProps extends Omit<
@@ -82,7 +79,6 @@ export interface CanvasToolbarProps extends Omit<
 
 /** How long a press opens a tool's variants, like a system long press. */
 const HOLD = 400;
-const tooltipDelay = Number.parseFloat(duration["duration-base"]);
 
 interface Entry {
   key: string;
@@ -178,12 +174,8 @@ export function CanvasToolbar({
         ? [foldedEntry(group, value, recent)].filter((e) => e !== undefined)
         : group.tools.map((t) => entryOf(t, value, recent)),
   }));
-  const shownActions = actions.filter((a) => !(compact && a.wideOnly));
   const entries = rows.flatMap((r) => r.entries);
-  const keys = [
-    ...entries.map((e) => e.key),
-    ...shownActions.map((a) => a.label),
-  ];
+  const keys = [...entries.map((e) => e.key), ...actions.map((a) => a.label)];
   const [visited, setVisited] = useState<string>();
   const stop =
     visited !== undefined && keys.includes(visited)
@@ -230,7 +222,7 @@ export function CanvasToolbar({
   });
 
   return (
-    <TooltipProvider delayDuration={tooltipDelay}>
+    <TooltipProvider>
       <div
         role="toolbar"
         aria-label={label}
@@ -280,8 +272,8 @@ export function CanvasToolbar({
             })}
           </Fragment>
         ))}
-        {shownActions.length > 0 ? <Divider compact={compact} /> : null}
-        {shownActions.map((action) => (
+        {actions.length > 0 ? <Divider compact={compact} /> : null}
+        {actions.map((action) => (
           <Fragment key={action.label}>
             {hint(
               action.label,

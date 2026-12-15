@@ -49,7 +49,7 @@ import {
   type FieldSize,
   fieldSizes,
 } from "../Input/control-classes.ts";
-import { Kbd } from "../Kbd/Kbd.tsx";
+import { Shortcut } from "../Kbd/Shortcut.tsx";
 import { OptionChecklist } from "./OptionChecklist.tsx";
 
 /** One choice: a value and its name, as in a `Combobox`. */
@@ -475,13 +475,13 @@ function KeyHints() {
       className="mx-1 flex gap-3 border-t border-default px-3 py-2 text-xs text-muted"
     >
       <span>
-        <Kbd>space</Kbd> toggle
+        <Shortcut keys="Space" /> toggle
       </span>
       <span>
-        <Kbd>⌫</Kbd> remove last
+        <Shortcut keys="⌫" /> remove last
       </span>
       <span>
-        <Kbd>esc</Kbd> close
+        <Shortcut keys="Esc" /> close
       </span>
     </div>
   );

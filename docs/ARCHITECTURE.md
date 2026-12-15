@@ -25,7 +25,7 @@ SubstationLayout) and the marketing site. It lives here (ADR 0010):
 | What each component should look like          | `design/web-ds-v3.1/components/<Name>/`, a frozen approved reference |
 
 **When they disagree:** brand book, then tokens, then the component's card,
-then this document, then the code. A value differs from v3.5 only with the
+then this document, then the code. A value differs from v3.6 only with the
 owner's approval; the token records why, and Storybook lists every difference.
 
 **Nothing invented.** If the system has no answer, add a token or a component
@@ -277,7 +277,7 @@ Tailwind v4 sets the browser support: Safari 16.4+, Chrome 111+, Firefox 128+.
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Actions               | Button, Menu, AccountMenu, ThemeSwitch                                                                                                                                                                                             |
 | Forms                 | Field, Input, SearchInput, Textarea, NumberInput, Select, Combobox, MultiSelect, Checkbox, RadioGroup, Switch, Slider, RangeSlider, SegmentedControl, DatePicker, DateRangePicker, FileUpload, OtpInput, InlineEdit, StickySaveBar |
-| Content               | Card, Badge, Count, StatusDot, Avatar, AvatarStack, DescriptionList, EmptyState, StatCard, Timeline, Accordion, Heading, Text, Amount, Icon, Kbd                                                                                   |
+| Content               | Card, Badge, Count, StatusDot, Avatar, AvatarStack, DescriptionList, EmptyState, StatCard, Timeline, Accordion, Heading, Text, Amount, Icon, Kbd, Shortcut                                                                         |
 | Data                  | Table, BulkBar, RecordList, Pagination, FilterBuilder, SavedViews, Tree, BarChart, ChartLegend                                                                                                                                     |
 | Navigation and layout | AppShell, Nav, PageHeader, Breadcrumb, Tabs, Stepper, CommandPalette, WorkspaceSwitcher, Container, Grid, SkipLink, BrandMark                                                                                                      |
 | Canvas                | Canvas, CanvasToolbar, ZoomControls, LayerPanel, CanvasLegend, ScaleBar, NorthArrow, Inspector, SplitPane, JobProgress, StatusBar                                                                                                  |

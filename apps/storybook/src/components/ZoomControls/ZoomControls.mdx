@@ -24,6 +24,7 @@ import { CanvasSlot, ZoomControls } from "@rensaar/ui";
 
 - Pass the zoom as it changes. The figure shows a whole percentage and never counts through numbers.
 - Your app listens for the shortcuts: + and −, ⇧1 to fit the site, ⇧2 to fit the selection, ⇧0 for 100%.
+- On a canvas narrower than 600px it is a column of zoom in, zoom out and fit. People pinch there, so the level and its menu go.
 - Leave `onFitSelection` out when nothing is selected, and its menu item is disabled.
 
 **Do** zoom about the pointer for a pinch and for ⌘ with the wheel.

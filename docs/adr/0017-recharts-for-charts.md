@@ -33,5 +33,5 @@ Versions were checked with `npm view` on 2026-12-15:
   table for screen readers and an empty space of the right height until the
   browser takes over.
 - Recharts doesn't mark its files `"use client"`. `BarChart` does.
-- The hint over a bar isn't drawn in the design system yet. It uses the look of
-  our `Tooltip` until it is.
+- The hint over a bar is our own component on an overlay card, as the design
+  system's Chart card describes. Recharts only says which group is active.

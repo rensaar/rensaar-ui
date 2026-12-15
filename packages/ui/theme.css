@@ -72,6 +72,8 @@
   --color-canvas: var(--rw-color-canvas);
   --color-canvas-grid: var(--rw-color-canvas-grid);
   --color-selection: var(--rw-color-selection);
+  --color-selection-tag: var(--rw-color-selection-tag);
+  --color-selection-tag-text: var(--rw-color-selection-tag-text);
   --color-selection-fill: var(--rw-color-selection-fill);
   --color-surface-raised-1: var(--rw-color-surface-raised-1);
   --color-brand: var(--rw-color-brand);
@@ -349,6 +351,8 @@
   --spacing-target-min: var(--rw-target-min);
   --spacing-touch: var(--rw-target-touch);
   --spacing-target-compact: var(--rw-target-compact);
+  --spacing-chart-line-weight: var(--rw-chart-line-weight);
+  --spacing-chart-outline-weight: var(--rw-chart-outline-weight);
   --spacing-tag-height: var(--rw-tag-height);
   --spacing-slider-track: var(--rw-slider-track);
   --spacing-slider-thumb: var(--rw-slider-thumb);

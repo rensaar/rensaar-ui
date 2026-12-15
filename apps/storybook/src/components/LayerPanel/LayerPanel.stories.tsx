@@ -98,6 +98,9 @@ export const Default = meta.story({
       token("menu-item-height"),
     );
     await expect(hasCoarseRule("pointer-coarse:h-touch", "height")).toBe(true);
+    await expect(hasCoarseRule("pointer-coarse:size-touch", "width")).toBe(
+      true,
+    );
 
     // H hides the focused layer, L locks it.
     inverter.focus();

@@ -44,8 +44,7 @@ const defaultTick = new Intl.NumberFormat("en", {
   maximumFractionDigits: 1,
 });
 
-/** The card asks for a hair less than the smallest radius. */
-const BAR_RADIUS = Number.parseFloat(radius["radius-xs"]) - 1;
+const BAR_RADIUS = Number.parseFloat(radius["radius-xs"]);
 const AXIS_TEXT = {
   fill: "var(--rw-color-text-muted)",
   fontSize: "var(--rw-font-size-2xs)",
@@ -152,7 +151,9 @@ export function BarChart({
             stackId={share && inFirst.includes(s) ? "first" : s.key}
             fill={s.forecast ? "none" : s.color}
             stroke={s.forecast ? s.color : undefined}
-            strokeWidth={s.forecast ? 1.25 : undefined}
+            strokeWidth={
+              s.forecast ? "var(--rw-chart-outline-weight)" : undefined
+            }
             strokeDasharray={s.forecast ? "3 2" : undefined}
             radius={[BAR_RADIUS, BAR_RADIUS, 0, 0]}
             isAnimationActive={false}
@@ -163,7 +164,7 @@ export function BarChart({
   );
 }
 
-/** The group's numbers, in the look of a `Tooltip`. */
+/** The group's numbers, on a small card over the chart. */
 function Hint({
   category,
   series,
@@ -177,14 +178,14 @@ function Hint({
   const row = useActiveTooltipDataPoints<ChartRow>()?.[0];
   if (!active || !row) return null;
   return (
-    <div className="grid gap-1 rounded-xs bg-surface-inverse px-2 py-1 font-sans text-xs text-on-inverse shadow-md">
-      <span className="font-medium">{row[category]}</span>
+    <div className="grid gap-1 rounded-md border border-default bg-surface-overlay px-3 py-2 font-sans text-xs text-muted shadow-lg">
+      <span className="font-medium text-strong">{row[category]}</span>
       {series.map((s) =>
         typeof row[s.key] === "number" ? (
           <span key={s.key} className="flex items-center gap-1.5">
             <ChartSwatch series={s} />
             {s.label}
-            <span className="ml-auto pl-3 font-medium tabular-nums">
+            <span className="ml-auto pl-3 font-medium text-strong tabular-nums">
               {format(row, s.key)}
             </span>
           </span>

@@ -8,7 +8,7 @@ import {
   StatusToggle,
 } from "@rensaar/ui";
 import { Crosshair, Grid3x3, Magnet, Ruler } from "lucide-react";
-import { expect, userEvent } from "storybook/test";
+import { expect, screen, userEvent, waitFor } from "storybook/test";
 import preview from "../../../.storybook/preview";
 import { rgb, token } from "../checks";
 import { atDesktop, atMobile, atTablet } from "../viewports";
@@ -135,6 +135,25 @@ export const Tablet = meta.story({
     await expect(
       canvas.getByRole("button", { name: "Exporting PDF 42%" }),
     ).toBeVisible();
+  },
+});
+
+/** A narrow bar in a wide window: the toggles still say what they are. */
+export const BesideAPanel = meta.story({
+  globals: atDesktop,
+  render: () => (
+    <div className={`max-w-prose ${frame}`}>
+      <DemoStatusBar />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await userEvent.tab();
+    await expect(canvas.getByRole("button", { name: "Grid" })).toHaveFocus();
+    await waitFor(async () => {
+      const hint = await screen.findByRole("tooltip");
+      await expect(hint.parentElement).toBeVisible();
+      await expect(hint.parentElement).not.toHaveClass("hidden");
+    });
   },
 });
 

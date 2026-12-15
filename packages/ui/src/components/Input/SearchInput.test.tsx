@@ -8,7 +8,7 @@ describe("SearchInput", () => {
     expect(
       screen.getByRole("searchbox", { name: "Search projects" }),
     ).toHaveClass("pl-input-icon-inset");
-    expect(screen.getByText("⌘K")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByText("K").closest("[aria-hidden]")).not.toBeNull();
   });
 
   it("puts className on the whole field and the rest on the input", () => {

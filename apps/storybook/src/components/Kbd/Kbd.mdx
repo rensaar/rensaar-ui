@@ -1,23 +1,34 @@
-import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import {
+  ArgTypes,
+  Controls,
+  Meta,
+  Primary,
+  Stories,
+} from "@storybook/addon-docs/blocks";
+import { Shortcut } from "@rensaar/ui";
 import * as S from "./Kbd.stories";
 
 <Meta of={S} name="Docs" />
 
 # Kbd
 
-A key or a shortcut, as printed on the keyboard.
+A key, or with `Shortcut` a combination, as printed on the person’s own keyboard.
 
 ```tsx
-import { Kbd, Text } from "@rensaar/ui";
+import { Kbd, Shortcut, Text } from "@rensaar/ui";
 
 <Text>
-  Press <Kbd>⌘K</Kbd> to search and <Kbd>Esc</Kbd> to close.
+  Press <Shortcut keys="⌘K" /> to search and <Kbd>Esc</Kbd> to close.
 </Text>;
 ```
 
-Keys pressed together share one cap: `⌘K`. Keys pressed one after the other take a cap each.
+- Every key has its own cap. Write the keys as a Mac prints them, `⌘ ⌥ ⇧ ⌃ ↵ ⌫`, with no spaces: `keys="⇧⌘Z"`.
+- A space means one after the other: `keys="G S"` is read out as “G then S”.
+- On Windows and Linux the same string shows Ctrl, Alt, Shift, Enter and Backspace. `shortcut` in menus, search fields, the command palette and the canvas tools does the same.
 
-**Do** show the keys for the person's own system: `⌘K` on a Mac, `Ctrl K` elsewhere.
+**Do** listen for ⌘ on a Mac and Ctrl elsewhere, to match what is shown. `useKeyPlatform()` gives the same answer: `"apple"` or `"other"`.
+
+**Don't** show a shortcut that doesn't work on the person's platform.
 
 **Don't** use it for code or commands: use `Text` with the `code` variant.
 
@@ -26,5 +37,9 @@ Keys pressed together share one cap: `⌘K`. Keys pressed one after the other ta
 ## Props
 
 <Controls />
+
+### Shortcut
+
+<ArgTypes of={Shortcut} />
 
 <Stories includePrimary={false} />

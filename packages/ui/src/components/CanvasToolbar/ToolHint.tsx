@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { space } from "@rensaar/tokens";
-import { Kbd } from "../Kbd/Kbd.tsx";
+import { Shortcut } from "../Kbd/Shortcut.tsx";
 import { Tooltip, type TooltipProps } from "../Tooltip/Tooltip.tsx";
 
 /** Between a tool and what opens beside it. */
@@ -23,9 +23,10 @@ export function ToolHint({ label, shortcut, side, children }: ToolHintProps) {
         <span className="flex items-center gap-2">
           {label}
           {shortcut ? (
-            <Kbd className="bg-inverse-hover text-on-inverse-muted shadow-none">
-              {shortcut}
-            </Kbd>
+            <Shortcut
+              keys={shortcut}
+              capClassName="bg-inverse-hover text-on-inverse-muted shadow-none"
+            />
           ) : null}
         </span>
       }

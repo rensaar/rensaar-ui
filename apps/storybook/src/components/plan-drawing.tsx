@@ -135,13 +135,13 @@ export function PlanDrawing({ tall = false }: { tall?: boolean }) {
         )}
       </g>
       <g transform="translate(485 216)">
-        <rect width="58" height="18" rx="4" className="fill-selection" />
+        <rect width="58" height="18" rx="4" className="fill-selection-tag" />
         <text
           x="29"
           y="12.5"
           fontSize="10"
           textAnchor="middle"
-          className="fill-current font-semibold text-on-brand"
+          className="fill-current font-semibold text-selection-tag-text"
         >
           B-07
         </text>

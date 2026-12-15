@@ -42,7 +42,7 @@ const actions: CommandGroup = {
       id: "export",
       label: "Export Pavagada Phase 2 as PDF",
       icon: Download,
-      keys: ["⌘", "E"],
+      shortcut: "⌘E",
       onSelect: fn(),
     },
     {
@@ -96,7 +96,7 @@ const groups: CommandGroup[] = [
         label: "Settings → Billing",
         keywords: "pavagada invoice",
         icon: CreditCard,
-        keys: ["G", "B"],
+        shortcut: "G B",
         href: "#billing",
       },
       { id: "settings", label: "Settings", icon: Settings, href: "#settings" },

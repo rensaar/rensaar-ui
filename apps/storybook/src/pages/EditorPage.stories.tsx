@@ -14,6 +14,8 @@ import {
   ScaleBar,
   Segment,
   SegmentedControl,
+  Tooltip,
+  TooltipProvider,
 } from "@rensaar/ui";
 import { ArrowLeft, Download, Layers, Share2, X } from "lucide-react";
 import { expect, screen, userEvent, waitFor } from "storybook/test";
@@ -93,7 +95,7 @@ const EditorPage = () => {
           label="View"
           hideLabel
           defaultValue="layout"
-          className="hidden min-w-0 overflow-x-auto tablet:flex"
+          className="hidden min-w-0 overflow-x-auto scrollbar-none tablet:flex"
         >
           <Segment value="layout">Layout</Segment>
           <Segment value="strings">Strings</Segment>
@@ -101,7 +103,18 @@ const EditorPage = () => {
           <Segment value="boq">BOQ</Segment>
         </SegmentedControl>
         <span className="hidden flex-1 tablet:block" />
-        <Button className="hidden tablet:inline-flex">
+        <TooltipProvider>
+          <Tooltip content="Share" side="bottom">
+            <Button
+              iconOnly
+              aria-label="Share"
+              className="hidden tablet:max-desktop:inline-flex"
+            >
+              <Icon icon={Share2} />
+            </Button>
+          </Tooltip>
+        </TooltipProvider>
+        <Button className="hidden desktop:inline-flex">
           <Icon icon={Share2} />
           Share
         </Button>
@@ -125,17 +138,15 @@ const EditorPage = () => {
           </CanvasSlot>
           <CanvasSlot
             position="legend"
-            // One row that wraps upwards where the inspector leaves it no room.
-            className="pointer-events-none right-3 flex-wrap-reverse *:pointer-events-auto tablet:max-desktop:right-canvas-beside-inspector"
+            // One row; while the inspector floats, the zoom is a row of its own above it.
+            className="pointer-events-none right-3 flex-wrap-reverse items-start *:pointer-events-auto tablet:max-desktop:right-canvas-beside-inspector"
           >
-            <div className="flex flex-col items-start gap-2 @tablet/canvas:contents">
-              <CanvasLegend items={LEGEND} />
-              <div className="flex flex-col gap-2">
-                <NorthArrow onReset={none} />
-                <ScaleBar metresPerPixel={1.04} />
-              </div>
+            <CanvasLegend items={LEGEND} />
+            <div className="flex flex-col gap-2">
+              <NorthArrow onReset={none} />
+              <ScaleBar metresPerPixel={1.04} />
             </div>
-            <div className="ml-auto">
+            <div className="ml-auto tablet:max-desktop:ml-0 tablet:max-desktop:basis-full">
               <DemoZoom />
             </div>
           </CanvasSlot>

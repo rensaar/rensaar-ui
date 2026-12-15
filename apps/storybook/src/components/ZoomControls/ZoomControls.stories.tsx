@@ -57,9 +57,7 @@ export const Default = meta.story({
       await screen.findByRole("menuitemradio", { name: "50%" }),
     );
     await expect(value).toHaveTextContent("50%");
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Fit to site (⇧1)" }),
-    );
+    await userEvent.click(canvas.getByRole("button", { name: /^Fit to site/ }));
     await expect(value).toHaveTextContent("100%");
   },
 });
@@ -75,7 +73,22 @@ export const AtTheLimit = meta.story({
   },
 });
 
-export const Mobile = meta.story({ globals: atMobile });
+/** A column, without the level: people pinch. */
+export const Mobile = meta.story({
+  globals: atMobile,
+  play: async ({ canvas }) => {
+    await waitFor(async () => {
+      await expect(canvas.getAllByRole("button")).toHaveLength(3);
+    });
+    const [zoomIn, zoomOut, fit] = canvas.getAllByRole("button");
+    await expect(zoomIn).toHaveAccessibleName("Zoom in (+)");
+    await expect(zoomOut).toHaveAccessibleName("Zoom out (−)");
+    await expect(fit).toHaveAccessibleName(/^Fit to site/);
+    await expect(zoomIn?.getBoundingClientRect().left).toBe(
+      fit?.getBoundingClientRect().left,
+    );
+  },
+});
 export const Tablet = meta.story({ globals: atTablet });
 export const Desktop = meta.story({ globals: atDesktop });
 export const Dark = meta.story({ globals: { theme: "dark" } });

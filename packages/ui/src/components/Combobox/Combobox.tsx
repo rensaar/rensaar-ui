@@ -19,7 +19,7 @@ import { Highlighted } from "../../lib/highlighted.tsx";
 import { fieldProps, useField } from "../Field/field-context.ts";
 import { controlClasses } from "../Input/control-classes.ts";
 import { Icon } from "../Icon/Icon.tsx";
-import { Kbd } from "../Kbd/Kbd.tsx";
+import { Shortcut } from "../Kbd/Shortcut.tsx";
 import { emptyClasses, listClasses, naming, sheetPosition } from "./parts.ts";
 
 /** One choice in a combobox. */
@@ -111,13 +111,13 @@ function KeyHints() {
       className="mx-1 flex gap-3 border-t border-default px-3 py-2 text-xs text-muted pointer-coarse:hidden"
     >
       <span>
-        <Kbd>↑↓</Kbd> move
+        <Shortcut keys="↑↓" /> move
       </span>
       <span>
-        <Kbd>↵</Kbd> select
+        <Shortcut keys="↵" /> select
       </span>
       <span>
-        <Kbd>esc</Kbd> close
+        <Shortcut keys="Esc" /> close
       </span>
     </div>
   );

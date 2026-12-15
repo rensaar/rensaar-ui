@@ -100,7 +100,12 @@ export const Hint = meta.story({
       ".recharts-tooltip-wrapper",
     );
     if (!hint) throw new Error("no hint");
-    await expect(within(hint).getByText("8,280")).toBeVisible();
+    const value = within(hint).getByText("8,280");
+    await expect(value).toBeVisible();
+    await expect(getComputedStyle(value).color).toBe(rgb("color-text-strong"));
+    await expect(getComputedStyle(within(hint).getByText("Actual")).color).toBe(
+      rgb("color-text-muted"),
+    );
   },
 });
 

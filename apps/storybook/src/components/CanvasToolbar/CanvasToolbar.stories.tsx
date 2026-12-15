@@ -59,7 +59,7 @@ export const Default = meta.story({
     await expect(pan).toHaveAttribute("aria-pressed", "true");
     await expect(select).toHaveAttribute("aria-pressed", "false");
     await userEvent.keyboard("{End}");
-    const redo = canvas.getByRole("button", { name: "Redo (⇧⌘Z)" });
+    const redo = canvas.getByRole("button", { name: /^Redo/ });
     await expect(redo).toHaveFocus();
     await expect(redo).toHaveAttribute("aria-disabled", "true");
   },
@@ -113,7 +113,7 @@ export const Mobile = meta.story({
     await waitFor(async () => {
       await expect(bar).toHaveAttribute("aria-orientation", "horizontal");
     });
-    await expect(canvas.getAllByRole("button")).toHaveLength(5);
+    await expect(canvas.getAllByRole("button")).toHaveLength(6);
     const draw = canvas.getByRole("button", { name: "Draw boundary (B)" });
     await fireEvent.contextMenu(draw);
     await userEvent.click(

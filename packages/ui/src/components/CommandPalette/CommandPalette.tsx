@@ -21,7 +21,7 @@ import { useEscapeToClose } from "../../lib/use-escape-to-close.ts";
 import { scrimClasses } from "../../lib/floating.ts";
 import { Highlighted } from "../../lib/highlighted.tsx";
 import { Icon } from "../Icon/Icon.tsx";
-import { Kbd } from "../Kbd/Kbd.tsx";
+import { Shortcut } from "../Kbd/Shortcut.tsx";
 
 /** What an action still has to ask: a text, or one of a few items. */
 export interface CommandStep {
@@ -46,8 +46,8 @@ export interface CommandItem {
   /** A second line: the place, the size, when it was edited. */
   meta?: ReactNode;
   icon: LucideIcon;
-  /** The keys that do the same from the page, in order: `["⌘", "E"]`. */
-  keys?: string[];
+  /** The keys that do the same from the page, as a Mac prints them: "⌘E", or "G B" for one after the other. */
+  shortcut?: string;
   /** Other words that find it. */
   keywords?: string;
   /** Where it goes. ⌘Enter opens it in a new tab. */
@@ -182,6 +182,7 @@ export function CommandPalette({
             {/* Mounted afresh each time, so it opens empty. */}
             <Palette
               {...props}
+              shortcut={shortcut}
               close={() => {
                 onOpenChange(false);
               }}
@@ -202,8 +203,9 @@ function Palette({
   placeholder = "Search projects, pages and actions",
   emptyLabel = (query) => `No matches for “${query}”`,
   searchHelpLabel = (query) => `Search help for “${query}”`,
+  shortcut,
   close,
-}: Omit<CommandPaletteProps, "open" | "onOpenChange" | "shortcut" | "label"> & {
+}: Omit<CommandPaletteProps, "open" | "onOpenChange" | "label"> & {
   close: () => void;
 }) {
   const id = useId();
@@ -408,7 +410,7 @@ function Palette({
           onKeyDown={handleKeys}
           className="h-full min-w-0 flex-1 border-0 bg-transparent text-lg text-strong outline-hidden placeholder:text-placeholder"
         />
-        <KeyHint keys={["esc"]} />
+        <KeyHint keys="Esc" />
       </div>
       {empty ? (
         <p className="px-4 pt-4 pb-2 text-md text-muted">{emptyLabel(q)}</p>
@@ -468,33 +470,32 @@ function Palette({
         className="hidden gap-4 border-t border-default bg-subtle px-4 py-2 text-xs text-muted tablet:flex pointer-coarse:hidden"
       >
         <span>
-          <Kbd>↑↓</Kbd> move
+          <Shortcut keys="↑↓" /> move
         </span>
         <span>
-          <Kbd>↵</Kbd> open
+          <Shortcut keys="↵" /> open
         </span>
         <span>
-          <Kbd>⌘↵</Kbd> open in new tab
+          <Shortcut keys="⌘↵" /> open in new tab
         </span>
-        <span className="ml-auto">
-          <Kbd>⌘K</Kbd> anywhere
-        </span>
+        {shortcut ? (
+          <span className="ml-auto">
+            <Shortcut keys="⌘K" /> anywhere
+          </span>
+        ) : null}
       </div>
     </>
   );
 }
 
 /** Keys, for people who have a keyboard. */
-function KeyHint({ keys }: { keys: string[] }) {
+function KeyHint({ keys }: { keys: string }) {
   return (
-    <span
+    <Shortcut
+      keys={keys}
       aria-hidden="true"
-      className="hidden shrink-0 items-center gap-2 tablet:inline-flex pointer-coarse:hidden"
-    >
-      {keys.map((key) => (
-        <Kbd key={key}>{key}</Kbd>
-      ))}
-    </span>
+      className="hidden tablet:inline-flex pointer-coarse:hidden"
+    />
   );
 }
 
@@ -548,10 +549,10 @@ function PaletteRow({
           </>
         )}
       </span>
-      {item.keys ? (
-        <KeyHint keys={item.keys} />
+      {item.shortcut ? (
+        <KeyHint keys={item.shortcut} />
       ) : active ? (
-        <KeyHint keys={["↵"]} />
+        <KeyHint keys="↵" />
       ) : null}
     </div>
   );

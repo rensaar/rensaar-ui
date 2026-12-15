@@ -53,6 +53,8 @@ export const color = {
     "color-canvas": "#eef1f5",
     "color-canvas-grid": "rgba(25, 31, 38, 0.14)",
     "color-selection": "#4b8ccd",
+    "color-selection-tag": "#1f6db9",
+    "color-selection-tag-text": "#ffffff",
     "color-selection-fill": "rgba(75, 140, 205, 0.12)",
     "color-surface-raised-1": "#ffffff",
     "color-brand": "#1f6db9",
@@ -157,6 +159,8 @@ export const color = {
     "color-canvas": "#0b0e12",
     "color-canvas-grid": "rgba(255, 255, 255, 0.08)",
     "color-selection": "#7baee2",
+    "color-selection-tag": "#7baee2",
+    "color-selection-tag-text": "#0e1217",
     "color-selection-fill": "rgba(123, 174, 226, 0.14)",
     "color-surface-raised-1": "#1b2026",
     "color-brand": "#1f6db9",
@@ -372,6 +376,8 @@ export const size = {
   "target-min": "36px",
   "target-touch": "44px",
   "target-compact": "24px",
+  "chart-line-weight": "2px",
+  "chart-outline-weight": "1.25px",
   "tag-height": "24px",
   "slider-track": "4px",
   "slider-thumb": "20px",
@@ -1778,6 +1784,16 @@ export const tokenInfo = {
     "family": "color",
     "usage": "Selected objects on the canvas: outline, handles and the marquee (3:1 on the canvas and on surfaces)."
   },
+  "color-selection-tag": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Fill of the name tag on a canvas selection (B-07)."
+  },
+  "color-selection-tag-text": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Text on color-selection-tag: 4.5:1 or better in both themes."
+  },
   "color-selection-fill": {
     "tier": "semantic",
     "family": "color",
@@ -2192,6 +2208,16 @@ export const tokenInfo = {
     "tier": "semantic",
     "family": "size",
     "usage": "Smallest hit area of a small inline control (a tag's remove button) with a fine pointer: WCAG 2.5.8."
+  },
+  "chart-line-weight": {
+    "tier": "semantic",
+    "family": "size",
+    "usage": "Line series in charts."
+  },
+  "chart-outline-weight": {
+    "tier": "semantic",
+    "family": "size",
+    "usage": "Outlined chart marks: forecast and target bars, reference lines."
   },
   "tag-height": {
     "tier": "semantic",
@@ -3637,6 +3663,14 @@ export const contrast = [
   },
   {
     "theme": "light",
+    "fg": "color-selection-tag-text",
+    "bg": "color-selection-tag",
+    "min": 4.5,
+    "ratio": 5.32,
+    "what": "name tag of a selection on the canvas"
+  },
+  {
+    "theme": "light",
     "fg": "color-switch-track",
     "bg": "color-bg",
     "min": 3,
@@ -4794,6 +4828,14 @@ export const contrast = [
     "min": 3,
     "ratio": 8.28,
     "what": "selection outline on the canvas"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-selection-tag-text",
+    "bg": "color-selection-tag",
+    "min": 4.5,
+    "ratio": 8.05,
+    "what": "name tag of a selection on the canvas"
   },
   {
     "theme": "dark",

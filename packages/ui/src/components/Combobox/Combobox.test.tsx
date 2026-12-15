@@ -159,10 +159,10 @@ describe("Combobox", () => {
     );
     await user.click(screen.getByRole("combobox"));
     expect(screen.getByRole("option").querySelector("svg")).not.toBeNull();
-    const hints = screen.getByText("esc").closest("[aria-hidden]");
+    const hints = screen.getByText("Esc").closest("[aria-hidden]");
     expect(hints).toHaveClass("pointer-coarse:hidden");
     await user.keyboard("x");
-    expect(screen.queryByText("esc")).toBeNull();
+    expect(screen.queryByText("Esc")).toBeNull();
   });
 
   it("says when nothing matches", async () => {

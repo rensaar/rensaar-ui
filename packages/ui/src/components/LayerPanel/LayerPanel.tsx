@@ -290,7 +290,7 @@ export function LayerPanel({
     <section
       aria-labelledby={titleId}
       className={cn(
-        "flex min-h-0 flex-col bg-surface font-sans text-md text-default",
+        "flex min-h-0 min-w-0 flex-col bg-surface font-sans text-md text-default",
         className,
       )}
       {...props}
@@ -389,7 +389,7 @@ export function LayerPanel({
                   // How deep the row sits is data.
                   style={{ "--depth": row.depth } as CSSProperties}
                   className={cn(
-                    "group/layer relative flex h-menu-item-height cursor-default items-center gap-2 rounded-xs pr-1 pl-depth select-none focus-visible:focus-inside pointer-coarse:h-touch",
+                    "group/layer relative flex h-menu-item-height cursor-default items-center gap-2 rounded-xs pr-1 pl-depth select-none focus-visible:focus-inside pointer-coarse:h-touch pointer-coarse:gap-1.5 pointer-coarse:pr-0",
                     selected
                       ? "bg-brand-subtle text-strong"
                       : "hover:bg-state-hover",
@@ -526,7 +526,7 @@ function RowToggle({
           onPressedChange(!pressed);
         }}
         className={cn(
-          "grid size-control-xs shrink-0 cursor-pointer place-items-center rounded-xs text-muted touch-area-y hover:bg-state-hover hover:text-strong pointer-coarse:w-control-md",
+          "grid size-control-xs shrink-0 cursor-pointer place-items-center rounded-xs text-muted hover:bg-state-hover hover:text-strong pointer-coarse:-ml-1.5 pointer-coarse:size-touch",
           !pressed &&
             !shown &&
             "opacity-0 group-focus-within/layer:opacity-100 group-hover/layer:opacity-100 pointer-coarse:opacity-100",
