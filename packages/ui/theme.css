@@ -832,6 +832,16 @@
 @utility pb-safe {
   padding-bottom: max(var(--rw-space-4), env(safe-area-inset-bottom));
 }
+/* A pinned table column: a line and a shadow on its right edge only. */
+@utility pin-edge {
+  box-shadow: inset -1px 0 0 var(--rw-color-border), var(--rw-shadow-sm);
+  clip-path: inset(0 calc(var(--rw-space-4) * -1) 0 0);
+}
+/* A chosen row's tint on a pinned cell: it lets light through in the dark theme, so it lies on the surface. */
+@utility pin-tint {
+  background-color: var(--rw-color-surface);
+  background-image: linear-gradient(var(--rw-color-brand-subtle), var(--rw-color-brand-subtle));
+}
 @utility scrollbar-none {
   scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }

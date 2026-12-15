@@ -5,6 +5,7 @@ import {
   type ReactNode,
   useId,
   useMemo,
+  useState,
 } from "react";
 import { cn } from "../../lib/cn.ts";
 import { FieldContext, joinIds } from "./field-context.ts";
@@ -27,6 +28,8 @@ export interface FieldProps extends Omit<
   required?: boolean;
   /** Mark the label "Optional". Required fields carry no mark. */
   optional?: boolean;
+  /** The word for it, in another language or from your catalogue. Default "Optional". */
+  optionalLabel?: ReactNode;
   /** The control's id (set it here, not on the control, so the label follows). Generated if left out. */
   id?: string;
 }
@@ -43,6 +46,7 @@ export function Field({
   disabled,
   required,
   optional,
+  optionalLabel,
   id,
   className,
   ...props
@@ -52,6 +56,7 @@ export function Field({
   const helpId = help ? `${controlId}-help` : undefined;
   const errorId = error ? `${controlId}-error` : undefined;
   const invalid = Boolean(error);
+  const [count, setCount] = useState<string>();
   const value = useMemo(
     () => ({
       id: controlId,
@@ -61,6 +66,7 @@ export function Field({
       invalid,
       disabled,
       required,
+      setCount,
     }),
     [controlId, label, helpId, errorId, invalid, disabled, required],
   );
@@ -69,8 +75,22 @@ export function Field({
       className={cn("flex min-w-0 flex-col gap-field-gap", className)}
       {...props}
     >
-      <Label id={`${controlId}-label`} htmlFor={controlId} optional={optional}>
+      <Label
+        id={`${controlId}-label`}
+        htmlFor={controlId}
+        optional={optional}
+        optionalLabel={optionalLabel}
+      >
         {label}
+        {count ? (
+          // The control describes itself with it, so the name stays the label.
+          <span
+            aria-hidden="true"
+            className="font-regular text-muted tabular-nums"
+          >
+            {count}
+          </span>
+        ) : null}
       </Label>
       <FieldContext value={value}>{children}</FieldContext>
       {help ? <FieldHelp id={helpId}>{help}</FieldHelp> : null}

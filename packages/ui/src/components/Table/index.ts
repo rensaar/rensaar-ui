@@ -22,3 +22,4 @@ export {
   type TableSortHeaderProps,
   type TableWrapProps,
 } from "./Table.tsx";
+export type { TableColumn, TableColumnText, TableLayout } from "./columns.tsx";

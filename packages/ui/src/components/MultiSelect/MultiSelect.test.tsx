@@ -1,6 +1,6 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { touchQuery } from "../../lib/media.ts";
 import { setMedia } from "../../../test/media.ts";
 import { Field } from "../Field/Field.tsx";
@@ -29,6 +29,21 @@ describe("MultiSelect with a mouse", () => {
     expect(onValuesChange).toHaveBeenLastCalledWith(["rj"]);
     await user.keyboard("{Enter}");
     expect(onValuesChange).toHaveBeenLastCalledWith([]);
+  });
+
+  it("keeps every letter, however fast they come", () => {
+    // Outside act, as in a browser: the next key doesn't wait for effects.
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", false);
+    render(<MultiSelect aria-label="Regions" options={regions} />);
+    const input = screen.getByRole<HTMLInputElement>("combobox");
+    const type = (value: string) =>
+      Reflect.set(HTMLInputElement.prototype, "value", value, input);
+    for (const letter of "raj") {
+      type(input.value + letter);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    expect(input).toHaveValue("raj");
+    vi.unstubAllGlobals();
   });
 
   it("leaves no text behind, and keeps values it has no option for", async () => {
@@ -244,4 +259,231 @@ it("sends one entry per chosen value, in a form", () => {
   );
   const form = screen.getByRole<HTMLFormElement>("form");
   expect(new FormData(form).getAll("region")).toEqual(["tn", "ka"]);
+});
+
+describe("MultiSelect that can add a value", () => {
+  it("adds what is typed on Enter, without its outer spaces", async () => {
+    const user = userEvent.setup();
+    const onValuesChange = vi.fn();
+    render(
+      <MultiSelect
+        aria-label="Tags"
+        creatable
+        options={regions}
+        defaultValues={["ka"]}
+        onValuesChange={onValuesChange}
+      />,
+    );
+    await user.type(screen.getByRole("combobox"), "  Tender 2027 {Enter}");
+    expect(onValuesChange).toHaveBeenLastCalledWith(["ka", "Tender 2027"]);
+    expect(
+      screen.getByRole("button", { name: "Remove Tender 2027" }),
+    ).toBeVisible();
+    expect(screen.getByRole("combobox")).toHaveValue("");
+  });
+
+  it("chooses the option of that name, in any case, rather than add it twice", async () => {
+    const user = userEvent.setup();
+    const onValuesChange = vi.fn();
+    render(
+      <MultiSelect
+        aria-label="Tags"
+        creatable
+        options={regions}
+        onValuesChange={onValuesChange}
+      />,
+    );
+    const input = screen.getByRole("combobox");
+    await user.type(input, "tamil nadu{Enter}");
+    expect(onValuesChange).toHaveBeenLastCalledWith(["tn"]);
+    await user.type(input, "Solar{Enter}sOLAR");
+    expect(screen.queryByRole("option", { name: /Create/ })).toBeNull();
+    await user.keyboard("{Enter}");
+    expect(onValuesChange).toHaveBeenLastCalledWith(["tn", "Solar"]);
+  });
+
+  it("adds one from the sheet too, and lists it there to untick", async () => {
+    setMedia(touchQuery);
+    const user = userEvent.setup();
+    render(<MultiSelect aria-label="Tags" creatable options={regions} />);
+    await user.click(screen.getByRole("combobox"));
+    await user.type(screen.getByRole("searchbox"), "Solar");
+    await user.click(screen.getByRole("button", { name: "Create “Solar”" }));
+    await user.click(screen.getByRole("checkbox", { name: "Solar" }));
+    expect(screen.queryByRole("checkbox", { name: "Solar" })).toBeNull();
+  });
+});
+
+describe("MultiSelect with a limit", () => {
+  it("offers no more at the limit, says so, and opens up when one goes", async () => {
+    const user = userEvent.setup();
+    const onValuesChange = vi.fn();
+    render(
+      <MultiSelect
+        aria-label="Regions"
+        max={2}
+        creatable
+        options={regions}
+        defaultValues={["ka"]}
+        onValuesChange={onValuesChange}
+      />,
+    );
+    const input = screen.getByRole("combobox");
+    await user.click(input);
+    await user.click(screen.getByRole("option", { name: "Rajasthan 31" }));
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "You can choose up to 2. Remove one to choose another.",
+    );
+    expect(input).toHaveAccessibleDescription("2 of 2");
+    await user.type(input, "tamil{ArrowDown}{Enter}");
+    await user.clear(input);
+    await user.type(input, "Solar{Enter}");
+    expect(onValuesChange).toHaveBeenCalledOnce();
+    await user.clear(input);
+    await user.click(screen.getByRole("option", { name: "Rajasthan 31" }));
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    await user.click(screen.getByRole("option", { name: "Tamil Nadu 18" }));
+    expect(onValuesChange).toHaveBeenLastCalledWith(["ka", "tn"]);
+  });
+});
+
+describe("MultiSelect that searches a server", () => {
+  const people: Record<string, MultiSelectOption[]> = {
+    ra: [
+      { value: "1", label: "Rahul Menon" },
+      { value: "2", label: "Rajiv Nair" },
+    ],
+    raj: [{ value: "2", label: "Rajiv Nair" }],
+    zzz: [],
+  };
+  const names = () => screen.queryAllByRole("option").map((o) => o.textContent);
+  const wait = (ms: number) =>
+    act(async () => {
+      await vi.advanceTimersByTimeAsync(ms);
+    });
+  const setup = () =>
+    userEvent.setup({ advanceTimers: (ms) => vi.advanceTimersByTime(ms) });
+  beforeEach(() => {
+    vi.useFakeTimers();
+    // Testing Library moves fake timers on by itself only when it sees Jest.
+    vi.stubGlobal("jest", {
+      advanceTimersByTime: (ms: number) => vi.advanceTimersByTime(ms),
+    });
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  it("asks from two letters on, once typing stops, and keeps the last results meanwhile", async () => {
+    const user = setup();
+    const load = vi.fn((q: string) => Promise.resolve(people[q] ?? []));
+    render(<MultiSelect aria-label="Team" options={[]} loadOptions={load} />);
+    const input = screen.getByRole("combobox");
+    await user.type(input, "r");
+    await wait(1000);
+    expect(load).not.toHaveBeenCalled();
+    expect(input).toHaveAttribute("aria-expanded", "false");
+    await user.type(input, "a");
+    await wait(249);
+    expect(load).not.toHaveBeenCalled();
+    expect(screen.getByRole("status")).toHaveTextContent("Searching…");
+    expect(input).toHaveAttribute("aria-busy", "true");
+    await wait(1);
+    expect(names()).toEqual(["Rahul Menon ", "Rajiv Nair "]);
+    await user.type(input, "j");
+    expect(names()).toEqual(["Rahul Menon ", "Rajiv Nair "]);
+    await wait(250);
+    expect(names()).toEqual(["Rajiv Nair "]);
+    expect(input).not.toHaveAttribute("aria-busy");
+  });
+
+  it("ignores an answer that comes after a newer search", async () => {
+    const user = setup();
+    const signals: AbortSignal[] = [];
+    const load = vi.fn((q: string, { signal }: { signal: AbortSignal }) => {
+      signals.push(signal);
+      return new Promise<MultiSelectOption[]>((resolve) => {
+        setTimeout(
+          () => {
+            resolve(people[q] ?? []);
+          },
+          q === "ra" ? 1000 : 10,
+        );
+      });
+    });
+    render(<MultiSelect aria-label="Team" options={[]} loadOptions={load} />);
+    const input = screen.getByRole("combobox");
+    await user.type(input, "ra");
+    await wait(250);
+    await user.type(input, "j");
+    expect(signals[0]?.aborted).toBe(true);
+    await wait(2000);
+    expect(names()).toEqual(["Rajiv Nair "]);
+  });
+
+  it("keeps a choice that a later search doesn't find", async () => {
+    const user = setup();
+    render(
+      <MultiSelect
+        aria-label="Team"
+        options={[]}
+        loadOptions={(q) => Promise.resolve(people[q] ?? [])}
+      />,
+    );
+    const input = screen.getByRole("combobox");
+    await user.type(input, "ra");
+    await wait(250);
+    await user.click(screen.getByRole("option", { name: "Rahul Menon" }));
+    await user.type(input, "raj");
+    await wait(250);
+    expect(names()).toEqual(["Rajiv Nair "]);
+    expect(
+      screen.getByRole("button", { name: "Remove Rahul Menon" }),
+    ).toBeVisible();
+  });
+
+  it("says it failed, and Enter searches again for the same text", async () => {
+    const user = setup();
+    const load = vi
+      .fn((q: string) => Promise.resolve(people[q] ?? []))
+      .mockRejectedValueOnce(new Error("offline"));
+    render(
+      <MultiSelect
+        aria-label="Team"
+        options={[]}
+        loadOptions={load}
+        errorText="Couldn't load people."
+      />,
+    );
+    const input = screen.getByRole("combobox");
+    await user.type(input, "ra");
+    await wait(250);
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Couldn't load people.",
+    );
+    await user.keyboard("{Enter}");
+    expect(input).toHaveValue("ra");
+    await wait(250);
+    expect(names()).toEqual(["Rahul Menon ", "Rajiv Nair "]);
+  });
+
+  it("offers to add a value only once the server doesn't know it", async () => {
+    const user = setup();
+    const onValuesChange = vi.fn();
+    render(
+      <MultiSelect
+        aria-label="Team"
+        creatable
+        options={[]}
+        loadOptions={(q) => Promise.resolve(people[q] ?? [])}
+        onValuesChange={onValuesChange}
+      />,
+    );
+    await user.type(screen.getByRole("combobox"), "zzz{Enter}");
+    expect(onValuesChange).not.toHaveBeenCalled();
+    await wait(250);
+    await user.keyboard("{Enter}");
+    expect(onValuesChange).toHaveBeenLastCalledWith(["zzz"]);
+  });
 });

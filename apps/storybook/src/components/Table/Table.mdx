@@ -108,6 +108,44 @@ import {
 - Give `BulkBar` at most three actions, with the primary one last, and put the rest in a "More" menu. Below 600px the actions go on a second row, so the clear button never moves. An action that doesn't fit takes a row of its own.
 - `<Table compact>` has shorter rows, for dense data.
 
+## Resize, choose and pin columns
+
+Three things people can do with a wide table's columns, each off by default. Pass the `columns` to `TableWrap`, and say in every cell, the header too, which one it belongs to.
+
+```tsx
+const columns = [
+  { id: "name", label: "Project" },
+  { id: "status", label: "Status" },
+  { id: "modules", label: "Modules" },
+  { id: "ratio", label: "DC/AC ratio", defaultHidden: true },
+];
+
+<TableWrap
+  label="Projects"
+  columns={columns}
+  resizable
+  columnChooser
+  pinFirstColumn
+  storageKey={`projects-columns-${userId}`}
+>
+  <Table>
+    <TableHead>
+      <TableRow>
+        <TableHeaderCell column="name">Project</TableHeaderCell>
+        <TableHeaderCell column="status">Status</TableHeaderCell>…
+      </TableRow>
+    </TableHead>
+    …
+  </Table>
+</TableWrap>;
+```
+
+- The first column is the row's name. It always shows, and it is the one that pins. A `TableSelectCell` before it pins with it.
+- `resizable`: drag a header's right edge, or focus it and use the arrow keys: 16px a press, 64px with Shift. Home makes it as narrow as it goes, Enter or a double click fits it to its content. There are no handles on touch screens or below 600px.
+- Until someone resizes a column the table lays itself out as ever. From then on each column keeps its width, cuts longer text with an ellipsis, and the last column takes the room that is left.
+- `storageKey` remembers widths and choices in this browser. To keep them on a server, use `defaultLayout` and `onLayoutChange` instead.
+- The row actions' header needs no `column`. Give one to every other cell.
+
 **Do** put the unit in the cell, "50.04 MWp", and show a `RecordList` instead on phones for an app's main collection. To keep the toolbar and footer, put both in the `TableWrap`: the list with `rounded-none border-0 shadow-none tablet:hidden`, the `Table` with `hidden tablet:table`.
 
 **Don't** sort by more than one column at a time, or run a destructive bulk action without a Dialog that says how many rows it affects.

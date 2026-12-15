@@ -9,6 +9,8 @@
 //   - Tailwind numbers with no token:   duration-200, z-50, opacity-50, border-4
 //   - raw numbers in style objects:     style={{ padding: 12 }}
 //   - in apps, component measurements:  max-w-dialog-width-md
+// In CSS files (the `css` preset) it reads declarations, @apply and the widths in
+// @media and @container the same way.
 // Brackets in a variant are selectors, not values, so [&_svg]:block is fine.
 import { componentTokens, spacingSteps } from "./tokens.generated.js";
 
@@ -34,6 +36,8 @@ const COLOUR =
   /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])|\b(?:rgba?|hsla?|hwb|oklch|oklab|lab|lch)\(/;
 const UNIT = /(?:^|[^\w-])-?\d*\.?\d+(?:px|rem|ms)\b/;
 const COMPONENT = new Set(componentTokens);
+/** var(--rw-brand-600): the raw ramp behind the semantic colours. */
+const CSS_RAMP = /--rw-(?:brand|neutral|success|warning|danger)-\d{2,3}\b/;
 
 /** "tablet:hover:-mt-5!" → "mt-5": the utility without variants, sign or importance. */
 /** @param {string} cls */
@@ -111,6 +115,11 @@ export const noLiterals = {
         "{{cls}} has no token: use a named one (duration-base, z-modal) or a semantic colour.",
       component:
         "{{cls}} is a component's own measurement: use the component, or a spacing or size token.",
+      cssRamp:
+        "Raw colour ramp: use a semantic colour (--rw-color-brand, --rw-color-text).",
+      cssComponent:
+        "{{name}} is a component's own measurement: use the component, or a spacing or size token.",
+      cssNumber: "{{name}} takes a token: var(--rw-z-modal).",
       styleNumber:
         "Raw number in a style object: use a utility, or a token from @rensaar/tokens.",
     },
@@ -137,6 +146,33 @@ export const noLiterals = {
           context.report({ node: prop.value, messageId: "styleNumber" });
     };
     return {
+      /** @param {any} node */
+      Apply(node) {
+        check(node, node.text);
+      },
+      /** @param {any} node */
+      Condition(node) {
+        if (UNIT.test(node.text)) context.report({ node, messageId: "unit" });
+      },
+      /** @param {any} node */
+      Declaration(node) {
+        const { name, text } = node;
+        if (COLOUR.test(text)) context.report({ node, messageId: "colour" });
+        if (UNIT.test(text)) context.report({ node, messageId: "unit" });
+        if (CSS_RAMP.test(text)) context.report({ node, messageId: "cssRamp" });
+        for (const [, token] of text.matchAll(/--rw-([\w-]+)/g))
+          if (app && COMPONENT.has(token))
+            context.report({
+              node,
+              messageId: "cssComponent",
+              data: { name: `--rw-${token}` },
+            });
+        if (
+          /^(?:z-index|opacity)$/.test(name) &&
+          !/^(?:[01]|var\(.*|[a-z-]+)$/.test(text)
+        )
+          context.report({ node, messageId: "cssNumber", data: { name } });
+      },
       Literal(node) {
         if (typeof node.value !== "string") return;
         const parent = /** @type {any} */ (node).parent;

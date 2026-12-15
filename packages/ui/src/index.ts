@@ -3,6 +3,8 @@
 
 export { cn } from "./lib/cn.ts";
 export {
+  formatActivityClock,
+  formatActivityDay,
   formatActivityTime,
   formatAmount,
   formatFileSize,
@@ -41,6 +43,8 @@ export * from "./components/EmptyState/index.ts";
 export * from "./components/Field/index.ts";
 export * from "./components/FileUpload/index.ts";
 export * from "./components/FilterBuilder/index.ts";
+export * from "./components/FormRow/index.ts";
+export * from "./components/FormSection/index.ts";
 export * from "./components/Grid/index.ts";
 export * from "./components/Heading/index.ts";
 export * from "./components/HoverCard/index.ts";

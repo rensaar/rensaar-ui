@@ -273,6 +273,7 @@
   --rw-canvas-line-weight: 2px;
   --rw-command-palette-width: 640px;
   --rw-notifications-width: 400px;
+  --rw-table-col-min-width: 80px;
   --rw-account-menu-width: 280px;
   --rw-workspace-menu-width: 288px;
   --rw-save-bar-width: 720px;

@@ -28,18 +28,18 @@ Answer these in order. Stop at the first "no".
 
 ## Where each thing is tested
 
-| What can go wrong                                                   | Where it is tested                                                                       |
-| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Logic: parsing, formatting, dates, state, what is sent to a form    | Unit test, `packages/ui/src/components/<Name>/<Name>.test.tsx`                           |
-| What the app is told: callbacks, controlled values, timers, storage | Unit test                                                                                |
-| Focus, keyboard, pointer, menus and dialogs opening and closing     | Story with a `play` function                                                             |
-| Size, colour, position, overflow, what a width changes              | Story with a `play` function that measures it                                            |
-| Accessibility rules                                                 | axe, which runs by itself on every tested story                                          |
-| Colour contrast                                                     | `pnpm check:contrast`, and axe                                                           |
-| Handwritten design values                                           | The `rensaar/no-literals` lint rule                                                      |
-| Generated files out of date                                         | `pnpm tokens:check`                                                                      |
-| Exports, types, `"use client"`, installing the packages             | `pnpm check:package` and `pnpm test:smoke`                                               |
-| Whether it looks like the design card                               | A person, with screenshots ([ADR 0014](adr/0014-compare-components-with-their-cards.md)) |
+| What can go wrong                                                                | Where it is tested                                                                       |
+| -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Logic: parsing, formatting, dates, state, what is sent to a form                 | Unit test, `packages/ui/src/components/<Name>/<Name>.test.tsx`                           |
+| What the app is told: callbacks, controlled values, timers, storage              | Unit test                                                                                |
+| Focus, keyboard, pointer, menus and dialogs opening and closing                  | Story with a `play` function                                                             |
+| Size, colour, position, overflow, what a width changes                           | Story with a `play` function that measures it                                            |
+| Accessibility rules                                                              | axe, which runs by itself on every tested story                                          |
+| Colour contrast                                                                  | `pnpm check:contrast`, and axe                                                           |
+| Handwritten design values                                                        | The `rensaar/no-literals` lint rule                                                      |
+| Generated files out of date                                                      | `pnpm tokens:check`                                                                      |
+| Exports, types, `"use client"`, installing the packages, the pages in a real app | `pnpm check:package` and `pnpm test:smoke`                                               |
+| Whether it looks like the design card                                            | A person, with screenshots ([ADR 0014](adr/0014-compare-components-with-their-cards.md)) |
 
 Unit tests run in jsdom, which has no layout and does not load our CSS. It
 can't see a size, a colour, a hidden element or a breakpoint. Stories run in

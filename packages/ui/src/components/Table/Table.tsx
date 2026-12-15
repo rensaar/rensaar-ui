@@ -1,9 +1,31 @@
-import type { ComponentPropsWithRef, ReactNode } from "react";
+"use client";
+
+import {
+  type ComponentPropsWithRef,
+  type ReactNode,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown, X } from "lucide-react";
 import { cn } from "../../lib/cn.ts";
 import { Button, type ButtonProps } from "../Button/Button.tsx";
 import { Checkbox } from "../Checkbox/Checkbox.tsx";
 import { Icon } from "../Icon/Icon.tsx";
+import { useMergedRefs } from "../../lib/refs.ts";
+import {
+  ColumnChooser,
+  ColumnsProvider,
+  ResizeHandle,
+  type TableColumn,
+  type TableColumnText,
+  type TableLayout,
+  useCells,
+  useColumns,
+  useHeadWidth,
+  useResizable,
+  useTableWidth,
+} from "./columns.tsx";
 
 export interface TableWrapProps extends ComponentPropsWithRef<"div"> {
   /** Names the scroll area for screen readers, e.g. the table's subject. */
@@ -14,6 +36,26 @@ export interface TableWrapProps extends ComponentPropsWithRef<"div"> {
   footer?: ReactNode;
   /** No frame of its own, for a table inside a `Card`. */
   plain?: boolean;
+  /**
+   * The columns, in order, for `resizable`, `columnChooser` and
+   * `pinFirstColumn`. The first is the row's name. Every cell of a column, the
+   * header too, then says which it belongs to with `column`.
+   */
+  columns?: readonly TableColumn[];
+  /** People can drag the right edge of a header, or use its arrow keys. Not on touch screens or below 600px. */
+  resizable?: boolean;
+  /** A "Columns" button at the end of the toolbar, to choose which ones show. */
+  columnChooser?: boolean;
+  /** The first column, and the checkboxes before it, stay in view as the rest scrolls sideways. From 600px. */
+  pinFirstColumn?: boolean;
+  /** Remember widths and choices in this browser under this key. Use one per table and person. */
+  storageKey?: string;
+  /** Widths and choices you keep yourself, such as on a server. */
+  defaultLayout?: TableLayout;
+  /** Called when someone changes a width or a choice. */
+  onLayoutChange?: (layout: TableLayout) => void;
+  /** The words of the chooser and the handles. Memoise it or keep it outside the component. */
+  columnText?: Partial<TableColumnText>;
 }
 
 /**
@@ -27,10 +69,38 @@ export function TableWrap({
   toolbar,
   footer,
   plain = false,
+  columns,
+  resizable = false,
+  columnChooser = false,
+  pinFirstColumn = false,
+  storageKey,
+  defaultLayout,
+  onLayoutChange,
+  columnText,
   className,
   children,
   ...props
 }: TableWrapProps) {
+  const [scrolled, setScrolled] = useState(false);
+  const { cells, widths, visible, layout, settle, words } = useColumns({
+    columns,
+    resizable,
+    pinFirstColumn,
+    storageKey,
+    defaultLayout,
+    onLayoutChange,
+    text: columnText,
+  });
+  const chooser =
+    columnChooser && columns ? (
+      <ColumnChooser
+        columns={columns}
+        visible={visible}
+        layout={layout}
+        onChange={settle}
+        text={words}
+      />
+    ) : null;
   return (
     <div
       className={cn(
@@ -40,9 +110,10 @@ export function TableWrap({
       )}
       {...props}
     >
-      {toolbar ? (
+      {toolbar || chooser ? (
         <div className="flex flex-wrap items-center gap-2 border-b border-default px-4 py-3">
           {toolbar}
+          {chooser}
         </div>
       ) : null}
       {/* A focusable, named region is how keyboard users reach a scroll area. */}
@@ -50,12 +121,22 @@ export function TableWrap({
         role="region"
         aria-label={label}
         tabIndex={0}
+        data-scrolled={scrolled || undefined}
+        onScroll={
+          pinFirstColumn
+            ? (event) => {
+                setScrolled(event.currentTarget.scrollLeft > 0);
+              }
+            : undefined
+        }
         className={cn(
-          "isolate min-h-0 overflow-auto [&>table]:min-w-table-min-width focus-visible:focus-inside",
+          "group/scroll isolate min-h-0 overflow-auto [&>table]:min-w-table-min-width focus-visible:focus-inside",
           !plain && "first:rounded-t-md-inner last:rounded-b-md-inner",
         )}
       >
-        {children}
+        <ColumnsProvider cells={cells} widths={widths}>
+          {children}
+        </ColumnsProvider>
       </div>
       {footer ? (
         <div className="border-t border-default px-4 py-3">{footer}</div>
@@ -70,13 +151,27 @@ export interface TableProps extends ComponentPropsWithRef<"table"> {
 }
 
 /** The table itself: a header row and rows of one object each. */
-export function Table({ compact = false, className, ...props }: TableProps) {
+export function Table({
+  compact = false,
+  className,
+  style,
+  ref,
+  ...props
+}: TableProps) {
+  const own = useRef<HTMLTableElement>(null);
+  const mergedRef = useMergedRefs(own, ref);
+  const width = useTableWidth(own);
   return (
     <table
+      ref={mergedRef}
+      style={
+        width === undefined ? style : { ...style, width, minWidth: "100%" }
+      }
       data-compact={compact ? "" : undefined}
       className={cn(
         // Separate borders, so the header keeps its line while it sticks.
         "group/table w-full border-separate border-spacing-0 text-md text-default",
+        width !== undefined && "table-fixed",
         className,
       )}
       {...props}
@@ -114,7 +209,7 @@ export function TableRow({ selected, className, ...props }: TableRowProps) {
     <tr
       aria-selected={selected}
       className={cn(
-        "aria-selected:bg-brand-subtle aria-selected:hover:bg-brand-subtle",
+        "group/row aria-selected:bg-brand-subtle aria-selected:hover:bg-brand-subtle",
         className,
       )}
       {...props}
@@ -125,7 +220,51 @@ export function TableRow({ selected, className, ...props }: TableRowProps) {
 const headClasses =
   "sticky top-0 z-1 border-b border-default bg-subtle text-left text-table-head whitespace-nowrap text-muted";
 
-export interface TableHeaderCellProps extends ComponentPropsWithRef<"th"> {
+/** Below 600px nothing pins: a `RecordList` takes the table's place there. */
+const pinnedClasses = "tablet:sticky";
+
+/** The edge the other columns slide under. */
+const pinnedNameClasses =
+  "tablet:left-table-cell-check tablet:first:left-0 tablet:group-data-scrolled/scroll:pin-edge";
+
+const pinnedCellClasses =
+  "tablet:z-1 tablet:bg-surface tablet:group-hover/row:bg-subtle tablet:group-aria-selected/row:pin-tint tablet:group-hover/row:group-aria-selected/row:bg-surface";
+
+interface HeaderColumn {
+  /** The column's `id`, when the `TableWrap` has `columns`. */
+  column?: string;
+}
+
+/** What a header and a sorting header do with their column. */
+function useHeader(column: string | undefined) {
+  const id = useId();
+  const { isShown, fixed, pinned } = useCells();
+  const width = useHeadWidth(column);
+  const resizable = useResizable(column);
+  return {
+    shown: isShown(column),
+    labelId: resizable ? id : undefined,
+    handle:
+      resizable && column !== undefined ? (
+        <ResizeHandle column={column} />
+      ) : null,
+    width,
+    className: cn(
+      pinned !== undefined &&
+        pinned === column && [
+          pinnedClasses,
+          pinnedNameClasses,
+          "tablet:z-sticky",
+        ],
+      resizable && "group/head",
+      // A header with no column of its own is the row actions'.
+      fixed && column === undefined && "w-table-cell-actions",
+    ),
+  };
+}
+
+export interface TableHeaderCellProps
+  extends ComponentPropsWithRef<"th">, HeaderColumn {
   /** Right-align it over a column of figures. */
   numeric?: boolean;
 }
@@ -134,20 +273,40 @@ export interface TableHeaderCellProps extends ComponentPropsWithRef<"th"> {
 export function TableHeaderCell({
   numeric = false,
   scope = "col",
+  column,
   className,
+  style,
+  children,
   ...props
 }: TableHeaderCellProps) {
+  const head = useHeader(column);
+  if (!head.shown) return null;
   return (
     <th
       scope={scope}
+      // Without the handle's name, which would be read with every cell.
+      aria-labelledby={head.labelId}
+      style={head.width === undefined ? style : { ...style, width: head.width }}
       className={cn(
         headClasses,
         "px-4 py-2",
         numeric && "text-right",
+        head.className,
         className,
       )}
       {...props}
-    />
+    >
+      {head.handle ? (
+        <>
+          <span id={head.labelId} className="block truncate">
+            {children}
+          </span>
+          {head.handle}
+        </>
+      ) : (
+        children
+      )}
+    </th>
   );
 }
 
@@ -163,6 +322,8 @@ export interface TableCellProps extends ComponentPropsWithRef<"td"> {
   sub?: ReactNode;
   /** The last column, holding one ghost icon button that opens a `Menu`. */
   actions?: boolean;
+  /** The column's `id`, when the `TableWrap` has `columns`. */
+  column?: string;
 }
 
 /** A cell. Its text stays on one line; the table scrolls sideways instead. */
@@ -171,10 +332,14 @@ export function TableCell({
   main = false,
   sub,
   actions = false,
+  column,
   className,
   children,
   ...props
 }: TableCellProps) {
+  const { isShown, fixed, pinned } = useCells();
+  if (!isShown(column)) return null;
+  const cut = fixed && column !== undefined;
   return (
     <td
       className={cn(
@@ -183,13 +348,25 @@ export function TableCell({
         numeric && "text-right tabular-nums",
         main && "font-medium text-strong",
         actions && "w-table-cell-actions text-right",
+        cut && "truncate",
+        pinned !== undefined &&
+          pinned === column && [
+            pinnedClasses,
+            pinnedNameClasses,
+            pinnedCellClasses,
+          ],
         className,
       )}
       {...props}
     >
       {children}
       {sub === undefined ? null : (
-        <span className="block text-sm leading-md font-regular text-muted">
+        <span
+          className={cn(
+            "block text-sm leading-md font-regular text-muted",
+            cut && "truncate",
+          )}
+        >
           {sub}
         </span>
       )}
@@ -210,10 +387,8 @@ const SORT_ICON = {
   descending: ArrowDown,
 } as const;
 
-export interface TableSortHeaderProps extends Omit<
-  ComponentPropsWithRef<"th">,
-  "onClick"
-> {
+export interface TableSortHeaderProps
+  extends Omit<ComponentPropsWithRef<"th">, "onClick">, HeaderColumn {
   /** How the table is sorted by this column now. */
   sort: SortDirection;
   /** Called when someone asks to sort by this column. You choose the next direction. */
@@ -228,16 +403,22 @@ export function TableSortHeader({
   onSort,
   numeric = false,
   scope = "col",
+  column,
   className,
+  style,
   children,
   ...props
 }: TableSortHeaderProps) {
+  const head = useHeader(column);
+  if (!head.shown) return null;
   const sorted = sort !== "none";
   return (
     <th
       scope={scope}
       aria-sort={sort}
-      className={cn(headClasses, "p-0", className)}
+      aria-labelledby={head.labelId}
+      style={head.width === undefined ? style : { ...style, width: head.width }}
+      className={cn(headClasses, "p-0", head.className, className)}
       {...props}
     >
       <button
@@ -249,9 +430,16 @@ export function TableSortHeader({
           sorted && "text-strong",
         )}
       >
-        {children}
+        {head.handle ? (
+          <span id={head.labelId} className="truncate">
+            {children}
+          </span>
+        ) : (
+          children
+        )}
         <Icon icon={SORT_ICON[sort]} size="xs" />
       </button>
+      {head.handle}
     </th>
   );
 }
@@ -284,6 +472,7 @@ export function TableSelectCell({
   className,
   ...props
 }: TableSelectCellProps) {
+  const { pinned } = useCells();
   const Cell = header ? "th" : "td";
   return (
     <Cell
@@ -291,6 +480,12 @@ export function TableSelectCell({
       className={cn(
         header ? cn(headClasses, "px-4 py-2") : cellClasses,
         "w-table-cell-check pr-0",
+        pinned !== undefined && [
+          pinnedClasses,
+          // Not squeezed: the name starts where this ends.
+          "tablet:left-0 tablet:min-w-table-cell-check",
+          header ? "tablet:z-sticky" : pinnedCellClasses,
+        ],
         className,
       )}
       {...props}

@@ -1,0 +1,46 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./FormSection.stories";
+
+<Meta of={S} name="Docs" />
+
+# Form section
+
+A group of fields with a heading and a line about it. `FormRow` puts two of the fields side by side.
+
+```tsx
+import { Field, FormRow, FormSection, Input } from "@rensaar/ui";
+
+<form>
+  <FormSection
+    title="Site"
+    description="Where the plant is and what limits it."
+  >
+    <FormRow>
+      <Field label="Project name">
+        <Input name="name" />
+      </Field>
+      <Field label="State">
+        <Input name="state" />
+      </Field>
+    </FormRow>
+  </FormSection>
+  <FormSection title="Modules">…</FormSection>
+</form>;
+```
+
+- From 1024px the heading sits beside the fields; below that, above them. A line separates one section from the next.
+- A `FormRow` holds two fields at most, and stacks them below 600px.
+- On a settings page, add `card`, and the save buttons in `footer`: each card saves on its own. On a page that saves as a whole, leave both out or leave out the `footer`, and end the page with a [StickySaveBar](?path=/docs/components-forms-sticky-save-bar--docs).
+- Set `level` when the page's outline needs another heading level than 2.
+
+**Do** name the group in a word or two, and say what it affects.
+
+**Don't** use a row to save space. The two fields belong together, such as from and to.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

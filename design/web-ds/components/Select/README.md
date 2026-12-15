@@ -9,3 +9,8 @@ Choose one value from a list: a native select for short lists, a searchable comb
 
 ## The consumer provides
 Label, options, value, and for a combobox the filtering and keyboard behaviour (`role="combobox"`, arrow keys, Enter, Escape).
+
+## Combobox highlight
+- While the person types, the first option that matches and isn't disabled is highlighted (`.is-active`, `aria-activedescendant`), so Enter chooses it. Each keystroke moves the highlight to the new first match; arrow keys move it from there.
+- Opening the list without typing highlights the selected option if there is one, otherwise nothing; Enter then does nothing.
+- No match: no highlight, and Enter does nothing (or creates a value, where creating is allowed).

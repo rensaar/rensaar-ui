@@ -29,6 +29,33 @@ import { CommandPalette } from "@rensaar/ui";
 - An item with `step` asks for one more thing in the same field, such as a new name or a folder. Escape goes back.
 - Give an item `href` so that ⌘Enter opens it in a new tab.
 
+## Results from a server
+
+`onQueryChange` tells you what to look for. While a group waits for its answer, give it `loading` and leave its last items in place:
+
+```tsx
+<CommandPalette
+  open={open}
+  onOpenChange={setOpen}
+  onQueryChange={setQuery}
+  groups={[
+    {
+      label: "Projects",
+      items: found,
+      loading: isFetching,
+      error: failed ? "Couldn't search projects" : undefined,
+      onRetry: searchAgain,
+    },
+    { label: "Actions", items: actions },
+  ]}
+/>
+```
+
+- The last items stay, dimmed, and still work. Other groups never dim.
+- An answer within 150 milliseconds shows no sign of loading, so nothing flickers.
+- With an `error`, the group's first row says so and searches again.
+- Once the answer is in, the palette still filters its items by what was typed. If the server matches in other ways, such as spelling, pass a `filter` that lets its items through.
+
 **Do** start actions with a verb: "Export Pavagada Phase 2 as PDF".
 
 **Don't** put anything only here. Every item must also be reachable on a page.

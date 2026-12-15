@@ -531,6 +531,250 @@ export const StickyHeader = meta.story({
   },
 });
 
+const columns = [
+  { id: "name", label: "Project" },
+  { id: "status", label: "Status" },
+  { id: "capacity", label: "Capacity" },
+  { id: "modules", label: "Modules" },
+  { id: "cable", label: "AC cable" },
+  { id: "owner", label: "Owner" },
+  { id: "updated", label: "Updated" },
+  { id: "inverters", label: "Inverters", defaultHidden: true },
+  { id: "ratio", label: "DC/AC ratio", defaultHidden: true },
+];
+
+/** A wide table with every column feature, in a frame as wide as the card's. */
+const Wide = ({ start = [] }: { start?: string[] }) => (
+  <TableWrap
+    label="Projects"
+    columns={columns}
+    resizable
+    columnChooser
+    pinFirstColumn
+    className="max-w-prose"
+    toolbar={
+      <SearchInput
+        size="sm"
+        aria-label="Search projects"
+        placeholder="Search projects"
+      />
+    }
+  >
+    <Table>
+      <TableHead>
+        <TableRow>
+          <TableSelectCell
+            header
+            label="Select all projects"
+            checked={false}
+            onCheckedChange={() => undefined}
+          />
+          <TableSortHeader
+            column="name"
+            sort="ascending"
+            onSort={() => undefined}
+          >
+            Project
+          </TableSortHeader>
+          <TableHeaderCell column="status">Status</TableHeaderCell>
+          <TableHeaderCell column="capacity" numeric>
+            Capacity
+          </TableHeaderCell>
+          <TableHeaderCell column="modules" numeric>
+            Modules
+          </TableHeaderCell>
+          <TableHeaderCell column="cable" numeric>
+            AC cable
+          </TableHeaderCell>
+          <TableHeaderCell column="owner">Owner</TableHeaderCell>
+          <TableHeaderCell column="updated">Updated</TableHeaderCell>
+          <TableHeaderCell column="inverters" numeric>
+            Inverters
+          </TableHeaderCell>
+          <TableHeaderCell column="ratio" numeric>
+            DC/AC ratio
+          </TableHeaderCell>
+          <TableHeaderCell>
+            <span className="sr-only">Actions</span>
+          </TableHeaderCell>
+        </TableRow>
+      </TableHead>
+      <TableBody>
+        {projects.map((p) => (
+          <TableRow key={p.name} selected={start.includes(p.name)}>
+            <TableSelectCell
+              label={`Select ${p.name}`}
+              checked={start.includes(p.name)}
+              onCheckedChange={() => undefined}
+            />
+            <TableCell column="name" main sub={p.place}>
+              {p.name}
+            </TableCell>
+            <TableCell column="status">
+              <Badge tone={p.tone}>{p.status}</Badge>
+            </TableCell>
+            <NumCell column="capacity">{p.figure}</NumCell>
+            <NumCell column="modules">{p.modules}</NumCell>
+            <NumCell column="cable">12.4 km</NumCell>
+            <TableCell column="owner">Arun Patra</TableCell>
+            <TableCell column="updated">{p.updated}</TableCell>
+            <NumCell column="inverters">16</NumCell>
+            <NumCell column="ratio">1.25</NumCell>
+            <TableCell actions>
+              <RowMenu name={p.name} />
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  </TableWrap>
+);
+
+const widthOf = (el: HTMLElement) =>
+  Math.round(el.getBoundingClientRect().width);
+
+/** Drag a header's right edge, or use its arrow keys. */
+export const Resizing = meta.story({
+  render: () => <Wide />,
+  globals: atDesktop,
+  play: async ({ canvas, userEvent }) => {
+    // Widths are kept from the first resize on: not those of a stand-in font.
+    await document.fonts.ready;
+    const head = canvas.getByRole("columnheader", { name: "Modules" });
+    const next = canvas.getByRole("columnheader", { name: "AC cable" });
+    const name = canvas.getByRole("columnheader", { name: "Project" });
+    const handle = canvas.getByRole("separator", {
+      name: "Resize Modules column",
+    });
+    const before = widthOf(head);
+    // To the fraction: a hair less would cut a column's longest text.
+    const exact = () =>
+      [next, name].map((th) => th.getBoundingClientRect().width.toFixed(1));
+    const others = exact();
+    const step = token("space-4");
+    handle.focus();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(widthOf(head)).toBe(before + step);
+    await expect(exact()).toEqual(others);
+    await userEvent.keyboard("{Shift>}{ArrowRight}{/Shift}");
+    await expect(widthOf(head)).toBe(before + step * 5);
+    await waitFor(() =>
+      expect(handle).toHaveAttribute(
+        "aria-valuenow",
+        String(before + step * 5),
+      ),
+    );
+    await expect(
+      canvas.getByText(`${String(before + step * 5)} px`),
+    ).toBeVisible();
+    await userEvent.keyboard("{Home}");
+    await expect(widthOf(head)).toBe(token("table-col-min-width"));
+    const cell = canvas.getByRole("cell", { name: "2,20,184" });
+    await userEvent.keyboard("{Enter}");
+    await expect(cell.scrollWidth).toBeLessThanOrEqual(cell.clientWidth);
+    const fitted = widthOf(head);
+
+    // The whole hit area takes the mouse, not only the half on this side.
+    const box = handle.getBoundingClientRect();
+    await expect(box.width).toBe(token("splitter-size"));
+    for (const x of [box.left + 1, box.right - 1])
+      await expect(
+        handle.contains(document.elementFromPoint(x, box.top + 4)),
+      ).toBe(true);
+    // The browser captures only a pointer it has seen, and this one is made up.
+    handle.setPointerCapture = () => undefined;
+    const at = (x: number) => ({ clientX: x, clientY: box.top + 4 });
+    await userEvent.pointer([
+      { keys: "[MouseLeft>]", target: handle, coords: at(box.right - 2) },
+      { target: handle, coords: at(box.right + 38) },
+      { keys: "[/MouseLeft]", target: handle, coords: at(box.right + 38) },
+    ]);
+    await expect(widthOf(head)).toBe(fitted + 40);
+
+    // Keys repeat faster than the screen draws: no press is lost.
+    for (let i = 0; i < 2; i++) {
+      handle.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }),
+      );
+      await Promise.resolve();
+    }
+    await waitFor(() => expect(widthOf(head)).toBe(fitted + 40 + step * 2));
+
+    const first = canvas.getByRole("separator", {
+      name: "Resize Project column",
+    });
+    first.focus();
+    await userEvent.keyboard("{Home}");
+    await expect(widthOf(name)).toBe(token("table-col-min-width") * 2);
+  },
+});
+
+/** The name, and the checkboxes before it, stay as the rest slides under them. */
+export const PinnedColumn = meta.story({
+  render: () => <Wide start={["Bhadla Block C"]} />,
+  globals: atDesktop,
+  play: async ({ canvas }) => {
+    const region = canvas.getByRole("region", { name: "Projects" });
+    const names = ["Pavagada Phase 2", "Bhadla Block C"].map((n) =>
+      canvas.getByRole("cell", { name: new RegExp(`^${n}`) }),
+    );
+    const [plain, selected] = names as [HTMLElement, HTMLElement];
+    const start = plain.getBoundingClientRect().left;
+    await expect(getComputedStyle(plain).boxShadow).toBe("none");
+    region.scrollLeft = 120;
+    await waitFor(() =>
+      expect(getComputedStyle(plain).boxShadow).not.toBe("none"),
+    );
+    const box = plain.getBoundingClientRect();
+    await expect(box.left).toBe(start);
+    // Nothing shows between the checkboxes and the name.
+    const check = canvas
+      .getByRole("checkbox", { name: "Select Pavagada Phase 2" })
+      .closest("td");
+    await expect(check?.getBoundingClientRect().right).toBe(box.left);
+    await expect(getComputedStyle(plain).backgroundColor).toBe(
+      rgb("color-surface"),
+    );
+    // The tint lets light through in the dark theme, so it lies on the surface.
+    const tinted = getComputedStyle(selected);
+    await expect(tinted.backgroundColor).toBe(rgb("color-surface"));
+    await expect(tinted.backgroundImage).toContain(rgb("color-brand-subtle"));
+    // A handle that takes the focus comes out from under it.
+    region.scrollLeft = 200;
+    const status = canvas.getByRole("columnheader", { name: "Status" });
+    within(status).getByRole("separator").focus();
+    await expect(status.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+      box.right - 1,
+    );
+  },
+});
+
+/** Which columns show is up to the person; the name always does. */
+export const ChoosingColumns = meta.story({
+  render: () => <Wide />,
+  globals: atDesktop,
+  play: async ({ canvas, userEvent }) => {
+    const region = canvas.getByRole("region", { name: "Projects" });
+    const handle = canvas.getByRole("separator", {
+      name: "Resize Status column",
+    });
+    handle.focus();
+    await userEvent.keyboard("{ArrowRight}");
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Columns 7 of 9" }),
+    );
+    const panel = within(
+      await screen.findByRole("dialog", { name: "Columns" }),
+    );
+    await userEvent.click(panel.getByRole("checkbox", { name: "DC/AC ratio" }));
+    // Turned on after a resize, it is as wide as its content needs.
+    const head = canvas.getByRole("columnheader", { name: "DC/AC ratio" });
+    const label = within(head).getByText("DC/AC ratio");
+    await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
+    await expect(region.scrollWidth).toBeGreaterThan(region.clientWidth);
+  },
+});
+
 export const Mobile = meta.story({
   render: () => <Simple />,
   globals: atMobile,

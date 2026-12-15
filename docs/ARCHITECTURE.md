@@ -146,7 +146,7 @@ theme variables.
 
 ### 4.3 `@rensaar/eslint-config`
 
-The `rensaar/no-literals` rule and its two presets (§6.5). Apps use `app()`.
+The `rensaar/no-literals` rule and its presets (§6.5). Apps use `app()`, and `css()` for their CSS files.
 
 ---
 
@@ -278,18 +278,18 @@ Tailwind v4 sets the browser support: Safari 16.4+, Chrome 111+, Firefox 128+.
 
 ### 8.2 Catalogue
 
-| Group                 | Components                                                                                                                                                                                                                         |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Actions               | Button, Menu, AccountMenu, ThemeSwitch                                                                                                                                                                                             |
-| Forms                 | Field, Input, SearchInput, Textarea, NumberInput, Select, Combobox, MultiSelect, Checkbox, RadioGroup, Switch, Slider, RangeSlider, SegmentedControl, DatePicker, DateRangePicker, FileUpload, OtpInput, InlineEdit, StickySaveBar |
-| Content               | Card, Badge, Count, StatusDot, Avatar, AvatarStack, DescriptionList, EmptyState, Illustrations, StatCard, Timeline, Accordion, Heading, Text, Amount, Icon, Kbd, Shortcut                                                          |
-| Data                  | Table, BulkBar, RecordList, Pagination, FilterBuilder, SavedViews, Tree, BarChart, LineChart, StackedBarChart, DonutChart, ChartLegend, ChartLoading, ChartEmpty, ChartError                                                       |
-| Navigation and layout | AppShell, AuthShell, AuthPanel, PageHeader, Breadcrumb, Tabs, Stepper, CommandPalette, WorkspaceSwitcher, Container, Grid, SkipLink, BrandMark                                                                                     |
-| Canvas                | Canvas, CanvasToolbar, ZoomControls, LayerPanel, CanvasLegend, ScaleBar, NorthArrow, Inspector, SplitPane, JobProgress, StatusBar                                                                                                  |
-| Feedback              | Alert, Banner, ConnectionBanner, Toast, NotificationCentre, Progress, Spinner, Skeleton, SystemPage, OfflinePage, UpgradePrompt, UpgradeDialog, OnboardingChecklist, SetupPill                                                     |
-| Overlays              | Dialog, Drawer, Popover, HoverCard, Tooltip, KeyboardShortcuts                                                                                                                                                                     |
-| Marketing (subpath)   | SiteNav, SiteLogo, Hero, LogoStrip, FeatureGrid, StatsBand, Pricing, CtaBand, SiteFooter, Section, Reveal                                                                                                                          |
-| Setup                 | ThemeProvider, ThemeScript, `clerkAppearance` (subpath)                                                                                                                                                                            |
+| Group                 | Components                                                                                                                                                                                                                                               |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Actions               | Button, Menu, AccountMenu, ThemeSwitch                                                                                                                                                                                                                   |
+| Forms                 | Field, Input, SearchInput, Textarea, NumberInput, Select, Combobox, MultiSelect, Checkbox, RadioGroup, Switch, Slider, RangeSlider, SegmentedControl, DatePicker, DateRangePicker, FileUpload, OtpInput, InlineEdit, StickySaveBar, FormSection, FormRow |
+| Content               | Card, Badge, Count, StatusDot, Avatar, AvatarStack, DescriptionList, EmptyState, Illustrations, StatCard, Timeline, Accordion, Heading, Text, Amount, Icon, Kbd, Shortcut                                                                                |
+| Data                  | Table, BulkBar, RecordList, Pagination, FilterBuilder, SavedViews, Tree, BarChart, LineChart, StackedBarChart, DonutChart, ChartLegend, ChartLoading, ChartEmpty, ChartError                                                                             |
+| Navigation and layout | AppShell, AuthShell, AuthPanel, PageHeader, Breadcrumb, Tabs, Stepper, CommandPalette, WorkspaceSwitcher, Container, Grid, SkipLink, BrandMark                                                                                                           |
+| Canvas                | Canvas, CanvasToolbar, ZoomControls, LayerPanel, CanvasLegend, ScaleBar, NorthArrow, Inspector, SplitPane, JobProgress, StatusBar                                                                                                                        |
+| Feedback              | Alert, Banner, ConnectionBanner, Toast, NotificationCentre, Progress, Spinner, Skeleton, SystemPage, OfflinePage, UpgradePrompt, UpgradeDialog, OnboardingChecklist, SetupPill                                                                           |
+| Overlays              | Dialog, Drawer, Popover, HoverCard, Tooltip, KeyboardShortcuts                                                                                                                                                                                           |
+| Marketing (subpath)   | SiteNav, SiteLogo, Hero, LogoStrip, FeatureGrid, StatsBand, Pricing, CtaBand, SiteFooter, Section, Reveal                                                                                                                                                |
+| Setup                 | ThemeProvider, ThemeScript, `clerkAppearance` (subpath)                                                                                                                                                                                                  |
 
 Most have a card in `design/web-ds/components/`. The rest follow the
 nearest card and the brand book.
@@ -352,7 +352,7 @@ width changes ([ADR 0020](adr/0020-test-each-behaviour-once.md)).
 - Checked in CI (ADR 0007): `pnpm check:package` (`publint --strict`,
   `attw` with the `esm-only` profile, `"use client"` in the built files) and
   `pnpm test:smoke`, which installs the packed tarballs into fresh Next.js
-  and Vite apps and builds both.
+  and Vite apps, builds both and opens every Storybook page in them.
 
 ---
 

@@ -208,6 +208,135 @@ export const InAForm = meta.story({
   },
 });
 
+const tags: MultiSelectOption[] = [
+  { value: "rooftop", label: "Rooftop" },
+  { value: "phase-2", label: "Phase 2" },
+  { value: "tender", label: "Tender 2026" },
+];
+
+/** What is typed can be added when it isn't in the list. */
+export const Creatable = meta.story({
+  render: () => (
+    <div className="max-w-popover-width">
+      <Field label="Tags">
+        <MultiSelect
+          creatable
+          options={tags}
+          defaultValues={["rooftop", "phase-2"]}
+        />
+      </Field>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await userEvent.type(canvas.getByRole("combobox"), "Tender 202");
+    const create = canvas.getByRole("option", { name: "Create “Tender 202”" });
+    // Enter would add it, and it looks like that.
+    await expect(getComputedStyle(create).backgroundColor).toBe(
+      rgb("color-brand-subtle"),
+    );
+    await expect(canvas.getByRole("combobox")).toHaveAttribute(
+      "aria-activedescendant",
+      create.id,
+    );
+  },
+});
+
+/** At the limit the label counts, and the list says what to do. */
+export const Limit = meta.story({
+  render: () => (
+    <div className="max-w-popover-width">
+      <Field label="Compare layouts">
+        <MultiSelect
+          max={3}
+          limitText={(max) =>
+            `You can compare up to ${String(max)}. Remove one to choose another.`
+          }
+          options={["1", "2", "3", "4", "5"].map((v) => ({
+            value: v,
+            label: `Layout v${v}`,
+          }))}
+          defaultValues={["1", "3", "4"]}
+        />
+      </Field>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByText("3 of 3", { ignore: ".sr-only" }),
+    ).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole("combobox", { name: "Compare layouts" }),
+    );
+    const colour = (name: string) =>
+      getComputedStyle(canvas.getByRole("option", { name })).color;
+    await expect(colour("Layout v2")).toBe(rgb("color-text-disabled"));
+    await expect(colour("Layout v3")).toBe(rgb("color-text"));
+  },
+});
+
+const people: MultiSelectOption[] = [
+  { value: "rahul", label: "Rahul Menon" },
+  { value: "kavya", label: "Kavya Shetty" },
+];
+
+const Team = ({
+  load,
+}: {
+  load: (query: string) => Promise<MultiSelectOption[]>;
+}) => (
+  <div className="max-w-popover-width">
+    <Field label="Team members">
+      <MultiSelect
+        options={people}
+        defaultValues={["kavya"]}
+        loadOptions={load}
+        placeholder="Add a person"
+        errorText="Couldn't load people."
+        emptyText={(query) =>
+          `No one matches “${query}”. Try a name or an email.`
+        }
+      />
+    </Field>
+  </div>
+);
+
+/** While a server looks, what it found before stays. */
+export const Searching = meta.story({
+  render: () => <Team load={() => new Promise(() => undefined)} />,
+  play: async ({ canvas }) => {
+    await userEvent.type(canvas.getByRole("combobox"), "ra");
+    await expect(canvas.getByText("Searching…")).toBeVisible();
+    await expect(
+      canvas.getByRole("option", { name: "Rahul Menon" }),
+    ).toBeVisible();
+  },
+});
+
+/** It failed: Enter, or a click, tries again. */
+export const SearchFailed = meta.story({
+  render: () => <Team load={() => Promise.reject(new Error("offline"))} />,
+  play: async ({ canvas }) => {
+    await userEvent.type(canvas.getByRole("combobox"), "ra");
+    const row = await canvas.findByRole("option", {
+      name: "Couldn't load people. Try again",
+    });
+    await userEvent.click(row);
+    // The field keeps the focus and the text, so the list stays open.
+    await expect(canvas.getByRole("combobox")).toHaveValue("ra");
+    await expect(canvas.getByText("Searching…")).toBeVisible();
+    await canvas.findByRole("option", { name: /Couldn't load people/ });
+  },
+});
+
+/** The server knows no one of that name: say what to try. */
+export const NoOneFound = meta.story({
+  render: () => <Team load={() => Promise.resolve([])} />,
+  play: async ({ canvas }) => {
+    await userEvent.type(canvas.getByRole("combobox"), "raj");
+    await expect(await canvas.findByText(/No one matches “raj”/)).toBeVisible();
+  },
+});
+
 export const Dark = meta.story({ globals: { theme: "dark" }, play: open });
 export const Mobile = meta.story({ globals: atMobile, play: open });
 export const Tablet = meta.story({ globals: atTablet, play: open });

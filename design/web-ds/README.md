@@ -173,4 +173,12 @@ Drawn in v3.12, for parts the library already had: AccountMenu, ThemeSwitch, Num
 
 v3.13 restores the marketing glows, patterns and button sheen that v3.11–v3.12 lost on this page: gradients are written in `components/bundle.css` again (built from colour tokens), and fine-grained values moved from `component` to a new `effect` family so each family stays within this page's 60-token limit.
 
-v3.14 gives the auth brand panel (SignIn, SignUp, VerifyCode, from 1024 px) the band glow, the product statement in `display-sm` and three product points with icon tiles. No grid, pattern or drawing. New components start as a card here first.
+v3.14 gives the auth brand panel (SignIn, SignUp, VerifyCode, from 1024 px) the band glow, the product statement in `display-sm` and three product points with icon tiles. No grid, pattern or drawing.
+
+v3.15 (for `@rensaar/ui` 2.1, issue #52) adds opt-in states only, so 2.0 screens don't change: TableColumns (resize, choose and pin columns), MultiSelectStates (create a value, a limit, server search), CommandPaletteStates (waiting for a server), TimelineGrouped (day headings) and FormSection (FormSection and FormRow). New token: `table-col-min-width`.
+
+v3.16 is a fix: every description list keeps `space-3` between a label and its value, so a long label wraps in its own column instead of running into the value (also the compact lists in Inspector and HoverCard).
+
+v3.17 answers issue #57: SiteNav's side padding moves to `.rw-site-nav`, so its content lines up with sections, hero and footer; the combobox highlights the first enabled match while typing, so Enter chooses it; below 600 px the BulkBar keeps the count and clear button on the first row and always puts the actions on a second row.
+
+New components start as a card here first.

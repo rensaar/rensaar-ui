@@ -10,6 +10,7 @@ import {
 } from "react";
 import {
   ChevronRight,
+  CircleAlert,
   CornerDownLeft,
   LifeBuoy,
   type LucideIcon,
@@ -20,8 +21,11 @@ import { cn } from "../../lib/cn.ts";
 import { useEscapeToClose } from "../../lib/use-escape-to-close.ts";
 import { scrimClasses } from "../../lib/floating.ts";
 import { Highlighted } from "../../lib/highlighted.tsx";
+import { useLasting } from "../../lib/use-lasting.ts";
+import { buttonVariants } from "../Button/button-variants.ts";
 import { Icon } from "../Icon/Icon.tsx";
 import { Shortcut } from "../Kbd/Shortcut.tsx";
+import { Spinner } from "../Spinner/Spinner.tsx";
 
 /** What an action still has to ask: a text, or one of a few items. */
 export interface CommandStep {
@@ -64,6 +68,19 @@ export interface CommandGroup {
   items: CommandItem[];
   /** The last row of a long group. Default "Show all <count>". */
   showAllLabel?: (count: number) => string;
+  /**
+   * A server is looking for this group's items. What it found last time stays,
+   * dimmed and usable, until you pass the new items.
+   */
+  loading?: boolean;
+  /** Beside the group's name while it loads. Default "Searching…". */
+  loadingLabel?: string;
+  /** The search failed: "Couldn't search projects". The other groups still work. */
+  error?: string;
+  /** Called to search again, from the row that shows the `error`. */
+  onRetry?: () => void;
+  /** Default "Try again". */
+  retryLabel?: string;
 }
 
 export interface CommandPaletteProps {
@@ -95,6 +112,9 @@ export interface CommandPaletteProps {
 /** A group shows this many before "Show all". */
 const LIMIT = 5;
 
+/** A search that answers within this many milliseconds shows no sign of loading. */
+const QUICK = 150;
+
 function matches(item: CommandItem, query: string): boolean {
   const meta = typeof item.meta === "string" ? item.meta : "";
   const text = `${item.label} ${meta} ${item.keywords ?? ""}`.toLowerCase();
@@ -115,6 +135,10 @@ interface Row {
   key: string;
   item: CommandItem;
   run: (newTab: boolean) => void;
+  /** Found by the last search, not this one. */
+  stale?: boolean;
+  /** The row says a search failed, and this runs it again. */
+  retryLabel?: string;
 }
 
 /** The address in full, or nothing if it isn't a web page (`javascript:`). */
@@ -216,6 +240,8 @@ function Palette({
   const [step, setStep] = useState<CommandStep>();
   const [whole, setWhole] = useState<string[]>([]);
   const q = query.trim();
+  const loading = !step && q !== "" && groups.some((g) => g.loading);
+  const waiting = useLasting(loading, QUICK);
 
   /** The last search the app was told of. It hears when that is gone, too. */
   const told = useRef("");
@@ -265,7 +291,7 @@ function Palette({
   });
 
   // What to show: the groups' rows, then one flat list for the arrow keys.
-  const sections: { label?: string; rows: Row[] }[] = [];
+  const sections: { label?: string; status?: string; rows: Row[] }[] = [];
   if (step?.onSubmit) {
     const { onSubmit, submitLabel } = step;
     if (q)
@@ -286,23 +312,40 @@ function Palette({
         ],
       });
   } else {
-    const source = step
+    const source: CommandGroup[] = step
       ? [{ label: "", items: step.items ?? [] }]
       : q
         ? groups
         : (suggestions ?? groups);
     for (const group of source) {
-      const found = q
-        ? ranked(
-            group.items.filter((i) => filter(i, q)),
-            q,
-          )
-        : group.items;
-      if (found.length === 0) continue;
+      const { loadingLabel = "Searching…", retryLabel = "Try again" } = group;
+      // The last search's items don't have to match this one. They stay where
+      // they are until the answer comes.
+      const last = q !== "" && group.loading === true;
+      const found =
+        q && !last
+          ? ranked(
+              group.items.filter((i) => filter(i, q)),
+              q,
+            )
+          : group.items;
+      const error = q && !last ? group.error : undefined;
+      const status = last && waiting ? loadingLabel : undefined;
+      if (found.length === 0 && !error && !status) continue;
       const all = step !== undefined || whole.includes(group.label);
-      const rows = (all ? found : found.slice(0, LIMIT)).map((item) =>
-        rowFor(`${group.label}/${item.id}`, item),
-      );
+      const rows = (all ? found : found.slice(0, LIMIT)).map((item): Row => ({
+        ...rowFor(`${group.label}/${item.id}`, item),
+        stale: status !== undefined,
+      }));
+      if (error)
+        rows.unshift({
+          key: `${group.label}/error`,
+          item: { id: "error", label: error, icon: CircleAlert },
+          run: () => {
+            group.onRetry?.();
+          },
+          retryLabel,
+        });
       if (rows.length < found.length) {
         const { showAllLabel = (n: number) => `Show all ${String(n)}` } = group;
         rows.push({
@@ -317,10 +360,19 @@ function Palette({
           },
         });
       }
-      sections.push({ label: group.label, rows });
+      sections.push({ label: group.label, status, rows });
     }
   }
-  const empty = sections.length === 0 && q !== "" && !step?.onSubmit;
+  const empty =
+    sections.length === 0 && q !== "" && !step?.onSubmit && !loading;
+  const news = empty
+    ? emptyLabel(q)
+    : sections
+        .flatMap((s) => [
+          s.status,
+          ...s.rows.map((r) => (r.retryLabel ? r.item.label : undefined)),
+        ])
+        .find((text) => text !== undefined);
   if (empty && onSearchHelp && !step)
     sections.push({
       rows: [
@@ -397,6 +449,7 @@ function Palette({
           autoComplete="off"
           spellCheck={false}
           aria-expanded={rows.length > 0}
+          aria-busy={waiting || undefined}
           aria-controls={`${id}-list`}
           aria-activedescendant={rows.length > 0 ? rowId(at) : undefined}
           aria-autocomplete="list"
@@ -410,13 +463,14 @@ function Palette({
           onKeyDown={handleKeys}
           className="h-full min-w-0 flex-1 border-0 bg-transparent text-lg text-strong outline-hidden placeholder:text-placeholder"
         />
+        {waiting ? <Spinner size="sm" aria-hidden="true" /> : null}
         <KeyHint keys="Esc" />
       </div>
       {empty ? (
         <p className="px-4 pt-4 pb-2 text-md text-muted">{emptyLabel(q)}</p>
       ) : null}
       <span role="status" className="sr-only">
-        {empty ? emptyLabel(q) : null}
+        {news}
       </span>
       <div
         ref={list}
@@ -442,6 +496,8 @@ function Palette({
                 item={row.item}
                 query={step?.onSubmit ? "" : q}
                 active={here === at}
+                stale={row.stale}
+                retryLabel={row.retryLabel}
                 onPoint={() => {
                   setActive(here);
                 }}
@@ -452,11 +508,16 @@ function Palette({
           return heading ? (
             <div key={heading} role="group" aria-labelledby={heading}>
               <div
-                id={heading}
                 role="presentation"
                 className="px-2 pt-2 pb-1 text-section-label text-muted"
               >
-                {section.label}
+                <span id={heading}>{section.label}</span>
+                {section.status ? (
+                  // Announced by the status line above: a list can't hold one.
+                  <span aria-hidden="true" className="ml-2 font-regular">
+                    {section.status}
+                  </span>
+                ) : null}
               </div>
               {options}
             </div>
@@ -504,6 +565,8 @@ function PaletteRow({
   item,
   query,
   active,
+  stale = false,
+  retryLabel,
   onPoint,
   onRun,
 }: {
@@ -511,6 +574,8 @@ function PaletteRow({
   item: CommandItem;
   query: string;
   active: boolean;
+  stale?: boolean;
+  retryLabel?: string;
   onPoint: () => void;
   onRun: (newTab: boolean) => void;
 }) {
@@ -536,10 +601,24 @@ function PaletteRow({
     >
       <Icon
         icon={item.icon}
-        className={cn("shrink-0", active ? "text-brand-text" : "text-muted")}
+        className={cn(
+          "shrink-0",
+          retryLabel
+            ? "text-danger"
+            : active
+              ? "text-brand-text"
+              : "text-muted",
+        )}
       />
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate font-medium text-strong">
+        <span
+          className={cn(
+            "truncate",
+            retryLabel
+              ? "text-danger"
+              : cn("font-medium", stale ? "text-muted" : "text-strong"),
+          )}
+        >
           <Highlighted label={item.label} query={query} />
         </span>
         {item.meta === undefined ? null : (
@@ -549,7 +628,14 @@ function PaletteRow({
           </>
         )}
       </span>
-      {item.shortcut ? (
+      {retryLabel ? (
+        <>
+          {" "}
+          <span className={buttonVariants({ variant: "ghost", size: "sm" })}>
+            {retryLabel}
+          </span>
+        </>
+      ) : item.shortcut ? (
         <KeyHint keys={item.shortcut} />
       ) : active ? (
         <KeyHint keys="↵" />

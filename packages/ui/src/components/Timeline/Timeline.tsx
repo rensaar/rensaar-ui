@@ -1,6 +1,7 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "../../lib/cn.ts";
+import type { HeadingLevel } from "../Heading/Heading.tsx";
 import { Icon } from "../Icon/Icon.tsx";
 
 const DOT = {
@@ -12,9 +13,40 @@ const DOT = {
 
 export type TimelineProps = ComponentPropsWithRef<"ol">;
 
-/** Who did what, and when, newest first. Put `TimelineItem`s in it. */
+/** Who did what, and when, newest first. Put `TimelineItem`s in it, or a `TimelineDay` for each day. */
 export function Timeline({ className, ...props }: TimelineProps) {
   return <ol className={cn("flex flex-col font-sans", className)} {...props} />;
+}
+
+export interface TimelineDayProps extends ComponentPropsWithRef<"li"> {
+  /** The day, as people read it: `formatActivityDay(date)`. */
+  label: ReactNode;
+  /** The heading level that fits the page. Default 3. */
+  level?: HeadingLevel;
+  /** That day's `TimelineItem`s, newest first, each with only its time: `formatActivityClock(date)`. */
+  children: ReactNode;
+}
+
+/**
+ * One day of a `Timeline`, under a heading that stays at the top while the
+ * day scrolls past. The line between events breaks at each heading.
+ */
+export function TimelineDay({
+  label,
+  level = 3,
+  className,
+  children,
+  ...props
+}: TimelineDayProps) {
+  const Tag = `h${String(level)}` as "h3";
+  return (
+    <li className={cn("mt-4 first:mt-0", className)} {...props}>
+      <Tag className="sticky top-0 z-1 mb-2 bg-default py-1 text-xs font-medium text-muted in-data-card:bg-surface">
+        {label}
+      </Tag>
+      <ol className="flex flex-col">{children}</ol>
+    </li>
+  );
 }
 
 export interface TimelineItemProps extends ComponentPropsWithRef<"li"> {

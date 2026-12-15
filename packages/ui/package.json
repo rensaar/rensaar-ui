@@ -140,6 +140,14 @@
       "types": "./dist/components/FilterBuilder/index.d.ts",
       "import": "./dist/components/FilterBuilder/index.js"
     },
+    "./form-row": {
+      "types": "./dist/components/FormRow/index.d.ts",
+      "import": "./dist/components/FormRow/index.js"
+    },
+    "./form-section": {
+      "types": "./dist/components/FormSection/index.d.ts",
+      "import": "./dist/components/FormSection/index.js"
+    },
     "./grid": {
       "types": "./dist/components/Grid/index.d.ts",
       "import": "./dist/components/Grid/index.js"

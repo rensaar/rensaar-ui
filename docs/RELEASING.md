@@ -79,7 +79,7 @@ pnpm tokens:check && pnpm check:contrast
 pnpm lint && pnpm format:check && pnpm typecheck
 pnpm test && pnpm build
 pnpm check:package    # publint, attw, "use client" in the built files
-pnpm test:smoke       # pack, install into fresh Next.js and Vite apps, build both
+pnpm test:smoke       # pack, install into fresh Next.js and Vite apps, build both, open every page
 ```
 
 `pnpm changeset status` lists what the next release will contain.
