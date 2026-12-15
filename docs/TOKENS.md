@@ -30,7 +30,7 @@ Storybook's Foundations pages are generated from it.
 - `$description` says what the value is for. It appears in Storybook.
 - `com.rensaar.mode` holds the dark value, when it differs.
 - `com.rensaar.changed` is needed when the value is not the one in the approved
-  v3.3 reference. Use `"from": null` for a new token. A test fails without it,
+  v3.4 reference. Use `"from": null` for a new token. A test fails without it,
   and the owner approves the change.
 
 ## Which tier

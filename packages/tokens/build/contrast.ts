@@ -146,6 +146,12 @@ export const PAIRS: readonly Pair[] = [
     3,
     "focus ring on the inverse band",
   ),
+  ...on(
+    [...GROUNDS, "color-canvas"],
+    ["color-selection"],
+    3,
+    "selection outline on the canvas",
+  ),
   ...on(GROUNDS, ["color-switch-track"], 3, "switch, off"),
   ...on(
     ["color-switch-track", "color-brand"],

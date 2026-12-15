@@ -343,7 +343,7 @@ export function BulkBar({
       role="region"
       aria-label={label}
       className={cn(
-        "sticky bottom-4 z-sticky mx-auto flex w-fit max-w-full flex-wrap items-center gap-2 rounded-md bg-surface-inverse py-1.5 pr-1.5 pl-4 font-sans text-sm text-on-inverse shadow-lg focus-on-inverse",
+        "sticky bottom-4 z-sticky mx-auto flex w-fit max-w-full flex-wrap items-center gap-2 rounded-md bg-surface-inverse py-1.5 pr-1.5 pl-4 font-sans text-sm text-on-inverse shadow-lg *:focus-on-inverse",
         "animate-toast motion-reduce:animate-fade",
         className,
       )}

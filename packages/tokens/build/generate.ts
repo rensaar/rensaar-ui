@@ -365,7 +365,17 @@ export function themeCss(m: Model): string {
     ref(`spacing-gutter-${vp}`, `grid-gutter-${vp}`);
     ref(`spacing-margin-${vp}`, `page-margin-${vp}`);
   }
-  for (const n of ["sidebar-width", "sheet-nav-width", "topbar-height"])
+  for (const n of [
+    "sidebar-width",
+    "sheet-nav-width",
+    "topbar-height",
+    "canvas-panel-width",
+    "canvas-inspector-width",
+    "canvas-statusbar-height",
+    "canvas-line-weight",
+    "splitter-size",
+    "scale-bar-segment",
+  ])
     ref(`spacing-${n}`, n);
   each("component", (n) => (NOT_SPACING.has(n) ? undefined : `spacing-${n}`));
   // Derived lengths, so a part follows the token it depends on.
@@ -381,6 +391,24 @@ export function themeCss(m: Model): string {
   set(
     "spacing-segment-height",
     "calc(var(--rw-control-sm) - 2 * var(--rw-segmented-padding) + var(--rw-space-1))",
+  );
+  // Over a canvas: clear of the tool column, of the tool row on phones, and of
+  // an inspector floating at the right edge.
+  set(
+    "spacing-canvas-beside-tools",
+    "calc(var(--rw-space-3) * 2 + var(--rw-control-md))",
+  );
+  set(
+    "spacing-canvas-above-tools",
+    "calc(var(--rw-space-3) * 2 + var(--rw-target-touch))",
+  );
+  set(
+    "spacing-canvas-beside-inspector",
+    "calc(var(--rw-space-3) * 2 + var(--rw-canvas-inspector-width))",
+  );
+  set(
+    "spacing-statusbar-toggle",
+    "calc(var(--rw-canvas-statusbar-height) - var(--rw-space-1))",
   );
   set("grid-template-columns-details", "minmax(0, 2fr) minmax(0, 3fr)");
   set(
@@ -552,6 +580,50 @@ export function themeCss(m: Model): string {
       "glass-blur-strong",
       "color-surface-overlay",
     ),
+    "/* Tools, legend and zoom floating over a drawing: the strong glass, legible on dense lines. */",
+    ...glass(
+      "glass-chrome",
+      "color-surface-glass-strong",
+      "glass-blur",
+      "color-surface-overlay",
+      "shadow-glass-float",
+    ),
+    "",
+    "/* The dot grid under a drawing. */",
+    "@utility canvas-dots {",
+    "  background-image: radial-gradient(var(--rw-color-canvas-grid) 1px, transparent 1.5px);",
+    "  background-size: var(--rw-space-5) var(--rw-space-5);",
+    "}",
+    "/* The corner mark of a tool that holds variants. */",
+    "@utility flyout-mark {",
+    "  &::after {",
+    '    content: "";',
+    "    position: absolute;",
+    "    right: var(--rw-space-1);",
+    "    bottom: var(--rw-space-1);",
+    "    border-style: solid;",
+    "    border-width: 0 0 var(--rw-space-1) var(--rw-space-1);",
+    "    border-color: transparent transparent currentcolor;",
+    "  }",
+    "}",
+    "/* A tree row's indent, one step a level; the row sets --depth. */",
+    "@utility pl-depth {",
+    "  padding-left: calc(var(--rw-space-1) + var(--depth, 0) * var(--rw-space-5));",
+    "}",
+    "/* Room for a finger across a divider, without widening it. */",
+    "@utility splitter-area {",
+    "  @media (pointer: coarse) {",
+    "    &::before {",
+    '      content: "";',
+    "      position: absolute;",
+    "      top: 50%;",
+    "      left: 50%;",
+    "      width: max(100%, var(--rw-target-touch));",
+    "      height: max(100%, var(--rw-target-touch));",
+    "      translate: -50% -50%;",
+    "    }",
+    "  }",
+    "}",
     "",
     "/* The top-down sheen on solid buttons, drawn to the border box. */",
     "@utility sheen {",

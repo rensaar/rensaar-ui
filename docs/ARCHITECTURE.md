@@ -25,7 +25,7 @@ SubstationLayout) and the marketing site. It lives here (ADR 0010):
 | What each component should look like          | `design/web-ds-v3.1/components/<Name>/`, a frozen approved reference |
 
 **When they disagree:** brand book, then tokens, then the component's card,
-then this document, then the code. A value differs from v3.3 only with the
+then this document, then the code. A value differs from v3.4 only with the
 owner's approval; the token records why, and Storybook lists every difference.
 
 **Nothing invented.** If the system has no answer, add a token or a component

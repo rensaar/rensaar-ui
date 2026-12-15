@@ -111,7 +111,7 @@ describe("BulkBar", () => {
     expect(bar).toHaveClass(
       "bg-surface-inverse",
       "text-on-inverse",
-      "focus-on-inverse",
+      "*:focus-on-inverse",
       "sticky",
     );
     const count = screen.getByText("selected");

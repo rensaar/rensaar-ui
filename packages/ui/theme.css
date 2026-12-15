@@ -69,6 +69,10 @@
   --color-sheen-hover: var(--rw-color-sheen-hover);
   --color-brand-mark: var(--rw-color-brand-mark);
   --color-brand-mark-inverse: var(--rw-color-brand-mark-inverse);
+  --color-canvas: var(--rw-color-canvas);
+  --color-canvas-grid: var(--rw-color-canvas-grid);
+  --color-selection: var(--rw-color-selection);
+  --color-selection-fill: var(--rw-color-selection-fill);
   --color-surface-raised-1: var(--rw-color-surface-raised-1);
   --color-brand: var(--rw-color-brand);
   --color-brand-hover: var(--rw-color-brand-hover);
@@ -349,6 +353,12 @@
   --spacing-sidebar-width: var(--rw-sidebar-width);
   --spacing-sheet-nav-width: var(--rw-sheet-nav-width);
   --spacing-topbar-height: var(--rw-topbar-height);
+  --spacing-canvas-panel-width: var(--rw-canvas-panel-width);
+  --spacing-canvas-inspector-width: var(--rw-canvas-inspector-width);
+  --spacing-canvas-statusbar-height: var(--rw-canvas-statusbar-height);
+  --spacing-canvas-line-weight: var(--rw-canvas-line-weight);
+  --spacing-splitter-size: var(--rw-splitter-size);
+  --spacing-scale-bar-segment: var(--rw-scale-bar-segment);
   --spacing-button-padding-xs: var(--rw-button-padding-xs);
   --spacing-button-padding-sm: var(--rw-button-padding-sm);
   --spacing-button-padding-md: var(--rw-button-padding-md);
@@ -403,6 +413,10 @@
   --spacing-input-icon-inset: calc(var(--rw-space-2-5) + var(--rw-icon-md) + var(--rw-space-2));
   --spacing-switch-travel: calc(var(--rw-switch-width) - var(--rw-switch-thumb) - var(--rw-space-1));
   --spacing-segment-height: calc(var(--rw-control-sm) - 2 * var(--rw-segmented-padding) + var(--rw-space-1));
+  --spacing-canvas-beside-tools: calc(var(--rw-space-3) * 2 + var(--rw-control-md));
+  --spacing-canvas-above-tools: calc(var(--rw-space-3) * 2 + var(--rw-target-touch));
+  --spacing-canvas-beside-inspector: calc(var(--rw-space-3) * 2 + var(--rw-canvas-inspector-width));
+  --spacing-statusbar-toggle: calc(var(--rw-canvas-statusbar-height) - var(--rw-space-1));
   --grid-template-columns-details: minmax(0, 2fr) minmax(0, 3fr);
   --grid-template-columns-details-wide: var(--rw-details-label-width) minmax(0, 1fr);
   --opacity-disabled: var(--rw-opacity-disabled);
@@ -544,6 +558,55 @@
   @media (prefers-reduced-transparency: reduce) {
     background-color: var(--rw-color-surface-overlay);
     backdrop-filter: none;
+  }
+}
+/* Tools, legend and zoom floating over a drawing: the strong glass, legible on dense lines. */
+@utility glass-chrome {
+  background-color: var(--rw-color-surface-glass-strong);
+  backdrop-filter: blur(var(--rw-glass-blur)) saturate(var(--rw-glass-saturate));
+  box-shadow: var(--rw-shadow-glass-float);
+  @supports not (backdrop-filter: blur(1px)) {
+    background-color: var(--rw-color-surface-overlay);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--rw-color-surface-overlay);
+    backdrop-filter: none;
+  }
+}
+
+/* The dot grid under a drawing. */
+@utility canvas-dots {
+  background-image: radial-gradient(var(--rw-color-canvas-grid) 1px, transparent 1.5px);
+  background-size: var(--rw-space-5) var(--rw-space-5);
+}
+/* The corner mark of a tool that holds variants. */
+@utility flyout-mark {
+  &::after {
+    content: "";
+    position: absolute;
+    right: var(--rw-space-1);
+    bottom: var(--rw-space-1);
+    border-style: solid;
+    border-width: 0 0 var(--rw-space-1) var(--rw-space-1);
+    border-color: transparent transparent currentcolor;
+  }
+}
+/* A tree row's indent, one step a level; the row sets --depth. */
+@utility pl-depth {
+  padding-left: calc(var(--rw-space-1) + var(--depth, 0) * var(--rw-space-5));
+}
+/* Room for a finger across a divider, without widening it. */
+@utility splitter-area {
+  @media (pointer: coarse) {
+    &::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--rw-target-touch));
+      height: max(100%, var(--rw-target-touch));
+      translate: -50% -50%;
+    }
   }
 }
 

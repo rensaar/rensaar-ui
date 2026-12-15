@@ -2,7 +2,7 @@
 
 > This is the living copy of the design system's rules. It began as
 > [`design/web-ds-v3.1/README.md`](../design/web-ds-v3.1/README.md), which stays
-> frozen. A value that differs from v3.3 is listed in Storybook, "Differences
+> frozen. A value that differs from v3.4 is listed in Storybook, "Differences
 > from the design system"; none does today.
 > A test checks that every token named here exists.
 
@@ -101,6 +101,16 @@ Lucide, inline SVG, stroke `icon-stroke` (1.75), on `currentColor`: 16px in butt
 - **Patterns:** `rw-pattern-dots`, `rw-pattern-grid`, `rw-glow`, `rw-hero-backdrop`, faded with `rw-fade-mask` — behind marketing heroes, inverse bands, auth pages and big empty states only.
 - **Product imagery:** real product screens (or precise vector renders of them) in a browser frame with `shadow-2xl`, a lit top edge and a slight 8° tilt. No stock photos, people, abstract 3D renders or emoji.
 
+## Canvas surfaces
+
+The layout editor is the one screen where the product's drawing, not the interface, is the subject. The chrome stays out of its way.
+
+- **Canvas:** `color-canvas`, one step below the page, with a `color-canvas-grid` dot grid every `space-5`. The site is drawn in `color-surface`, so it reads as the object. Plan colours come from the chart and status tokens — tables `color-chart-1`, inverters `color-chart-4`, AC cable `color-chart-3` dashed, DC `color-chart-2`, roads `color-border-strong`, exclusion zones hatched `color-danger-subtle` with a `color-danger-border` edge — and the legend and layer swatches use the same ones.
+- **Selection:** `color-selection` outline, 7 px square handles in `color-surface` with a `color-selection` edge, `color-selection-fill` inside and a `color-selection` name tag. The marquee is the same. Hover outlines use `color-selection` at a hairline.
+- **Chrome floats** on `.rw-chrome` (strong glass, `shadow-glass-float`, `radius-md`): tools top left, legend, north arrow and scale bottom left, zoom bottom right. Panels dock: layers left at `canvas-panel-width`, inspector right at `canvas-inspector-width`, status bar below at `canvas-statusbar-height`.
+- **Below desktop** the panels become sheets. On phones the tools become a bottom row with the drawing tools behind one flyout, and the inspector peeks from the bottom.
+- **Shortcuts are first-class:** every tool and zoom action has a key, shown in its tooltip and in its accessible name.
+
 ## Marketing surfaces
 
 The same tokens at a larger scale: `SiteNav`, `Hero` (announcement pill, `display-2xl` headline, `lead`, two `rw-btn--xl` CTAs, the product), `LogoStrip` (monochrome customer logos at 70% opacity, with permission), `FeatureGrid` (3 or 6), an inverse `StatsBand` with dividers, `Pricing` (three plans, one featured), a `CtaBand` and a `SiteFooter`. Sections use `space-16` / `space-20` / `space-24` vertical padding by viewport, alternate `color-bg` and `color-bg-subtle`, and have one inverse band. See the LandingPage card. **Placeholders — do not ship:** its figures, prices, "Logo 1–6" marks and the sketched product render must be replaced with real, sourced content.
@@ -132,4 +142,6 @@ Follow the Rensaar voice guide: sentence case, plain words, verbs on buttons ("E
 
 ## Roadmap
 
-Planned for `@rensaar/ui` 2.x, not yet drawn here: canvas chrome for the layout editor (floating tool palette, zoom and fit, layer panel, legend, scale bar, selection inspector), split panes, a properties panel with unit and stepper inputs, slider, tree, long-job progress; command palette, popover and hover card, multi-select tags, accordion, filter builder and saved views, notification centre, onboarding checklist, auth screens (sign-in, SSO, OTP), 404 and 500 pages; line, area, stacked and donut charts with tooltip and legend specs.
+Drawn in v3.4 (group **Canvas**, page **EditorPage**): the layout editor's tool palette, zoom, layer panel, legend with scale bar and north arrow, inspector, split panes, job progress and status bar.
+
+Planned for `@rensaar/ui` 2.x, not yet drawn here (next, in this order): the multi-select on touch; command palette, notification centre and workspace switcher; slider, one-time code input, filter builder with saved views, inline edit and sticky save bar; accordion, tree and hover card. Later: onboarding checklist, auth screens (sign-in, SSO, OTP), 404 and 500 pages; line, area, stacked and donut charts with tooltip and legend specs.

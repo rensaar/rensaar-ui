@@ -50,6 +50,10 @@ export const color = {
     "color-sheen-hover": "rgba(255, 255, 255, 0.12)",
     "color-brand-mark": "#496b8c",
     "color-brand-mark-inverse": "#749dc4",
+    "color-canvas": "#eef1f5",
+    "color-canvas-grid": "rgba(25, 31, 38, 0.14)",
+    "color-selection": "#4b8ccd",
+    "color-selection-fill": "rgba(75, 140, 205, 0.12)",
     "color-surface-raised-1": "#ffffff",
     "color-brand": "#1f6db9",
     "color-brand-hover": "#1a64ab",
@@ -150,6 +154,10 @@ export const color = {
     "color-sheen-hover": "rgba(255, 255, 255, 0)",
     "color-brand-mark": "#749dc4",
     "color-brand-mark-inverse": "#749dc4",
+    "color-canvas": "#0b0e12",
+    "color-canvas-grid": "rgba(255, 255, 255, 0.08)",
+    "color-selection": "#7baee2",
+    "color-selection-fill": "rgba(123, 174, 226, 0.14)",
     "color-surface-raised-1": "#1b2026",
     "color-brand": "#1f6db9",
     "color-brand-hover": "#2a79c4",
@@ -383,7 +391,13 @@ export const layout = {
   "measure-body": "68ch",
   "sidebar-width": "240px",
   "sheet-nav-width": "280px",
-  "topbar-height": "56px"
+  "topbar-height": "56px",
+  "canvas-panel-width": "280px",
+  "canvas-inspector-width": "320px",
+  "canvas-statusbar-height": "28px",
+  "splitter-size": "8px",
+  "scale-bar-segment": "24px",
+  "canvas-line-weight": "2px"
 } as const;
 
 /** Component measurements: each sizes the component it names. */
@@ -1739,6 +1753,26 @@ export const tokenInfo = {
     "family": "color",
     "usage": "The sun mark on color-bg-inverse, in both themes (the inverse lockup)."
   },
+  "color-canvas": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "The drawing canvas behind a layout: one step below the page, so the site (drawn in color-surface) reads as the object."
+  },
+  "color-canvas-grid": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Dot grid on the canvas: texture, not information."
+  },
+  "color-selection": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Selected objects on the canvas: outline, handles and the marquee (3:1 on the canvas and on surfaces)."
+  },
+  "color-selection-fill": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Tint inside a selection outline or marquee."
+  },
   "color-surface-raised-1": {
     "tier": "semantic",
     "family": "color",
@@ -2228,6 +2262,36 @@ export const tokenInfo = {
     "tier": "semantic",
     "family": "layout",
     "usage": "App top bar and marketing nav height."
+  },
+  "canvas-panel-width": {
+    "tier": "semantic",
+    "family": "layout",
+    "usage": "Layer panel docked beside the canvas (desktop)."
+  },
+  "canvas-inspector-width": {
+    "tier": "semantic",
+    "family": "layout",
+    "usage": "Inspector docked beside the canvas (desktop)."
+  },
+  "canvas-statusbar-height": {
+    "tier": "semantic",
+    "family": "layout",
+    "usage": "Status bar under the canvas."
+  },
+  "splitter-size": {
+    "tier": "semantic",
+    "family": "layout",
+    "usage": "Hit area of a split-pane divider; the visible line is a hairline in its centre."
+  },
+  "scale-bar-segment": {
+    "tier": "semantic",
+    "family": "layout",
+    "usage": "One segment of the canvas scale bar."
+  },
+  "canvas-line-weight": {
+    "tier": "semantic",
+    "family": "layout",
+    "usage": "Line swatches in the canvas legend (cables, roads)."
   },
   "shadow-xs": {
     "tier": "semantic",
@@ -3457,6 +3521,62 @@ export const contrast = [
   },
   {
     "theme": "light",
+    "fg": "color-selection",
+    "bg": "color-bg",
+    "min": 3,
+    "ratio": 3.54,
+    "what": "selection outline on the canvas"
+  },
+  {
+    "theme": "light",
+    "fg": "color-selection",
+    "bg": "color-surface",
+    "min": 3,
+    "ratio": 3.54,
+    "what": "selection outline on the canvas"
+  },
+  {
+    "theme": "light",
+    "fg": "color-selection",
+    "bg": "color-surface-raised",
+    "min": 3,
+    "ratio": 3.54,
+    "what": "selection outline on the canvas"
+  },
+  {
+    "theme": "light",
+    "fg": "color-selection",
+    "bg": "color-surface-overlay",
+    "min": 3,
+    "ratio": 3.54,
+    "what": "selection outline on the canvas"
+  },
+  {
+    "theme": "light",
+    "fg": "color-selection",
+    "bg": "color-bg-subtle",
+    "min": 3,
+    "ratio": 3.29,
+    "what": "selection outline on the canvas"
+  },
+  {
+    "theme": "light",
+    "fg": "color-selection",
+    "bg": "color-bg-muted",
+    "min": 3,
+    "ratio": 3.04,
+    "what": "selection outline on the canvas"
+  },
+  {
+    "theme": "light",
+    "fg": "color-selection",
+    "bg": "color-canvas",
+    "min": 3,
+    "ratio": 3.12,
+    "what": "selection outline on the canvas"
+  },
+  {
+    "theme": "light",
     "fg": "color-switch-track",
     "bg": "color-bg",
     "min": 3,
@@ -4558,6 +4678,62 @@ export const contrast = [
     "min": 3,
     "ratio": 6.82,
     "what": "focus ring on the inverse band"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-selection",
+    "bg": "color-bg",
+    "min": 3,
+    "ratio": 8.05,
+    "what": "selection outline on the canvas"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-selection",
+    "bg": "color-surface",
+    "min": 3,
+    "ratio": 7.49,
+    "what": "selection outline on the canvas"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-selection",
+    "bg": "color-surface-raised",
+    "min": 3,
+    "ratio": 6.6,
+    "what": "selection outline on the canvas"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-selection",
+    "bg": "color-surface-overlay",
+    "min": 3,
+    "ratio": 6.19,
+    "what": "selection outline on the canvas"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-selection",
+    "bg": "color-bg-subtle",
+    "min": 3,
+    "ratio": 7.78,
+    "what": "selection outline on the canvas"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-selection",
+    "bg": "color-bg-muted",
+    "min": 3,
+    "ratio": 6.19,
+    "what": "selection outline on the canvas"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-selection",
+    "bg": "color-canvas",
+    "min": 3,
+    "ratio": 8.28,
+    "what": "selection outline on the canvas"
   },
   {
     "theme": "dark",

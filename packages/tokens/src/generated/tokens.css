@@ -255,6 +255,12 @@
   --rw-sidebar-width: 240px;
   --rw-sheet-nav-width: 280px;
   --rw-topbar-height: 56px;
+  --rw-canvas-panel-width: 280px;
+  --rw-canvas-inspector-width: 320px;
+  --rw-canvas-statusbar-height: 28px;
+  --rw-splitter-size: 8px;
+  --rw-scale-bar-segment: 24px;
+  --rw-canvas-line-weight: 2px;
   --rw-button-padding-xs: 8px;
   --rw-button-padding-sm: 10px;
   --rw-button-padding-md: 14px;
@@ -359,6 +365,10 @@
   --rw-color-sheen-hover: rgba(255, 255, 255, 0.12);
   --rw-color-brand-mark: #496b8c;
   --rw-color-brand-mark-inverse: #749dc4;
+  --rw-color-canvas: #eef1f5;
+  --rw-color-canvas-grid: rgba(25, 31, 38, 0.14);
+  --rw-color-selection: #4b8ccd;
+  --rw-color-selection-fill: rgba(75, 140, 205, 0.12);
   --rw-color-surface-raised-1: #ffffff;
   --rw-color-brand: var(--rw-brand-600);
   --rw-color-brand-hover: #1a64ab;
@@ -482,6 +492,10 @@
   --rw-color-sheen-hover: rgba(255, 255, 255, 0);
   --rw-color-brand-mark: #749dc4;
   --rw-color-brand-mark-inverse: #749dc4;
+  --rw-color-canvas: #0b0e12;
+  --rw-color-canvas-grid: rgba(255, 255, 255, 0.08);
+  --rw-color-selection: #7baee2;
+  --rw-color-selection-fill: rgba(123, 174, 226, 0.14);
   --rw-color-surface-raised-1: #1b2026;
   --rw-color-brand: var(--rw-brand-600);
   --rw-color-brand-hover: #2a79c4;
