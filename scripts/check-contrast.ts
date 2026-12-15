@@ -1,24 +1,20 @@
-// pnpm check:contrast
-//
-// Every text pair the components use must reach 4.5:1 and every control edge,
-// focus ring and icon 3:1, in light and dark (ARCHITECTURE §6.6). A port of
-// the design system plugin's scripts/check_contrast.py.
+// pnpm check:contrast: WCAG contrast of every pair the design system
+// documents, in both themes, read from packages/tokens/src/tokens.json.
 import { checkAll } from "../packages/tokens/build/contrast.ts";
-import { loadModel, readSource } from "../packages/tokens/build/model.ts";
+import { loadModel } from "../packages/tokens/build/model.ts";
 
-const { tokens, info, importedFonts } = readSource();
-const results = checkAll(loadModel(tokens, info, importedFonts));
+const results = checkAll(loadModel());
+const failures = results.filter((r) => !r.pass);
 
-let theme = "";
-for (const r of results) {
-  if (r.theme !== theme) {
-    theme = r.theme;
-    console.log(`\n${theme}`);
-  }
-  console.log(
-    `  ${r.pass ? "ok  " : "FAIL"} ${r.ratio.toFixed(2).padStart(6)}:1 (need ${String(r.min)}) ${r.fg} on ${r.bg}: ${r.what}`,
+for (const r of failures)
+  console.error(
+    `FAIL ${r.theme.padEnd(5)} ${r.fg} (${r.fgValue}) on ${r.bg} (${r.bgValue}): ` +
+      `${r.ratio.toFixed(2)}, needs ${String(r.min)} (${r.what})`,
   );
+if (failures.length > 0) {
+  console.error(
+    `${String(failures.length)} of ${String(results.length)} pairs fail.`,
+  );
+  process.exit(1);
 }
-const failing = results.filter((r) => !r.pass);
-console.log(`\n${String(failing.length)} failing pair(s)`);
-if (failing.length > 0) process.exit(1);
+console.log(`Contrast: all ${String(results.length)} pairs pass.`);

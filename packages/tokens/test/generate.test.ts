@@ -1,138 +1,168 @@
-// The generated files are a faithful, current rendering of tokens.json.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { generateAll, OUTPUTS } from "../build/generate.ts";
-import { isAccent2, loadModel, readSource, THEMES } from "../build/model.ts";
 import { checkAll, ratio } from "../build/contrast.ts";
-import * as tokens from "../src/index.ts";
+import { generateAll, OUTPUTS } from "../build/generate.ts";
+import { loadModel, PACKAGE_ROOT } from "../build/model.ts";
 
-const source = readSource();
-const model = loadModel(source.tokens, source.info, source.importedFonts);
-const generated = generateAll();
+const REFERENCE = join(PACKAGE_ROOT, "..", "..", "design", "web-ds-v3.1");
+const m = loadModel();
+const out = generateAll(m);
 
-describe("generated files are up to date (snapshot of tokens.json)", () => {
-  it.each(Object.keys(OUTPUTS) as (keyof typeof OUTPUTS)[])(
-    "%s on disk matches a fresh generation",
-    (key) => {
-      expect(readFileSync(OUTPUTS[key], "utf8")).toBe(generated[key]);
-    },
-  );
-});
+/** Formatting only: 0.10 and 0.1, 0px and 0, spaces after commas. */
+const norm = (s: string): string =>
+  s
+    .replace(/\s+/g, " ")
+    .replace(/(\.\d*?)0+(?=\D|$)/g, "$1")
+    .replace(/\.(?=\D|$)/g, "")
+    .replace(/(^|[\s(])0(px|em)\b/g, "$10")
+    .trim();
 
-/** The declarations inside the first block that opens with `selector`. */
-function block(css: string, selector: string): string {
-  const start = css.indexOf(selector);
-  if (start === -1) throw new Error(`no block ${selector}`);
-  return css.slice(start, css.indexOf("}", start));
-}
+const normAll = (v: unknown): unknown =>
+  typeof v === "string"
+    ? norm(v)
+    : Array.isArray(v)
+      ? v.map(normAll)
+      : typeof v === "object" && v !== null
+        ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, normAll(x)]))
+        : v;
 
-describe("tokens.css carries every value from tokens.json", () => {
-  const light = block(generated.tokensCss, ':root,\n[data-theme="light"]');
-  const dark = block(generated.tokensCss, '[data-theme="dark"] {');
+describe("the approved reference", () => {
+  const changed = m.tokens.filter((t) => t.changed);
 
-  it.each(source.tokens.color.tokens.map((t) => t.name))(
-    "%s in both themes",
-    (name) => {
-      expect(light).toContain(
-        `--rs-${name}: ${model.colorCss(name, "light")};`,
-      );
-      expect(dark).toContain(`--rs-${name}: ${model.colorCss(name, "dark")};`);
-    },
-  );
+  it("differs from v3.1 only in these tokens", () => {
+    expect(changed.map((t) => t.name)).toEqual([
+      "color-border-control",
+      "color-switch-track",
+      "color-focus-ring",
+      "color-focus-ring-on-inverse",
+      "shadow-focus",
+    ]);
+    for (const t of changed) expect(t.changed?.why).not.toBe("");
+  });
 
-  it("every spacing, radius, blueprint, layout and breakpoint token", () => {
-    for (const fam of [
-      "spacing",
-      "radius",
-      "blueprint",
-      "layout",
-      "breakpoint",
-    ] as const) {
-      for (const t of source.tokens[fam].tokens) {
-        if (typeof t.value !== "string") throw new Error(`${t.name} is themed`);
-        expect(generated.tokensCss).toContain(`--rs-${t.name}: ${t.value};`);
+  it("is the artifact export, value for value, once those are put back", () => {
+    interface List {
+      tokens: { name: string; value: unknown }[];
+    }
+    const ours = JSON.parse(out.artifactJson) as Record<string, List>;
+    for (const family of ["color", "shadow"]) {
+      const list = ours[family];
+      if (!list) throw new Error(`no ${family}`);
+      list.tokens = list.tokens.flatMap((t) => {
+        const c = m.byName.get(t.name)?.changed;
+        if (!c) return [t];
+        return c.from === null ? [] : [{ ...t, value: c.from }];
+      });
+    }
+    const reference = JSON.parse(
+      readFileSync(join(REFERENCE, "tokens.json"), "utf8"),
+    ) as unknown;
+    expect(normAll(ours)).toEqual(normAll(reference));
+  });
+
+  it("declares the same CSS variables with the same values", () => {
+    const parse = (css: string): Map<string, string> => {
+      const found = new Map<string, string>();
+      for (const [, selector = "", body = ""] of css.matchAll(
+        /([^{}]+)\{([^{}]*)\}/g,
+      )) {
+        const scope = selector.includes("dark") ? "dark" : "light";
+        for (const [, name = "", value = ""] of body.matchAll(
+          /--([a-z0-9-]+):\s*([^;]+);/g,
+        ))
+          found.set(`${scope} ${name}`, norm(value));
       }
-    }
+      // The reference leaves a dark value out when it equals the light one.
+      for (const [key, value] of [...found]) {
+        const dark = key.replace(/^light /, "dark ");
+        if (!found.has(dark)) found.set(dark, value);
+      }
+      return found;
+    };
+    const ours = parse(out.artifactCss);
+    const theirs = parse(readFileSync(join(REFERENCE, "tokens.css"), "utf8"));
+    const names = new Set(changed.map((t) => t.name));
+    const keep = (map: Map<string, string>) =>
+      Object.fromEntries(
+        [...map].filter(([k]) => !names.has(k.split(" ")[1] ?? "")).sort(),
+      );
+    expect(keep(ours)).toEqual(keep(theirs));
   });
 
-  it("shadows per theme", () => {
-    for (const t of source.tokens.shadow.tokens) {
-      if (typeof t.value === "string") continue;
-      expect(light).toContain(`--rs-${t.name}: ${t.value.light};`);
-      expect(dark).toContain(`--rs-${t.name}: ${t.value.dark};`);
+  it("ships the reference's fonts and marks unchanged", () => {
+    for (const f of m.fontFaces)
+      expect(
+        readFileSync(join(PACKAGE_ROOT, "src", f.file)).equals(
+          readFileSync(join(REFERENCE, f.file)),
+        ),
+        f.file,
+      ).toBe(true);
+    for (const n of ["ink", "paper", "steel", "steel-light"]) {
+      const file = `brand-mark/sun-mark-${n}.svg`;
+      expect(readFileSync(join(PACKAGE_ROOT, "src", file), "utf8")).toBe(
+        readFileSync(join(REFERENCE, "assets", file), "utf8"),
+      );
     }
-  });
-
-  it("@font-face only for the imported interface weights", () => {
-    const faces = generated.tokensCss.match(/@font-face/g) ?? [];
-    expect(faces).toHaveLength(source.importedFonts.length);
-    expect(source.importedFonts).toHaveLength(14);
   });
 });
 
-describe("theme.css maps every exposed token and nothing else", () => {
-  it("every colour except the accent-2 stand-in", () => {
-    for (const name of model.colorNames) {
-      const raw = `var(--rs-${name})`;
-      if (isAccent2(name)) expect(generated.themeCss).not.toContain(raw);
-      else expect(generated.themeCss).toContain(raw);
-    }
-  });
-
-  it("every text style with its line height and weight", () => {
-    for (const s of model.textStyles) {
-      expect(generated.themeCss).toContain(`--text-${s.name}: ${s.fontSize};`);
-      expect(generated.themeCss).toContain(
-        `--text-${s.name}--line-height: ${String(s.lineHeight)};`,
-      );
-    }
-  });
-
-  it("removes Tailwind's default colours, radii, breakpoints, fonts and shadows", () => {
-    for (const ns of ["color", "radius", "breakpoint", "font", "shadow"])
-      expect(generated.themeCss).toContain(`--${ns}-*: initial;`);
+describe("the source", () => {
+  it("only points down a tier", () => {
+    const bad = (value: string) => ({
+      $extensions: { "com.rensaar.design-system": {} },
+      primitive: {
+        color: { a: { $type: "color", $value: value } },
+        fontFamily: { $extensions: { "com.rensaar.faces": [] } },
+      },
+      semantic: {
+        color: { b: { $type: "color", $value: "{primitive.color.a}" } },
+        text: {},
+      },
+      component: {},
+    });
+    expect(() => loadModel(bad("{semantic.color.b}"))).toThrow("may not point");
+    expect(() => loadModel(bad("{primitive.color.x}"))).toThrow("not a token");
   });
 });
 
-describe("typed constants", () => {
-  it("match tokens.json for both themes", () => {
-    for (const theme of THEMES) {
-      expect(tokens.color[theme]["color-accent"]).toBe(
-        model.colorValue("color-accent", theme),
-      );
-      expect(tokens.color[theme]["color-text-muted"]).toBe(
-        model.colorValue("color-neutral-700", theme),
-      );
-    }
-    expect(tokens.space["space-4"]).toBe("13.6px");
-    expect(tokens.textStyle["heading-1"].fontSize).toBe("42px");
-    expect(tokens.designSystem.pluginVersion).toBe(source.info.pluginVersion);
+describe("generated files", () => {
+  it("are up to date", () => {
+    for (const key of Object.keys(OUTPUTS) as (keyof typeof OUTPUTS)[])
+      expect(readFileSync(OUTPUTS[key], "utf8"), OUTPUTS[key]).toBe(out[key]);
   });
 
-  it("do not expose the accent-2 stand-in", () => {
-    expect(Object.keys(tokens.color.light).some(isAccent2)).toBe(false);
+  it("only name variables that exist", () => {
+    const declared = new Set(
+      [...out.tokensCss.matchAll(/^\s+(--rw-[a-z0-9-]+):/gm)].map((x) => x[1]),
+    );
+    for (const css of [out.tokensCss, out.themeCss])
+      for (const [, name] of css.matchAll(/var\((--rw-[a-z0-9-]+)\)/g))
+        expect(declared, name).toContain(name);
+  });
+
+  it("load fonts that exist", () => {
+    const files = [...out.tokensCss.matchAll(/url\("\.\.\/([^"]+)"\)/g)];
+    expect(files).toHaveLength(m.fontFaces.length);
+    for (const [, file = ""] of files)
+      expect(existsSync(join(PACKAGE_ROOT, "src", file)), file).toBe(true);
+  });
+
+  it("do not turn the colour ramps into utilities", () => {
+    expect(out.themeCss).not.toMatch(/-color-(brand|neutral|success)-\d/);
+    expect(out.themeCss).not.toMatch(/--color-(brand|neutral|success)-\d/);
   });
 });
 
 describe("contrast", () => {
-  it("matches the plugin's reference ratios", () => {
-    expect(ratio("#000000", "#ffffff")).toBeCloseTo(21, 1);
-    expect(Number(ratio("#496b8c", "#f2f2f3").toFixed(2))).toBe(4.99);
+  it("passes for every documented pair in both themes", () => {
+    expect(checkAll(m).filter((r) => !r.pass)).toEqual([]);
   });
 
-  it("composites a translucent colour over its ground first", () => {
-    // The corner marks: ink at 63% on paper and paper at 63% on ink.
-    expect(Number(ratio("rgba(29, 31, 32, 0.63)", "#f2f2f3").toFixed(2))).toBe(
-      4.63,
-    );
-    expect(
-      Number(ratio("rgba(242, 242, 243, 0.63)", "#1d1f20").toFixed(2)),
-    ).toBe(6.63);
-    expect(() => ratio("#000", "rgba(0, 0, 0, 0.5)")).toThrow(/opaque/);
-  });
-
-  it("every required pair passes in both themes", () => {
-    const failing = checkAll(model).filter((r) => !r.pass);
-    expect(failing).toEqual([]);
+  it("matches known WCAG ratios", () => {
+    expect(ratio("#000000", "#ffffff")).toBeCloseTo(21, 5);
+    expect(ratio("#777777", "#ffffff")).toBeCloseTo(4.48, 2);
+    // 50% black over white paints #808080.
+    expect(ratio("rgba(0, 0, 0, 0.5)", "#ffffff")).toBeCloseTo(3.95, 2);
   });
 });

@@ -1,7 +1,8 @@
-// The Tailwind theme carries only Rensaar tokens: off-brand utilities such as
-// bg-blue-500 or rounded-xl produce no CSS, and the token utilities do.
+// The Tailwind theme carries only Rensaar tokens: utilities outside the design
+// system, and the raw colour ramps, produce no CSS; the token utilities do.
 import { compile } from "@tailwindcss/node";
 import { beforeAll, describe, expect, it } from "vitest";
+import { cn } from "../src/lib/cn.ts";
 
 const PACKAGE_ROOT = new URL("..", import.meta.url).pathname;
 
@@ -25,20 +26,22 @@ const cssFor = (cls: string): string => {
 };
 const produces = (cls: string): boolean => cssFor(cls).includes(".");
 
-describe("off-brand utilities do not exist", () => {
+describe("utilities outside the design system do not exist", () => {
   it.each([
     "bg-blue-500",
     "text-red-600",
     "bg-white",
-    "rounded-xl",
-    "rounded-lg",
-    "shadow-2xl",
-    "font-sans",
-    "text-xl",
+    "bg-brand-600",
+    "text-neutral-500",
     "md:p-2",
     "lg:p-2",
-    "bg-accent-2",
-    "leading-tight",
+    "p-7",
+    "p-9",
+    "w-11",
+    "leading-snug",
+    "font-bold",
+    "ease-in-out",
+    "backdrop-blur-md",
   ])("%s produces no CSS", (cls) => {
     expect(produces(cls)).toBe(false);
   });
@@ -46,51 +49,56 @@ describe("off-brand utilities do not exist", () => {
 
 describe("token utilities exist and point at the tokens", () => {
   it.each([
-    ["bg-bg", "var(--rs-color-bg)"],
-    ["text-ink", "var(--rs-color-text)"],
-    ["text-muted", "var(--rs-color-text-muted)"],
-    ["border-control", "var(--rs-color-border-control)"],
-    ["border-divider", "var(--rs-color-divider)"],
-    ["bg-accent-100", "var(--rs-color-accent-100)"],
-    ["text-error", "var(--rs-color-error)"],
-    ["bg-success-100", "var(--rs-color-success-100)"],
-    ["bg-scrim", "var(--rs-color-scrim)"],
-    ["font-heading", "var(--rs-font-heading)"],
-    ["font-mono", "var(--rs-font-mono)"],
-    ["rounded-code", "var(--rs-radius-sm)"],
-    ["shadow-md", "var(--rs-shadow-md)"],
-    ["min-h-touch", "var(--rs-target-touch)"],
-    ["gap-gutter-desktop", "var(--rs-grid-gutter-desktop)"],
-    ["p-4", "calc(var(--rs-space-1) * 4)"],
-    ["px-margin-mobile", "var(--rs-page-margin-mobile)"],
-    ["max-w-page", "1280px"],
-    ["size-touch", "var(--rs-target-touch)"],
-    ["size-mark", "var(--rs-blueprint-mark-size)"],
-    ["-top-mark-offset", "var(--rs-blueprint-mark-offset)"],
-    ["-left-mark-offset", "var(--rs-blueprint-mark-offset)"],
-    ["w-mark-stroke", "var(--rs-blueprint-mark-stroke)"],
-    ["bg-blueprint-mark", "var(--rs-color-blueprint-mark)"],
-    ["font-semibold", "600"],
-    ["tablet:text-heading-1-tablet", "36px"],
+    ["bg-default", "var(--rw-color-bg)"],
+    ["bg-subtle", "var(--rw-color-bg-subtle)"],
+    ["text-default", "var(--rw-color-text)"],
+    ["text-muted", "var(--rw-color-text-muted)"],
+    ["placeholder:text-placeholder", "var(--rw-color-text-placeholder)"],
+    ["border-default", "var(--rw-color-border)"],
+    ["border-control", "var(--rw-color-border-control)"],
+    ["divide-default", "var(--rw-color-border)"],
+    ["bg-surface", "var(--rw-color-surface)"],
+    ["bg-brand", "var(--rw-color-brand)"],
+    ["text-brand-text", "var(--rw-color-brand-text)"],
+    ["outline-focus-ring", "var(--rw-color-focus-ring)"],
+    ["font-mono", "var(--rw-font-mono)"],
+    ["font-medium", "var(--rw-font-weight-medium)"],
+    ["rounded-md", "var(--rw-radius-md)"],
+    ["shadow-md", "var(--rw-shadow-md)"],
+    ["shadow-button-primary", "var(--rw-shadow-button-primary)"],
+    ["p-4", "var(--rw-space-4)"],
+    ["gap-2.5", "var(--rw-space-2-5)"],
+    ["-mt-1", "var(--rw-space-1)"],
+    ["p-0", "0px"],
+    ["h-control-md", "var(--rw-control-md)"],
+    ["size-icon-md", "var(--rw-icon-md)"],
+    ["min-h-touch", "var(--rw-target-touch)"],
+    ["px-button-padding-md", "var(--rw-button-padding-md)"],
+    ["max-w-dialog-width-md", "var(--rw-dialog-width-md)"],
+    ["gap-gutter-desktop", "var(--rw-grid-gutter-desktop)"],
+    ["px-margin-mobile", "var(--rw-page-margin-mobile)"],
+    ["max-w-app", "var(--rw-container-app)"],
+    ["duration-base", "var(--rw-duration-base)"],
+    ["ease-enter", "var(--rw-ease-enter)"],
+    ["z-modal", "var(--rw-z-modal)"],
+    ["backdrop-blur-scrim", "var(--rw-blur-scrim)"],
+    ["glass", "var(--rw-color-surface-glass)"],
+    ["from-sheen", "var(--rw-color-sheen)"],
   ])("%s uses %s", (cls, expected) => {
     expect(cssFor(cls)).toContain(expected);
   });
 
   it("text styles carry size, line height, weight and tracking", () => {
     const css = cssFor("text-heading-1");
-    expect(css).toContain("42px");
-    expect(css).toContain("1.12");
-    expect(css).toContain("600");
-    expect(css).toContain("-0.015em");
+    for (const v of ["28px", "36px", "600", "-0.02em"])
+      expect(css).toContain(v);
   });
 
-  it("only the design system's breakpoints exist", () => {
-    expect(cssFor("tablet:p-2")).toContain("600px");
-    expect(cssFor("desktop:p-2")).toContain("1024px");
-  });
-
-  it("container queries use the same two sizes", () => {
-    expect(cssFor("@tablet:p-2")).toContain("600px");
+  it("viewports and containers share the design system's breakpoints", () => {
+    for (const at of ["", "@"]) {
+      expect(cssFor(`${at}tablet:p-2`)).toContain("600px");
+      expect(cssFor(`${at}desktop:p-2`)).toContain("1024px");
+    }
   });
 
   it("the dark variant keys off data-theme", () => {
@@ -99,13 +107,32 @@ describe("token utilities exist and point at the tokens", () => {
 });
 
 describe("base styles", () => {
-  const base = (): string => build([]);
-  it("themes focus, selection and disabled", () => {
-    expect(base()).toContain(":focus-visible");
-    expect(base()).toContain("::selection");
-    expect(base()).toMatch(/:disabled[^{]*\{[^}]*opacity: 0\.45/);
+  it("theme the focus ring and load the self-hosted fonts", () => {
+    const base = build([]);
+    expect(base).toMatch(/:focus-visible[^}]*--rw-color-focus-ring/);
+    expect(base).toContain('font-family: "Inter Variable"');
   });
-  it("loads the self-hosted fonts", () => {
-    expect(base()).toContain('font-family: "Barlow Condensed"');
+});
+
+describe("cn()", () => {
+  it.each([
+    ["keeps a text style and a colour", "text-md text-muted"],
+    ["keeps a family and a weight", "font-mono font-medium"],
+    ["keeps a size and a padding", "h-control-md px-button-padding-md"],
+  ])("%s", (_, classes) => {
+    expect(cn(classes)).toBe(classes);
+  });
+  it.each([
+    ["p-2.5 p-4", "p-4"],
+    ["text-muted text-strong", "text-strong"],
+    ["bg-subtle bg-surface", "bg-surface"],
+    ["border-default border-control", "border-control"],
+    ["text-sm text-lg", "text-lg"],
+    ["shadow-sm shadow-button-primary", "shadow-button-primary"],
+    ["duration-fast duration-base", "duration-base"],
+    ["z-sticky z-modal", "z-modal"],
+    ["rounded-xs rounded-md", "rounded-md"],
+  ])("lets the later of %s win", (classes, winner) => {
+    expect(cn(classes)).toBe(winner);
   });
 });
