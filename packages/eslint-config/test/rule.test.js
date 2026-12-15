@@ -26,6 +26,7 @@ describe("no-literals reports", () => {
     ['"[mask:none]"', "arbitrary"],
     ['"#1f6db9"', "colour"],
     ['"rgb(0, 0, 0)"', "colour"],
+    ['"hwb(209 12% 29%)"', "colour"],
     ['"0 1px 2px"', "unit"],
     ['"200ms"', "unit"],
     ["`${n}px`", "unit"],

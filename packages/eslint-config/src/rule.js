@@ -30,7 +30,7 @@ const RAMP = /-(?:brand|neutral|success|warning|danger)-\d{2,3}(?:\/|$)/;
 // it is a DOM selector in a test ([data-status]).
 const ARBITRARY = /^\[[\w-]+:.+\]$|-\[.+\]|-\(.+\)$/;
 const COLOUR =
-  /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\(/;
+  /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b|\b(?:rgba?|hsla?|hwb|oklch|oklab|lab|lch)\(/;
 const UNIT = /(?:^|[^\w-])-?\d*\.?\d+(?:px|rem|ms)\b/;
 const COMPONENT = new Set(componentTokens);
 
