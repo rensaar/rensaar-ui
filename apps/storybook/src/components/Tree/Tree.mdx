@@ -1,0 +1,46 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Tree.stories";
+
+<Meta of={S} name="Docs" />
+
+# Tree
+
+Things inside other things: folders and files, or the parts of an export.
+
+```tsx
+import { Tree } from "@rensaar/ui";
+
+<Tree
+  aria-label="Project files"
+  nodes={[
+    {
+      id: "exports",
+      label: "Exports",
+      icon: Folder,
+      openIcon: FolderOpen,
+      children: [
+        { id: "pdf", label: "Layout PDF", icon: FileText, meta: "14.2 MB" },
+      ],
+    },
+  ]}
+  selectedId={open}
+  onSelect={setOpen}
+/>;
+```
+
+- With `selectedId` and `onSelect` it opens one thing. With `checkedIds` and `onCheckedChange` it chooses many.
+- `checkedIds` holds only the items without children. A parent is checked when all of them are, and shows a dash when some are. A `lazy` parent chosen before its children load is in it too, and stands for them until the next change.
+- For contents loaded on demand, set `lazy` and load them in `onExpandedChange`. A spinner shows until `children` arrives.
+- Arrow keys move, open and close. Typing goes to the next name that starts with it.
+
+**Do** keep to four levels or fewer.
+
+**Don't** use it for two levels of navigation. Use the [AppShell](?path=/docs/components-navigation-app-shell--docs) sidebar.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

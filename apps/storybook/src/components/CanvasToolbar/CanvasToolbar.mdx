@@ -1,0 +1,62 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./CanvasToolbar.stories";
+
+<Meta of={S} name="Docs" />
+
+# CanvasToolbar
+
+An editor's tools, one active at a time, floating at the canvas's top left.
+
+```tsx
+import { Canvas, CanvasSlot, CanvasToolbar } from "@rensaar/ui";
+import { Hand, MousePointer2, Undo2 } from "lucide-react";
+
+<Canvas>
+  <CanvasSlot position="tools">
+    <CanvasToolbar
+      value={tool}
+      onValueChange={setTool}
+      groups={[
+        {
+          label: "Navigate",
+          tools: [
+            {
+              value: "select",
+              label: "Select",
+              icon: MousePointer2,
+              shortcut: "V",
+            },
+            { value: "pan", label: "Pan", icon: Hand, shortcut: "H" },
+          ],
+        },
+      ]}
+      actions={[
+        {
+          label: "Undo",
+          icon: Undo2,
+          shortcut: "⌘Z",
+          onSelect: undo,
+          disabled: !canUndo,
+        },
+      ]}
+    />
+  </CanvasSlot>
+</Canvas>;
+```
+
+- Order the groups: navigate, draw, annotate, then undo and redo in `actions`.
+- Give each tool a one-key `shortcut`. The toolbar shows it; your app listens for it, and should ignore it while someone types in a field.
+- Put kinds of one tool in `variants`. A right-click, a press and hold, or → opens them, and the button keeps the last one used.
+- Set `fold` on a group to hold its tools in one button when the canvas is narrower than a tablet.
+
+**Do** disable Undo and Redo when there is nothing to do. They stay in place.
+
+**Don't** put a one-off action, such as Export, among the tools.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

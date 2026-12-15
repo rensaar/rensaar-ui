@@ -1,58 +1,88 @@
 import {
-  Amount,
+  Badge,
   BulkBar,
   BulkBarAction,
-  Checkbox,
-  Field,
   Icon,
   RecordLink,
   RecordList,
   RecordListItem,
   RecordSelect,
-  Select,
-  Tag,
 } from "@rensaar/ui";
-import { layout } from "@rensaar/tokens";
 import { Download } from "lucide-react";
 import { useState } from "react";
-import { expect, within } from "storybook/test";
+import { expect, waitFor, within } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { rgb } from "../checks";
-import { atMobile, px } from "../viewports";
+import { rgb, token } from "../checks";
+import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
-const invoices = [
+const projects = [
   {
-    id: "INV-2026-0142",
-    client: "Acme Solar",
-    due: "12 Dec",
-    amount: 482500,
-    status: <Tag tone="warning">Overdue</Tag>,
+    name: "Pavagada Phase 2",
+    status: <Badge tone="success">Exported</Badge>,
+    meta: ["Tumakuru", "50.04 MWp", "2 min ago"],
   },
   {
-    id: "INV-2026-0141",
-    client: "Surya Grid",
-    due: "20 Dec",
-    amount: 1240000,
-    status: <Tag tone="outline">Sent</Tag>,
+    name: "Bhadla Block C",
+    status: <Badge tone="warning">In review</Badge>,
+    meta: ["Jodhpur", "120.00 MWp", "1 hr ago"],
   },
   {
-    id: "INV-2026-0139",
-    client: "Deccan Renewables",
-    due: "28 Nov",
-    amount: 96000,
-    status: <Tag tone="success">Paid</Tag>,
+    name: "Kurnool Ultra Mega",
+    status: <Badge>Draft</Badge>,
+    meta: ["Kurnool", "25.20 MWp", "Yesterday"],
+  },
+  {
+    name: "Charanka BESS",
+    status: <Badge tone="danger">Failed</Badge>,
+    meta: ["Patan", "40 MWh", "3 Dec"],
   },
 ] as const;
 
-function Invoices({ selectable = false }: { selectable?: boolean }) {
-  const [chosen, setChosen] = useState<string[]>(
-    selectable ? ["INV-2026-0142", "INV-2026-0141"] : [],
-  );
-  const toggle = (id: string, on: boolean) => {
-    setChosen((c) => (on ? [...c, id] : c.filter((x) => x !== id)));
-  };
+const Projects = () => (
+  <RecordList aria-label="Projects">
+    {projects.map((p) => (
+      <RecordListItem
+        key={p.name}
+        title={<RecordLink href="#project">{p.name}</RecordLink>}
+        status={p.status}
+        meta={p.meta}
+      />
+    ))}
+  </RecordList>
+);
+
+function Selectable() {
+  const [chosen, setChosen] = useState<string[]>([
+    "Pavagada Phase 2",
+    "Bhadla Block C",
+  ]);
   return (
-    <div className="grid max-w-full gap-3">
+    <div className="flex flex-col gap-4">
+      <RecordList aria-label="Projects">
+        {projects.map((p) => {
+          const on = chosen.includes(p.name);
+          return (
+            <RecordListItem
+              key={p.name}
+              selected={on}
+              select={
+                <RecordSelect
+                  label={`Select ${p.name}`}
+                  checked={on}
+                  onCheckedChange={(next) => {
+                    setChosen((c) =>
+                      next ? [...c, p.name] : c.filter((n) => n !== p.name),
+                    );
+                  }}
+                />
+              }
+              title={<RecordLink href="#project">{p.name}</RecordLink>}
+              status={p.status}
+              meta={p.meta}
+            />
+          );
+        })}
+      </RecordList>
       {chosen.length > 0 ? (
         <BulkBar
           count={chosen.length}
@@ -61,60 +91,11 @@ function Invoices({ selectable = false }: { selectable?: boolean }) {
           }}
         >
           <BulkBarAction>
-            <Icon icon={Download} size="button" />
+            <Icon icon={Download} />
             Export
           </BulkBarAction>
         </BulkBar>
-      ) : (
-        <div className="flex items-end justify-between gap-3">
-          {selectable && (
-            <Checkbox
-              checked={false}
-              onCheckedChange={(on) => {
-                if (on) setChosen(invoices.map((i) => i.id));
-              }}
-            >
-              Select all
-            </Checkbox>
-          )}
-          <Field label="Sort by" className="flex-1">
-            <Select defaultValue="due">
-              <option value="due">Due date, soonest first</option>
-              <option value="amount">Amount, largest first</option>
-            </Select>
-          </Field>
-        </div>
-      )}
-      <RecordList aria-label="Invoices">
-        {invoices.map((invoice) => {
-          const on = chosen.includes(invoice.id);
-          return (
-            <RecordListItem
-              key={invoice.id}
-              selected={on}
-              select={
-                selectable ? (
-                  <RecordSelect
-                    label={`Select ${invoice.id}`}
-                    checked={on}
-                    onCheckedChange={(next) => {
-                      toggle(invoice.id, next);
-                    }}
-                  />
-                ) : undefined
-              }
-              title={
-                <RecordLink href={`#${invoice.id}`}>
-                  <code>{invoice.id}</code>
-                </RecordLink>
-              }
-              figure={<Amount value={invoice.amount} strong />}
-              meta={`${invoice.client} · due ${invoice.due}`}
-              status={invoice.status}
-            />
-          );
-        })}
-      </RecordList>
+      ) : null}
     </div>
   );
 }
@@ -122,36 +103,103 @@ function Invoices({ selectable = false }: { selectable?: boolean }) {
 const meta = preview.meta({
   title: "Components/Record list",
   component: RecordList,
+  parameters: { ground: "subtle" },
+  args: { "aria-label": "Projects" },
+  render: () => <Projects />,
+});
+
+/** The approved Record list card, rebuilt from the component. */
+export const Card = meta.story({
+  render: () => (
+    <div className="max-w-toast-width">
+      <Projects />
+    </div>
+  ),
+});
+
+export const Selection = meta.story({
+  render: () => <Selectable />,
   globals: atMobile,
-  args: { "aria-label": "Invoices" },
-  render: () => <Invoices />,
+  play: async ({ canvas, userEvent }) => {
+    // The bar rises in.
+    const count = canvas.getByText("selected");
+    await expect(count).toHaveTextContent("2 selected");
+    await waitFor(() => expect(count).toBeVisible());
+    const [first, , third] = canvas.getAllByRole("listitem");
+    if (!first || !third) throw new Error("no records");
+    await expect(getComputedStyle(first).backgroundColor).toBe(
+      rgb("color-brand-subtle"),
+    );
+    // The checkbox sits above the row's link and takes its own clicks.
+    const box = within(third).getByRole("checkbox", {
+      name: "Select Kurnool Ultra Mega",
+    });
+    await userEvent.click(box);
+    await expect(box).toBeChecked();
+    await expect(count).toHaveTextContent("3 selected");
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Clear selection" }),
+    );
+    await expect(
+      canvas.queryByRole("region", { name: "Bulk actions" }),
+    ).toBeNull();
+  },
+});
+
+export const KeyboardFocus = meta.story({
+  globals: atMobile,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+    const link = canvas.getByRole("link", { name: "Pavagada Phase 2" });
+    await expect(link).toHaveFocus();
+    // The ring goes round the whole record, not the name.
+    const ring = getComputedStyle(link, "::after");
+    await expect(ring.outlineStyle).toBe("solid");
+    await expect(ring.outlineColor).toBe(rgb("color-focus-ring"));
+  },
+});
+
+/** A long name is cut with an ellipsis, so the status keeps its place. */
+export const LongName = meta.story({
+  globals: atMobile,
+  render: () => (
+    <RecordList aria-label="Projects">
+      <RecordListItem
+        title={
+          <RecordLink href="#project">
+            Rewa Ultra Mega Solar Park, unit 3 extension
+          </RecordLink>
+        }
+        status={<Badge tone="warning">In review</Badge>}
+        meta={["Rewa, Madhya Pradesh", "250.00 MWp", "3 Dec 2026"]}
+      />
+    </RecordList>
+  ),
+  play: async ({ canvas }) => {
+    const list = canvas.getByRole("list", { name: "Projects" });
+    await expect(list.scrollWidth).toBeLessThanOrEqual(list.clientWidth);
+  },
 });
 
 export const Mobile = meta.story({
+  globals: atMobile,
   play: async ({ canvas }) => {
-    const list = canvas.getByRole("list", { name: "Invoices" });
+    const list = canvas.getByRole("list", { name: "Projects" });
     const l = getComputedStyle(list);
-    await expect(l.borderTopColor).toBe(rgb("color-divider"));
-    await expect(px(l.borderTopWidth)).toBe(1);
+    await expect(l.borderTopColor).toBe(rgb("color-border"));
+    await expect(px(l.borderTopLeftRadius)).toBe(8);
     const [row] = within(list).getAllByRole("listitem");
     if (!row) throw new Error("no record");
     // Taller than a touch target, so the whole row is easy to tap.
     await expect(row.getBoundingClientRect().height).toBeGreaterThanOrEqual(
-      px(layout["target-touch"]),
+      token("target-touch"),
     );
     // No sideways scroll at 360px.
     await expect(list.scrollWidth).toBeLessThanOrEqual(list.clientWidth);
-    const figure = within(row).getByText("₹ 4,82,500", { exact: false });
-    const f = getComputedStyle(figure);
-    await expect(px(f.fontSize)).toBe(14);
-    await expect(f.fontWeight).toBe("600");
-    const meta = within(row).getByText(/Acme Solar/);
-    const m = getComputedStyle(meta);
-    await expect(m.color).toBe(rgb("color-text-muted"));
-    await expect(px(m.fontSize)).toBe(11);
-    await expect(m.textOverflow).toBe("ellipsis");
-    // The link covers the row: a tap on the caption opens the record.
-    const link = within(row).getByRole("link", { name: "INV-2026-0142" });
+    const meta = within(row).getByText("Tumakuru");
+    await expect(getComputedStyle(meta).color).toBe(rgb("color-text-muted"));
+    // The link covers the row: a tap on the second line opens the record.
+    const link = within(row).getByRole("link", { name: "Pavagada Phase 2" });
     const r = meta.getBoundingClientRect();
     const hit = document.elementFromPoint(
       r.x + r.width / 2,
@@ -160,36 +208,5 @@ export const Mobile = meta.story({
     await expect(hit === link || link.contains(hit)).toBe(true);
   },
 });
-
-export const MobileDark = meta.story({
-  globals: { ...atMobile, theme: "dark" },
-});
-
-export const Selection = meta.story({
-  render: () => <Invoices selectable />,
-  play: async ({ canvas, userEvent }) => {
-    await expect(canvas.getByText("2 selected")).toBeVisible();
-    const rows = canvas.getAllByRole("listitem");
-    const [first, , third] = rows;
-    if (!first || !third) throw new Error("no records");
-    await expect(getComputedStyle(first).backgroundColor).toBe(
-      rgb("color-accent-100"),
-    );
-    // The checkbox sits above the row's link and takes its own clicks.
-    const box = within(third).getByRole("checkbox", {
-      name: "Select INV-2026-0139",
-    });
-    await userEvent.click(box);
-    await expect(box).toBeChecked();
-    await expect(canvas.getByText("3 selected")).toBeVisible();
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Clear selection" }),
-    );
-    await expect(canvas.getByLabelText("Sort by")).toBeVisible();
-  },
-});
-
-export const SelectionDark = meta.story({
-  render: () => <Invoices selectable />,
-  globals: { ...atMobile, theme: "dark" },
-});
+export const Tablet = meta.story({ globals: atTablet });
+export const Desktop = meta.story({ globals: atDesktop });

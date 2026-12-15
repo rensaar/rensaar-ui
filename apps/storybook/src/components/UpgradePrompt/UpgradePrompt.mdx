@@ -1,0 +1,48 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./UpgradePrompt.stories";
+
+<Meta of={S} name="Docs" />
+
+# Upgrade prompt
+
+What someone sees in place of a feature their plan doesn't include.
+
+```tsx
+import { Route } from "lucide-react";
+import { Button, UpgradePrompt } from "@rensaar/ui";
+
+<UpgradePrompt
+  icon={Route}
+  title="Route cables with Pro"
+  plan="Pro"
+  actions={
+    <>
+      <Button>Compare plans</Button>
+      <Button variant="primary">Upgrade to Pro</Button>
+    </>
+  }
+>
+  Draw DC and AC cable routes and size them. Your Starter plan includes layouts
+  and exports.
+</UpgradePrompt>;
+```
+
+| Who                                                      | Use                                                     |
+| -------------------------------------------------------- | ------------------------------------------------------- |
+| An admin, where the feature would be                     | `UpgradePrompt` with Compare plans and Upgrade to Pro   |
+| A member who can't change the plan                       | `UpgradePrompt` with one button, "Ask Kavya to upgrade" |
+| Anyone who chose a locked action from a menu or its keys | `UpgradeDialog`                                         |
+
+Keep locked actions in their menus, with a `<Badge tone="brand">Pro</Badge>`.
+
+**Do** say what the feature does in the product's words, and what their plan does include. Take plan names and prices from billing.
+
+**Don't** block or hide work someone already has, count down, show it on page load, or show a member a button that they can't use.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

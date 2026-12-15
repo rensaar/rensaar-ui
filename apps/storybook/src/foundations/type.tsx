@@ -1,111 +1,109 @@
-// Type foundations: every text style from tokens.json, set with its theme
-// utility. Tailwind only sees whole class names, so the map is literal.
 import { fontFamily, textStyle, type TextStyleName } from "@rensaar/tokens";
+import { Card, CardBody, Heading } from "@rensaar/ui";
 
+// Tailwind only generates class names it can read whole, so they are listed.
 const classes: Record<TextStyleName, string> = {
-  "heading-1": "font-heading text-heading-1",
-  "heading-2": "font-heading text-heading-2",
-  "heading-3": "font-heading text-heading-3",
-  "heading-4": "font-heading text-heading-4",
-  "heading-5": "font-heading text-heading-5",
-  "heading-6": "font-heading text-heading-6 uppercase",
-  "brand-nav": "font-heading text-brand-nav",
-  "title-card": "font-heading text-title-card",
-  "button-label": "font-heading text-button-label",
-  "heading-1-tablet": "font-heading text-heading-1-tablet",
-  "heading-2-tablet": "font-heading text-heading-2-tablet",
-  "heading-3-tablet": "font-heading text-heading-3-tablet",
-  "heading-4-tablet": "font-heading text-heading-4-tablet",
-  "heading-1-mobile": "font-heading text-heading-1-mobile",
-  "heading-2-mobile": "font-heading text-heading-2-mobile",
-  "heading-3-mobile": "font-heading text-heading-3-mobile",
-  "heading-4-mobile": "font-heading text-heading-4-mobile",
-  "body-lg": "font-body text-body-lg",
-  body: "font-body text-body",
-  "body-sm": "font-body text-body-sm",
-  "input-text": "font-body text-input-text",
-  "input-text-touch": "font-body text-input-text-touch",
-  "field-label": "font-body text-field-label",
-  hint: "font-body text-hint",
-  "label-step": "font-body text-label-step",
-  caption: "font-body text-caption",
-  "table-head": "font-body text-table-head uppercase",
-  kicker: "font-body text-kicker uppercase",
-  data: "font-dense text-data",
-  "data-strong": "font-dense text-data-strong",
-  "data-label": "font-dense text-data-label",
+  "display-3xl": "font-display text-display-3xl",
+  "display-2xl": "font-display text-display-2xl",
+  "display-xl": "font-display text-display-xl",
+  "display-lg": "font-display text-display-lg",
+  "display-md": "font-display text-display-md",
+  "display-sm": "font-display text-display-sm",
+  eyebrow: "font-display text-eyebrow",
+  lead: "max-w-lead font-display text-lead",
+  "heading-1": "text-heading-1",
+  "heading-1-tablet": "text-heading-1-tablet",
+  "heading-1-mobile": "text-heading-1-mobile",
+  "heading-2": "text-heading-2",
+  "heading-2-mobile": "text-heading-2-mobile",
+  "heading-3": "text-heading-3",
+  "heading-4": "text-heading-4",
+  "text-xl": "text-xl",
+  "text-lg": "text-lg",
+  "text-md": "text-md",
+  "text-md-strong": "text-md-strong",
+  "text-sm": "text-sm",
+  "text-xs": "text-xs",
+  "text-2xs": "text-2xs",
+  "field-label": "text-field-label",
+  "section-label": "text-section-label",
+  "input-text": "text-input-text",
+  "input-text-touch": "text-input-text-touch",
+  "table-head": "text-table-head",
+  "figure-xl": "text-figure-xl tabular-nums",
+  "figure-lg": "text-figure-lg tabular-nums",
+  figure: "text-figure tabular-nums",
   code: "font-mono text-code",
-  "code-block": "font-mono text-code-block",
 };
 
-const sample: Partial<Record<TextStyleName, string>> = {
-  data: "₹ 4,82,500",
-  "data-strong": "₹ 4,82,500",
-  code: "pnpm sync:design-system",
-  "code-block": '@import "@rensaar/ui/theme.css";',
-};
+const names = Object.keys(textStyle) as TextStyleName[];
+const groups = [...new Set(names.map((n) => textStyle[n].group))];
 
 export function TypeScale() {
   return (
-    <ul className="m-0 flex list-none flex-col gap-4 p-0">
-      {(Object.keys(textStyle) as TextStyleName[]).map((name) => {
-        const s: {
-          fontSize: string;
-          lineHeight: number;
-          fontWeight: number;
-          letterSpacing?: string;
-        } = textStyle[name];
-        return (
-          <li
-            key={name}
-            className="grid grid-cols-1 gap-1 border-b border-divider pb-3 tablet:grid-cols-3"
-          >
-            <p className="m-0 text-caption text-muted">
-              <span className="font-mono text-code text-ink">text-{name}</span>
-              <br />
-              {s.fontSize} / {s.lineHeight} · {s.fontWeight}
-              {s.letterSpacing ? ` · ${s.letterSpacing}` : ""}
-            </p>
-            <p className={`m-0 tablet:col-span-2 ${classes[name]}`}>
-              {sample[name] ?? "Layout 4B: 48 strings, 2.4 MWp"}
-            </p>
-          </li>
-        );
-      })}
-    </ul>
+    <div className="flex flex-col gap-10">
+      {groups.map((group) => (
+        <section key={group}>
+          <Heading level={2} size={3}>
+            {group}
+          </Heading>
+          <ul className="mt-3 divide-y divide-default border-y">
+            {names
+              .filter((n) => textStyle[n].group === group)
+              .map((name) => {
+                const s = textStyle[name];
+                return (
+                  <li key={name} className="flex flex-col gap-2 py-4">
+                    <p className={`wrap-anywhere text-strong ${classes[name]}`}>
+                      {s.sample}
+                    </p>
+                    <p className="font-sans text-sm text-muted">
+                      <code>text-{name.replace(/^text-/, "")}</code> ·{" "}
+                      {s.fontSize} / {s.lineHeight} · {s.fontWeight} · {s.usage}
+                    </p>
+                  </li>
+                );
+              })}
+          </ul>
+        </section>
+      ))}
+    </div>
   );
 }
 
+const families: {
+  key: keyof typeof fontFamily;
+  cls: string;
+  use: string;
+}[] = [
+  { key: "font-sans", cls: "font-sans", use: "The app: everything" },
+  {
+    key: "font-display",
+    cls: "font-display",
+    use: "Marketing headlines, at Inter's Display optical size",
+  },
+  {
+    key: "font-mono",
+    cls: "font-mono",
+    use: "Code, IDs, keys and file names. Never figures or prose",
+  },
+];
+
 export function Families() {
-  const families: { key: keyof typeof fontFamily; cls: string; use: string }[] =
-    [
-      {
-        key: "heading",
-        cls: "font-heading font-semibold",
-        use: "Headings, titles, button labels",
-      },
-      { key: "body", cls: "font-body", use: "Body copy and interface text" },
-      {
-        key: "dense",
-        cls: "font-dense",
-        use: "Figures, tables, dashboards, invoices",
-      },
-      {
-        key: "mono",
-        cls: "font-mono",
-        use: "Code, IDs, keys and commands only",
-      },
-    ];
   return (
-    <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 tablet:grid-cols-2">
+    <div className="grid gap-4 desktop:grid-cols-3">
       {families.map((f) => (
-        <li key={f.key} className="border border-divider p-4">
-          <p className={`m-0 text-heading-3 ${f.cls}`}>Aa ₹ 4,82,500 हिन्दी</p>
-          <p className="m-0 font-mono text-code">font-{f.key}</p>
-          <p className="m-0 text-body-sm">{f.use}</p>
-          <p className="m-0 text-caption text-muted">{fontFamily[f.key]}</p>
-        </li>
+        <Card key={f.key}>
+          <CardBody>
+            <p className={`mb-3 text-3xl text-strong ${f.cls}`}>
+              Aa ₹ 4,82,500 हिन्दी
+            </p>
+            <code>{f.cls}</code>
+            <p>{f.use}</p>
+            <p className="text-sm text-muted">{fontFamily[f.key]}</p>
+          </CardBody>
+        </Card>
       ))}
-    </ul>
+    </div>
   );
 }

@@ -9,9 +9,8 @@ export const FontFamilies = meta.story({
   // The self-hosted fonts load through the bundler exactly as in an app.
   play: async () => {
     for (const face of [
-      '600 1em "Barlow Condensed"',
-      '400 1em "Barlow"',
-      '500 1em "Barlow Semi Condensed"',
+      '400 1em "Inter Variable"',
+      '600 1em "Inter Variable"',
       '400 1em "Hind"',
       '400 1em "JetBrains Mono"',
     ]) {

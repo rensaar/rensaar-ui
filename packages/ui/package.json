@@ -1,7 +1,7 @@
 {
   "name": "@rensaar/ui",
   "version": "1.9.0",
-  "description": "React components implementing the Rensaar Design System.",
+  "description": "React components implementing the Rensaar Web Design System.",
   "license": "UNLICENSED",
   "type": "module",
   "sideEffects": [
@@ -11,6 +11,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./accordion": {
+      "types": "./dist/components/Accordion/index.d.ts",
+      "import": "./dist/components/Accordion/index.js"
     },
     "./account-menu": {
       "types": "./dist/components/AccountMenu/index.d.ts",
@@ -28,13 +32,25 @@
       "types": "./dist/components/AppShell/index.d.ts",
       "import": "./dist/components/AppShell/index.js"
     },
+    "./auth-shell": {
+      "types": "./dist/components/AuthShell/index.d.ts",
+      "import": "./dist/components/AuthShell/index.js"
+    },
     "./avatar": {
       "types": "./dist/components/Avatar/index.d.ts",
       "import": "./dist/components/Avatar/index.js"
     },
-    "./blueprint": {
-      "types": "./dist/components/Blueprint/index.d.ts",
-      "import": "./dist/components/Blueprint/index.js"
+    "./badge": {
+      "types": "./dist/components/Badge/index.d.ts",
+      "import": "./dist/components/Badge/index.js"
+    },
+    "./banner": {
+      "types": "./dist/components/Banner/index.d.ts",
+      "import": "./dist/components/Banner/index.js"
+    },
+    "./bar-chart": {
+      "types": "./dist/components/BarChart/index.d.ts",
+      "import": "./dist/components/BarChart/index.js"
     },
     "./brand-mark": {
       "types": "./dist/components/BrandMark/index.d.ts",
@@ -48,9 +64,25 @@
       "types": "./dist/components/Button/index.d.ts",
       "import": "./dist/components/Button/index.js"
     },
+    "./canvas": {
+      "types": "./dist/components/Canvas/index.d.ts",
+      "import": "./dist/components/Canvas/index.js"
+    },
+    "./canvas-legend": {
+      "types": "./dist/components/CanvasLegend/index.d.ts",
+      "import": "./dist/components/CanvasLegend/index.js"
+    },
+    "./canvas-toolbar": {
+      "types": "./dist/components/CanvasToolbar/index.d.ts",
+      "import": "./dist/components/CanvasToolbar/index.js"
+    },
     "./card": {
       "types": "./dist/components/Card/index.d.ts",
       "import": "./dist/components/Card/index.js"
+    },
+    "./chart": {
+      "types": "./dist/components/Chart/index.d.ts",
+      "import": "./dist/components/Chart/index.js"
     },
     "./checkbox": {
       "types": "./dist/components/Checkbox/index.d.ts",
@@ -59,6 +91,14 @@
     "./combobox": {
       "types": "./dist/components/Combobox/index.d.ts",
       "import": "./dist/components/Combobox/index.js"
+    },
+    "./command-palette": {
+      "types": "./dist/components/CommandPalette/index.d.ts",
+      "import": "./dist/components/CommandPalette/index.js"
+    },
+    "./connection-banner": {
+      "types": "./dist/components/ConnectionBanner/index.d.ts",
+      "import": "./dist/components/ConnectionBanner/index.js"
     },
     "./container": {
       "types": "./dist/components/Container/index.d.ts",
@@ -76,13 +116,13 @@
       "types": "./dist/components/Dialog/index.d.ts",
       "import": "./dist/components/Dialog/index.js"
     },
+    "./donut-chart": {
+      "types": "./dist/components/DonutChart/index.d.ts",
+      "import": "./dist/components/DonutChart/index.js"
+    },
     "./drawer": {
       "types": "./dist/components/Drawer/index.d.ts",
       "import": "./dist/components/Drawer/index.js"
-    },
-    "./duotone": {
-      "types": "./dist/components/Duotone/index.d.ts",
-      "import": "./dist/components/Duotone/index.js"
     },
     "./empty-state": {
       "types": "./dist/components/EmptyState/index.d.ts",
@@ -96,6 +136,10 @@
       "types": "./dist/components/FileUpload/index.d.ts",
       "import": "./dist/components/FileUpload/index.js"
     },
+    "./filter-builder": {
+      "types": "./dist/components/FilterBuilder/index.d.ts",
+      "import": "./dist/components/FilterBuilder/index.js"
+    },
     "./grid": {
       "types": "./dist/components/Grid/index.d.ts",
       "import": "./dist/components/Grid/index.js"
@@ -104,25 +148,77 @@
       "types": "./dist/components/Heading/index.d.ts",
       "import": "./dist/components/Heading/index.js"
     },
+    "./hover-card": {
+      "types": "./dist/components/HoverCard/index.d.ts",
+      "import": "./dist/components/HoverCard/index.js"
+    },
     "./icon": {
       "types": "./dist/components/Icon/index.d.ts",
       "import": "./dist/components/Icon/index.js"
+    },
+    "./illustrations": {
+      "types": "./dist/components/Illustrations/index.d.ts",
+      "import": "./dist/components/Illustrations/index.js"
+    },
+    "./inline-edit": {
+      "types": "./dist/components/InlineEdit/index.d.ts",
+      "import": "./dist/components/InlineEdit/index.js"
     },
     "./input": {
       "types": "./dist/components/Input/index.d.ts",
       "import": "./dist/components/Input/index.js"
     },
+    "./inspector": {
+      "types": "./dist/components/Inspector/index.d.ts",
+      "import": "./dist/components/Inspector/index.js"
+    },
+    "./job-progress": {
+      "types": "./dist/components/JobProgress/index.d.ts",
+      "import": "./dist/components/JobProgress/index.js"
+    },
+    "./kbd": {
+      "types": "./dist/components/Kbd/index.d.ts",
+      "import": "./dist/components/Kbd/index.js"
+    },
+    "./keyboard-shortcuts": {
+      "types": "./dist/components/KeyboardShortcuts/index.d.ts",
+      "import": "./dist/components/KeyboardShortcuts/index.js"
+    },
+    "./layer-panel": {
+      "types": "./dist/components/LayerPanel/index.d.ts",
+      "import": "./dist/components/LayerPanel/index.js"
+    },
+    "./line-chart": {
+      "types": "./dist/components/LineChart/index.d.ts",
+      "import": "./dist/components/LineChart/index.js"
+    },
     "./menu": {
       "types": "./dist/components/Menu/index.d.ts",
       "import": "./dist/components/Menu/index.js"
     },
-    "./nav": {
-      "types": "./dist/components/Nav/index.d.ts",
-      "import": "./dist/components/Nav/index.js"
+    "./multi-select": {
+      "types": "./dist/components/MultiSelect/index.d.ts",
+      "import": "./dist/components/MultiSelect/index.js"
+    },
+    "./notification-centre": {
+      "types": "./dist/components/NotificationCentre/index.d.ts",
+      "import": "./dist/components/NotificationCentre/index.js"
     },
     "./number-input": {
       "types": "./dist/components/NumberInput/index.d.ts",
       "import": "./dist/components/NumberInput/index.js"
+    },
+    "./onboarding-checklist": {
+      "types": "./dist/components/OnboardingChecklist/index.d.ts",
+      "import": "./dist/components/OnboardingChecklist/index.js"
+    },
+    "./otp-input": {
+      "types": "./dist/components/OtpInput/index.d.ts",
+      "import": "./dist/components/OtpInput/index.js"
+    },
+    "./page-header": {
+      "types": "./dist/components/PageHeader/index.d.ts",
+      "import": "./dist/components/PageHeader/index.js"
     },
     "./pagination": {
       "types": "./dist/components/Pagination/index.d.ts",
@@ -160,17 +256,45 @@
       "types": "./dist/components/SkipLink/index.d.ts",
       "import": "./dist/components/SkipLink/index.js"
     },
+    "./slider": {
+      "types": "./dist/components/Slider/index.d.ts",
+      "import": "./dist/components/Slider/index.js"
+    },
     "./spinner": {
       "types": "./dist/components/Spinner/index.d.ts",
       "import": "./dist/components/Spinner/index.js"
+    },
+    "./split-pane": {
+      "types": "./dist/components/SplitPane/index.d.ts",
+      "import": "./dist/components/SplitPane/index.js"
+    },
+    "./stacked-bar-chart": {
+      "types": "./dist/components/StackedBarChart/index.d.ts",
+      "import": "./dist/components/StackedBarChart/index.js"
+    },
+    "./stat-card": {
+      "types": "./dist/components/StatCard/index.d.ts",
+      "import": "./dist/components/StatCard/index.js"
+    },
+    "./status-bar": {
+      "types": "./dist/components/StatusBar/index.d.ts",
+      "import": "./dist/components/StatusBar/index.js"
     },
     "./stepper": {
       "types": "./dist/components/Stepper/index.d.ts",
       "import": "./dist/components/Stepper/index.js"
     },
+    "./sticky-save-bar": {
+      "types": "./dist/components/StickySaveBar/index.d.ts",
+      "import": "./dist/components/StickySaveBar/index.js"
+    },
     "./switch": {
       "types": "./dist/components/Switch/index.d.ts",
       "import": "./dist/components/Switch/index.js"
+    },
+    "./system-page": {
+      "types": "./dist/components/SystemPage/index.d.ts",
+      "import": "./dist/components/SystemPage/index.js"
     },
     "./table": {
       "types": "./dist/components/Table/index.d.ts",
@@ -179,10 +303,6 @@
     "./tabs": {
       "types": "./dist/components/Tabs/index.d.ts",
       "import": "./dist/components/Tabs/index.js"
-    },
-    "./tag": {
-      "types": "./dist/components/Tag/index.d.ts",
-      "import": "./dist/components/Tag/index.js"
     },
     "./text": {
       "types": "./dist/components/Text/index.d.ts",
@@ -196,6 +316,10 @@
       "types": "./dist/components/ThemeSwitch/index.d.ts",
       "import": "./dist/components/ThemeSwitch/index.js"
     },
+    "./timeline": {
+      "types": "./dist/components/Timeline/index.d.ts",
+      "import": "./dist/components/Timeline/index.js"
+    },
     "./toast": {
       "types": "./dist/components/Toast/index.d.ts",
       "import": "./dist/components/Toast/index.js"
@@ -203,6 +327,30 @@
     "./tooltip": {
       "types": "./dist/components/Tooltip/index.d.ts",
       "import": "./dist/components/Tooltip/index.js"
+    },
+    "./tree": {
+      "types": "./dist/components/Tree/index.d.ts",
+      "import": "./dist/components/Tree/index.js"
+    },
+    "./upgrade-prompt": {
+      "types": "./dist/components/UpgradePrompt/index.d.ts",
+      "import": "./dist/components/UpgradePrompt/index.js"
+    },
+    "./workspace-switcher": {
+      "types": "./dist/components/WorkspaceSwitcher/index.d.ts",
+      "import": "./dist/components/WorkspaceSwitcher/index.js"
+    },
+    "./zoom-controls": {
+      "types": "./dist/components/ZoomControls/index.d.ts",
+      "import": "./dist/components/ZoomControls/index.js"
+    },
+    "./marketing": {
+      "types": "./dist/marketing/index.d.ts",
+      "import": "./dist/marketing/index.js"
+    },
+    "./clerk": {
+      "types": "./dist/clerk/index.d.ts",
+      "import": "./dist/clerk/index.js"
     },
     "./theme.css": "./theme.css",
     "./package.json": "./package.json"
@@ -253,6 +401,8 @@
     "downshift": "9.5.3",
     "lucide-react": "1.90.0",
     "radix-ui": "1.8.4",
+    "react-is": "19.3.1",
+    "recharts": "3.11.3",
     "tailwind-merge": "3.7.3"
   },
   "peerDependencies": {

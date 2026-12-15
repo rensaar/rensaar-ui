@@ -1,0 +1,43 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Chart.stories";
+
+<Meta of={S} name="Docs" />
+
+# Chart parts
+
+What the charts share: the legend, the hint, and what stands in for a chart that has nothing to draw yet.
+
+```tsx
+import { ChartEmpty, ChartError, ChartLoading } from "@rensaar/ui";
+
+<CardBody>
+  {error ? (
+    <ChartError onRetry={reload} />
+  ) : !data ? (
+    <ChartLoading />
+  ) : data.length === 0 ? (
+    <ChartEmpty
+      title="No yield data yet"
+      description="It appears after the plant's first full month online."
+    />
+  ) : (
+    <BarChart data={data} />
+  )}
+</CardBody>;
+```
+
+- Keep the card's title and description in every state, and leave the legend out until there is data. Each state is as tall as the chart, so nothing jumps.
+- With `onHiddenSeriesChange`, the names in a `ChartLegend` are buttons. One series always stays on. Give the chart the same `hiddenSeries`.
+- The charts show `ChartHint` themselves. Use it for a chart or a map of your own, in a `role="status"` box that stays on the page.
+
+**Do** say when the numbers will appear.
+
+**Don't** use a hint for a button's name. That is a [tooltip](?path=/docs/components-tooltip--docs).
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

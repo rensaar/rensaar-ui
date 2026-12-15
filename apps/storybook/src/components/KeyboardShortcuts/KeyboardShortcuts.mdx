@@ -1,0 +1,42 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./KeyboardShortcuts.stories";
+
+<Meta of={S} name="Docs" />
+
+# Keyboard shortcuts
+
+Every shortcut in one place, opened with `?` or from the Help menu.
+
+```tsx
+import { KeyboardShortcuts } from "@rensaar/ui";
+
+<KeyboardShortcuts
+  open={open}
+  onOpenChange={setOpen}
+  groups={[
+    {
+      label: "Editing",
+      shortcuts: [
+        { label: "Undo", keys: "⌘Z" },
+        { label: "Duplicate", keys: "⌘D" },
+      ],
+    },
+    { label: "Layout editor tools", elsewhere: !inEditor, shortcuts: tools },
+  ]}
+/>;
+```
+
+- Build `groups` from the list that the app binds its keys with, so that they can't disagree.
+- Write the keys as a Mac prints them. Windows and Linux see words: `⌘K` is Ctrl K. A link at the foot shows the other platform's.
+- A group with `elsewhere` doesn't work on this screen: a search finds it, but it isn't listed.
+- It listens for `?` by itself, except while someone types in a field. Pass `hotkey={false}` if the app does that.
+
+**Do** name the action, not the key: "Duplicate". Leave the entry out of the Help menu on a touch-only device.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

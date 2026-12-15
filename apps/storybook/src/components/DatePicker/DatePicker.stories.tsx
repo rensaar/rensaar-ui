@@ -1,7 +1,7 @@
 import { Calendar, DatePicker, DateRangePicker, Field } from "@rensaar/ui";
-import { expect, screen, userEvent } from "storybook/test";
+import { expect, screen, userEvent, waitFor } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { rgb, token } from "../checks";
+import { hasCoarseRule, rgb, token } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 // A fixed today keeps the stories, and their checks, the same every day.
@@ -13,12 +13,41 @@ const meta = preview.meta({
   component: DatePicker,
   args: { today },
   render: (args) => (
-    <div className="max-w-xs pb-8">
-      <Field label="Invoice date" help="Day, month, year: 13 Dec 2026.">
+    <div className="max-w-popover-width">
+      <Field label="Invoice date" help="Such as 15 Dec 2026.">
         <DatePicker {...args} />
       </Field>
     </div>
   ),
+});
+
+const openPicker = async ({
+  canvas,
+}: {
+  canvas: { getByRole: typeof screen.getByRole };
+}) => {
+  await userEvent.click(
+    canvas.getByRole("button", { name: /^Choose dates?$/ }),
+  );
+  await screen.findByRole("grid");
+};
+
+const settled = (el: Element) =>
+  Promise.all(el.getAnimations().map((a) => a.finished));
+
+/** The approved DatePicker card, rebuilt from the component. */
+export const Card = meta.story({
+  render: () => (
+    <div className="max-w-popover-width">
+      <Field label="Billing period" help="Type dates or pick them">
+        <DateRangePicker
+          today={day(15)}
+          defaultValue={{ from: day(1), to: day(15) }}
+        />
+      </Field>
+    </div>
+  ),
+  play: openPicker,
 });
 
 export const Default = meta.story({
@@ -27,39 +56,58 @@ export const Default = meta.story({
     await expect(getComputedStyle(input).backgroundColor).toBe(
       rgb("color-surface"),
     );
-    await userEvent.click(canvas.getByRole("button", { name: "Choose date" }));
+    await expect(px(getComputedStyle(input).height)).toBe(token("control-md"));
+    const button = canvas.getByRole("button", { name: "Choose date" });
+    // The button is inside the field, at its end.
+    const gap =
+      input.getBoundingClientRect().right -
+      button.getBoundingClientRect().right;
+    await expect(gap).toBe(token("space-1"));
+    await userEvent.click(button);
     const grid = await screen.findByRole("grid", { name: "December 2026" });
     const sheet = grid.closest("[data-radix-popper-content-wrapper] > *");
     if (!(sheet instanceof HTMLElement)) throw new Error("no sheet");
     const s = getComputedStyle(sheet);
-    await expect(s.backgroundColor).toBe(rgb("color-bg"));
-    await expect(s.borderTopColor).toBe(rgb("color-divider"));
-    await expect(px(s.borderTopLeftRadius)).toBe(0);
-    // Focus is on today, which carries the accent bar.
+    await expect(s.backgroundColor).toBe(rgb("color-surface-raised"));
+    await expect(px(s.borderTopLeftRadius)).toBe(token("space-2"));
+    await expect(px(s.width)).toBe(token("calendar-width"));
+    // Focus is on today, in the brand colour.
     const todayButton = screen.getByRole("button", { name: /\b13 December/ });
     await expect(todayButton).toHaveFocus();
-    const bar = getComputedStyle(todayButton, "::after");
-    await expect(px(bar.width)).toBe(token("calendar-today-width"));
-    await expect(bar.backgroundColor).toBe(rgb("color-accent"));
-    await expect(px(bar.borderTopLeftRadius)).toBe(0);
-    // Arrows move by day; Enter chooses and closes.
+    await expect(todayButton).toHaveAccessibleName(/^Today/);
+    await expect(getComputedStyle(todayButton).color).toBe(
+      rgb("color-brand-text"),
+    );
+    // Arrows move by day; Enter chooses, closes and returns focus.
     await userEvent.keyboard("{ArrowRight}{ArrowRight}{ArrowRight}{Enter}");
-    await expect(screen.queryByRole("grid")).toBeNull();
+    await waitFor(() => expect(screen.queryByRole("grid")).toBeNull());
     await expect(input).toHaveValue("16 Dec 2026");
+    await waitFor(() => expect(button).toHaveFocus());
   },
 });
 
 export const Chosen = meta.story({
   args: { defaultValue: day(16) },
   play: async ({ canvas }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Choose date" }));
-    const chosen = await screen.findByRole("button", { name: /\b16 December/ });
+    await openPicker({ canvas });
+    const chosen = screen.getByRole("button", { name: /\b16 December/ });
     const s = getComputedStyle(chosen);
-    await expect(s.backgroundColor).toBe(rgb("color-accent"));
-    await expect(s.color).toBe(rgb("color-bg"));
-    await expect(px(s.borderTopLeftRadius)).toBe(0);
+    await expect(s.backgroundColor).toBe(rgb("color-brand"));
+    await expect(s.color).toBe(rgb("color-text-on-brand"));
+    await expect(px(s.height)).toBe(token("control-md"));
     const outside = screen.getByRole("button", { name: /\b30 November/ });
     await expect(getComputedStyle(outside).color).toBe(rgb("color-text-muted"));
+  },
+});
+
+export const EscapeCloses = meta.story({
+  play: async ({ canvas }) => {
+    await openPicker({ canvas });
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("grid")).toBeNull());
+    await expect(
+      canvas.getByRole("button", { name: "Choose date" }),
+    ).toHaveFocus();
   },
 });
 
@@ -72,27 +120,27 @@ export const Typed = meta.story({
   },
 });
 
-export const FutureOnly = meta.story({
-  name: "Disabled days",
+export const DisabledDays = meta.story({
   args: { disabledDays: { before: today } },
   render: (args) => (
-    <div className="max-w-xs pb-8">
+    <div className="max-w-popover-width">
       <Field label="Site visit" help="From today on.">
         <DatePicker {...args} />
       </Field>
     </div>
   ),
   play: async ({ canvas }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Choose date" }));
-    const past = await screen.findByRole("button", { name: /\b12 December/ });
+    await openPicker({ canvas });
+    const past = screen.getByRole("button", { name: /\b12 December/ });
     await expect(past).toBeDisabled();
+    await expect(getComputedStyle(past).color).toBe(rgb("color-text-disabled"));
   },
 });
 
-export const Invalid = meta.story({
+export const WithError = meta.story({
   render: (args) => (
-    <div className="max-w-xs pb-8">
-      <Field label="Invoice date" error="Enter a date as 13 Dec 2026.">
+    <div className="max-w-popover-width">
+      <Field label="Invoice date" error="Enter a date such as 15 Dec 2026.">
         <DatePicker {...args} />
       </Field>
     </div>
@@ -101,7 +149,7 @@ export const Invalid = meta.story({
     const input = canvas.getByRole("textbox");
     await expect(input).toBeInvalid();
     await expect(getComputedStyle(input).borderTopColor).toBe(
-      rgb("color-error"),
+      rgb("color-danger"),
     );
   },
 });
@@ -118,31 +166,37 @@ export const Disabled = meta.story({
 
 export const Range = meta.story({
   render: () => (
-    <div className="max-w-xs pb-8">
+    <div className="max-w-popover-width">
       <Field label="Commissioning window">
         <DateRangePicker today={today} />
       </Field>
     </div>
   ),
   play: async ({ canvas }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Choose date" }));
+    await openPicker({ canvas });
     await userEvent.click(
-      await screen.findByRole("button", { name: /\b16 December/ }),
+      screen.getByRole("button", { name: /\b16 December/ }),
     );
     await userEvent.click(
       screen.getByRole("button", { name: /\b20 December/ }),
     );
-    await expect(screen.queryByRole("grid")).toBeNull();
+    await waitFor(() => expect(screen.queryByRole("grid")).toBeNull());
     await expect(canvas.getByRole("textbox")).toHaveValue(
       "16 Dec 2026 – 20 Dec 2026",
     );
-    // Reopen: the days between are tinted accent-100.
-    await userEvent.click(canvas.getByRole("button", { name: "Choose date" }));
-    const middle = await screen.findByRole("button", { name: /\b18 December/ });
+    // Reopen: the two ends are filled and the days between are tinted.
+    await openPicker({ canvas });
+    const middle = screen.getByRole("button", { name: /\b18 December/ });
+    await settled(middle);
     await expect(getComputedStyle(middle).backgroundColor).toBe(
-      rgb("color-accent-100"),
+      rgb("color-brand-subtle"),
     );
-    await expect(getComputedStyle(middle).color).toBe(rgb("color-accent-800"));
+    for (const name of [/\b16 December/, /\b20 December/]) {
+      const end = screen.getByRole("button", { name });
+      await expect(getComputedStyle(end).backgroundColor).toBe(
+        rgb("color-brand"),
+      );
+    }
   },
 });
 
@@ -153,7 +207,7 @@ export const Range = meta.story({
  */
 export const InAForm = meta.story({
   render: () => (
-    <form aria-label="Invoice" className="grid max-w-xs gap-4 pb-8">
+    <form aria-label="Invoice" className="grid max-w-popover-width gap-5">
       <Field label="Invoice date">
         <DatePicker name="issued" today={today} defaultValue={day(13)} />
       </Field>
@@ -191,41 +245,41 @@ export const InlineCalendar = meta.story({
   play: async ({ canvas }) => {
     const heads = canvas.getAllByRole("columnheader", { hidden: true });
     await expect(heads[0]).toHaveTextContent("Mo");
-    const d = canvas.getByRole("button", { name: /\b14 December/ });
-    await expect(d.getBoundingClientRect().width).toBe(
-      d.getBoundingClientRect().height,
+    await userEvent.click(canvas.getByRole("button", { name: /next month/i }));
+    await expect(
+      canvas.getByRole("grid", { name: "January 2027" }),
+    ).toBeVisible();
+  },
+});
+
+export const Touch = meta.story({
+  play: async () => {
+    await expect(hasCoarseRule("pointer-coarse:size-touch", "width")).toBe(
+      true,
     );
+    // The month is as wide as its days, so that it fits a phone.
+    await expect(
+      hasCoarseRule("pointer-coarse:table-auto", "table-layout"),
+    ).toBe(true);
   },
 });
 
 const OpenOn = () => (
-  <div className="max-w-xs pb-8">
+  <div className="max-w-popover-width">
     <Field label="Invoice date">
       <DatePicker today={today} defaultValue={day(16)} />
     </Field>
   </div>
 );
 
-const openPicker = async ({
-  canvas,
-}: {
-  canvas: { getByRole: typeof screen.getByRole };
-}) => {
-  await userEvent.click(canvas.getByRole("button", { name: "Choose date" }));
-  await screen.findByRole("grid");
-};
-
 export const Mobile = meta.story({
   render: OpenOn,
   globals: atMobile,
   play: async (context) => {
     await openPicker(context);
-    // Days grow to the 44px touch target where the pointer is coarse; the
-    // calendar still fits a 360px screen.
-    const grid = screen.getByRole("grid");
-    await expect(grid.getBoundingClientRect().right).toBeLessThanOrEqual(
-      window.innerWidth,
-    );
+    const grid = screen.getByRole("grid").getBoundingClientRect();
+    await expect(grid.left).toBeGreaterThanOrEqual(0);
+    await expect(grid.right).toBeLessThanOrEqual(window.innerWidth);
   },
 });
 export const Tablet = meta.story({

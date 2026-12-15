@@ -2,7 +2,6 @@ import type { ComponentPropsWithRef, ReactNode } from "react";
 import { Slot } from "radix-ui";
 import { cn } from "../../lib/cn.ts";
 import { Checkbox } from "../Checkbox/Checkbox.tsx";
-import { Text } from "../Text/Text.tsx";
 
 export interface RecordListProps extends ComponentPropsWithRef<"ul"> {
   /** Names the list, such as "Invoices". */
@@ -10,16 +9,15 @@ export interface RecordListProps extends ComponentPropsWithRef<"ul"> {
 }
 
 /**
- * `.record-list`: an app's main collection on a phone (design system 1.10),
- * each record two lines on the table's row hairlines, in place of a table
- * that would scroll sideways. Use it below 600px and show the same records
- * as a table from tablet up; smaller tables inside a page stay tables.
+ * The phone form of an app's main collection: each row of the table becomes
+ * a record of two lines, so nothing scrolls sideways. Show it below 600px
+ * and the same records as a `Table` from there up.
  */
 export function RecordList({ className, ...props }: RecordListProps) {
   return (
     <ul
       className={cn(
-        "m-0 grid list-none border-t border-divider p-0",
+        "flex flex-col rounded-md border border-default bg-surface font-sans text-md shadow-xs",
         className,
       )}
       {...props}
@@ -33,28 +31,27 @@ export interface RecordListItemProps extends Omit<
 > {
   /** The record's name or ID as a `RecordLink` to its page. */
   title: ReactNode;
-  /** The key figure, on the right of the first line (`data-strong`). */
-  figure?: ReactNode;
-  /** What else identifies it, such as who and when: one muted line. */
-  meta?: ReactNode;
-  /** The status `Tag`, on the right of the second line. */
+  /** The status `Badge`, at the end of the first line. */
   status?: ReactNode;
+  /**
+   * What people scan for, on the second line: at most three short values,
+   * such as a place, a key figure and a time.
+   */
+  meta?: readonly ReactNode[];
   /** A `RecordSelect`, when records can be chosen. */
   select?: ReactNode;
-  /** A chosen record: an `accent-100` fill, like a chosen table row. */
+  /** A chosen record, tinted like a chosen table row. */
   selected?: boolean;
 }
 
 /**
- * `.record`: one record. Line one is its name and key figure, line two a
- * muted caption cut with an ellipsis and its status tag. The whole row opens
- * the record; the checkbox sits above the link and stays its own target.
+ * One record. The whole row opens it; the checkbox sits above the link and
+ * stays its own target.
  */
 export function RecordListItem({
   title,
-  figure,
-  meta,
   status,
+  meta,
   select,
   selected = false,
   className,
@@ -63,35 +60,27 @@ export function RecordListItem({
   return (
     <li
       className={cn(
-        "relative flex items-start gap-3 border-b border-ink/8 px-2 py-3",
-        selected && "bg-accent-100",
+        "relative flex items-start gap-3 px-4 py-3 not-last:border-b not-last:border-default first:rounded-t-md-inner last:rounded-b-md-inner",
+        selected ? "bg-brand-subtle" : "has-[a:hover]:bg-subtle",
         className,
       )}
       {...props}
     >
       {select}
-      <div className="grid min-w-0 flex-1 gap-1">
-        <div className="flex items-baseline justify-between gap-3">
-          {title}
-          {figure !== undefined && (
-            <Text as="span" variant="data-strong" className="whitespace-nowrap">
-              {figure}
-            </Text>
-          )}
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <div className="flex items-start justify-between gap-3">
+          <span className="min-w-0 truncate font-medium text-strong">
+            {title}
+          </span>
+          {status}
         </div>
-        {(meta !== undefined || status !== undefined) && (
-          <div className="flex items-center justify-between gap-3">
-            <Text
-              as="span"
-              variant="caption"
-              tone="muted"
-              className="min-w-0 truncate"
-            >
-              {meta}
-            </Text>
-            {status}
+        {meta && meta.length > 0 ? (
+          <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm leading-md text-muted tabular-nums">
+            {meta.map((item, i) => (
+              <span key={i}>{item}</span>
+            ))}
           </div>
-        )}
+        ) : null}
       </div>
     </li>
   );
@@ -103,8 +92,8 @@ export interface RecordLinkProps extends ComponentPropsWithRef<"a"> {
 }
 
 /**
- * `.record-link`: the record's name or ID (put an ID in `<code>`), linking to
- * its page. It covers the whole row, so a tap anywhere opens the record.
+ * The record's name, linking to its page. It covers the whole row, so a tap
+ * anywhere opens the record.
  */
 export function RecordLink({
   asChild = false,
@@ -115,7 +104,7 @@ export function RecordLink({
   return (
     <Comp
       className={cn(
-        "whitespace-nowrap after:absolute after:inset-0",
+        "text-strong no-underline after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:focus-outline focus-visible:after:focus-inside",
         className,
       )}
       {...props}
@@ -132,8 +121,8 @@ export interface RecordSelectProps {
 }
 
 /**
- * `.record-select`: a checkbox with no visible text, before the record. It
- * sits above the record's link, so it stays its own target (44px on touch).
+ * A checkbox with no visible text, before the record. It sits above the
+ * record's link, so it stays its own target (44px on touch).
  */
 export function RecordSelect({
   label,
@@ -146,7 +135,7 @@ export function RecordSelect({
       <Checkbox
         checked={checked}
         onCheckedChange={onCheckedChange}
-        className="flex gap-0"
+        className="touch-area flex gap-0"
       >
         <span className="sr-only">{label}</span>
       </Checkbox>

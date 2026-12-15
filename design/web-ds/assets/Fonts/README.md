@@ -1,0 +1,1 @@
+Licences for the web fonts in `fonts/` (all SIL Open Font License 1.1): Inter (variable with weight and optical-size axes, latin and latin-ext, normal and italic), JetBrains Mono (Regular, SemiBold) and Hind (Regular, Medium, SemiBold; the Devanagari fallback). The font files themselves live in `fonts/` and load through `tokens.css`.

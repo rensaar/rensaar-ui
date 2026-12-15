@@ -1,0 +1,53 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./NotificationCentre.stories";
+
+<Meta of={S} name="Docs" />
+
+# NotificationCentre
+
+What happened while people were elsewhere, behind the bell in the top bar.
+
+```tsx
+import { NotificationCentre } from "@rensaar/ui";
+
+<NotificationCentre
+  items={[
+    {
+      id: "pdf",
+      content: (
+        <>
+          <strong>Pavagada Phase 2</strong> layout PDF is ready.
+        </>
+      ),
+      time: "2 min ago",
+      day: "Today",
+      kind: "jobs",
+      unread: true,
+      icon: CircleCheck,
+      tone: "success",
+      onOpen: openProject,
+      action: { label: "Download", icon: Download, onClick: download },
+    },
+  ]}
+  onRead={markRead}
+  onReadAll={markAllRead}
+/>;
+```
+
+- Opening the panel doesn’t mark anything as read. Opening an item, or using its action, does.
+- Give a person’s notification `person`, and a system one `icon` and `tone`.
+- On a phone the panel fills the screen.
+- The bell counts to 9, then shows 9+.
+- Pass `loading` until the first ones are there, so they aren't announced as new.
+
+**Do** write the whole message: what happened, to what, and what to do.
+
+**Don't** use it for something people must deal with now. Use a [Banner](?path=/docs/components-feedback-banner--docs).
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

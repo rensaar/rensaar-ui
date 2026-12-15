@@ -52,7 +52,14 @@ export default definePreview({
     docs: { theme: rensaarTheme },
     options: {
       storySort: {
-        order: ["Introduction", "Foundations", "Components", "Patterns"],
+        order: [
+          "Introduction",
+          "Foundations",
+          "Components",
+          "Patterns",
+          "Marketing",
+          "Pages",
+        ],
       },
     },
   },
@@ -64,7 +71,14 @@ export default definePreview({
       // Each story paints its own themed ground, so it reads correctly inside
       // the (light) docs pages too.
       return (
-        <div className="bg-bg p-4 font-body text-body text-ink">
+        <div
+          className={[
+            "font-sans text-md text-default",
+            context.parameters.ground === "subtle" ? "bg-subtle" : "bg-default",
+            // A bar or a whole screen reaches the edges.
+            context.parameters.bleed === true ? "" : "p-6",
+          ].join(" ")}
+        >
           <Story />
         </div>
       );

@@ -1,18 +1,19 @@
-import { textStyle } from "@rensaar/tokens";
 import { Button, Icon, Tooltip, TooltipProvider } from "@rensaar/ui";
-import { Download } from "lucide-react";
-import { expect, screen } from "storybook/test";
+import { CircleQuestionMark, Copy } from "lucide-react";
+import { expect, screen, waitFor } from "storybook/test";
 import preview from "../../../.storybook/preview";
 import { rgb, token } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const Example = ({ content }: { content: string }) => (
   <TooltipProvider>
-    <Tooltip content={content}>
-      <Button size="icon" aria-label="Download">
-        <Icon icon={Download} size="iconButton" />
-      </Button>
-    </Tooltip>
+    <div className="pt-12">
+      <Tooltip content={content}>
+        <Button iconOnly aria-label="Copy project ID">
+          <Icon icon={Copy} />
+        </Button>
+      </Tooltip>
+    </div>
   </TooltipProvider>
 );
 
@@ -29,44 +30,81 @@ const sheetOf = async () => {
 const meta = preview.meta({
   title: "Components/Tooltip",
   component: Example,
-  args: { content: "Download the cable schedule as CSV" },
-  parameters: { layout: "centered" },
+  args: { content: "Copy project ID" },
+});
+
+const Both = () => (
+  <TooltipProvider>
+    <div className="flex items-center gap-24 pt-12 pl-8">
+      <Tooltip content="Copy project ID">
+        <Button iconOnly aria-label="Copy project ID">
+          <Icon icon={Copy} />
+        </Button>
+      </Tooltip>
+      <Tooltip content="Ground coverage ratio: module area divided by land area.">
+        <Button variant="ghost" size="sm">
+          GCR
+          <Icon icon={CircleQuestionMark} />
+        </Button>
+      </Tooltip>
+    </div>
+  </TooltipProvider>
+);
+
+/** The approved Tooltip card, rebuilt from the component: a tooltip that names an icon button. */
+export const Card = meta.story({
+  render: Both,
+  play: async ({ userEvent }) => {
+    await userEvent.tab();
+    await sheetOf();
+  },
+});
+
+/** The card's second tooltip: it explains a term. One shows at a time. */
+export const ExplainsATerm = meta.story({
+  render: Both,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("button", { name: "GCR" }),
+      ).toHaveAccessibleDescription(/Ground coverage ratio/),
+    );
+  },
 });
 
 export const Default = meta.story({
   play: async ({ userEvent }) => {
     await userEvent.tab();
     const s = getComputedStyle(await sheetOf());
-    await expect(s.backgroundColor).toBe(rgb("color-text"));
-    await expect(s.color).toBe(rgb("color-bg"));
-    await expect(s.fontSize).toBe(textStyle.hint.fontSize);
-    await expect(px(s.lineHeight) / px(s.fontSize)).toBeCloseTo(
-      textStyle.hint.lineHeight,
-    );
-    await expect(s.boxShadow).toBe("none");
-    await expect(px(s.borderTopLeftRadius)).toBe(0);
+    await expect(s.backgroundColor).toBe(rgb("color-surface-inverse"));
+    await expect(s.color).toBe(rgb("color-text-on-inverse"));
+    await expect(px(s.fontSize)).toBe(12);
+    await expect(px(s.borderTopLeftRadius)).toBe(token("space-1"));
     await expect(px(s.maxWidth)).toBe(token("tooltip-max-width"));
   },
 });
 
 export const KeyboardFocus = meta.story({
+  args: { content: "Copies PVG-2026-0142" },
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
-    const button = canvas.getByRole("button", { name: "Download" });
+    const button = canvas.getByRole("button", { name: "Copy project ID" });
     // At once on focus, tied to the button, gone on Escape.
     await expect(await screen.findByRole("tooltip")).toBeInTheDocument();
-    await expect(button).toHaveAccessibleDescription(
-      "Download the cable schedule as CSV",
-    );
+    await expect(button).toHaveAccessibleDescription("Copies PVG-2026-0142");
     await userEvent.keyboard("{Escape}");
-    await expect(screen.queryByRole("tooltip")).toBeNull();
+    await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
   },
 });
 
 export const Hover = meta.story({
   play: async ({ canvas, userEvent }) => {
-    await userEvent.hover(canvas.getByRole("button", { name: "Download" }));
-    // About 500ms on hover: not yet, then shown.
+    await userEvent.hover(
+      canvas.getByRole("button", { name: "Copy project ID" }),
+    );
+    // After 400ms on hover: not yet, then shown.
     await expect(screen.queryByRole("tooltip")).toBeNull();
     await expect(
       await screen.findByRole("tooltip", {}, { timeout: 2000 }),
@@ -77,17 +115,25 @@ export const Hover = meta.story({
 export const LongHint = meta.story({
   args: {
     content:
-      "Download the cable schedule for every inverter block as a CSV file, with lengths rounded up to the metre",
+      "DC/AC ratio: the modules’ peak power divided by the inverters’ rated power.",
   },
   play: async ({ userEvent }) => {
     await userEvent.tab();
     const sheet = await sheetOf();
-    await expect(sheet.getBoundingClientRect().width).toBeLessThanOrEqual(
+    await expect(sheet.offsetWidth).toBeLessThanOrEqual(
       token("tooltip-max-width"),
     );
   },
 });
 
-export const Mobile = meta.story({ globals: atMobile });
-export const Tablet = meta.story({ globals: atTablet });
-export const Desktop = meta.story({ globals: atDesktop });
+const focusFirst = async ({
+  userEvent,
+}: {
+  userEvent: { tab: () => Promise<void> };
+}) => {
+  await userEvent.tab();
+  await sheetOf();
+};
+export const Mobile = meta.story({ globals: atMobile, play: focusFirst });
+export const Tablet = meta.story({ globals: atTablet, play: focusFirst });
+export const Desktop = meta.story({ globals: atDesktop, play: focusFirst });

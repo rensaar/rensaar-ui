@@ -1,44 +1,29 @@
-// The lint guards (ARCHITECTURE §6.6) fail the deliberately bad fixture and
-// pass the good one, under the repo's real ESLint config.
-import { ESLint } from "eslint";
+// The repo's real ESLint config applies rensaar/no-literals to component
+// source, and every stylesheet in this package is generated. The rule's own
+// cases are tested in @rensaar/eslint-config.
+import { globSync } from "node:fs";
+import { ESLint, type Linter } from "eslint";
 import { describe, expect, it } from "vitest";
 
 const REPO_ROOT = new URL("../../../", import.meta.url).pathname;
-const RULE = "rensaar/no-off-brand-styles";
 
-async function lint(fixture: string) {
-  const eslint = new ESLint({ cwd: REPO_ROOT, ignore: false });
-  const [result] = await eslint.lintFiles([
-    `packages/ui/test/fixtures/${fixture}`,
-  ]);
-  if (!result) throw new Error("no lint result");
-  return result.messages.filter((m) => m.ruleId === RULE);
-}
-
-// Each test starts ESLint with type information from cold. That takes about
-// 1.5s alone but over 5s (Vitest's default limit) on a CI runner busy with the
-// other test files, so these tests get a longer limit. The checks are unchanged.
-describe("lint guards", { timeout: 30_000 }, () => {
-  it("flag every off-brand style in the bad fixture", async () => {
-    const messages = await lint("bad-component.ts");
-    const byLine = new Map<number, string[]>();
-    for (const m of messages)
-      byLine.set(m.line, [...(byLine.get(m.line) ?? []), m.message]);
-    // Every line marked "bad" is flagged at least once.
-    expect([...byLine.keys()].sort((a, b) => a - b)).toEqual([
-      3, 4, 5, 6, 7, 8, 9, 10, 11, 12,
-    ]);
-    expect(
-      messages.filter((m) =>
-        m.message.includes("off the design system's spacing scale"),
-      ),
-    ).toHaveLength(4);
-    expect(
-      messages.filter((m) => m.message.startsWith("Raw number")),
-    ).toHaveLength(1);
+describe("no design value is written by hand", () => {
+  it.each([
+    "packages/ui/src/components/Button/Button.tsx",
+    "apps/storybook/src/components/Button/Button.stories.tsx",
+  ])("the rule is an error in %s", async (file) => {
+    const eslint = new ESLint({ cwd: REPO_ROOT });
+    const config = (await eslint.calculateConfigForFile(
+      `${REPO_ROOT}${file}`,
+    )) as Pick<Linter.Config, "rules">;
+    expect(config.rules?.["rensaar/no-literals"]).toEqual([2, { app: false }]);
   });
 
-  it("pass on-brand code", async () => {
-    expect(await lint("good-component.ts")).toEqual([]);
+  it("theme.css is the only stylesheet here", () => {
+    const files = globSync("**/*.css", {
+      cwd: `${REPO_ROOT}packages/ui`,
+      exclude: ["node_modules/**", "dist/**"],
+    });
+    expect(files).toEqual(["theme.css"]);
   });
 });

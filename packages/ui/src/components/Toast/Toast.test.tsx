@@ -22,7 +22,11 @@ describe("Toast", () => {
     );
     const text = screen.getByText("Invoice created.");
     const toast = text.closest("li");
-    expect(toast).toHaveClass("bg-bg", "border-divider", "shadow-md");
+    expect(toast).toHaveClass(
+      "bg-surface-overlay",
+      "border-default",
+      "shadow-lg",
+    );
     expect(toast?.querySelector("svg")).toHaveClass("text-success");
     await user.click(screen.getByRole("button", { name: "Dismiss" }));
     expect(onOpenChange).toHaveBeenCalledWith(false);
@@ -30,12 +34,12 @@ describe("Toast", () => {
 
   it("an error is announced at once", () => {
     renderToast(
-      <Toast tone="error" open>
+      <Toast tone="danger" open>
         Couldn’t reach the server.
       </Toast>,
     );
     const toast = screen.getByText("Couldn’t reach the server.").closest("li");
-    expect(toast).toHaveClass("text-ink");
-    expect(toast?.querySelector("svg")).toHaveClass("text-error");
+    expect(toast).toHaveClass("text-default");
+    expect(toast?.querySelector("svg")).toHaveClass("text-danger");
   });
 });

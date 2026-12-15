@@ -1,0 +1,35 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./PageHeader.stories";
+
+<Meta of={S} name="Docs" />
+
+# Page header
+
+The top of every page: where it sits, its name and what you can do on it.
+
+```tsx
+import { Button, PageHeader } from "@rensaar/ui";
+
+<PageHeader
+  title="Projects"
+  description="Every layout your team is working on"
+  actions={<Button variant="primary">New project</Button>}
+/>;
+```
+
+- The title is the page's `<h1>`, so use one page header on a page.
+- On a nested page, pass a `Breadcrumb`.
+- On a phone the actions go under the title.
+- Put the page's tabs inside it as children, and wrap both in `Tabs`.
+
+**Do** keep the description to one line, and put the primary button last.
+
+**Don't** add a second primary button. Move the rest into a [Menu](?path=/docs/components-menu--docs).
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

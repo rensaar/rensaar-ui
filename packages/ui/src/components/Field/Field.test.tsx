@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { Input } from "../Input/Input.tsx";
+import { InputAddon, InputGroup } from "../Input/InputGroup.tsx";
 import { Textarea } from "../Input/Textarea.tsx";
 import { Field } from "./Field.tsx";
 
@@ -44,7 +45,7 @@ describe("Field", () => {
     expect(input).toHaveAccessibleDescription(
       "For invoices. Enter an email like name@company.in.",
     );
-    expect(screen.getByText(/Enter an email/)).toHaveClass("text-error");
+    expect(screen.getByText(/Enter an email/)).toHaveClass("text-danger");
   });
 
   it("passes disabled and required down", () => {
@@ -83,6 +84,33 @@ describe("Field", () => {
     await user.type(screen.getByLabelText("City"), "Pune");
     expect(screen.getByLabelText("City")).toHaveValue("Pune");
   });
+
+  it("marks an optional field, and leaves a required one unmarked", () => {
+    const { rerender } = render(
+      <Field label="Notes" optional>
+        <Input />
+      </Field>,
+    );
+    expect(screen.getByText("Optional")).toHaveClass("text-muted");
+    rerender(
+      <Field label="Notes" required>
+        <Input />
+      </Field>,
+    );
+    expect(screen.queryByText("Optional")).not.toBeInTheDocument();
+  });
+
+  it("labels an input inside a group", () => {
+    render(
+      <Field label="Plant capacity">
+        <InputGroup>
+          <Input />
+          <InputAddon>MWp</InputAddon>
+        </InputGroup>
+      </Field>,
+    );
+    expect(screen.getByLabelText("Plant capacity").tagName).toBe("INPUT");
+  });
 });
 
 describe("Input", () => {
@@ -91,11 +119,12 @@ describe("Input", () => {
     const input = screen.getByRole("textbox", { name: "Search" });
     expect(input).toHaveClass(
       "bg-surface",
-      "border-control",
-      "text-input-text",
+      "border-field",
+      "shadow-field-rest",
+      "h-control-md",
+      "pointer-coarse:h-control-lg",
       "pointer-coarse:text-input-text-touch",
-      "pointer-coarse:min-h-touch",
-      "aria-invalid:border-error",
+      "aria-invalid:border-danger",
     );
   });
 });

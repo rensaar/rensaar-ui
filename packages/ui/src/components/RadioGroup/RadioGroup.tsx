@@ -9,8 +9,12 @@ import {
 import { cn } from "../../lib/cn.ts";
 import {
   choiceControlClasses,
+  choiceDescriptionClasses,
+  choiceGlyphClasses,
   choiceInputClasses,
-} from "../Checkbox/Checkbox.tsx";
+  choiceInvalidClasses,
+  choiceLabelClasses,
+} from "../Checkbox/choice-classes.ts";
 import { joinIds } from "../Field/field-context.ts";
 import { FieldError, FieldHelp } from "../Field/FieldMessage.tsx";
 import { labelClasses } from "../Field/Label.tsx";
@@ -61,6 +65,7 @@ export function useChoiceGroup({
   const labelId = `${id}-label`;
   const helpId = help ? `${id}-help` : undefined;
   const errorId = error ? `${id}-error` : undefined;
+  const invalid = Boolean(error);
   const ctx = useMemo(
     () => ({
       name: name ?? id,
@@ -69,8 +74,9 @@ export function useChoiceGroup({
       onValueChange,
       disabled,
       required,
+      invalid,
     }),
-    [name, id, value, defaultValue, onValueChange, disabled, required],
+    [name, id, value, defaultValue, onValueChange, disabled, required, invalid],
   );
   return {
     ctx,
@@ -126,7 +132,7 @@ export function RadioGroup({
     error,
   });
   return (
-    <div className={cn("block", className)} {...props}>
+    <div className={cn("flex flex-col gap-2 font-sans", className)} {...props}>
       <span id={labelId} className={labelClasses}>
         {label}
       </span>
@@ -135,8 +141,8 @@ export function RadioGroup({
         className={cn(
           "flex",
           orientation === "vertical"
-            ? "flex-col gap-1"
-            : "flex-row flex-wrap gap-x-4 gap-y-1",
+            ? "flex-col items-start gap-2 pointer-coarse:gap-0"
+            : "flex-row flex-wrap gap-x-5 gap-y-2 pointer-coarse:gap-y-0",
         )}
       >
         <ChoiceContext value={ctx}>{children}</ChoiceContext>
@@ -152,44 +158,49 @@ export interface RadioProps extends Omit<
 > {
   value: string;
   children: ReactNode;
+  /** A second line under the option's name. */
+  description?: ReactNode;
 }
 
-/**
- * `.radio`: a label holding a hidden native radio and the dot. Checked fills
- * the dot with `accent` inside a `bg` ring.
- */
+/** One option of a `RadioGroup`. */
 export function Radio({
   value,
   children,
+  description,
   className,
   disabled,
   ...props
 }: RadioProps) {
   const ctx = useChoice("Radio");
   return (
-    <label
-      className={cn(
-        "group inline-flex cursor-pointer items-center gap-choice-gap font-body text-input-text text-ink",
-        "has-disabled:cursor-not-allowed has-disabled:opacity-45 pointer-coarse:min-h-touch",
-        className,
-      )}
-    >
+    <label className={cn(choiceLabelClasses, className)}>
       <span className={choiceControlClasses}>
         <input
           {...props}
           {...radioProps(ctx, value, disabled)}
-          className={choiceInputClasses}
-        />
-        <span
-          aria-hidden="true"
           className={cn(
-            "pointer-events-none size-choice-size shrink-0 rounded-full border-choice border-control group-hover:border-accent",
-            "peer-checked:border-accent peer-checked:bg-accent peer-checked:shadow-radio-dot",
-            "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent peer-focus-visible:outline-solid",
+            choiceInputClasses,
+            ctx.invalid && choiceInvalidClasses,
+            "rounded-full",
           )}
         />
+        <svg
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-hidden="true"
+          className={cn(choiceGlyphClasses, "peer-checked:choice-glyph-on")}
+        >
+          <circle cx="12" cy="12" r="6" />
+        </svg>
       </span>
-      {children}
+      {description ? (
+        <span>
+          {children}
+          <span className={choiceDescriptionClasses}>{description}</span>
+        </span>
+      ) : (
+        children
+      )}
     </label>
   );
 }

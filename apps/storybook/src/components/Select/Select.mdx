@@ -5,27 +5,33 @@ import * as S from "./Select.stories";
 
 # Select
 
-A native `<select>` styled as an input (`.select-wrap` + `.select`), with a chevron drawn in `muted`. The browser's own picker opens it, so it works with the keyboard, screen readers and phones' wheel pickers without script.
+One choice from a short list of known options.
 
 ```tsx
 import { Field, Select } from "@rensaar/ui";
 
-<Field label="State" help="Where the plant is.">
-  <Select name="state" defaultValue="">
-    <option value="" disabled>
-      Choose a state
-    </option>
-    <option value="gj">Gujarat</option>
-    <option value="ka">Karnataka</option>
+<Field label="Module type">
+  <Select name="module" defaultValue="bif545">
+    <option value="bif545">Bifacial 545 Wp</option>
+    <option value="perc540">Mono PERC 540 Wp</option>
   </Select>
 </Field>;
 ```
 
-Inside a `Field` it takes the field's label, help, error and states, exactly as `Input` does. It shares the input's look: `surface` fill, `control` edge, square corners, ink on hover, accent on focus, `error` when invalid; 44px and 16px text on touch screens so phones don't zoom.
+| Options                       | Use                                |
+| ----------------------------- | ---------------------------------- |
+| Two to four, all worth seeing | `SegmentedControl` or `RadioGroup` |
+| Up to about eight             | `Select`                           |
+| More, or a list to search     | `Combobox`                         |
 
-**Do** use a select for one choice from a long list, five options or more.
+- It is a native select. The browser opens its own list, which works with the keyboard, screen readers and phones.
+- Inside a `Field` it takes the label, help, error and states, as an `Input` does.
+- On touch screens it is 44px tall with 16px text.
+- `size="sm"` is for toolbars and table filters only.
 
-**Don't** use one for two to four options that fit on screen: show them as a `RadioGroup` or `SegmentedControl`. Don't build a custom dropdown to restyle the list: the native one is the accessible one.
+**Do** choose the most common option at first, or start with a disabled "Choose a state".
+
+**Don't** use it for actions: use a `Menu`.
 
 <Primary />
 

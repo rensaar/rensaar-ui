@@ -1,7 +1,7 @@
 # @rensaar/ui
 
-React components and the Tailwind CSS theme for Rensaar web apps, implementing
-the Rensaar Design System.
+React components and the Tailwind CSS theme for Rensaar web apps, built on
+the Rensaar Web Design System.
 
 - Accessible components in light and dark themes, mobile-first.
 - A Tailwind CSS v4 theme generated from the design system's tokens.
@@ -27,6 +27,7 @@ then point the `@rensaar` scope at it in the app's `.npmrc`:
 
 ```sh
 pnpm add @rensaar/ui @rensaar/tokens lucide-react
+pnpm add -D @rensaar/eslint-config
 ```
 
 ## Usage
@@ -60,23 +61,25 @@ For light and dark themes, wrap the app in `ThemeProvider` (and add
 
 ## Entry points
 
-| Import                    | What it is                                     |
-| ------------------------- | ---------------------------------------------- |
-| `@rensaar/ui`             | Every component                                |
-| `@rensaar/ui/<component>` | One component, e.g. `@rensaar/ui/dialog`       |
-| `@rensaar/ui/theme.css`   | The Tailwind theme: tokens as utilities, fonts |
+| Import                    | What it is                                                 |
+| ------------------------- | ---------------------------------------------------------- |
+| `@rensaar/ui`             | Every component                                            |
+| `@rensaar/ui/<component>` | One component, e.g. `@rensaar/ui/dialog`                   |
+| `@rensaar/ui/marketing`   | The blocks of a marketing page: nav, hero, pricing, footer |
+| `@rensaar/ui/clerk`       | `clerkAppearance`, the look of Clerk's sign-in forms       |
+| `@rensaar/ui/theme.css`   | The Tailwind theme: tokens as utilities, fonts             |
 
 ## Documentation
 
 - [Setup guide](https://github.com/rensaar/rensaar-ui#readme): Tailwind for
   Next.js and Vite, theming, CI access.
 - Storybook: every component's variants, states and usage notes.
+- [Moving from version 1](https://github.com/rensaar/rensaar-ui/blob/main/docs/MIGRATING-2.0.md)
 - [Changelog](./CHANGELOG.md)
 
 ## Versioning
 
-The major version follows the Rensaar Design System: `1.x.y` is design system
-V1. Minor versions add components or tokens; patch versions fix them.
+The major version follows the Rensaar Web Design System. Minor versions add components or tokens; patch versions fix them.
 
 ## License
 

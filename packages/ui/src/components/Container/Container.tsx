@@ -8,8 +8,8 @@ export interface ContainerProps extends ComponentPropsWithRef<"div"> {
 }
 
 /**
- * The page column (`.container`): centred, at most `container-max` (1280px)
- * wide, with the viewport's page margin on each side (20.4 / 27.2 / 54.4px).
+ * The page column: centred, at most `container-app`
+ * wide, with the viewport's page margin on each side.
  */
 export function Container({
   asChild = false,
@@ -20,7 +20,7 @@ export function Container({
   return (
     <Comp
       className={cn(
-        "mx-auto w-full max-w-page px-margin-mobile tablet:px-margin-tablet desktop:px-margin-desktop",
+        "mx-auto w-full max-w-app px-margin-mobile tablet:px-margin-tablet desktop:px-margin-desktop",
         className,
       )}
       {...props}

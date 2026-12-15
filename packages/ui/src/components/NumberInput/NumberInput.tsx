@@ -6,12 +6,22 @@ import {
   type KeyboardEvent,
   type ReactNode,
   useId,
+  useLayoutEffect,
+  useRef,
   useState,
 } from "react";
 import { Minus, Plus } from "lucide-react";
 import { cn } from "../../lib/cn.ts";
-import { joinIds, useField } from "../Field/field-context.ts";
+import { useMergedRefs } from "../../lib/refs.ts";
+import { useValidity } from "../../lib/use-validity.ts";
+import { fieldProps, joinIds, useField } from "../Field/field-context.ts";
+import { FieldError } from "../Field/FieldMessage.tsx";
 import { Icon } from "../Icon/Icon.tsx";
+import {
+  bareInputClasses,
+  fieldBoxClasses,
+  type FieldSize,
+} from "../Input/control-classes.ts";
 
 const grouping = new Map<number | undefined, Intl.NumberFormat>();
 
@@ -41,15 +51,24 @@ export function parseNumber(text: string): number | null {
   return Number(plain);
 }
 
-/** Round away floating-point noise from stepping (0.1 + 0.2). */
-function roundToStep(value: number, step: number): number {
-  const decimals = (String(step).split(".")[1] ?? "").length;
-  return Number(value.toFixed(decimals));
+const decimals = (n: number) => (String(n).split(".")[1] ?? "").length;
+
+/** One step on, without floating-point noise (0.1 + 0.2) and without losing the figure's own decimals. */
+function addStep(value: number, step: number): number {
+  const places = Math.max(decimals(value), decimals(step));
+  return Number((value + step).toFixed(places));
 }
 
 export interface NumberInputProps extends Omit<
   ComponentPropsWithRef<"input">,
-  "value" | "defaultValue" | "onChange" | "type" | "min" | "max" | "step"
+  | "value"
+  | "defaultValue"
+  | "onChange"
+  | "type"
+  | "min"
+  | "max"
+  | "step"
+  | "size"
 > {
   /** The value, for a controlled field. `null` is empty. */
   value?: number | null;
@@ -57,37 +76,72 @@ export interface NumberInputProps extends Omit<
   defaultValue?: number | null;
   /** Called with the number whenever it changes; `null` when emptied. Not called while the text is not a number. */
   onValueChange?: (value: number | null) => void;
+  /**
+   * Called once a change is finished: on Enter, or on leaving the field. Save
+   * here when one edit should be one step to undo.
+   */
+  onValueCommit?: (value: number | null) => void;
+  /** `sm` only in toolbars, filters and an `Inspector`. */
+  size?: Exclude<FieldSize, "lg">;
+  /**
+   * Several things are selected and their values differ: the empty field says
+   * "Mixed" (or your `placeholder`). Pass `value={null}` with it.
+   */
+  mixed?: boolean;
   /** The unit, outside the figure: `MW`, `kV`, `°`, `₹`. */
   unit?: ReactNode;
   /** `end` (the default) for units; `start` for a currency sign. */
   unitPosition?: "start" | "end";
   min?: number;
   max?: number;
-  /** How far Arrow Up and Down and the steppers move the value. Default 1. */
+  /** How far Arrow Up and Down and the steppers move the value; ten times that with Shift. Default 1. */
   step?: number;
   /** Decimal places to show when the field loses focus. Default: as typed. */
   fractionDigits?: number;
-  /** Show the − and + buttons. For small counts and settings, not amounts. */
+  /**
+   * Show − and + at the ends, for whole numbers people step by one or two. A
+   * number out of range is then brought back to the limit when the field is
+   * left, with a line under it that says so.
+   */
   steppers?: boolean;
+  /** In a form, the plain number is sent under this name: `482500`. */
+  name?: string;
+  /**
+   * What the browser says when a form is sent with text that is not a number,
+   * or a number outside `min` and `max`. Default, in English, names the limits.
+   */
+  invalidMessage?: string;
   /** The − button's name. Name the field: "Decrease capacity". */
   decrementLabel?: string;
   /** The + button's name. Name the field: "Increase capacity". */
   incrementLabel?: string;
 }
 
+function rangeMessage(min: number | undefined, max: number | undefined) {
+  const limit = (n: number) => format(n, undefined);
+  if (min !== undefined && max !== undefined)
+    return `Enter a number from ${limit(min)} to ${limit(max)}.`;
+  if (min !== undefined) return `Enter a number, ${limit(min)} or more.`;
+  if (max !== undefined) return `Enter a number, ${limit(max)} or less.`;
+  return "Enter a number.";
+}
+
 /**
- * `.number`: a field for a quantity. Figures in `font-dense` with tabular
- * numerals, right-aligned; the unit in `muted` outside the figure; optional
- * square steppers divided by the control edge. The unit is read out with
- * the field (it describes the input). People can type with or
- * without commas; the figure is grouped the Indian way (4,82,500) when the
+ * A field for a quantity, with tabular numerals. The unit sits in its own
+ * cell beside the figure and is read out with the field (it describes the
+ * input); − and + buttons are optional. People can type with or without commas; the figure is grouped the Indian way (4,82,500) when the
  * field loses focus. Arrow Up and Down step the value within `min`–`max`.
- * Inside a `Field` it takes the field's id, description and states.
+ * Text that is not a number, or a number out of range, marks the field invalid
+ * when it loses focus. Inside a `Field` it takes the field's id, description and states.
  */
 export function NumberInput({
   value,
   defaultValue = null,
   onValueChange,
+  onValueCommit,
+  size = "md",
+  mixed = false,
+  placeholder = mixed ? "Mixed" : undefined,
   unit,
   unitPosition = "end",
   min,
@@ -98,8 +152,11 @@ export function NumberInput({
   decrementLabel = "Decrease",
   incrementLabel = "Increase",
   className,
-  id,
-  "aria-describedby": describedBy,
+  name,
+  form,
+  invalidMessage,
+  ref,
+  onPointerDown,
   onBlur,
   onFocus,
   onKeyDown,
@@ -107,18 +164,56 @@ export function NumberInput({
 }: NumberInputProps) {
   const field = useField();
   const generated = useId();
-  const inputId = id ?? field?.id ?? generated;
+  const state = fieldProps(field, props);
+  const inputId = state.id ?? generated;
   const unitId = `${inputId}-unit`;
+  const clampedId = `${inputId}-range`;
   const controlled = value !== undefined;
   const [inner, setInner] = useState<number | null>(defaultValue);
   const current = controlled ? value : inner;
   const shown = (n: number | null) =>
     n === null ? "" : format(n, fractionDigits);
-  const [text, setText] = useState(() => shown(current));
+  const [text, setText] = useState("");
   const [editing, setEditing] = useState(false);
-  // Follow a controlled value while the person is not typing.
-  const display = editing ? text : shown(current);
-  const disabled = props.disabled ?? field?.disabled;
+  // Until something is typed, the field follows the value, even while it has
+  // the focus: an undo or another person may change it.
+  const [typed, setTyped] = useState(false);
+  // What was typed is not a number; known once the field is left.
+  const [unreadable, setUnreadable] = useState(false);
+  // With steppers, a number out of range was brought back to the limit.
+  const [clamped, setClamped] = useState(false);
+  // What the last finished change left, to tell the next one from no change.
+  const committed = useRef<number | null>(current);
+  const plain = current === null ? "" : String(current);
+  const display =
+    (editing && typed) || unreadable ? text : editing ? plain : shown(current);
+  const disabled = state.disabled;
+  const readOnly = props.readOnly ?? false;
+  const input = useRef<HTMLInputElement>(null);
+  const mergedRef = useMergedRefs(input, ref);
+  const outOfRange =
+    current !== null &&
+    (current < (min ?? -Infinity) || current > (max ?? Infinity));
+  useValidity(
+    input,
+    unreadable || outOfRange ? (invalidMessage ?? rangeMessage(min, max)) : "",
+  );
+
+  // Showing the plain figure drops the browser's selection of the whole text,
+  // so typing after Tab would add to the figure instead of replacing it.
+  const pressed = useRef(false);
+  useLayoutEffect(() => {
+    if (editing && !pressed.current) input.current?.select();
+    pressed.current = false;
+  }, [editing]);
+
+  function type(next: string) {
+    if (!typed) committed.current = current;
+    setTyped(true);
+    setText(next);
+    setUnreadable(false);
+    setClamped(false);
+  }
 
   function commit(next: number | null) {
     if (!controlled) setInner(next);
@@ -129,60 +224,124 @@ export function NumberInput({
     return Math.min(max ?? Infinity, Math.max(min ?? -Infinity, n));
   }
 
-  function stepBy(direction: 1 | -1) {
-    const parsed = parseNumber(text);
+  function stepBy(direction: number) {
+    if (readOnly) return;
+    const parsed = parseNumber(display);
+    // Different values have no one value to step from.
+    if (mixed && parsed === null) return;
     const base =
-      editing && parsed !== null && !Number.isNaN(parsed)
-        ? parsed
-        : (current ?? min ?? 0);
-    const next = clamp(roundToStep(base + direction * step, step));
+      parsed !== null && !Number.isNaN(parsed) ? parsed : (current ?? 0);
+    const next = clamp(addStep(base, direction * step));
     commit(next);
-    setText(editing ? String(next) : shown(next));
+    if (editing) {
+      type(String(next));
+      return;
+    }
+    // A button pressed from outside the field is a finished change.
+    setTyped(false);
+    setUnreadable(false);
+    setClamped(false);
+    if (next === current) return;
+    committed.current = next;
+    onValueCommit?.(next);
   }
 
   function handleFocus(event: FocusEvent<HTMLInputElement>) {
     setEditing(true);
-    setText(current === null ? "" : String(current));
     onFocus?.(event);
   }
 
   function handleBlur(event: FocusEvent<HTMLInputElement>) {
     setEditing(false);
-    const parsed = parseNumber(text);
-    if (parsed === null || !Number.isNaN(parsed)) commit(parsed);
+    pressed.current = false;
+    settle();
     onBlur?.(event);
+  }
+
+  /** Take what was typed, or mark it. */
+  function settle() {
+    if (!typed) return;
+    const read = parseNumber(text);
+    const readable = read === null || !Number.isNaN(read);
+    const parsed = steppers && readable && read !== null ? clamp(read) : read;
+    setClamped(readable && parsed !== read);
+    setUnreadable(!readable);
+    // Text that could not be read stays, to be corrected.
+    if (!readable) return;
+    setTyped(false);
+    commit(parsed);
+    if (parsed === committed.current) return;
+    committed.current = parsed;
+    onValueCommit?.(parsed);
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     onKeyDown?.(event);
     if (event.defaultPrevented) return;
+    // Enter sends the form.
+    if (event.key === "Enter") settle();
     if (event.key === "ArrowUp" || event.key === "ArrowDown") {
       event.preventDefault();
-      stepBy(event.key === "ArrowUp" ? 1 : -1);
+      stepBy((event.key === "ArrowUp" ? 1 : -1) * (event.shiftKey ? 10 : 1));
     }
   }
 
-  const unitClasses = "flex items-center font-body text-input-text text-muted";
-  const stepperClasses =
-    "flex w-min shrink-0 cursor-pointer items-center justify-center border-l border-control text-ink hover:bg-ink/7 active:bg-ink/14 focus-visible:-outline-offset-2 in-aria-disabled:opacity-100 pointer-coarse:w-touch";
+  // The parts of one field darken together.
+  const edge = disabled
+    ? "border-default"
+    : "border-field group-hover/field:border-control";
+  const unitClasses = cn(
+    "flex shrink-0 items-center bg-muted px-3 text-md text-muted transition-control",
+    edge,
+  );
+  const stepperClasses = cn(
+    edge,
+    "flex w-control-md shrink-0 cursor-pointer items-center justify-center bg-muted text-muted transition-control first:rounded-l-xs first:border-r last:rounded-r-xs last:border-l hover:bg-state-hover hover:text-strong active:bg-state-pressed disabled:cursor-not-allowed disabled:bg-muted disabled:text-disabled pointer-coarse:w-control-lg",
+  );
 
-  return (
+  const stepper = (direction: 1 | -1) => {
+    const limit = direction > 0 ? max : min;
+    return (
+      <button
+        type="button"
+        // The field takes the arrow keys, so a keyboard has no need of these.
+        tabIndex={-1}
+        aria-label={direction > 0 ? incrementLabel : decrementLabel}
+        aria-controls={inputId}
+        disabled={
+          (disabled ?? false) ||
+          readOnly ||
+          (limit !== undefined &&
+            current !== null &&
+            (direction > 0 ? current >= limit : current <= limit))
+        }
+        onClick={() => {
+          stepBy(direction);
+        }}
+        className={stepperClasses}
+      >
+        <Icon icon={direction > 0 ? Plus : Minus} size="sm" />
+      </button>
+    );
+  };
+
+  const box = (
     <div
-      // The whole box is the control: when it is disabled, the base layer
-      // fades it, and its unit and steppers count as part of an inactive control.
+      // The whole box is the control, so its unit and steppers count as part
+      // of an inactive control when it is disabled.
       aria-disabled={disabled ? true : undefined}
       className={cn(
-        "flex min-h-min items-stretch border border-control bg-surface hover:border-ink",
-        "has-focus-visible:border-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-0 has-focus-visible:outline-accent has-focus-visible:outline-solid",
-        "has-aria-invalid:border-error has-aria-invalid:outline-error",
-        "pointer-coarse:min-h-touch",
+        fieldBoxClasses,
+        "flex items-stretch pointer-coarse:h-control-lg",
+        size === "sm" ? "h-control-sm" : "h-control-md",
         className,
       )}
     >
+      {steppers ? stepper(-1) : null}
       {unit && unitPosition === "start" ? (
         <span
           id={unitId}
-          className={cn(unitClasses, "pl-input-padding-inline")}
+          className={cn(unitClasses, "border-r first:rounded-l-xs")}
         >
           {unit}
         </span>
@@ -191,73 +350,73 @@ export function NumberInput({
         type="text"
         inputMode="decimal"
         autoComplete="off"
+        {...props}
+        {...state}
+        placeholder={placeholder}
+        ref={mergedRef}
         id={inputId}
         aria-describedby={joinIds(
           unit ? unitId : undefined,
-          describedBy,
-          field?.describedBy,
+          clamped ? clampedId : undefined,
+          state["aria-describedby"],
         )}
         aria-invalid={
-          props["aria-invalid"] ?? (field?.invalid ? true : undefined)
+          unreadable || clamped || (outOfRange && !editing)
+            ? true
+            : state["aria-invalid"]
         }
-        required={props.required ?? field?.required}
-        {...props}
-        disabled={disabled}
+        form={form}
+        onPointerDown={(event) => {
+          pressed.current = event.currentTarget !== document.activeElement;
+          onPointerDown?.(event);
+        }}
         value={display}
         onChange={(event) => {
-          setText(event.target.value);
+          type(event.target.value);
           const parsed = parseNumber(event.target.value);
           if (parsed === null || !Number.isNaN(parsed)) commit(parsed);
         }}
         onFocus={handleFocus}
         onBlur={handleBlur}
         onKeyDown={handleKeyDown}
-        className="min-w-0 flex-1 border-0 bg-transparent px-input-padding-inline py-input-padding-block text-right font-dense text-data text-ink tabular-nums caret-accent outline-none disabled:opacity-100 pointer-coarse:text-input-text-touch"
+        className={cn(
+          bareInputClasses,
+          "px-input-padding tabular-nums",
+          size === "sm" &&
+            "px-2.5 text-sm pointer-coarse:text-input-text-touch",
+          mixed && "placeholder:text-muted placeholder:italic",
+          steppers && "text-center",
+        )}
       />
+      {name ? (
+        // The form gets the number, not the grouped text.
+        <input
+          type="hidden"
+          name={name}
+          form={form}
+          value={unreadable ? "" : (current ?? "")}
+          disabled={disabled}
+        />
+      ) : null}
       {unit && unitPosition === "end" ? (
         <span
           id={unitId}
-          className={cn(unitClasses, "pr-input-padding-inline")}
+          className={cn(unitClasses, "border-l last:rounded-r-xs")}
         >
           {unit}
         </span>
       ) : null}
-      {steppers ? (
-        <>
-          <button
-            type="button"
-            tabIndex={-1}
-            aria-label={decrementLabel}
-            aria-controls={inputId}
-            disabled={
-              (disabled ?? false) ||
-              (min !== undefined && current !== null && current <= min)
-            }
-            onClick={() => {
-              stepBy(-1);
-            }}
-            className={stepperClasses}
-          >
-            <Icon icon={Minus} size="button" />
-          </button>
-          <button
-            type="button"
-            tabIndex={-1}
-            aria-label={incrementLabel}
-            aria-controls={inputId}
-            disabled={
-              (disabled ?? false) ||
-              (max !== undefined && current !== null && current >= max)
-            }
-            onClick={() => {
-              stepBy(1);
-            }}
-            className={stepperClasses}
-          >
-            <Icon icon={Plus} size="button" />
-          </button>
-        </>
-      ) : null}
+      {steppers ? stepper(1) : null}
     </div>
+  );
+  return clamped ? (
+    <>
+      {box}
+      <FieldError id={clampedId} role="alert">
+        {invalidMessage ?? rangeMessage(min, max)}
+      </FieldError>
+    </>
+  ) : (
+    box
   );
 }

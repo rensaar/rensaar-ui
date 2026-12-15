@@ -1,0 +1,16 @@
+<!-- @dsCard group="Forms" height=220 -->
+<div class="rw-root">
+<div class="ds-pad" style="display:grid;grid-template-columns:1fr 1fr;gap:16px 40px">
+  <div class="rw-stack" style="gap:12px">
+    <label class="rw-check"><input type="checkbox" checked><span class="rw-check-glyph"></span>Include cable routing</label>
+    <label class="rw-check"><input type="checkbox"><span class="rw-check-glyph"></span>Include earthing layout</label>
+    <label class="rw-check"><input type="checkbox" class="ind"><span class="rw-check-glyph"></span>Select all inverters</label>
+    <label class="rw-check"><input type="checkbox" disabled><span class="rw-check-glyph"></span>Export to PVsyst (coming soon)</label>
+  </div>
+  <div class="rw-stack" style="gap:12px">
+    <label class="rw-check"><input type="radio" name="r" checked><span class="rw-check-glyph"></span><span class="rw-check-text">Portrait<small>Two modules high, 2P table</small></span></label>
+    <label class="rw-check"><input type="radio" name="r"><span class="rw-check-glyph"></span><span class="rw-check-text">Landscape<small>Four modules high, 4L table</small></span></label>
+  </div>
+</div>
+<script>document.querySelector('.ind').indeterminate = true;</script>
+</div>

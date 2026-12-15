@@ -1,0 +1,48 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./LayerPanel.stories";
+
+<Meta of={S} name="Docs" />
+
+# LayerPanel
+
+What is on the canvas, in drawing order, with hiding and locking.
+
+```tsx
+import { LayerPanel } from "@rensaar/ui";
+
+<LayerPanel
+  layers={[
+    {
+      id: "roads",
+      name: "Roads",
+      swatch: { shape: "line", color: "border-strong" },
+      count: "1.1 km",
+    },
+  ]}
+  selectedIds={selectedIds}
+  onSelectedChange={setSelectedIds}
+  onHiddenChange={setHidden}
+  onLockedChange={setLocked}
+  onRename={rename}
+  onMove={reorder}
+/>;
+```
+
+- Use the same `swatch` for a layer here, in the [legend](?path=/docs/components-canvaslegend--docs) and in the plan.
+- Give `count` in the layer's own unit: tables, km.
+- Keep the selection in step with the canvas both ways. Don't let a locked layer be selected on the canvas.
+- Keys: arrows move, open and close; Enter or Space selects (with ⌘ or Ctrl, adds); H hides; L locks; F2 renames; Alt with an arrow reorders.
+- On touch the rows and their lock and hide buttons are 44px.
+- Dock it at `w-canvas-panel-width` from 1024px. Below that, open it in a `DrawerContent` with `side="left"`, with a `DrawerClose` button in `actions`.
+
+**Do** let people drag a layer among the layers of its own group.
+
+**Don't** use it for a list that isn't on a canvas.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

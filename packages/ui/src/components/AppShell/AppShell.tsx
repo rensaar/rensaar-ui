@@ -9,31 +9,33 @@ import {
   isValidElement,
   useContext,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { Dialog as Primitive, Slot } from "radix-ui";
-import { Menu } from "lucide-react";
+import { ChevronDown, Menu } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "../../lib/cn.ts";
+import { HintedButton } from "../../lib/hinted-button.tsx";
+import { scrimClasses } from "../../lib/floating.ts";
+import { useCloseWhenWide } from "../../lib/use-close-when-wide.ts";
+import { Count, type CountProps } from "../Badge/Badge.tsx";
 import { BrandMark } from "../BrandMark/BrandMark.tsx";
 import { Button } from "../Button/Button.tsx";
 import { Icon } from "../Icon/Icon.tsx";
 import { SkipLink } from "../SkipLink/SkipLink.tsx";
-import { Tooltip, TooltipProvider } from "../Tooltip/Tooltip.tsx";
+import { TooltipProvider } from "../Tooltip/Tooltip.tsx";
 
 interface ShellState {
-  /** The sidebar is the icons-only rail from 600 to 1023px. */
-  railTablet: boolean;
-  /** The sidebar is the rail from 1024px up. */
-  railDesktop: boolean;
   open: boolean;
   setOpen: (open: boolean) => void;
   navLabel: string;
+  closeLabel: string;
   mainId: string;
   account: ReactNode;
 }
 
 const ShellContext = createContext<ShellState | null>(null);
-/** Set inside the mobile sheet, where every name shows and links close it. */
+/** Set inside the navigation sheet, where a link closes it. */
 const SheetContext = createContext(false);
 
 function useShell(part: string): ShellState {
@@ -42,33 +44,16 @@ function useShell(part: string): ShellState {
   return shell;
 }
 
-/**
- * Classes that hide a name where the sidebar is the rail, keeping it for
- * screen readers.
- */
-function railHidden(shell: ShellState, inSheet: boolean): string {
-  if (inSheet) return "";
-  return cn(
-    shell.railTablet && "tablet:sr-only",
-    shell.railDesktop ? "desktop:sr-only" : "desktop:not-sr-only",
-  );
-}
-
 export interface AppShellProps extends ComponentPropsWithRef<"div"> {
   /** The `<Sidebar>`. */
   sidebar: ReactNode;
-  /**
-   * Show the rail (icons only) from 1024px up too, for screens that need the
-   * width. From 600 to 1023px the sidebar is the rail unless `expanded`.
-   */
-  collapsed?: boolean;
-  /** Keep the full sidebar from 600 to 1023px. */
-  expanded?: boolean;
-  /** Whether the mobile sheet is open. Pass with `onOpenChange` to control it. */
+  /** Whether the navigation sheet is open. Pass with `onOpenChange` to control it. */
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   /** Names the sidebar's landmark. Default "Main". */
   navLabel?: string;
+  /** The sheet's close button's name. Default "Close navigation". */
+  closeLabel?: string;
   /** The skip link's words. Default "Skip to content". */
   skipLinkLabel?: string;
   /**
@@ -77,29 +62,25 @@ export interface AppShellProps extends ComponentPropsWithRef<"div"> {
    */
   mainId?: string;
   /**
-   * The signed-in person's account control, usually an avatar that opens a
-   * menu. Every `AppShellHeader` shows it at the right end of its bar.
+   * The signed-in person's account control, usually an `AccountMenu`. Every
+   * `AppShellHeader` shows it at the right end of its bar.
    */
   account?: ReactNode;
 }
 
 /**
- * `.shell`: the frame of an app screen with several sections, a sidebar of
- * the sections beside the page. Use it for apps; marketing pages and
- * single-purpose tools keep the top `Nav`, and one app never uses both.
- * From 1024px the sidebar is `sidebar-width` wide; from 600 to 1023px it is
- * the `sidebar-rail-width` rail of icons; below 600px it leaves the page and
- * the header's menu button opens it as a sheet over the scrim. Its first
- * focusable element is a skip link to the page's `<main>` (design system
- * 1.10), hidden until a keyboard reaches it.
+ * The frame of an app with several sections: a sidebar of the sections, a
+ * bar across the top and the page. From 1024px the sidebar is pinned on the
+ * left; below that it is a sheet that the bar's menu button opens. Its first
+ * focusable element is a skip link to the page. A single-purpose tool keeps
+ * a `SiteNav`; one app never uses both.
  */
 export function AppShell({
   sidebar,
-  collapsed = false,
-  expanded = false,
   open: openProp,
   onOpenChange,
   navLabel = "Main",
+  closeLabel = "Close navigation",
   skipLinkLabel = "Skip to content",
   mainId = "main",
   account,
@@ -113,21 +94,18 @@ export function AppShell({
     if (openProp === undefined) setOpenState(next);
     onOpenChange?.(next);
   };
-  const shell: ShellState = {
-    railTablet: !expanded,
-    railDesktop: collapsed,
-    open,
-    setOpen,
-    navLabel,
-    mainId,
-    account,
-  };
+  useCloseWhenWide(open, setOpen);
   return (
-    <ShellContext.Provider value={shell}>
+    <ShellContext.Provider
+      value={{ open, setOpen, navLabel, closeLabel, mainId, account }}
+    >
       <TooltipProvider>
         <Primitive.Root open={open} onOpenChange={setOpen}>
           <div
-            className={cn("flex min-h-dvh bg-bg text-ink", className)}
+            className={cn(
+              "flex min-h-dvh bg-default font-sans text-md text-default",
+              className,
+            )}
             {...props}
           >
             <SkipLink href={`#${mainId}`}>{skipLinkLabel}</SkipLink>
@@ -141,15 +119,14 @@ export function AppShell({
 }
 
 const sidebarClasses =
-  "flex flex-col gap-4 overflow-y-auto bg-bg px-2 py-4 text-ink";
+  "flex-col gap-1 overflow-y-auto border-r border-default bg-subtle p-3 font-sans";
 
 export type SidebarProps = ComponentPropsWithRef<"nav">;
 
 /**
- * `.sidebar`: the app's sections on `bg` behind a `divider` hairline, no
- * fill and no shadow, so the page stays the loudest thing on screen. It
- * stays in view as the page scrolls. Below 600px it is a sheet: `shadow-lg`
- * over `color-scrim`, closing on Escape, the scrim or choosing a link.
+ * The app's sections: a `SidebarBrand`, `SidebarGroup`s of `SidebarLink`s
+ * and a `SidebarFooter`. It stays in view as the page scrolls. As a sheet it
+ * closes on Escape, on the scrim and on choosing a link.
  */
 export function Sidebar({ className, children, ...props }: SidebarProps) {
   const shell = useShell("Sidebar");
@@ -159,13 +136,7 @@ export function Sidebar({ className, children, ...props }: SidebarProps) {
         aria-label={shell.navLabel}
         className={cn(
           sidebarClasses,
-          "sticky top-0 hidden h-dvh shrink-0 border-r border-divider tablet:flex",
-          shell.railTablet
-            ? "tablet:w-sidebar-rail-width"
-            : "tablet:w-sidebar-width",
-          shell.railDesktop
-            ? "desktop:w-sidebar-rail-width"
-            : "desktop:w-sidebar-width",
+          "sticky top-0 hidden h-dvh w-sidebar-width shrink-0 desktop:flex",
           className,
         )}
         {...props}
@@ -173,7 +144,7 @@ export function Sidebar({ className, children, ...props }: SidebarProps) {
         {children}
       </nav>
       <Primitive.Portal>
-        <Primitive.Overlay className="fixed inset-0 z-50 bg-scrim tablet:hidden">
+        <Primitive.Overlay className={cn(scrimClasses, "desktop:hidden")}>
           <Primitive.Content
             aria-describedby={undefined}
             onOpenAutoFocus={(event) => {
@@ -191,7 +162,8 @@ export function Sidebar({ className, children, ...props }: SidebarProps) {
             }}
             className={cn(
               sidebarClasses,
-              "fixed inset-y-0 left-0 w-sidebar-width max-w-17/20 border-r border-divider shadow-lg",
+              "fixed inset-y-0 left-0 flex w-sheet-nav-width max-w-5/6 shadow-xl outline-hidden",
+              "animate-nav-sheet data-[state=closed]:animate-exit motion-reduce:animate-fade",
             )}
           >
             <Primitive.Title className="sr-only">
@@ -199,12 +171,18 @@ export function Sidebar({ className, children, ...props }: SidebarProps) {
             </Primitive.Title>
             <nav
               aria-label={shell.navLabel}
-              className="flex flex-1 flex-col gap-4"
+              className="flex flex-1 flex-col gap-1"
             >
               <SheetContext.Provider value={true}>
                 {children}
               </SheetContext.Provider>
             </nav>
+            {/* Centred on the brand's row. */}
+            <div className="absolute top-3 right-3 flex h-avatar-lg items-center">
+              <Primitive.Close asChild>
+                <HintedButton label={shell.closeLabel} />
+              </Primitive.Close>
+            </div>
           </Primitive.Content>
         </Primitive.Overlay>
       </Primitive.Portal>
@@ -213,105 +191,115 @@ export function Sidebar({ className, children, ...props }: SidebarProps) {
 }
 
 export interface SidebarBrandProps extends ComponentPropsWithRef<"span"> {
-  /** The name beside the sun mark. Default "Rensaar". */
+  /** The name beside the sun mark: the product or the workspace. Default "Rensaar". */
   name?: string;
   /** Render your own element, usually a home link. */
   asChild?: boolean;
+  /**
+   * It opens a menu of workspaces: shows a chevron at the end. Pass the menu's button with `asChild`.
+   */
+  switcher?: boolean;
 }
 
-/** The sun-mark lockup at the top of the sidebar; on the rail, the mark alone. */
+/** The sun mark and a name at the top of the sidebar. */
 export function SidebarBrand({
   name = "Rensaar",
   asChild = false,
+  switcher = false,
   className,
   children,
   ...props
 }: SidebarBrandProps) {
-  const shell = useShell("SidebarBrand");
+  useShell("SidebarBrand");
   const inSheet = useContext(SheetContext);
   const Comp = asChild ? Slot.Root : "span";
   return (
     <Comp
       className={cn(
-        "flex items-center gap-sun-gap px-3 py-1 font-heading text-brand-nav font-semibold text-ink no-underline",
-        !inSheet && shell.railTablet && "tablet:justify-center tablet:px-0",
-        !inSheet &&
-          (shell.railDesktop
-            ? "desktop:justify-center desktop:px-0"
-            : "desktop:justify-start desktop:px-3"),
+        "mb-2 flex h-avatar-lg shrink-0 items-center gap-2 rounded-sm px-2 text-md font-weight-display text-strong no-underline",
+        asChild && "cursor-pointer hover:bg-state-hover",
+        // Clear of the sheet's close button.
+        inSheet && "mr-8",
         className,
       )}
       {...props}
     >
       {asChild ? <Slot.Slottable>{children}</Slot.Slottable> : null}
       <BrandMark />
-      <span className={railHidden(shell, inSheet)}>{name}</span>
+      <span className="truncate">{name}</span>
+      {switcher ? (
+        <Icon icon={ChevronDown} size="sm" className="ml-auto text-muted" />
+      ) : null}
     </Comp>
   );
 }
 
 export interface SidebarGroupProps extends ComponentPropsWithRef<"div"> {
-  /** A heading for the group, in the table-head style. Hidden on the rail. */
+  /** A quiet name over the group. */
   label?: ReactNode;
 }
 
-/** `.sidebar-group`: a run of links, with an optional label. */
+/** A run of links, with an optional label. */
 export function SidebarGroup({
   label,
   className,
   children,
   ...props
 }: SidebarGroupProps) {
-  const shell = useShell("SidebarGroup");
-  const inSheet = useContext(SheetContext);
+  useShell("SidebarGroup");
   return (
-    <div className={cn("grid", className)} {...props}>
+    <div
+      className={cn("flex flex-col gap-px not-first:mt-3", className)}
+      {...props}
+    >
       {label ? (
-        <span
-          className={cn(
-            "px-3 pt-2 pb-1 font-body text-table-head text-muted uppercase",
-            railHidden(shell, inSheet),
-          )}
-        >
-          {label}
-        </span>
+        <span className="px-2 pb-1 text-section-label text-muted">{label}</span>
       ) : null}
       {children}
     </div>
   );
 }
 
-/** `.sidebar-foot`: a last group (settings, account) held at the bottom. */
+/** A last group (settings, help) held at the bottom over a hairline. */
 export function SidebarFooter({
   className,
   ...props
 }: ComponentPropsWithRef<"div">) {
-  return <SidebarGroup className={cn("mt-auto", className)} {...props} />;
+  return (
+    <SidebarGroup
+      className={cn(
+        "border-t border-default pt-3 not-first:mt-auto",
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
 export interface SidebarLinkProps extends ComponentPropsWithRef<"a"> {
-  /** A Lucide icon. It is all the rail shows. */
-  icon: LucideIcon;
-  /** The page you are on: ink, with the tab's accent rule on its left edge. */
+  /** A Lucide icon, or an `<Avatar size="xs">` for a person. */
+  icon: LucideIcon | ReactElement;
+  /** The page you are on. */
   current?: boolean;
+  /** How many things are in the section. */
+  count?: number;
+  /** `brand` when the count is of something new, such as unread items. */
+  countTone?: CountProps["tone"];
   /**
    * Use your router's link, with the name inside it:
    * `<SidebarLink asChild icon={Map}><Link href="/layouts">Layouts</Link></SidebarLink>`.
    */
   asChild?: boolean;
-  /** The section's name, or with `asChild` the link that holds it. */
+  /** The section's name, one or two words, or with `asChild` the link that holds it. */
   children: ReactNode;
 }
 
-/**
- * `.sidebar-link`: an icon and a name, 14px in `text-muted`, `accent` on
- * hover, `target-min` tall (44px on touch). The current one is ink with a
- * `tab-indicator` accent rule on its left. On the rail the name goes to
- * screen readers and a tooltip.
- */
+/** One section. The current one is a raised chip. */
 export function SidebarLink({
   icon,
   current = false,
+  count,
+  countTone,
   asChild = false,
   className,
   children,
@@ -324,15 +312,28 @@ export function SidebarLink({
     asChild && isValidElement<{ children?: ReactNode }>(children)
       ? children
       : null;
-  const name = child ? child.props.children : children;
   const inner = (
     <>
-      <Icon icon={icon} size="iconButton" />
-      <span className={railHidden(shell, inSheet)}>{name}</span>
+      {isValidElement(icon) ? (
+        icon
+      ) : (
+        <Icon
+          icon={icon}
+          className={current ? "text-brand-text" : "text-muted"}
+        />
+      )}
+      <span className="truncate">
+        {child ? child.props.children : children}
+      </span>
+      {count === undefined ? null : (
+        <Count tone={countTone} className="ml-auto">
+          {count}
+        </Count>
+      )}
     </>
   );
   const Comp = child ? Slot.Root : "a";
-  const link = (
+  return (
     <Comp
       aria-current={current ? "page" : undefined}
       onClick={(event) => {
@@ -340,35 +341,16 @@ export function SidebarLink({
         if (inSheet) shell.setOpen(false);
       }}
       className={cn(
-        "relative flex min-h-min items-center gap-3 px-3 font-body text-input-text no-underline hover:text-accent focus-visible:-outline-offset-2 pointer-coarse:min-h-touch",
+        "flex min-h-menu-item-height items-center gap-2.5 rounded-sm px-2 text-md font-medium no-underline pointer-coarse:min-h-touch",
         current
-          ? "text-ink before:absolute before:inset-y-2 before:left-0 before:w-tab-indicator before:bg-accent"
-          : "text-muted",
-        !inSheet && shell.railTablet && "tablet:justify-center tablet:px-0",
-        !inSheet &&
-          (shell.railDesktop
-            ? "desktop:justify-center desktop:px-0"
-            : "desktop:justify-start desktop:px-3"),
+          ? "bg-surface-raised text-strong shadow-button-secondary"
+          : "text-default hover:bg-state-hover hover:text-strong",
         className,
       )}
       {...props}
     >
       {child ? cloneElement(child, undefined, inner) : inner}
     </Comp>
-  );
-  if (inSheet || !(shell.railTablet || shell.railDesktop)) return link;
-  return (
-    <Tooltip
-      content={name}
-      side="right"
-      className={cn(
-        "hidden",
-        shell.railTablet && "tablet:block",
-        shell.railDesktop ? "desktop:block" : "desktop:hidden",
-      )}
-    >
-      {link}
-    </Tooltip>
   );
 }
 
@@ -378,10 +360,10 @@ export interface AppShellHeaderProps extends ComponentPropsWithRef<"header"> {
 }
 
 /**
- * `.shell-header`: the page's title and its main action over a hairline.
- * Below 600px it starts with the menu button that opens the sidebar. It ends
- * with the shell's `account` control, the same on every page (design
- * system 1.14).
+ * The bar across the top of the page, on glass, with a shadow once the page
+ * scrolls under it: where you are on the left (an `AppShellTitle` or a
+ * `Breadcrumb`), search and the account on the right. The page's main action
+ * goes in the page, not here. Below 1024px it starts with the menu button.
  */
 export function AppShellHeader({
   menuLabel = "Open navigation",
@@ -390,10 +372,12 @@ export function AppShellHeader({
   ...props
 }: AppShellHeaderProps) {
   const shell = useShell("AppShellHeader");
+  const scrolled = useScrolled();
   return (
     <header
+      data-scrolled={scrolled ? "" : undefined}
       className={cn(
-        "flex items-center gap-3 border-b border-divider px-3 py-3 tablet:px-4 desktop:px-6",
+        "sticky top-0 z-sticky flex min-h-topbar-height shrink-0 items-center gap-3 px-margin-mobile glass transition-shadow data-scrolled:shadow-glass-scrolled tablet:px-margin-tablet desktop:px-margin-desktop",
         className,
       )}
       {...props}
@@ -401,14 +385,16 @@ export function AppShellHeader({
       <Primitive.Trigger asChild>
         <Button
           variant="ghost"
-          size="icon"
+          size="sm"
+          iconOnly
           aria-label={menuLabel}
-          className="tablet:hidden"
+          className="desktop:hidden"
         >
-          <Icon icon={Menu} size="iconButton" />
+          <Icon icon={Menu} />
         </Button>
       </Primitive.Trigger>
-      {children}
+      {/* Takes the free room, so an auto margin inside can't move the account. */}
+      <div className="flex min-w-0 flex-1 items-center gap-3">{children}</div>
       {shell.account != null && (
         <div data-shell-account="" className="flex shrink-0 items-center">
           {shell.account}
@@ -418,10 +404,7 @@ export function AppShellHeader({
   );
 }
 
-/**
- * `.shell-title`: the page's title, Barlow Condensed 20px (`heading-4`), 18px
- * below 600px. It takes the room, pushing the actions to the right.
- */
+/** The page's title in the bar. It takes the room and is cut when there is none. */
 export function AppShellTitle({
   className,
   ...props
@@ -429,7 +412,7 @@ export function AppShellTitle({
   return (
     <h1
       className={cn(
-        "m-0 mr-auto min-w-0 font-heading text-heading-4-mobile font-semibold text-ink tablet:text-heading-4",
+        "mr-auto min-w-0 truncate text-heading-4 text-strong",
         className,
       )}
       {...props}
@@ -438,8 +421,8 @@ export function AppShellTitle({
 }
 
 /**
- * `.shell-body`: the page, the `<main>` landmark. The skip link moves focus
- * here (`tabIndex` -1), which takes it without a ring.
+ * The page, the `<main>` landmark. The skip link moves focus here
+ * (`tabIndex` -1), which takes it without a ring.
  */
 export function AppShellBody({
   className,
@@ -451,11 +434,24 @@ export function AppShellBody({
       id={shell?.mainId ?? "main"}
       tabIndex={-1}
       className={cn(
-        "focus:outline-none",
-        "flex-1 px-3 py-4 tablet:px-4 tablet:py-6 desktop:px-6",
+        "mx-auto w-full max-w-app flex-1 px-margin-mobile pt-5 pb-12 outline-none tablet:px-margin-tablet tablet:pt-6 desktop:px-margin-desktop",
         className,
       )}
       {...props}
     />
+  );
+}
+
+/** True once the page has scrolled under the bar. */
+function useScrolled(): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      window.addEventListener("scroll", onChange, { passive: true });
+      return () => {
+        window.removeEventListener("scroll", onChange);
+      };
+    },
+    () => window.scrollY > 0,
+    () => false,
   );
 }

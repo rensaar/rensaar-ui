@@ -13,18 +13,22 @@ import {
   useChoiceGroup,
 } from "../RadioGroup/RadioGroup.tsx";
 
+import { Tooltip, TooltipProvider } from "../Tooltip/Tooltip.tsx";
+import { segmentClasses, trackClasses } from "./segment-classes.ts";
+
 export interface SegmentedControlProps extends ChoiceGroupProps {
   /**
    * Keep the group's label for screen readers but hide it on screen, for a
    * control whose purpose is plain from where it sits (a footer's theme
-   * switch). Design system 1.12.
+   * switch).
    */
   hideLabel?: boolean;
 }
 
 /**
- * `.seg`: a row of options on native radios, one always chosen, edged in
- * `control`. Use it to switch a view or a mode; put `Segment`s inside.
+ * Switches between two to five views of the same content, on native radios,
+ * one always chosen. Put `Segment`s inside, with labels of one or two words.
+ * To filter a list, use a `PillGroup`.
  */
 export function SegmentedControl({
   label,
@@ -52,13 +56,22 @@ export function SegmentedControl({
     error,
   });
   return (
-    <div className={cn("block", className)} {...props}>
+    <div
+      className={cn(
+        "flex flex-col items-start gap-field-gap font-sans",
+        className,
+      )}
+      {...props}
+    >
       <span id={labelId} className={hideLabel ? "sr-only" : labelClasses}>
         {label}
       </span>
       <div
         {...groupProps}
-        className="inline-flex max-w-full overflow-x-auto border border-control"
+        className={cn(
+          trackClasses,
+          ctx.invalid && "inset-ring inset-ring-danger",
+        )}
       >
         <ChoiceContext value={ctx}>{children}</ChoiceContext>
       </div>
@@ -72,39 +85,32 @@ export interface SegmentProps extends Omit<
   "type" | "value" | "name"
 > {
   value: string;
-  /**
-   * The option's text, optionally after a 13px (`meta`) Icon. With
-   * `iconOnly`: a 16px (`iconButton`) Icon and its word in an `sr-only` span.
-   */
+  /** A short label, optionally after an Icon. With `iconOnly`: an Icon and its word in an `sr-only` span. */
   children: ReactNode;
-  /**
-   * `.seg-icon`: an option that is an icon alone, square and centred, at
-   * least 44px wide on touch screens. Design system 1.12.
-   */
+  /** An option that is an icon alone. */
   iconOnly?: boolean;
+  /** A hint on hover and focus. With `iconOnly`, its word. */
+  tooltip?: string;
 }
 
-/** `.seg-opt`: the checked option fills with `accent`, its text turns `bg`. */
+/** One view. The chosen one lifts off the track. */
 export function Segment({
   value,
   children,
   className,
   disabled,
   iconOnly = false,
+  tooltip,
   ...props
 }: SegmentProps) {
   const ctx = useChoice("Segment");
-  return (
+  const segment = (
     <label
       className={cn(
-        "inline-flex cursor-pointer items-center gap-segment-gap py-segment-padding-block font-body text-body-sm whitespace-nowrap text-ink",
-        iconOnly
-          ? "justify-center px-segment-padding-block pointer-coarse:min-w-touch"
-          : "px-segment-padding-inline",
-        "not-first:border-l not-first:border-control",
-        "has-checked:bg-accent has-checked:text-bg not-has-checked:hover:bg-ink/7",
-        "has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-accent has-focus-visible:outline-solid",
-        "has-disabled:cursor-not-allowed has-disabled:opacity-45 pointer-coarse:min-h-touch",
+        segmentClasses(iconOnly),
+        "has-checked:bg-surface-thumb has-checked:text-strong has-checked:shadow-thumb",
+        "has-focus-visible:focus-outline",
+        "has-disabled:cursor-not-allowed has-disabled:text-disabled",
         className,
       )}
     >
@@ -115,5 +121,63 @@ export function Segment({
       />
       {children}
     </label>
+  );
+  return tooltip ? (
+    <TooltipProvider>
+      <Tooltip content={tooltip}>{segment}</Tooltip>
+    </TooltipProvider>
+  ) : (
+    segment
+  );
+}
+
+export interface PillGroupProps extends ComponentPropsWithRef<"div"> {
+  /** Names the filters: "Status". */
+  "aria-label": string;
+}
+
+/** Quick filters above a list or table, as `Pill`s. */
+export function PillGroup({ className, ...props }: PillGroupProps) {
+  return (
+    <div
+      role="group"
+      className={cn("flex flex-wrap gap-1 pointer-coarse:gap-3", className)}
+      {...props}
+    />
+  );
+}
+
+export interface PillProps extends ComponentPropsWithRef<"button"> {
+  /** The filter is on. */
+  pressed: boolean;
+  onPressedChange?: (pressed: boolean) => void;
+}
+
+/** One quick filter: a toggle button. */
+export function Pill({
+  pressed,
+  onPressedChange,
+  onClick,
+  className,
+  ...props
+}: PillProps) {
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed}
+      onClick={(event) => {
+        onClick?.(event);
+        if (!event.defaultPrevented) onPressedChange?.(!pressed);
+      }}
+      className={cn(
+        "inline-flex h-pill-height shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 font-sans text-sm font-medium whitespace-nowrap transition-control touch-area [&_svg]:size-icon-sm",
+        pressed
+          ? "bg-brand-subtle text-brand-text inset-ring inset-ring-brand-border"
+          : "bg-surface-raised text-default shadow-button-secondary hover:shadow-button-secondary-hover",
+        "disabled:bg-muted disabled:text-disabled disabled:shadow-none",
+        className,
+      )}
+      {...props}
+    />
   );
 }

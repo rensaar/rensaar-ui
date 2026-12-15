@@ -5,29 +5,30 @@ import * as S from "./Icon.stories";
 
 # Icon
 
-A [Lucide](https://lucide.dev) icon at the design system's stroke of 1.5, in `currentColor`.
+A [Lucide](https://lucide.dev) icon at the design system's stroke, in the colour of the text around it.
 
 ```tsx
 import { CircleAlert, Download } from "lucide-react";
 import { Icon } from "@rensaar/ui";
 
-// Decorative, next to a label: hidden from assistive technology.
-<Icon icon={Download} size="button" />
-// Carries meaning on its own: give it a label.
-<Icon icon={CircleAlert} label="Warning" />
+<Icon icon={Download} />
+<Icon icon={CircleAlert} size="lg" label="Warning" />
 ```
 
-| Size         | px  | Where                         |
-| ------------ | --- | ----------------------------- |
-| `meta`       | 13  | meta rows, segmented controls |
-| `button`     | 14  | inside buttons                |
-| `iconButton` | 16  | icon-only buttons             |
-| `standalone` | 20  | on its own                    |
-| `inherit`    | 1em | follows the text (default)    |
+| Size               | px         | Use                                 |
+| ------------------ | ---------- | ----------------------------------- |
+| `xs`               | 12         | Badges                              |
+| `2xs`              | 13         | Small print beside an icon          |
+| `sm`               | 14         | Small buttons, breadcrumbs          |
+| `md` (default)     | 16         | Buttons, inputs, navigation, alerts |
+| `lg`               | 20         | Empty states and feature tiles      |
+| `xl`, `2xl`, `3xl` | 24, 32, 40 | Marketing pages                     |
 
-**Do** let icons take their colour from the text. Give a secondary icon `text-muted` (5.9:1 or more).
+`Button` and `Badge` size the icons inside them, so leave `size` out there. An icon is hidden from screen readers. Give it a `label` only when it carries meaning with no words beside it.
 
-**Don't** set a colour value on an icon, use a lighter grey, thick strokes, filled icon sets or emoji.
+**Do** let icons take their colour from the text, muted in navigation and menus.
+
+**Don't** change the stroke, mix in filled icons, or use emoji.
 
 <Primary />
 

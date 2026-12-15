@@ -1,7 +1,7 @@
 # @rensaar/tokens
 
-Design tokens for Rensaar apps, generated from the Rensaar Design System: CSS
-variables, typed constants, self-hosted fonts and brand assets.
+The values of the Rensaar Web Design System: CSS variables, typed constants,
+self-hosted fonts and the sun mark.
 
 Most apps get these through [`@rensaar/ui`](https://github.com/rensaar/rensaar-ui/tree/main/packages/ui), whose theme imports them.
 Use this package directly for values CSS can't reach, such as charts, canvas
@@ -29,7 +29,7 @@ Typed constants, per theme:
 ```ts
 import { color, space, textStyle } from "@rensaar/tokens";
 
-const accent = color.light["color-accent"]; // "#496b8c"
+const line = color.light["color-chart-1"];
 ```
 
 CSS variables, without the component library:
@@ -38,36 +38,29 @@ CSS variables, without the component library:
 @import "@rensaar/tokens/tokens.css";
 
 .chart-label {
-  color: var(--rs-color-text-muted);
+  color: var(--rw-color-text-muted);
 }
 ```
 
 ## Entry points
 
-| Import                          | What it is                                              |
-| ------------------------------- | ------------------------------------------------------- |
-| `@rensaar/tokens`               | Typed constants: `color`, `space`, `textStyle` and more |
-| `@rensaar/tokens/tokens.css`    | CSS variables (`--rs-*`) for both themes, and the fonts |
-| `@rensaar/tokens/tokens.json`   | The design system's token file, for tools               |
-| `@rensaar/tokens/fonts/*`       | Self-hosted WOFF2 fonts                                 |
-| `@rensaar/tokens/brand-mark/*`  | The sun mark                                            |
-| `@rensaar/tokens/photography/*` | Brand photography                                       |
-
-## Source
-
-Every value comes from the Rensaar Design System and reaches this package only
-through `pnpm sync:design-system`; nothing is edited by hand. The design
-system version is in `designSystem`.
+| Import                         | What it is                                              |
+| ------------------------------ | ------------------------------------------------------- |
+| `@rensaar/tokens`              | Typed constants: `color`, `space`, `textStyle` and more |
+| `@rensaar/tokens/tokens.css`   | CSS variables (`--rw-*`) for both themes, and the fonts |
+| `@rensaar/tokens/tokens.json`  | The values in the W3C Design Tokens format              |
+| `@rensaar/tokens/fonts/*`      | Self-hosted WOFF2 fonts                                 |
+| `@rensaar/tokens/brand-mark/*` | The sun mark                                            |
 
 ## Documentation
 
-- [Repository README](https://github.com/rensaar/rensaar-ui#readme)
+- [Where the values come from](https://github.com/rensaar/rensaar-ui/blob/main/docs/TOKENS.md)
+- [Brand book](https://github.com/rensaar/rensaar-ui/blob/main/design/web-ds/README.md)
 - [Changelog](./CHANGELOG.md)
 
 ## Versioning
 
-The major version follows the Rensaar Design System: `1.x.y` is design system
-V1.
+The major version follows the Rensaar Web Design System.
 
 ## License
 

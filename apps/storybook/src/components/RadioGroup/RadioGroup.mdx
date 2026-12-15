@@ -5,23 +5,34 @@ import * as S from "./RadioGroup.stories";
 
 # Radio group
 
-A labelled set of native radios (`role="radiogroup"`): focus, arrow keys and the checked state work without script.
+One choice from a few options that all stay in view.
 
 ```tsx
 import { Radio, RadioGroup } from "@rensaar/ui";
 
-<RadioGroup label="Apply to" name="apply" defaultValue="all">
-  <Radio value="all">Every page</Radio>
-  <Radio value="new">Only new pages</Radio>
-  <Radio value="ask">Ask each time</Radio>
+<RadioGroup
+  label="Module orientation"
+  name="orientation"
+  defaultValue="portrait"
+>
+  <Radio value="portrait" description="Two modules high, 2P table">
+    Portrait
+  </Radio>
+  <Radio value="landscape" description="Four modules high, 4L table">
+    Landscape
+  </Radio>
 </RadioGroup>;
 ```
 
-Pass `value` and `onValueChange` to control it. A checked dot fills with `accent` inside a `bg` ring; the dot's edge is `control` (3:1). On touch screens each option is 44px tall.
+- The radios are native. Tab moves to the chosen one and the arrow keys change the choice.
+- Pass `value` and `onValueChange` to control it.
+- `help` and `error` appear under the options and are read out with the group.
+- `orientation="horizontal"` sets short options in a row.
+- On touch screens each option is at least 44px tall.
 
-**Do** use radios for one choice from a few options that all stay visible.
+**Do** give the group a label that asks for the choice, and choose the safest option at first.
 
-**Don't** replace them with a custom widget, or use them for on/off settings.
+**Don't** use it for on/off settings, or for more than about six options: use a `Select`.
 
 <Primary />
 

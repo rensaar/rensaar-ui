@@ -25,12 +25,10 @@ describe("Switch", () => {
 
   it("draws the track and thumb from the tokens", () => {
     render(<Switch>Autosave</Switch>);
+    expect(screen.getByRole("switch")).toHaveClass("checked:bg-brand");
     expect(screen.getByRole("switch").nextElementSibling).toHaveClass(
-      "w-switch-width",
-      "h-switch-height",
-      "after:size-switch-thumb-size",
-      "peer-checked:after:translate-x-switch-travel",
-      "peer-checked:bg-accent",
+      "size-switch-thumb",
+      "peer-checked:translate-x-switch-travel",
     );
   });
 });

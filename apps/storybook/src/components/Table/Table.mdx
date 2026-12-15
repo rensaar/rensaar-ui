@@ -5,83 +5,111 @@ import * as S from "./Table.stories";
 
 # Table
 
-A data table with a themed header and whisper-thin row rules, on a native `<table>`, inside a `TableWrap` that scrolls sideways when the table is wider than the screen.
+Shows a collection: one row per object, with search, sorting, selection and pages around it.
 
 ```tsx
+import { Download, ListFilter } from "lucide-react";
 import {
-  Amount,
+  Badge,
+  BulkBar,
+  BulkBarAction,
+  Button,
+  Icon,
   NumCell,
+  PageNext,
+  PagePrevious,
+  PageSummary,
+  Pagination,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeaderCell,
   TableRow,
+  TableSelectCell,
+  TableSortHeader,
   TableWrap,
-  Tag,
 } from "@rensaar/ui";
 
-<TableWrap label="Invoices">
+<TableWrap
+  label="Projects"
+  toolbar={
+    <Button size="sm">
+      <Icon icon={ListFilter} />
+      Status
+    </Button>
+  }
+  footer={
+    <Pagination>
+      <PageSummary>1–20 of 128 projects</PageSummary>
+      <PagePrevious disabled />
+      <PageNext href="?page=2" />
+    </Pagination>
+  }
+>
   <Table>
     <TableHead>
       <TableRow>
-        <TableHeaderCell>Client</TableHeaderCell>
-        <TableHeaderCell numeric>Amount</TableHeaderCell>
-      </TableRow>
-    </TableHead>
-    <TableBody>
-      <TableRow>
-        <TableCell>Acme Solar</TableCell>
-        <NumCell>
-          <Amount value={482500} />
-        </NumCell>
-      </TableRow>
-    </TableBody>
-  </Table>
-</TableWrap>;
-```
-
-- Header cells are `table-head` (uppercase 11px, 0.08em) in `text-muted` over a `divider` rule.
-- Figures go in `NumCell` (or `TableCell numeric`): Barlow Semi Condensed, tabular numerals, right-aligned. Mark their header `numeric` too.
-- Rows are ruled in ink at 8% and take a 4% ink tint on hover.
-- `TableWrap` is a named, focusable region, so keyboard users can scroll it.
-
-## Sorting, selection and the bulk bar
-
-```tsx
-<BulkBar count={chosen.length} onClear={clear}>
-  <BulkBarAction>
-    <Icon icon={Download} size="button" />
-    Export
-  </BulkBarAction>
-</BulkBar>
-<TableWrap label="Projects" sticky className="max-h-screen">
-  <Table>
-    <TableHead>
-      <TableRow>
-        <TableSelectCell header label="Select all projects" checked={all}
-          indeterminate={some} onCheckedChange={chooseAll} />
-        <TableSortHeader sort="ascending" onSort={sortByClient}>Client</TableSortHeader>
+        <TableSelectCell
+          header
+          label="Select all projects"
+          checked={all}
+          indeterminate={some}
+          onCheckedChange={chooseAll}
+        />
+        <TableSortHeader sort="ascending" onSort={sortByName}>
+          Project
+        </TableSortHeader>
+        <TableHeaderCell>Status</TableHeaderCell>
+        <TableHeaderCell numeric>Capacity</TableHeaderCell>
       </TableRow>
     </TableHead>
     <TableBody>
       <TableRow selected>
-        <TableSelectCell label="Select Acme Solar" checked onCheckedChange={choose} />
-        <TableCell>Acme Solar</TableCell>
+        <TableSelectCell
+          label="Select Pavagada Phase 2"
+          checked
+          onCheckedChange={choose}
+        />
+        <TableCell main sub="Tumakuru, Karnataka">
+          Pavagada Phase 2
+        </TableCell>
+        <TableCell>
+          <Badge tone="success">Exported</Badge>
+        </TableCell>
+        <NumCell>50.04 MWp</NumCell>
       </TableRow>
     </TableBody>
   </Table>
 </TableWrap>;
+
+<BulkBar count={chosen.length} onClear={clear}>
+  <BulkBarAction>
+    <Icon icon={Download} />
+    Export
+  </BulkBarAction>
+</BulkBar>;
 ```
 
-- `TableSortHeader` sets `aria-sort` and holds a button: a 13px arrow, `accent` on hover; the sorted column's name turns ink and its arrow `accent`. You sort the rows and choose the next direction; sort one column at a time.
-- `TableSelectCell` is the narrow first column with a named checkbox; in the header it selects all and shows a dash for some. Mark chosen rows `selected`: they fill `accent-100`.
-- While rows are chosen, `BulkBar` replaces the table's toolbar: the one deep steel field in an app (`accent-900`, type reversed to `bg`, reversing in dark). It says how many are chosen, politely to screen readers, and ends with a clear button. Confirm a destructive action in a Dialog that says how many rows it affects.
-- `TableWrap sticky` keeps the header in view as a long table scrolls inside it: give the wrap a height.
+| Part                       | Use                                                                   |
+| -------------------------- | --------------------------------------------------------------------- |
+| `TableWrap`                | The frame: `toolbar`, scroll area and `footer`. `plain` inside a Card |
+| `TableCell main`           | The row's name, with an optional second line in `sub`                 |
+| `NumCell`                  | A figure with its unit. Mark its header `numeric` too                 |
+| `TableCell actions`        | The last column: one ghost icon button that opens a `Menu`            |
+| `TableSortHeader`          | A column people can sort by                                           |
+| `TableSelectCell`          | The checkbox column. With `header` it selects all                     |
+| `BulkBar`, `BulkBarAction` | The floating bar of actions on the chosen rows                        |
 
-and `text-muted` for dates and secondary values. On mobile keep to the three or four columns that matter.
+- A table wider than its frame scrolls sideways. The scroll area is a named region that takes focus, so keyboard users can scroll it too.
+- Give `TableWrap` a maximum height and the rows scroll under the header.
+- `TableSortHeader` sets `aria-sort` and calls `onSort`. You sort the rows and choose the next direction.
+- Render `BulkBar` after the table while rows are chosen. It stays at the foot of the screen, and screen readers hear the count change.
+- `<Table compact>` has shorter rows, for dense data.
 
-**Don't** squeeze columns to fit a phone, or set figures in the body face.
+**Do** put the unit in the cell, "50.04 MWp", and show a `RecordList` instead on phones for an app's main collection. To keep the toolbar and footer, put both in the `TableWrap`: the list with `rounded-none border-0 shadow-none tablet:hidden`, the `Table` with `hidden tablet:table`.
+
+**Don't** sort by more than one column at a time, or run a destructive bulk action without a Dialog that says how many rows it affects.
 
 <Primary />
 

@@ -1,0 +1,57 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./WorkspaceSwitcher.stories";
+
+<Meta of={S} name="Docs" />
+
+# WorkspaceSwitcher
+
+Moves between the companies someone works for, at the top of the sidebar.
+
+```tsx
+import { WorkspaceSwitcher } from "@rensaar/ui";
+
+<WorkspaceSwitcher
+  workspaces={[
+    {
+      id: "rensaar",
+      name: "Rensaar Projects",
+      plan: "Business",
+      role: "Owner",
+      seats: "42 seats",
+    },
+    { id: "surya", name: "Surya EPC", plan: "Team", role: "Designer" },
+  ]}
+  currentId="rensaar"
+  onSwitch={goToWorkspace}
+  actions={[
+    [
+      { label: "Create a workspace", icon: Plus, onSelect: create },
+      {
+        label: "Invitations",
+        icon: Mail,
+        count: pending,
+        onSelect: openInvitations,
+      },
+    ],
+    [{ label: "Workspace settings", icon: Settings, onSelect: openSettings }],
+  ]}
+/>;
+```
+
+- Show it with one workspace too, so that people can create another or open their invitations.
+- A search appears from six workspaces.
+- `compact` shows only the picture, for a collapsed sidebar or a phone’s top bar.
+- On a phone the menu is a sheet.
+- The last three days of a trial are in amber.
+
+**Do** go to the same page in the new workspace if it exists there, and to its home page if not.
+
+**Don't** put sign-out here. That belongs in the [AccountMenu](?path=/docs/components-accountmenu--docs).
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

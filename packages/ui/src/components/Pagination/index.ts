@@ -1,12 +1,10 @@
 export {
   PageFirst,
-  PageGap,
-  PageLink,
   PageNext,
   PagePrevious,
+  PageSummary,
   Pagination,
-  pageRange,
-  type PageLinkProps,
+  type PageButtonProps,
   type PageStepProps,
   type PaginationProps,
 } from "./Pagination.tsx";

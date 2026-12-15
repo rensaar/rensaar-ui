@@ -1,32 +1,46 @@
-import { layout } from "@rensaar/tokens";
-import referencePhoto from "@rensaar/tokens/photography/reference-photo.jpg";
 import {
   AccountMenu,
+  AccountMenuTheme,
   Icon,
   MenuItem,
   MenuSeparator,
+  ThemeProvider,
   type AccountMenuProps,
 } from "@rensaar/ui";
-import { LogOut, Settings, ShieldCheck } from "lucide-react";
-import { expect, screen, within } from "storybook/test";
+import {
+  CircleHelp,
+  CreditCard,
+  Keyboard,
+  LogOut,
+  Settings,
+  ShieldCheck,
+  UserRound,
+} from "lucide-react";
+import { expect, screen, waitFor, within } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { atDesktop, atMobile, atTablet } from "../viewports";
+import { hasCoarseRule, rgb, token } from "../checks";
+import { atDesktop, atMobile, atTablet, px } from "../viewports";
+
+// Stands in for the sign-in provider's picture.
+const picture = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><path fill="teal" d="M0 0h8v8H0z"/><circle cx="4" cy="3" r="1.5" fill="white"/><path fill="white" d="M1 8a3 3 0 0 1 6 0z"/></svg>',
+)}`;
 
 const items = (
   <>
     <MenuItem>
-      <Icon icon={Settings} size="iconButton" />
+      <Icon icon={Settings} />
       Manage account
     </MenuItem>
     <MenuItem asChild>
       <a href="#admin">
-        <Icon icon={ShieldCheck} size="iconButton" />
+        <Icon icon={ShieldCheck} />
         Admin console
       </a>
     </MenuItem>
     <MenuSeparator />
     <MenuItem>
-      <Icon icon={LogOut} size="iconButton" />
+      <Icon icon={LogOut} />
       Sign out
     </MenuItem>
   </>
@@ -68,51 +82,116 @@ async function opens(
       .map((i) => i.textContent),
   ).toEqual(["Manage account", "Admin console", "Sign out"]);
   // Aligned to the button's end.
-  await expect(menu.getBoundingClientRect().right).toBeCloseTo(
-    button.getBoundingClientRect().right,
-    0,
+  await waitFor(() =>
+    expect(menu.getBoundingClientRect().right).toBeCloseTo(
+      button.getBoundingClientRect().right,
+      0,
+    ),
   );
   return { button, menu };
 }
 
-export const Initials = meta.story({
-  play: async ({ canvasElement, userEvent }) => {
-    const { button } = await opens(canvasElement, (el) => userEvent.click(el));
-    await userEvent.keyboard("{Escape}");
-    await expect(button).toHaveFocus();
-  },
-});
-
-export const Picture = meta.story({ args: { src: referencePhoto } });
-
-export const Open = meta.story({
+/** The approved AccountMenu card: every item an app usually has. */
+export const Card = meta.story({
   globals: atDesktop,
-  play: async ({ canvasElement, userEvent }) => {
-    await opens(canvasElement, (el) => userEvent.click(el));
+  render: (args, { globals }) => (
+    <ThemeProvider
+      defaultTheme={globals.theme === "dark" ? "dark" : "light"}
+      storageKey="rensaar-account-menu-story"
+    >
+      <AccountMenu {...args}>
+        <MenuItem>
+          <Icon icon={UserRound} />
+          Profile
+        </MenuItem>
+        <MenuItem shortcut="G S">
+          <Icon icon={Settings} />
+          Settings
+        </MenuItem>
+        <MenuItem>
+          <Icon icon={CreditCard} />
+          Plan and billing
+        </MenuItem>
+        <MenuSeparator />
+        <AccountMenuTheme />
+        <MenuItem shortcut="?" className="pointer-coarse:hidden">
+          <Icon icon={Keyboard} />
+          Keyboard shortcuts
+        </MenuItem>
+        <MenuItem>
+          <Icon icon={CircleHelp} />
+          Help centre
+        </MenuItem>
+        <MenuSeparator />
+        <MenuItem>
+          <Icon icon={LogOut} />
+          Sign out
+        </MenuItem>
+      </AccountMenu>
+    </ThemeProvider>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button"));
+    const menu = await screen.findByRole("menu");
+    await expect(px(getComputedStyle(menu).width)).toBe(
+      token("account-menu-width"),
+    );
   },
 });
 
-export const OpenDark = meta.story({
-  globals: { ...atDesktop, theme: "dark" },
-  play: async ({ canvasElement, userEvent }) => {
-    await opens(canvasElement, (el) => userEvent.click(el));
-  },
-});
-
-export const OpenMobile = meta.story({
+/** On a phone the same list is a sheet. */
+export const CardMobile = Card.extend({
   globals: atMobile,
-  play: async ({ canvasElement, userEvent }) => {
-    await opens(canvasElement, (el) => userEvent.click(el));
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button"));
+    const sheet = await screen.findByRole("dialog", {
+      name: "Account: Asha Rao",
+    });
+    await waitFor(() =>
+      expect(
+        within(sheet).getByRole("radiogroup", { name: "Theme" }),
+      ).toBeVisible(),
+    );
     await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
       window.innerWidth,
     );
   },
 });
 
-export const OpenTablet = meta.story({
-  globals: atTablet,
+export const Initials = meta.story({
   play: async ({ canvasElement, userEvent }) => {
-    await opens(canvasElement, (el) => userEvent.click(el));
+    const { button } = await opens(canvasElement, (el) => userEvent.click(el));
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(button).toHaveFocus());
+    const s = getComputedStyle(button);
+    await expect(px(s.height)).toBe(token("control-md"));
+    await expect(px(s.width)).toBe(token("control-md"));
+    await expect(hasCoarseRule("pointer-coarse:h-touch", "height")).toBe(true);
+  },
+});
+
+export const Picture = meta.story({
+  args: { src: picture },
+  play: async ({ canvas }) => {
+    // No initials on screen, so the name is the label alone.
+    await expect(
+      canvas.getByRole("button", { name: "Account: Asha Rao" }),
+    ).toBeVisible();
+  },
+});
+
+/** Without a name or a detail, the menu starts with the app's items. */
+export const NoPerson = meta.story({
+  args: { label: "Account", name: undefined, detail: undefined },
+});
+
+export const Open = meta.story({
+  globals: atDesktop,
+  play: async ({ canvasElement, userEvent }) => {
+    const { menu } = await opens(canvasElement, (el) => userEvent.click(el));
+    await expect(getComputedStyle(menu).backgroundColor).toBe(
+      rgb("color-surface-overlay"),
+    );
   },
 });
 
@@ -122,13 +201,16 @@ export const Loading = meta.story({
   play: async ({ canvas }) => {
     const status = canvas.getByRole("status", { name: "Loading account" });
     const s = getComputedStyle(status);
-    await expect(s.width).toBe(layout["target-min"]);
-    await expect(s.height).toBe(layout["target-min"]);
+    await expect(px(s.width)).toBe(token("control-md"));
+    await expect(px(s.height)).toBe(token("control-md"));
     await expect(canvas.queryByRole("button")).toBeNull();
   },
 });
 
-export const LoadingDark = meta.story({
-  args: { loading: true, loadingLabel: "Loading account" },
-  globals: { theme: "dark" },
+export const Tablet = meta.story({
+  globals: atTablet,
+  play: async ({ canvasElement, userEvent }) => {
+    await opens(canvasElement, (el) => userEvent.click(el));
+  },
 });
+export const Desktop = meta.story({ globals: atDesktop });

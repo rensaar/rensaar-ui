@@ -1,0 +1,39 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Timeline.stories";
+
+<Meta of={S} name="Docs" />
+
+# Timeline
+
+Who did what, and when, with the newest first.
+
+```tsx
+import { formatActivityTime, Timeline, TimelineItem } from "@rensaar/ui";
+import { Pencil } from "lucide-react";
+
+<Timeline aria-label="Activity">
+  <TimelineItem
+    icon={Pencil}
+    time={formatActivityTime(event.at)}
+    dateTime={event.at.toISOString()}
+  >
+    <strong>Arun Patra</strong> changed row pitch to 5.8 m
+  </TimelineItem>
+</Timeline>;
+```
+
+- Write one sentence for each event, with who did it in `<strong>`.
+- `formatActivityTime` gives "Today, 11:20", then "14 Dec, 17:03". It uses the machine's time zone, so call it in the browser.
+- Tint the dot only for an outcome: `success` when something finished, `danger` when it failed.
+
+**Do** put a "Show older activity" button below a long list.
+
+**Don't** use it for steps still to come. That is a [Stepper](?path=/docs/components-navigation-stepper--docs).
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

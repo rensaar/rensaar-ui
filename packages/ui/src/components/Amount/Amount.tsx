@@ -8,15 +8,14 @@ export interface AmountProps
     FormatAmountOptions {
   /** The amount in rupees. */
   value: number;
-  /** Set it in `data-strong` for totals. */
+  /** Semibold, for totals. */
   strong?: boolean;
 }
 
 /**
- * An amount as the design system writes it: `₹ 4,82,500`, Indian grouping,
- * in Barlow Semi Condensed with tabular numerals. Barlow has no ₹, so the
- * font stack sets the sign in Hind. The machine-readable value rides along
- * in a `<data>` element.
+ * An amount in rupees: `₹ 4,82,500`, with Indian grouping and tabular
+ * figures. It takes the size and colour of the text around it. The
+ * machine-readable value rides along in a `<data>` element.
  */
 export function Amount({
   value,
@@ -30,8 +29,8 @@ export function Amount({
     <data
       value={String(value)}
       className={cn(
-        "font-dense whitespace-nowrap tabular-nums",
-        strong ? "text-data-strong" : "text-data",
+        "whitespace-nowrap tabular-nums",
+        strong && "font-semibold text-strong",
         className,
       )}
       {...props}

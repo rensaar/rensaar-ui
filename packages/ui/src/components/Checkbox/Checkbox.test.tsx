@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { createRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { Checkbox } from "./Checkbox.tsx";
+import { CheckboxGroup } from "./CheckboxGroup.tsx";
 
 describe("Checkbox", () => {
   it("is a native checkbox named by its label", async () => {
@@ -57,15 +58,12 @@ describe("Checkbox", () => {
 
   it("draws the box from the tokens", () => {
     render(<Checkbox aria-invalid>Terms</Checkbox>);
-    const box = screen.getByRole("checkbox").nextElementSibling;
-    expect(box).toHaveAttribute("aria-hidden", "true");
+    const box = screen.getByRole("checkbox");
+    expect(box.nextElementSibling).toHaveAttribute("aria-hidden", "true");
     expect(box).toHaveClass(
-      "size-choice-size",
-      "border-choice",
-      "peer-checked:bg-accent",
-      "peer-checked:after:border-tick",
-      "peer-indeterminate:after:h-choice-stroke",
-      "peer-aria-invalid:border-error",
+      "checked:bg-brand",
+      "indeterminate:bg-brand",
+      "aria-invalid:border-danger",
     );
   });
 
@@ -74,6 +72,30 @@ describe("Checkbox", () => {
     render(<Checkbox disabled>Locked</Checkbox>);
     await user.click(screen.getByText("Locked"));
     expect(screen.getByRole("checkbox")).not.toBeChecked();
-    expect(screen.getByText("Locked")).toHaveClass("has-disabled:opacity-45");
+    expect(screen.getByText("Locked")).toHaveClass(
+      "has-disabled:cursor-not-allowed",
+    );
+  });
+});
+
+describe("CheckboxGroup", () => {
+  it("names its boxes together and carries their error", () => {
+    render(
+      <CheckboxGroup
+        label="Export formats"
+        help="One file each."
+        error="Choose at least one format."
+      >
+        <Checkbox>DXF</Checkbox>
+        <Checkbox>PDF</Checkbox>
+      </CheckboxGroup>,
+    );
+    const group = screen.getByRole("group", { name: "Export formats" });
+    expect(group).toHaveAccessibleDescription(
+      "One file each. Choose at least one format.",
+    );
+    expect(screen.getByRole("checkbox", { name: "DXF" })).toHaveClass(
+      "not-checked:border-danger",
+    );
   });
 });

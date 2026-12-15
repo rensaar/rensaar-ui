@@ -1,34 +1,33 @@
-import { Tab, TabList, TabPanel, Tabs } from "@rensaar/ui";
+import { Count, Tab, TabList, TabPanel, Tabs } from "@rensaar/ui";
 import { expect, fn } from "storybook/test";
 import preview from "../../../.storybook/preview";
 import { hasCoarseRule, rgb, token } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const sections = [
-  ["details", "Details", "Bill to, dates and the place of supply."],
-  ["items", "Line items", "Each module, inverter and structure line."],
-  ["taxes", "Taxes", "IGST, or CGST and SGST, per line."],
-  ["payments", "Payments", "Advances and the balance due."],
-  ["documents", "Documents", "The purchase order and delivery challans."],
-  ["notes", "Notes", "Anything the accounts team should know."],
-  ["history", "History", "Who changed what, and when."],
+  ["overview", "Overview", "Capacity, site and owner."],
+  ["layouts", "Layouts", "Twelve layouts, the newest first."],
+  ["exports", "Exports", "Drawings and bills of quantities."],
+  ["members", "Members", "Who can open and edit this project."],
+  ["settings", "Settings", "Name, units and region."],
 ] as const;
 
 const meta = preview.meta({
   title: "Components/Tabs",
   component: Tabs,
-  args: { defaultValue: "details", onValueChange: fn() },
+  args: { defaultValue: "overview", onValueChange: fn() },
   render: (args) => (
     <Tabs {...args}>
-      <TabList aria-label="Invoice">
+      <TabList aria-label="Project">
         {sections.map(([value, label]) => (
           <Tab key={value} value={value}>
             {label}
+            {value === "layouts" ? <Count>12</Count> : null}
           </Tab>
         ))}
       </TabList>
       {sections.map(([value, , body]) => (
-        <TabPanel key={value} value={value} className="py-4 text-body">
+        <TabPanel key={value} value={value} className="py-4">
           {body}
         </TabPanel>
       ))}
@@ -36,39 +35,65 @@ const meta = preview.meta({
   ),
 });
 
+/** The approved Tabs card, rebuilt from the component, with its panel. */
+export const Card = meta.story();
+
 export const Default = meta.story({
   play: async ({ canvas, userEvent, args }) => {
-    const list = canvas.getByRole("tablist", { name: "Invoice" });
+    const list = canvas.getByRole("tablist", { name: "Project" });
     await expect(getComputedStyle(list).borderBottomColor).toBe(
-      rgb("color-divider"),
+      rgb("color-border"),
     );
-    const open = canvas.getByRole("tab", { name: "Details" });
-    const other = canvas.getByRole("tab", { name: "Taxes" });
-    await expect(getComputedStyle(open).color).toBe(rgb("color-text"));
+    const open = canvas.getByRole("tab", { name: "Overview" });
+    const other = canvas.getByRole("tab", { name: "Exports" });
+    await expect(getComputedStyle(open).color).toBe(rgb("color-text-strong"));
     await expect(getComputedStyle(other).color).toBe(rgb("color-text-muted"));
     const rule = getComputedStyle(open, "::after");
-    await expect(rule.backgroundColor).toBe(rgb("color-accent"));
+    await expect(rule.backgroundColor).toBe(rgb("color-brand"));
     await expect(px(rule.height)).toBe(token("tab-indicator"));
     await expect(getComputedStyle(other, "::after").content).toBe("none");
     await userEvent.click(other);
-    await expect(args.onValueChange).toHaveBeenCalledWith("taxes");
-    await expect(canvas.getByRole("tabpanel")).toHaveTextContent("IGST");
+    await expect(args.onValueChange).toHaveBeenCalledWith("exports");
+    await expect(canvas.getByRole("tabpanel")).toHaveTextContent("Drawings");
+  },
+});
+
+export const Disabled = meta.story({
+  render: (args) => (
+    <Tabs {...args}>
+      <TabList aria-label="Project">
+        <Tab value="overview">Overview</Tab>
+        <Tab value="exports" disabled>
+          Exports
+        </Tab>
+      </TabList>
+      <TabPanel value="overview" className="py-4">
+        Capacity, site and owner.
+      </TabPanel>
+    </Tabs>
+  ),
+  play: async ({ canvas }) => {
+    const tab = canvas.getByRole("tab", { name: "Exports" });
+    await expect(tab).toBeDisabled();
+    await expect(getComputedStyle(tab).color).toBe(rgb("color-text-disabled"));
   },
 });
 
 export const Keyboard = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
-    const details = canvas.getByRole("tab", { name: "Details" });
-    await expect(details).toHaveFocus();
-    const ring = getComputedStyle(details);
-    await expect(ring.outlineColor).toBe(rgb("color-accent"));
-    await expect(px(ring.outlineOffset)).toBe(-2);
+    const overview = canvas.getByRole("tab", { name: "Overview" });
+    await expect(overview).toHaveFocus();
+    await expect(getComputedStyle(overview).outlineColor).toBe(
+      rgb("color-focus-ring"),
+    );
     await userEvent.keyboard("{ArrowRight}");
-    await expect(canvas.getByRole("tab", { name: "Line items" })).toHaveFocus();
-    await expect(canvas.getByRole("tabpanel")).toHaveTextContent("inverter");
+    await expect(canvas.getByRole("tab", { name: /^Layouts/ })).toHaveFocus();
+    await expect(canvas.getByRole("tabpanel")).toHaveTextContent("Twelve");
     await userEvent.keyboard("{End}");
-    await expect(canvas.getByRole("tab", { name: "History" })).toHaveFocus();
+    await expect(canvas.getByRole("tab", { name: "Settings" })).toHaveFocus();
+    await userEvent.keyboard("{Home}");
+    await expect(overview).toHaveFocus();
   },
 });
 

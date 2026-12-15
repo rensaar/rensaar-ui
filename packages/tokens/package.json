@@ -1,7 +1,7 @@
 {
   "name": "@rensaar/tokens",
   "version": "1.1.0",
-  "description": "Design tokens generated from the Rensaar Design System.",
+  "description": "Design tokens for the Rensaar Web Design System.",
   "license": "UNLICENSED",
   "type": "module",
   "sideEffects": [
@@ -13,16 +13,17 @@
       "import": "./dist/index.js"
     },
     "./tokens.css": "./src/generated/tokens.css",
-    "./tokens.json": "./src/source/tokens.json",
-    "./fonts/*": "./src/source/fonts/*",
-    "./brand-mark/*": "./src/source/brand-mark/*",
-    "./photography/*": "./src/source/photography/*",
+    "./tokens.json": "./src/tokens.json",
+    "./fonts/*": "./src/fonts/*",
+    "./brand-mark/*": "./src/brand-mark/*",
     "./package.json": "./package.json"
   },
   "files": [
     "dist",
     "src/generated/tokens.css",
-    "src/source"
+    "src/tokens.json",
+    "src/fonts",
+    "src/brand-mark"
   ],
   "repository": {
     "type": "git",

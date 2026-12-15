@@ -16,7 +16,11 @@ describe("SkipLink", () => {
     );
     const skip = screen.getByRole("link", { name: "Skip to content" });
     expect(skip).toHaveAttribute("href", "#main");
-    expect(skip).toHaveClass("not-focus:sr-only", "shadow-md", "bg-bg");
+    expect(skip).toHaveClass(
+      "not-focus:sr-only",
+      "shadow-lg",
+      "bg-surface-raised",
+    );
     await userEvent.tab();
     expect(skip).toHaveFocus();
   });

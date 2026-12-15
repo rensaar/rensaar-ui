@@ -1,5 +1,12 @@
-import { layout, textStyle } from "@rensaar/tokens";
-import { Button, Field, Grid, GridCell, Input, Textarea } from "@rensaar/ui";
+import {
+  Button,
+  Field,
+  Input,
+  InputAddon,
+  InputGroup,
+  SearchInput,
+  Textarea,
+} from "@rensaar/ui";
 import { expect } from "storybook/test";
 import preview from "../../../.storybook/preview";
 import { hasCoarseRule, rgb, token } from "../checks";
@@ -8,130 +15,180 @@ import { atDesktop, atMobile, atTablet, px } from "../viewports";
 const meta = preview.meta({
   title: "Components/Forms/Field and input",
   component: Field,
-  args: { label: "Company name", children: <Input name="company" /> },
+  args: {
+    label: "Project name",
+    children: <Input name="project" defaultValue="Pavagada Phase 2" />,
+  },
   argTypes: { children: { control: false } },
 });
 
+const Form = () => (
+  <div className="flex max-w-dialog-width-md flex-col gap-5">
+    <Field label="Project name">
+      <Input defaultValue="Pavagada Phase 2" />
+    </Field>
+    <div className="grid gap-4 tablet:grid-cols-2">
+      <Field label="Plant capacity">
+        <InputGroup>
+          <Input defaultValue="50.0" inputMode="decimal" />
+          <InputAddon>MWp</InputAddon>
+        </InputGroup>
+      </Field>
+      <Field label="GST number" error="Enter all 15 characters.">
+        <Input defaultValue="29AAQCR0838" />
+      </Field>
+    </div>
+    <Field label="Notes" optional help="Shown on the layout report.">
+      <Textarea placeholder="Anything the design team should know" />
+    </Field>
+  </div>
+);
+
+/** The approved TextField card, rebuilt from the components. */
+export const Card = meta.story({ render: Form });
+
 export const Default = meta.story({
   play: async ({ canvas, userEvent }) => {
-    const input = canvas.getByLabelText("Company name");
+    const input = canvas.getByLabelText("Project name");
     const s = getComputedStyle(input);
     await expect(s.backgroundColor).toBe(rgb("color-surface"));
-    await expect(s.borderTopColor).toBe(rgb("color-border-control"));
-    await expect(s.fontSize).toBe(textStyle["input-text"].fontSize);
-    await expect(Number.parseFloat(s.height)).toBeGreaterThanOrEqual(
-      Number.parseFloat(layout["target-min"]),
-    );
-    await userEvent.click(input);
-    await expect(getComputedStyle(input).borderTopColor).toBe(
-      rgb("color-accent"),
-    );
-    await userEvent.type(input, "Rensaar Private Limited");
-    await expect(input).toHaveValue("Rensaar Private Limited");
+    await expect(s.borderTopColor).toBe(rgb("color-border-field"));
+    await expect(px(s.height)).toBe(token("control-md"));
+    await userEvent.clear(input);
+    await userEvent.type(input, "Bhadla");
+    await expect(input).toHaveValue("Bhadla");
     await expect(
       hasCoarseRule("pointer-coarse:text-input-text-touch", "font-size"),
     ).toBe(true);
   },
 });
 
-export const WithHelp = meta.story({
-  args: {
-    label: "GSTIN",
-    help: "15 characters, as on your GST certificate.",
-    children: <Input name="gstin" autoComplete="off" />,
+export const Focused = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    const input = canvas.getByLabelText("Project name");
+    const before = getComputedStyle(input).boxShadow;
+    await userEvent.click(input);
+    await Promise.all(input.getAnimations().map((a) => a.finished));
+    const s = getComputedStyle(input);
+    await expect(s.borderTopColor).toBe(rgb("color-focus-ring"));
+    await expect(s.boxShadow).not.toBe(before);
   },
+});
+
+export const WithHelp = meta.story({
+  args: { help: "Shown on the layout report." },
   play: async ({ canvas }) => {
-    await expect(canvas.getByLabelText("GSTIN")).toHaveAccessibleDescription(
-      "15 characters, as on your GST certificate.",
-    );
+    await expect(
+      canvas.getByLabelText("Project name"),
+    ).toHaveAccessibleDescription("Shown on the layout report.");
   },
 });
 
 export const WithError = meta.story({
   args: {
-    label: "Email",
-    error: "Enter an email like name@company.in.",
-    children: <Input type="email" name="email" defaultValue="arun@" />,
+    label: "GST number",
+    error: "Enter all 15 characters.",
+    children: <Input defaultValue="29AAQCR0838" />,
   },
   play: async ({ canvas }) => {
-    const input = canvas.getByLabelText("Email");
+    const input = canvas.getByLabelText("GST number");
     await expect(input).toBeInvalid();
+    await expect(input).toHaveAccessibleDescription("Enter all 15 characters.");
     await expect(getComputedStyle(input).borderTopColor).toBe(
-      rgb("color-error"),
+      rgb("color-danger"),
     );
-    await expect(
-      getComputedStyle(canvas.getByText(/Enter an email/)).color,
-    ).toBe(rgb("color-error"));
   },
 });
 
 export const Disabled = meta.story({
-  args: {
-    label: "Account number",
-    disabled: true,
-    children: <Input name="account" defaultValue="Locked after verification" />,
-  },
+  args: { disabled: true },
   play: async ({ canvas }) => {
-    const input = canvas.getByLabelText("Account number");
+    const input = canvas.getByLabelText("Project name");
     await expect(input).toBeDisabled();
-    await expect(getComputedStyle(input).opacity).toBe("0.45");
+    const s = getComputedStyle(input);
+    await expect(s.backgroundColor).toBe(rgb("color-bg-subtle"));
+    await expect(s.color).toBe(rgb("color-text-disabled"));
+  },
+});
+
+export const Placeholder = meta.story({
+  args: { children: <Input placeholder="Pavagada Phase 2" /> },
+});
+
+export const WithUnit = meta.story({
+  args: {
+    label: "Plant capacity",
+    children: (
+      <InputGroup>
+        <Input defaultValue="50.0" inputMode="decimal" />
+        <InputAddon>MWp</InputAddon>
+      </InputGroup>
+    ),
+  },
+});
+
+export const WithPrefix = meta.story({
+  args: {
+    label: "Cost per watt",
+    children: (
+      <InputGroup>
+        <InputAddon>₹</InputAddon>
+        <Input defaultValue="42.50" inputMode="decimal" />
+      </InputGroup>
+    ),
+  },
+});
+
+export const Search = meta.story({
+  render: () => (
+    <SearchInput
+      aria-label="Search projects"
+      placeholder="Search projects"
+      shortcut="⌘K"
+      className="max-w-prose"
+    />
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const search = canvas.getByRole("searchbox", { name: "Search projects" });
+    await userEvent.type(search, "Pavagada");
+    await expect(search).toHaveValue("Pavagada");
   },
 });
 
 export const Multiline = meta.story({
   args: {
-    label: "Site notes",
-    help: "Access roads, shading, anything the survey should know.",
+    label: "Notes",
+    optional: true,
     children: <Textarea name="notes" />,
   },
   play: async ({ canvas }) => {
-    const ta = canvas.getByLabelText("Site notes");
+    const ta = canvas.getByRole("textbox", { name: /Notes/ });
     await expect(px(getComputedStyle(ta).minHeight)).toBe(
       token("textarea-min-height"),
     );
-    const label = getComputedStyle(canvas.getByText("Site notes"));
-    await expect(px(label.marginBottom)).toBe(token("field-gap"));
   },
 });
 
-export const Placeholder = meta.story({
-  args: {
-    label: "Search projects",
-    children: <Input type="search" name="q" placeholder="Name or city" />,
-  },
+export const Small = meta.story({
+  args: { label: "Filter", children: <Input size="sm" placeholder="City" /> },
 });
 
-/** A sign-up form as it stacks: one column on mobile, two on tablet up. */
-const Form = () => (
+const Page = () => (
   <form
-    className="max-w-page"
+    className="flex max-w-prose flex-col gap-5"
     onSubmit={(e) => {
       e.preventDefault();
     }}
   >
-    <Grid>
-      <GridCell>
-        <Field label="Full name" required>
-          <Input name="name" autoComplete="name" />
-        </Field>
-      </GridCell>
-      <GridCell>
-        <Field label="Work email" required help="Invoices go here.">
-          <Input type="email" name="email" autoComplete="email" />
-        </Field>
-      </GridCell>
-      <GridCell span={12}>
-        <Field label="What are you planning?">
-          <Textarea name="plan" />
-        </Field>
-      </GridCell>
-    </Grid>
-    <Button type="submit" variant="primary" block>
-      Request a demo
-    </Button>
+    <Form />
+    <div className="flex justify-end gap-2">
+      <Button variant="ghost">Cancel</Button>
+      <Button type="submit" variant="primary">
+        Save project
+      </Button>
+    </div>
   </form>
 );
-
-export const Mobile = meta.story({ render: Form, globals: atMobile });
-export const Tablet = meta.story({ render: Form, globals: atTablet });
-export const Desktop = meta.story({ render: Form, globals: atDesktop });
+export const Mobile = meta.story({ render: Page, globals: atMobile });
+export const Tablet = meta.story({ render: Page, globals: atTablet });
+export const Desktop = meta.story({ render: Page, globals: atDesktop });

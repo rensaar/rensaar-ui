@@ -1,0 +1,28 @@
+<!-- @dsCard height=336 -->
+<div class="cover">
+<svg class="band" viewBox="0 0 960 104" width="960" height="104" aria-hidden="true">
+<!-- blocks: color-brand slab 280×104, neutral-950 ink 136×104, brand-100 tint 248×104, brand-700 disc d=104 (the sun mark's place), radius-md corners
+     arrangement: one horizontal strip of unequal blocks bleeding off the top, the way an app's sidebar, cards and chips sit side by side
+     pattern: geometric/modular dense UI -> tiles cut by radius-sm on the tint block, some merged two-wide like segmented controls and chips
+     scales: tile 28×16, gap space-2 (8px), inset space-4 (16px); radii radius-md, radius-sm, radius-full -->
+<rect class="b-brand r-md" x="0" y="-12" width="280" height="116"/>
+<rect class="b-ink r-md" x="296" y="-12" width="136" height="116"/>
+<rect class="b-tint r-md" x="484" y="-12" width="264" height="116"/>
+<rect class="t-brand r-sm" x="500" y="16" width="64" height="16"/><rect class="t-brand r-sm" x="572" y="16" width="28" height="16"/><rect class="t-light r-sm" x="608" y="16" width="64" height="16"/><rect class="t-light r-sm" x="680" y="16" width="28" height="16"/><rect class="t-light r-sm" x="500" y="40" width="28" height="16"/><rect class="t-light r-sm" x="536" y="40" width="28" height="16"/><rect class="t-brand r-sm" x="572" y="40" width="64" height="16"/><rect class="t-light r-sm" x="644" y="40" width="64" height="16"/><rect class="t-light r-sm" x="500" y="64" width="28" height="16"/><rect class="t-brand r-sm" x="536" y="64" width="28" height="16"/><rect class="t-light r-sm" x="572" y="64" width="28" height="16"/><rect class="t-light r-sm" x="608" y="64" width="28" height="16"/><rect class="t-brand r-sm" x="644" y="64" width="28" height="16"/><rect class="t-light r-sm" x="680" y="64" width="28" height="16"/>
+<circle class="b-steel" cx="852" cy="52" r="52"/>
+</svg>
+<div class="txt"><div class="name">Rensaar Web<br>Design System</div><div class="tag">Calm, precise product UI for SolarLayout, BESS and SubstationLayout.</div></div>
+</div>
+<style>
+.cover { position: relative; width: 960px; height: 336px; background: var(--color-bg); overflow: hidden; font-family: var(--font-sans); }
+.band { position: absolute; left: 0; top: 0; display: block; }
+.b-brand { fill: var(--color-brand); } .b-ink { fill: var(--neutral-950); } .b-tint { fill: var(--brand-100); } .b-steel { fill: var(--brand-700); }
+.t-light { fill: var(--brand-300); } .t-brand { fill: var(--color-brand); }
+.r-md { rx: var(--radius-md); } .r-sm { rx: var(--radius-sm); }
+[data-theme=dark] .b-ink { fill: var(--neutral-700); }
+[data-theme=dark] .b-tint { fill: var(--brand-900); }
+[data-theme=dark] .t-light { fill: var(--brand-600); } [data-theme=dark] .t-brand { fill: var(--brand-300); }
+.txt { position: absolute; left: 0; bottom: 24px; max-width: 900px; }
+.name { font-size: 64px; line-height: .95; font-weight: 600; letter-spacing: -0.03em; color: var(--color-text-strong); }
+.tag { margin-top: 12px; font-size: 14px; line-height: 20px; color: var(--color-text-muted); }
+</style>

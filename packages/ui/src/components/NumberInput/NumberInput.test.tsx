@@ -17,20 +17,62 @@ describe("parseNumber", () => {
 });
 
 describe("NumberInput", () => {
+  it("finishes a change with each press of + and −", async () => {
+    const user = userEvent.setup();
+    const onValueCommit = vi.fn();
+    render(
+      <NumberInput
+        aria-label="Rows"
+        steppers
+        value={5}
+        onValueCommit={onValueCommit}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Increase" }));
+    expect(onValueCommit).toHaveBeenCalledExactlyOnceWith(6);
+  });
+
+  it("follows the value while focused, until something is typed", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const field = (value: number) => (
+      <NumberInput aria-label="X" value={value} onValueChange={onValueChange} />
+    );
+    const { rerender } = render(field(10));
+    await user.tab();
+    rerender(field(20));
+    expect(screen.getByRole("textbox")).toHaveValue("20");
+    await user.tab();
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it("doesn't step when read-only", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <NumberInput
+        aria-label="X"
+        readOnly
+        steppers
+        defaultValue={5}
+        onValueChange={onValueChange}
+      />,
+    );
+    await user.click(screen.getByRole("textbox"));
+    await user.keyboard("{ArrowUp}");
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Increase" })).toBeDisabled();
+  });
+
   it("is a decimal text field with dense, right-aligned, tabular figures", () => {
     render(<NumberInput aria-label="Capacity" defaultValue={50} unit="MW" />);
     const input = screen.getByRole("textbox", { name: "Capacity" });
     expect(input).toHaveAttribute("inputmode", "decimal");
-    expect(input).toHaveClass(
-      "font-dense",
-      "text-data",
-      "tabular-nums",
-      "text-right",
-    );
+    expect(input).toHaveClass("tabular-nums");
     // The unit sits outside the figure, muted, and describes the field.
     expect(input).toHaveValue("50");
     expect(input).toHaveAccessibleDescription("MW");
-    expect(screen.getByText("MW")).toHaveClass("text-muted");
+    expect(screen.getByText("MW")).toHaveClass("text-muted", "bg-muted");
   });
 
   it("groups the Indian way when the field loses focus", async () => {
@@ -109,7 +151,10 @@ describe("NumberInput", () => {
     expect(fewer).toBeDisabled();
     // A stepper at its limit fades on its own; the field does not.
     expect(fewer.parentElement).not.toHaveAttribute("aria-disabled");
-    expect(more).toHaveClass("w-min", "border-l", "border-control");
+    expect(more).toHaveClass("w-control-md", "bg-muted");
+    // − before the number, + after it.
+    expect(fewer.nextElementSibling).toBe(screen.getByRole("textbox"));
+    expect(screen.getByRole("textbox").nextElementSibling).toBe(more);
     expect(more).toHaveAttribute("tabindex", "-1");
     await user.click(more);
     expect(onValueChange).toHaveBeenLastCalledWith(2);
@@ -132,8 +177,6 @@ describe("NumberInput", () => {
     expect(input.parentElement).toHaveAttribute("aria-disabled", "true");
     for (const button of screen.getAllByRole("button")) {
       expect(button).toBeDisabled();
-      // The box is faded once; the steppers inside it are not faded again.
-      expect(button).toHaveClass("in-aria-disabled:opacity-100");
     }
   });
 
@@ -164,8 +207,47 @@ describe("NumberInput", () => {
       "° 0° to 60°. Enter an angle up to 60°.",
     );
     expect(input.parentElement).toHaveClass(
-      "has-aria-invalid:border-error",
-      "has-focus-visible:border-accent",
+      "has-aria-invalid:border-danger",
+      "has-[input:focus]:border-focus-ring",
     );
+  });
+
+  it("commits one edit once, on Enter or on leaving the field", async () => {
+    const user = userEvent.setup();
+    const onValueCommit = vi.fn();
+    render(
+      <NumberInput
+        aria-label="Pitch"
+        defaultValue={5.8}
+        onValueCommit={onValueCommit}
+      />,
+    );
+    const input = screen.getByRole("textbox");
+    await user.click(input);
+    await user.tab();
+    expect(onValueCommit).not.toHaveBeenCalled();
+    await user.clear(input);
+    await user.type(input, "6.2{Enter}");
+    await user.tab();
+    expect(onValueCommit).toHaveBeenCalledOnce();
+    expect(onValueCommit).toHaveBeenCalledWith(6.2);
+  });
+
+  it("says Mixed for differing values, and has nothing to step from", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <NumberInput
+        aria-label="Tilt"
+        value={null}
+        mixed
+        onValueChange={onValueChange}
+      />,
+    );
+    const input = screen.getByRole("textbox");
+    expect(input).toHaveAttribute("placeholder", "Mixed");
+    await user.click(input);
+    await user.keyboard("{ArrowUp}");
+    expect(onValueChange).not.toHaveBeenCalled();
   });
 });

@@ -5,45 +5,39 @@ import * as S from "./DescriptionList.stories";
 
 # Description list
 
-> **Extension** (ARCHITECTURE §8.4). The design system has no description list yet. This one is drawn only from existing tokens and waits for brand approval and its place in the design system. See [`docs/EXTENSIONS.md`](https://github.com/rensaar/rensaar-ui/blob/main/docs/EXTENSIONS.md).
-
-A short set of named values: a build's version and commit, a project's capacity and site, a revision's status and date. It renders a `<dl>`: each term (`<dt>`) in `field-label` in `text-muted`, each value (`<dd>`) in `body` in ink, or in `data` with tabular numerals when it is a figure, like `NumCell`.
-
-It follows its container, not the viewport. In a container narrower than `tablet` (600px), each term sits above its value. From 600px the term takes the first of three columns and the value the other two; from `desktop` (1024px), the first of four.
+An object's details as pairs of labels and values.
 
 ```tsx
 import {
+  Badge,
   DescriptionDetails,
   DescriptionItem,
   DescriptionList,
   DescriptionTerm,
-  Text,
 } from "@rensaar/ui";
 
-<DescriptionList aria-label="Build">
+<DescriptionList aria-label="Project details">
   <DescriptionItem>
-    <DescriptionTerm>Version</DescriptionTerm>
-    <DescriptionDetails numeric>1.5.0</DescriptionDetails>
+    <DescriptionTerm>Status</DescriptionTerm>
+    <DescriptionDetails>
+      <Badge tone="success">Exported</Badge>
+    </DescriptionDetails>
   </DescriptionItem>
   <DescriptionItem>
-    <DescriptionTerm>Commit</DescriptionTerm>
-    <DescriptionDetails>
-      <Text as="code" variant="code">
-        8f0f35c
-      </Text>
-    </DescriptionDetails>
+    <DescriptionTerm>DC / AC ratio</DescriptionTerm>
+    <DescriptionDetails numeric>1.28</DescriptionDetails>
   </DescriptionItem>
 </DescriptionList>;
 ```
 
-- **`DescriptionItem`** groups one term with its value or values in a `<div>`, as HTML allows. You can also put `DescriptionTerm` and `DescriptionDetails` straight into the list.
-- **`numeric`** on `DescriptionDetails` sets a figure (a version, a capacity, a date) in Barlow Semi Condensed with tabular numerals.
-- Values may hold `code` (IDs, commit hashes), tags and long text. Text wraps, and an unbroken string breaks rather than overflowing.
-- `className` and other props go to the `<dl>`. `wrapperClassName` goes to the wrapper that the container query measures.
+- It follows its container, not the screen. Labels take two fifths of a narrow one, and 160px from 600px wide.
+- Long text wraps, and an unbroken ID breaks rather than overflowing.
+- A label can have several values: add a `DescriptionDetails` for each.
+- Put an ID in `<Text as="code" variant="code">`, with a copy button beside it.
 
-**Do** use it for a few named values about one thing, and give it an `aria-label` or a heading when the page has several.
+**Do** keep labels to one to three words, and mark figures `numeric`.
 
-**Don't** use it for records with several columns to compare: that is a `Table`. Don't use a two-column `Table` with row headers for key–value pairs either.
+**Don't** use it to compare several objects: that is a [Table](?path=/docs/components-table--docs).
 
 <Primary />
 

@@ -2,14 +2,11 @@ name: CI
 
 on:
   pull_request:
-    paths: &code
-      # Everything but Markdown and docs/: those get the Docs workflow. The
-      # design system's imported README is guarded by the source check, so it
-      # still runs CI.
+    paths:
+      &code # Everything but Markdown and docs/: those get the Docs workflow.
       - "**"
       - "!**/*.md"
       - "!docs/**"
-      - "packages/tokens/src/source/**"
   push:
     branches: [main]
     paths: *code
@@ -73,11 +70,8 @@ jobs:
           key: turbo-ci-${{ runner.os }}-${{ github.sha }}
           restore-keys: turbo-ci-${{ runner.os }}-
 
-      - name: Design system import unedited
-        run: pnpm check:design-system-source
-
       - name: Generated token files up to date
-        run: pnpm check:generated
+        run: pnpm tokens:check
 
       - name: Contrast, both themes
         run: pnpm check:contrast

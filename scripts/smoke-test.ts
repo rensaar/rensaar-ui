@@ -91,15 +91,19 @@ import {
   DialogClose,
   DialogContent,
   DialogDescription,
+  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "@rensaar/ui/dialog";
 
+import { Hero } from "@rensaar/ui/marketing";
+
 export function Showcase() {
   return (
     <main className="p-6">
-      <Heading level={1}>Smoke test</Heading>
-      <Text>Installed from the packed tarballs.</Text>
+      <Hero title="Smoke test" lead="Installed from the packed tarballs." />
+      <Heading level={2}>Components</Heading>
+      <Text>From the package root.</Text>
       <Card>
         <CardTitle>Total</CardTitle>
         <CardBody>
@@ -111,8 +115,10 @@ export function Showcase() {
           <Button>Open</Button>
         </DialogTrigger>
         <DialogContent>
-          <DialogTitle>Dialog</DialogTitle>
-          <DialogDescription>From the dialog subpath.</DialogDescription>
+          <DialogHeader>
+            <DialogTitle>Dialog</DialogTitle>
+            <DialogDescription>From the dialog subpath.</DialogDescription>
+          </DialogHeader>
           <DialogActions>
             <DialogClose asChild>
               <Button variant="secondary">Close</Button>
@@ -299,15 +305,15 @@ function checkBuild(app: string, outDir: string): void {
     .join("\n");
   const checks: [string, boolean][] = [
     [
-      "the token variables (--rs-color-accent)",
-      css.includes("--rs-color-accent:"),
+      "the token variables (--rw-color-brand)",
+      css.includes("--rw-color-brand:"),
     ],
     ["the dark theme ([data-theme=dark])", css.includes("[data-theme=dark]")],
-    // Only the library's Table uses this class, so it proves Tailwind scanned
+    // Only the library's floating panels use this class, so it proves Tailwind scanned
     // node_modules/@rensaar/ui/dist through the @source line.
     [
-      "a utility from the library's own files (.bg-accent-900)",
-      css.includes(".bg-accent-900"),
+      "a utility from the library's own files (.bg-surface-overlay)",
+      css.includes(".bg-surface-overlay"),
     ],
     [
       "no Tailwind default colours (.bg-blue-500)",

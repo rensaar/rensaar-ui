@@ -5,38 +5,29 @@ import * as Stories from "./colour.stories";
 
 # Colour
 
-Rendered from the imported `tokens.json`; the swatches follow the theme
-toolbar. Source: the [Rensaar Design System](https://claude.ai/code/artifact/362d7ca3-5111-4edd-8f1a-1b4d017c33d5).
+One brand blue, neutral greys and three status colours. Name a colour by its
+role, never by its hue: `text-muted`, not a grey. Every role has a value for
+light and dark, so the same class works in both.
 
-> Two themes, light first. … This is a mono scheme: no second accent was chosen.
+**Do** pair a status colour with an icon or a word.
 
-> `color-surface` is only for recessed fills (inputs, code blocks). Cards and
-> dialogs are transparent on `color-bg`.
-
-> `color-divider` (ink at 16%) draws every decorative hairline … Anything you
-> click or type into … is edged in `color-border-control` instead.
-
-> Status colours carry meaning, never decoration … Never pair status colours
-> by hue alone: always add an icon or a word.
-
-The machine-derived `color-accent-2-*` stand-in is generated but not exposed
-as a utility.
+**Don't** use the ramps in an app: they have no utilities, and lint stops them.
 
 ## Roles
 
 <Canvas of={Stories.ColourRoles} />
 
-## Tonal ramps
+## Ramps
 
-Light steps (100–300) for tints and hovers, 500 the base, dark steps (700–900)
-for text on tints and pressed states. Every ramp reverses in dark, so the same
-class works in both themes. Each chip shows the light value, then the dark one.
+The raw material the roles are built from.
 
-<Canvas of={Stories.TonalRamps} />
+<Canvas of={Stories.RawRamps} />
 
 ## Contrast
 
-Every pair the components use, checked in CI by `pnpm check:contrast` from the
-same tokens.
+Every pair the components use. Text needs 4.5:1. Focus rings, icons, chart
+series, scrollbars and the edges of checkboxes, radios and switches need 3:1. A text field
+rests on a softer edge, so it is checked on hover and on focus, and always needs
+a visible label. CI checks them with `pnpm check:contrast`.
 
 <Canvas of={Stories.ContrastPairs} />

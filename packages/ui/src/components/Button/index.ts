@@ -1,6 +1,11 @@
 export {
   Button,
-  buttonVariants,
+  ButtonGroup,
+  type ButtonGroupProps,
   type ButtonProps,
-  type ButtonVariant,
 } from "./Button.tsx";
+export {
+  buttonVariants,
+  type ButtonSize,
+  type ButtonVariant,
+} from "./button-variants.ts";

@@ -1,0 +1,43 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./MultiSelect.stories";
+
+<Meta of={S} name="Docs" />
+
+# MultiSelect
+
+Several choices from a list of up to about 50.
+
+```tsx
+import { Field, MultiSelect } from "@rensaar/ui";
+
+<Field label="Regions">
+  <MultiSelect
+    name="region"
+    options={[
+      { value: "ka", label: "Karnataka", meta: 42 },
+      { value: "rj", label: "Rajasthan", meta: 31 },
+    ]}
+    values={regions}
+    onValuesChange={setRegions}
+    allLabel="All regions"
+    placeholder="Add a region"
+  />
+</Field>;
+```
+
+- With a mouse, the choices are tags and the list filters as people type. With a finger, the field says how many are chosen and opens a sheet with a search and checkboxes.
+- `display="summary"` keeps to one line on every screen. Use it in a toolbar or a filter row.
+- `allLabel` adds a first row that chooses everything.
+- Arrow keys move and Space chooses; in the text, Space is a space. Backspace in an empty field removes the last choice.
+
+**Do** give the number of items behind each choice in `meta` when people choose by it.
+
+**Don't** use it for five choices or fewer. Show [checkboxes](?path=/docs/components-forms-checkbox--docs).
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

@@ -1,0 +1,48 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Pricing.stories";
+
+<Meta of={S} name="Docs" />
+
+# Pricing
+
+The plans, side by side.
+
+```tsx
+import { Amount, Button } from "@rensaar/ui";
+import { PricePlan, Pricing } from "@rensaar/ui/marketing";
+
+<Pricing
+  title="Simple, per-seat pricing"
+  lead="Prices in rupees, exclusive of GST."
+>
+  <PricePlan
+    featured
+    name="Pro"
+    audience="For EPC design teams."
+    price={<Amount value={9800} />}
+    unit="per seat / month"
+    action={
+      <Button variant="primary" size="lg" block>
+        Start free trial
+      </Button>
+    }
+    features={["Unlimited capacity", "Priority support"]}
+  />
+</Pricing>;
+```
+
+- Three plans, with one `featured`. Only that plan has a primary button.
+- `Amount` writes prices with Indian grouping.
+- **The prices in these stories are placeholders.**
+
+**Do** say whether prices include GST.
+
+**Don't** feature more than one plan.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

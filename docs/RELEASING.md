@@ -1,4 +1,4 @@
-# Releasing `@rensaar/tokens` and `@rensaar/ui`
+# Releasing the `@rensaar` packages
 
 How a change becomes a published version on GitHub Packages. Written for the
 people who maintain this library and for Claude Code working in this repo:
@@ -6,7 +6,7 @@ follow the steps in order. A step marked **Ask first** means Claude Code
 stops and asks the user in chat, and acts only on a clear yes for that one
 step.
 
-The decisions behind this process are in ARCHITECTURE §11 and ADRs 0007 and 0009.
+The decisions behind this process are in ARCHITECTURE §11 and ADRs 0007, 0009 and 0012.
 
 ## How it works
 
@@ -33,20 +33,19 @@ packages" pull request.
 
 ## Versions
 
-The major version is the Rensaar Design System's version: `1.x.y` is design
-system V1 (ARCHITECTURE §11.1).
+The major version follows the Rensaar Web Design System: `2.x.y` is its first
+generation (ADR 0012).
 
 | Bump  | When                                                                                    |
 | ----- | --------------------------------------------------------------------------------------- |
-| major | A new design system version (V2 → `2.0.0`). Never for anything else without an ADR.     |
-| minor | A new component, token, prop, option or subpath; a design system minor (1.9 → 1.10).    |
+| major | A new generation of the Web Design System. Never for anything else without an ADR.      |
+| minor | A new component, token, prop, option or subpath.                                        |
 | patch | A fix that changes no API: a bug, a style matching the design system again, a docs fix. |
 
-A breaking change to the API within the same design system version needs an
+A breaking change to the API within the same major version needs an
 ADR and a migration note in the changeset, and the user's approval first.
 
-When a pull request touches both packages, one changeset can name both. The
-two packages version separately.
+One changeset can name several packages. They version separately.
 
 ## 1. Every change: add a changeset
 
@@ -76,7 +75,7 @@ Storybook app, CI, scripts, docs in `docs/`, or tests only.
 Before merging to `main`, the branch must pass what CI runs:
 
 ```sh
-pnpm check:design-system-source && pnpm check:generated && pnpm check:contrast
+pnpm tokens:check && pnpm check:contrast
 pnpm lint && pnpm format:check && pnpm typecheck
 pnpm test && pnpm build
 pnpm check:package    # publint, attw, "use client" in the built files

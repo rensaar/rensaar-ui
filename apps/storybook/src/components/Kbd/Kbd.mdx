@@ -1,0 +1,45 @@
+import {
+  ArgTypes,
+  Controls,
+  Meta,
+  Primary,
+  Stories,
+} from "@storybook/addon-docs/blocks";
+import { Shortcut } from "@rensaar/ui";
+import * as S from "./Kbd.stories";
+
+<Meta of={S} name="Docs" />
+
+# Kbd
+
+A key, or with `Shortcut` a combination, as printed on the person’s own keyboard.
+
+```tsx
+import { Kbd, Shortcut, Text } from "@rensaar/ui";
+
+<Text>
+  Press <Shortcut keys="⌘K" /> to search and <Kbd>Esc</Kbd> to close.
+</Text>;
+```
+
+- Every key has its own cap. Write the keys as a Mac prints them, `⌘ ⌥ ⇧ ⌃ ↵ ⌫`, with no spaces: `keys="⇧⌘Z"`.
+- A space means one after the other: `keys="G S"` is read out as “G then S”.
+- On Windows and Linux the same string shows Ctrl, Alt, Shift, Enter and Backspace. `shortcut` in menus, search fields, the command palette and the canvas tools does the same.
+
+**Do** listen for ⌘ on a Mac and Ctrl elsewhere, to match what is shown. `useKeyPlatform()` gives the same answer: `"apple"` or `"other"`.
+
+**Don't** show a shortcut that doesn't work on the person's platform.
+
+**Don't** use it for code or commands: use `Text` with the `code` variant.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+### Shortcut
+
+<ArgTypes of={Shortcut} />
+
+<Stories includePrimary={false} />

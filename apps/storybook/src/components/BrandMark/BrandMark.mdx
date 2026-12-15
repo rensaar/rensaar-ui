@@ -5,23 +5,34 @@ import * as S from "./BrandMark.stories";
 
 # Brand mark and logo
 
-The sun mark is a plain solid disc in `accent`, the one round shape in the design system. `Logo` locks it up left of the name in Barlow Condensed 600: the disc 0.8× the name, a gap of 0.45×. Both follow the theme.
+The sun mark, a solid steel disc, alone or beside the product's name.
 
 ```tsx
 import { BrandMark, Logo } from "@rensaar/ui";
 
-<Logo />                              // "Rensaar" at brand-nav (18px)
-<Logo className="text-heading-2" />   // size it with a text style
-<Logo asChild>
-  <a href="/" />                      // as the home link
+<Logo name="SolarLayout" />
+<Logo name="SolarLayout" size="lg" />
+<Logo name="BESS" size="lg" inverse />
+<Logo asChild name="SolarLayout">
+  <a href="/" />
 </Logo>
+<BrandMark />
 ```
 
-Outside the web (documents, slides, favicons), use the SVG files in `@rensaar/tokens/brand-mark/`.
+| Size           | Mark | Name | Use                              |
+| -------------- | ---- | ---- | -------------------------------- |
+| `md` (default) | 24px | 14px | The sidebar and the top bar      |
+| `lg`           | 24px | 18px | Auth pages and headers with room |
 
-**Do** keep clear space of half the disc on every side, and keep the disc at least 12px.
+The mark is lighter in the dark theme. It keeps its own steel rather than the interface's blue: the mark is identity and `brand` is interaction. `BrandMark` is hidden from screen readers, so name it with the text or the link around it.
 
-**Don't** stretch it, add rays or an outline, recolour it, or put it inside a blueprint frame.
+`inverse` puts the lockup on its own dark panel with the light mark, in both themes.
+
+For favicons and other files, use the SVGs in `@rensaar/tokens/brand-mark/`.
+
+**Do** put the mark left of the product's name.
+
+**Don't** outline, rotate or recolour the disc, or add rays or a gradient.
 
 <Primary />
 

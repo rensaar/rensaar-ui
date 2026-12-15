@@ -13,7 +13,6 @@ import {
   TableRow,
   TableSelectCell,
   TableSortHeader,
-  TableWrap,
 } from "./Table.tsx";
 
 describe("TableSortHeader", () => {
@@ -38,24 +37,23 @@ describe("TableSortHeader", () => {
     expect(client).toHaveClass("p-0", "text-table-head");
     const button = within(client).getByRole("button", { name: "Client" });
     expect(button).toHaveClass(
-      "text-muted",
-      "hover:text-accent",
+      "hover:text-strong",
       "pointer-coarse:min-h-touch",
     );
-    expect(button.querySelector("svg")).toHaveAttribute("width", "13");
+    expect(button.querySelector("svg")).not.toBeNull();
     await userEvent.click(button);
     expect(onSort).toHaveBeenCalledOnce();
 
     const amount = screen.getByRole("columnheader", { name: "Amount" });
     expect(amount).toHaveAttribute("aria-sort", "descending");
     const sorted = within(amount).getByRole("button");
-    expect(sorted).toHaveClass("text-ink", "justify-end");
-    expect(sorted.querySelector("svg")).toHaveClass("text-accent");
+    expect(sorted).toHaveClass("text-strong", "justify-end");
+    expect(sorted.querySelector("svg")).toHaveClass("lucide-arrow-down");
   });
 });
 
 describe("row selection", () => {
-  it("names each checkbox and fills selected rows with accent-100", async () => {
+  it("names each checkbox and tints selected rows", async () => {
     const onChange = vi.fn();
     render(
       <Table>
@@ -88,41 +86,40 @@ describe("row selection", () => {
     const row = screen.getByRole("row", { name: /E-04/ });
     expect(row).toHaveAttribute("aria-selected", "true");
     expect(row).toHaveClass(
-      "aria-selected:bg-accent-100",
-      "aria-selected:hover:bg-accent-100",
+      "aria-selected:bg-brand-subtle",
+      "aria-selected:hover:bg-brand-subtle",
     );
     const one = screen.getByRole("checkbox", { name: "Select block E-04" });
-    expect(one.closest("td")).toHaveClass("w-px", "pr-0");
+    expect(one.closest("td")).toHaveClass("w-table-cell-check", "pr-0");
     await userEvent.click(one);
     expect(onChange).toHaveBeenCalledWith(false);
   });
 });
 
 describe("BulkBar", () => {
-  it("is a named deep steel region with a live count, actions and a clear button", async () => {
+  it("is a named, inverted region with a live count, actions and a clear button", async () => {
     const onClear = vi.fn();
     render(
       <BulkBar count={3} onClear={onClear}>
         <BulkBarAction>
-          <Icon icon={Download} size="button" />
+          <Icon icon={Download} size="sm" />
           Export
         </BulkBarAction>
       </BulkBar>,
     );
     const bar = screen.getByRole("region", { name: "Bulk actions" });
-    expect(bar).toHaveClass("bg-accent-900", "text-bg", "flex-wrap");
-    const count = screen.getByText("3 selected");
-    expect(count).toHaveAttribute("aria-live", "polite");
-    expect(count).toHaveClass("mr-auto", "font-dense", "tabular-nums");
-    const action = screen.getByRole("button", { name: "Export" });
-    expect(action).toHaveClass(
-      "text-bg",
-      "hover:bg-bg/12",
-      "active:bg-bg/20",
-      "focus-visible:outline-bg",
+    expect(bar).toHaveClass(
+      "bg-surface-inverse",
+      "text-on-inverse",
+      "*:focus-on-inverse",
+      "sticky",
     );
-    // A ghost button: no corner marks.
-    expect(action.querySelector("[data-blueprint-corner]")).toBeNull();
+    const count = screen.getByText("selected");
+    expect(count).toHaveTextContent("3 selected");
+    expect(count).toHaveAttribute("aria-live", "polite");
+    expect(count).toHaveClass("tabular-nums");
+    const action = screen.getByRole("button", { name: "Export" });
+    expect(action).toHaveClass("text-on-inverse", "hover:bg-inverse-hover");
     await userEvent.click(
       screen.getByRole("button", { name: "Clear selection" }),
     );
@@ -138,23 +135,5 @@ describe("BulkBar", () => {
       />,
     );
     expect(screen.getByText("1 block chosen")).toBeInTheDocument();
-  });
-});
-
-describe("TableWrap sticky", () => {
-  it("scrolls both ways and pins the header cells on the ground", () => {
-    render(
-      <TableWrap label="Blocks" sticky>
-        <Table />
-      </TableWrap>,
-    );
-    const region = screen.getByRole("region", { name: "Blocks" });
-    expect(region).toHaveClass(
-      "overflow-x-auto",
-      "overflow-y-auto",
-      "[&_thead_th]:sticky",
-      "[&_thead_th]:top-0",
-      "[&_thead_th]:bg-bg",
-    );
   });
 });

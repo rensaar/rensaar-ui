@@ -1,0 +1,41 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./ConnectionBanner.stories";
+
+<Meta of={S} name="Docs" />
+
+# Connection banner
+
+Says that the connection is gone while the app is open.
+
+```tsx
+import { ConnectionBanner, useOnline } from "@rensaar/ui";
+
+const online = useOnline();
+
+<ConnectionBanner offline={!online} unsaved={failed.length} onRetry={saveAgain}>
+  You can keep looking, but changes won't save until you're back online.
+</ConnectionBanner>;
+```
+
+Put it directly under the top bar, where it pushes the page down, inside the app's `ToastProvider`.
+
+- It appears 2 seconds after the connection goes, so a blip shows nothing.
+- It calls `onRetry` after 2, 4 and 8 seconds, then every 30, at once when the network is back, and from its button.
+- While `unsaved` is more than 0 it is red, with the count, and stays until everything is saved.
+- When it is over, a toast says "Back online" once.
+
+`useOnline` follows the browser, which can't tell that your server is down. Count a failed request as offline too.
+
+**Do** say what still works and what doesn't.
+
+**Don't** promise that changes will save later unless the app keeps them. The same goes for `backLabel`: "Back online. Your changes are saved." only if they are.
+
+If the app never loaded, use an [offline page](?path=/docs/components-feedback-system-page--docs).
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

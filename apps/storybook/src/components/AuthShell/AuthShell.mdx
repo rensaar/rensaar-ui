@@ -1,0 +1,69 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./AuthShell.stories";
+
+<Meta of={S} name="Docs" />
+
+# Auth shell
+
+The page around signing in, signing up and checking a code.
+
+```tsx
+import { SignIn } from "@clerk/nextjs";
+import { Cable, FileDown, PenTool } from "lucide-react";
+import { AuthPanel, AuthShell, Logo } from "@rensaar/ui";
+
+<AuthShell
+  logo={<Logo name="SolarLayout" size="lg" />}
+  help={<a href="/help">Help</a>}
+  legal="© 2026 Rensaar Private Limited"
+  links={<a href="/privacy">Privacy</a>}
+  panel={
+    <AuthPanel
+      product="SolarLayout"
+      statement="From a site boundary to a bankable layout in minutes."
+      points={points}
+      byline="SolarLayout · by Rensaar"
+    />
+  }
+>
+  <SignIn />
+</AuthShell>;
+```
+
+The panel shows from 1024px. Below that, the form is the page.
+
+## With Clerk
+
+Clerk draws the form, and `clerkAppearance` makes it look like ours. This package has no Clerk dependency: the app keeps its own.
+
+```tsx
+import { clerkAppearance } from "@rensaar/ui/clerk";
+
+<ClerkProvider appearance={clerkAppearance} localization={words}>
+```
+
+Put Clerk's styles under Tailwind's, at the top of the app's CSS:
+
+```css
+@layer theme, base, clerk, components, utilities;
+@import "tailwindcss";
+@import "@rensaar/ui/theme.css";
+```
+
+- The title and the line under it are Clerk's, so that they follow its steps. Change the words through `localization`.
+- Clerk names your Clerk application under "Check your email". To say where the code went, set the code step's subtitle to "We sent a 6-digit code to": the address follows it.
+- Pin `@clerk/ui` and pass its `ui` to `ClerkProvider`, so that the version you tested is the one people get.
+- The ways to sign in are whatever the Clerk instance has on.
+- Clerk's card disappears only on sign-in, sign-up and the choice of a workspace. Its dialogs and menus keep theirs.
+
+**Do** say in the panel what the product does.
+
+**Don't** put a title in the shell, quote a customer who isn't real, or style Clerk anywhere else in the app.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

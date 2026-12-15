@@ -1,40 +1,37 @@
 import {
-  CircleAlert,
   CircleCheck,
+  CircleX,
   Info,
   type LucideIcon,
   TriangleAlert,
 } from "lucide-react";
 
-/** The four statuses. Information is the steel accent: there is no info hue. */
-export type StatusTone = "info" | "success" | "warning" | "error";
+/** The four statuses. Information takes the brand tint: there is no info hue. */
+export type StatusTone = "info" | "success" | "warning" | "danger";
 
-/**
- * Per status: its Lucide icon (from the Alert and Toast cards), the colour of
- * that icon and of a title, and the tint and edge of an alert.
- */
+/** Per status: its icon, the icon's colour, and the tint and edge of an alert. */
 export const statusStyles: Record<
   StatusTone,
   { icon: LucideIcon; ink: string; surface: string }
 > = {
   info: {
     icon: Info,
-    ink: "text-accent",
-    surface: "border-accent bg-accent-100",
+    ink: "text-brand-text",
+    surface: "border-brand-border bg-brand-subtle",
   },
   success: {
     icon: CircleCheck,
     ink: "text-success",
-    surface: "border-success bg-success-100",
+    surface: "border-success-border bg-success-subtle",
   },
   warning: {
     icon: TriangleAlert,
     ink: "text-warning",
-    surface: "border-warning bg-warning-100",
+    surface: "border-warning-border bg-warning-subtle",
   },
-  error: {
-    icon: CircleAlert,
-    ink: "text-error",
-    surface: "border-error bg-error-100",
+  danger: {
+    icon: CircleX,
+    ink: "text-danger",
+    surface: "border-danger-border bg-danger-subtle",
   },
 };

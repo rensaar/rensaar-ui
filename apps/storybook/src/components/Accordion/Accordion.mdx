@@ -1,0 +1,36 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Accordion.stories";
+
+<Meta of={S} name="Docs" />
+
+# Accordion
+
+Sections that open and close, when people need only one or two of them.
+
+```tsx
+import { Accordion, AccordionItem } from "@rensaar/ui";
+
+<Accordion defaultValue={["site"]}>
+  <AccordionItem value="site" title="Site and boundary" summary="212.4 acres">
+    <p>Boundary from pavagada-boundary.kmz.</p>
+  </AccordionItem>
+</Accordion>;
+```
+
+- Several sections can be open at once.
+- `summary` shows the section’s main value, so that people may not need to open it.
+- `flush` has no border, for help and questions.
+- A `disabled` section can still be reached. Say in `summary` why it can’t be opened yet.
+- Set `headingLevel` to fit the page. The default is 3.
+
+**Do** open the section people most likely came for.
+
+**Don't** hide something everyone needs, or a field with an error.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

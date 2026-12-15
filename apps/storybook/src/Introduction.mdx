@@ -1,5 +1,4 @@
 import { Meta } from "@storybook/addon-docs/blocks";
-import { designSystem } from "@rensaar/tokens";
 
 <Meta title="Introduction" />
 
@@ -8,17 +7,10 @@ import { designSystem } from "@rensaar/tokens";
 The shared React component library for every Rensaar web app: `@rensaar/tokens`
 and `@rensaar/ui`.
 
-## The design system is the authority
-
-This library implements the **Rensaar Design System**; it never defines it.
-Every colour, font, size, space, radius, shadow and state comes from the design
-system's tokens. The brand is edited in one place only: the
-[design system artifact](https://claude.ai/code/artifact/362d7ca3-5111-4edd-8f1a-1b4d017c33d5).
-
-This build uses design system plugin **{designSystem.pluginVersion}**,
-artifact version **{designSystem.artifactVersion}**, imported by
-`pnpm sync:design-system`. Where this site and the design system's brand book
-disagree, the brand book wins.
+It implements the **Rensaar Web Design System**. Every colour, size, shadow and
+animation comes from a pinned copy of that system, and everything else, these
+pages included, is generated from it. Printed work, such as decks
+and letterheads, has a design system of its own.
 
 ## Install
 
@@ -60,11 +52,14 @@ Set the theme on `<html>` before first paint:
 </html>
 ```
 
-The theme removes Tailwind's defaults: `bg-blue-500`, `rounded-xl` and `md:`
-produce nothing. Use the semantic utilities on the Foundations pages: `bg-bg`,
-`text-ink`, `text-muted`, `border-control`, `text-heading-1`, `p-1`…`p-8`,
-`min-h-touch`, and the `tablet:` and `desktop:` breakpoints. The fonts are
-self-hosted and load with the theme.
+The theme removes Tailwind's defaults: `bg-blue-500`, `p-7` and `md:` produce
+nothing. Use the utilities on the Foundations pages instead, such as
+`bg-default`, `text-muted`, `border-control`, `text-heading-1`, `h-control-md`,
+`rounded-md`, `shadow-lg` and the `tablet:` and `desktop:` prefixes. The fonts
+are self-hosted and load with the theme.
+
+To catch a colour or size written by hand, add the shared lint rule from
+`@rensaar/eslint-config`.
 
 For values CSS cannot reach (charts, canvas, email):
 `import { color } from "@rensaar/tokens"`.

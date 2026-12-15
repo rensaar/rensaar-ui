@@ -1,0 +1,37 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Section.stories";
+
+<Meta of={S} name="Docs" />
+
+# Section
+
+One band of a marketing page, for a section the other blocks don't cover.
+
+```tsx
+import { Reveal, Section, SectionHead } from "@rensaar/ui/marketing";
+
+<Section tone="subtle">
+  <SectionHead
+    eyebrow="How it works"
+    title="From a boundary to a bill of quantities"
+  />
+  <Reveal>Your own content.</Reveal>
+</Section>;
+```
+
+- It has the page's margins, 64, 80 or 96px above and below by viewport, and content at most 1200px wide.
+- On `tone="inverse"`, give the `SectionHead` `inverse` too.
+- `Reveal` fades its content up the first time it scrolls into view. Give items in a row `index={0}`, `index={1}` and so on, so they arrive one after another. For a card in a grid or an item in a list, add `asChild`, so the item itself moves and keeps its place in the row.
+- What is on screen when the page opens shows at once. With reduced motion, content only fades.
+
+**Do** alternate `default` and `subtle`, with one `inverse` band a page.
+
+**Don't** wrap the hero in `Reveal`, or use `Reveal` in an app.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

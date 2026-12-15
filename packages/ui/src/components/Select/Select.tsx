@@ -1,47 +1,47 @@
 "use client";
 
 import type { ComponentPropsWithRef } from "react";
+import { ChevronsUpDown } from "lucide-react";
 import { cn } from "../../lib/cn.ts";
-import { joinIds, useField } from "../Field/field-context.ts";
-import { controlClasses } from "../Input/control-classes.ts";
+import { fieldProps, useField } from "../Field/field-context.ts";
+import { Icon } from "../Icon/Icon.tsx";
+import {
+  fieldClasses,
+  type FieldSize,
+  fieldSizes,
+} from "../Input/control-classes.ts";
 
-export type SelectProps = ComponentPropsWithRef<"select">;
+export interface SelectProps extends Omit<
+  ComponentPropsWithRef<"select">,
+  "size"
+> {
+  /** `sm` only in toolbars and table filters. */
+  size?: FieldSize;
+}
 
 /**
- * `.select-wrap` + `.select`: a native select styled as an input, its
- * chevron drawn in `muted` at the end. Put `<option>`s inside. Inside a
- * `Field` it takes the field's id, description and states, like `Input`.
+ * A native select, for a list of fewer than about eight known options. For a
+ * long list use a `Combobox`; for two to four options worth seeing at once, a
+ * `SegmentedControl` or `RadioGroup`. Inside a `Field` it takes the field's
+ * id, description and states, like `Input`. `className` sizes the whole
+ * control, arrows included.
  */
-export function Select({
-  className,
-  id,
-  "aria-describedby": describedBy,
-  ...props
-}: SelectProps) {
+export function Select({ className, size = "md", ...props }: SelectProps) {
   const field = useField();
   return (
-    <span
-      className={cn(
-        "relative block",
-        "after:pointer-events-none after:absolute after:top-1/2 after:right-select-chevron-inset",
-        "after:size-select-chevron-size after:-translate-y-7/10 after:rotate-45 after:border-tick after:border-muted",
-        "has-disabled:after:opacity-45",
-      )}
-    >
+    <span className={cn("relative block", className)}>
       <select
-        id={id ?? field?.id}
-        aria-describedby={joinIds(describedBy, field?.describedBy)}
-        aria-invalid={
-          props["aria-invalid"] ?? (field?.invalid ? true : undefined)
-        }
-        disabled={props.disabled ?? field?.disabled}
-        required={props.required ?? field?.required}
         {...props}
+        {...fieldProps(field, props)}
         className={cn(
-          controlClasses,
-          "cursor-pointer appearance-none pr-select-padding-end",
-          className,
+          fieldClasses,
+          fieldSizes[size],
+          "peer cursor-pointer appearance-none truncate pr-8",
         )}
+      />
+      <Icon
+        icon={ChevronsUpDown}
+        className="pointer-events-none absolute inset-y-0 right-2.5 my-auto text-muted peer-disabled:text-disabled"
       />
     </span>
   );

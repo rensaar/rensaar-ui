@@ -5,12 +5,7 @@ import * as Stories from "./spacing.stories";
 
 # Spacing
 
-> Density 0.85× is already baked into the `space-*` scale: use the tokens, not
-> raw numbers.
-
-Tailwind's base step is `space-1`, so steps 1, 2, 3, 4, 6 and 8 land exactly
-on the tokens. Steps 5, 7 and anything beyond 8 are off the scale, and lint
-fails on them. Use `min-h-touch` (44px) for touch targets, and the gutter and
-margin utilities for page layout. Source: the [Rensaar Design System](https://claude.ai/code/artifact/362d7ca3-5111-4edd-8f1a-1b4d017c33d5).
+A 4px grid, with half steps for tight places. The number in the utility is the
+number in the token: `p-4` is `space-4`. A step that isn't here has no utility.
 
 <Canvas of={Stories.Scale} />

@@ -5,34 +5,33 @@ import * as S from "./Combobox.stories";
 
 # Combobox
 
-A text field that filters a list as you type: for choosing one of many options (inverter models, sites, clients) where a `Select` would be too long to scan. It looks like an `Input` with the `Select` chevron; the list is a floating sheet under it, at most `combobox-max-height` tall. Built on downshift: arrows move, Enter chooses, Escape closes, and screen readers hear the options and the count.
+A field that filters a list as you type, to choose from many options. To choose several, use a `MultiSelect`.
 
 ```tsx
-import { Combobox, Field, MultiCombobox } from "@rensaar/ui";
+import { MapPin } from "lucide-react";
+import { Combobox, Field } from "@rensaar/ui";
 
-<Field label="Inverter model" help="Type to filter the list.">
+<Field label="Region">
   <Combobox
     options={[
-      { value: "sg3300", label: "SG3300UD-MV" },
-      { value: "pvs800", label: "PVS800-57" },
+      { value: "ka", label: "Karnataka", icon: MapPin },
+      { value: "rj", label: "Rajasthan", icon: MapPin },
     ]}
-    onValueChange={setInverter}
+    onValueChange={setRegion}
   />
-</Field>;
-
-<Field label="Module types">
-  <MultiCombobox options={modules} onValuesChange={setModules} />
 </Field>;
 ```
 
-- The highlighted option takes `accent-100` with `accent-700` text; the chosen one carries an accent check.
-- `MultiCombobox` keeps the list open and shows each choice as a removable neutral `Tag`; Backspace in an empty field removes the last one.
-- Pass `filter` to match on more than the label (a code, a capacity), and `emptyText` to say what to try when nothing matches.
-- The list is positioned under the field, not in a portal: inside a container that clips (`overflow: hidden`), leave it room below.
+- The part of each name that matches what was typed is picked out, and the chosen option has a check.
+- The arrow keys move, Enter chooses and Escape closes.
+- Leaving the field empty clears the choice. Leaving other text in it puts the chosen name back.
+- Pass `filter` to match more than the label, such as a code, and `emptyText` to say what to try when nothing matches.
+- With a `name`, a form sends the chosen `value`, not the label.
+- The list opens inside the page, under the field. Leave it room in a container that clips.
 
-**Do** use it for long or searchable lists, and keep option labels short and distinct.
+**Do** keep option names short and distinct, and give icons to every option or to none.
 
-**Don't** use it for five options or fewer (use `RadioGroup` or `Select`), or as free text: only listed options can be chosen.
+**Don't** use it for fewer than about eight options: use a `Select`. Don't use it as free text: only listed options can be chosen.
 
 <Primary />
 

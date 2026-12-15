@@ -1,0 +1,46 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Banner.stories";
+
+<Meta of={S} name="Docs" />
+
+# Banner
+
+A full-width message across the top of the app, about the whole account or product.
+
+```tsx
+import { Banner, Button } from "@rensaar/ui";
+
+<Banner onDismiss={hide}>
+  Cable routing is here. <a href="/new">See what’s new</a>
+</Banner>
+
+<Banner
+  tone="warning"
+  aria-label="Plan"
+  action={<Button size="sm" onClick={openPlans}>Choose a plan</Button>}
+>
+  Your trial ends in 3 days. Projects stay; exports stop until you choose a plan.
+</Banner>
+```
+
+| `tone`            | Use                                  | Dismiss |
+| ----------------- | ------------------------------------ | ------- |
+| `brand` (default) | News                                 | Yes     |
+| `warning`         | Something that will happen           | No      |
+| `danger`          | Something that already blocks people | No      |
+
+- Put it above the top bar, edge to edge.
+- Say in one sentence what happens and when, then give one action. On a phone the action sits under the text.
+- `danger` is a `role="alert"`. The others are a region: name it with `aria-label`.
+
+**Do** show one at a time, the most urgent first.
+
+**Don't** use it for a message about one page or section: use an `Alert`.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

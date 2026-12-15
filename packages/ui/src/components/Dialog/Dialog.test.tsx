@@ -1,13 +1,16 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Trash2 } from "lucide-react";
 import { describe, expect, it } from "vitest";
 import { Button } from "../Button/Button.tsx";
 import {
   Dialog,
   DialogActions,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,
+  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "./Dialog.tsx";
@@ -19,10 +22,14 @@ function Confirm() {
         <Button>Delete project</Button>
       </DialogTrigger>
       <DialogContent>
-        <DialogTitle>Delete this project?</DialogTitle>
-        <DialogDescription>
-          Its layouts and reports go with it.
-        </DialogDescription>
+        <DialogHeader dangerIcon={Trash2}>
+          <DialogTitle>Delete this project?</DialogTitle>
+        </DialogHeader>
+        <DialogBody>
+          <DialogDescription>
+            Its layouts and reports go with it.
+          </DialogDescription>
+        </DialogBody>
         <DialogActions>
           <DialogClose asChild>
             <Button>Cancel</Button>
@@ -35,7 +42,7 @@ function Confirm() {
 }
 
 describe("Dialog", () => {
-  it("opens as a named, described modal with corner marks", async () => {
+  it("opens as a named, described modal over the scrim", async () => {
     const user = userEvent.setup();
     render(<Confirm />);
     await user.click(screen.getByRole("button", { name: "Delete project" }));
@@ -43,15 +50,24 @@ describe("Dialog", () => {
     expect(dialog).toHaveAccessibleDescription(
       "Its layouts and reports go with it.",
     );
-    expect(dialog).toHaveClass("border-divider", "bg-bg", "shadow-lg", "p-4");
-    expect(
-      dialog.querySelectorAll(":scope > [data-blueprint-corner]"),
-    ).toHaveLength(4);
+    expect(dialog).toHaveClass(
+      "border-default",
+      "bg-surface-overlay",
+      "shadow-xl",
+    );
     expect(dialog.parentElement).toHaveClass(
       "bg-scrim",
       "items-end",
       "tablet:place-items-center",
     );
+  });
+
+  it("closes from its header button", async () => {
+    const user = userEvent.setup();
+    render(<Confirm />);
+    await user.click(screen.getByRole("button", { name: "Delete project" }));
+    await user.click(screen.getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("closes on Escape and returns focus to the trigger", async () => {

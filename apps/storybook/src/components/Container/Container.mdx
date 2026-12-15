@@ -5,7 +5,7 @@ import * as S from "./Container.stories";
 
 # Container
 
-The page column: centred, at most `container-max` (1280px) wide, with the viewport's page margin on each side: 20.4px on mobile, 27.2px on tablet, 54.4px on desktop.
+The page column: centred, at most 1200px wide, with the page margin on each side.
 
 ```tsx
 import { Container } from "@rensaar/ui";
@@ -15,7 +15,15 @@ import { Container } from "@rensaar/ui";
 </Container>;
 ```
 
-**Do** wrap each page section's content in one container, and lay it out with a Grid.
+| Viewport | Margin |
+| -------- | ------ |
+| Mobile   | 16px   |
+| Tablet   | 24px   |
+| Desktop  | 32px   |
+
+It is a `div`. Use `asChild` to put it on your own element.
+
+**Do** wrap each page section's content in one container, and lay it out with a `Grid`.
 
 **Don't** nest containers or add your own side padding.
 

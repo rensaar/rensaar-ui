@@ -80,6 +80,17 @@ describe("RadioGroup", () => {
     expect(group).toHaveAccessibleDescription(
       "You can change it later. Choose a plan.",
     );
+    expect(screen.getByRole("radio")).toHaveClass("not-checked:border-danger");
+  });
+
+  it("doesn't look chosen while nothing is", () => {
+    render(
+      <RadioGroup label="Plan">
+        <Radio value="a">A</Radio>
+      </RadioGroup>,
+    );
+    // Browsers call the radios of an empty group indeterminate.
+    expect(screen.getByRole("radio").className).not.toContain("indeterminate:");
   });
 
   it("disables every option, or one", () => {
@@ -125,6 +136,9 @@ describe("SegmentedControl", () => {
     await user.click(screen.getByText("List"));
     expect(screen.getByRole("radio", { name: "List" })).toBeChecked();
     const label = screen.getByText("List").closest("label");
-    expect(label).toHaveClass("has-checked:bg-accent", "has-checked:text-bg");
+    expect(label).toHaveClass(
+      "has-checked:bg-surface-thumb",
+      "has-checked:text-strong",
+    );
   });
 });

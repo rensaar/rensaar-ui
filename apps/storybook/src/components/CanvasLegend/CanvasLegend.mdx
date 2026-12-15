@@ -1,0 +1,46 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./CanvasLegend.stories";
+
+<Meta of={S} name="Docs" />
+
+# CanvasLegend
+
+The legend, the scale and the north arrow, at the canvas's bottom left.
+
+```tsx
+import { CanvasLegend, CanvasSlot, NorthArrow, ScaleBar } from "@rensaar/ui";
+
+<CanvasSlot position="legend">
+  <CanvasLegend
+    items={[
+      {
+        id: "tables",
+        name: "Tables",
+        swatch: { color: "chart-1" },
+        value: "1,248",
+      },
+      { id: "zones", name: "Exclusion zone", swatch: { shape: "zone" } },
+    ]}
+  />
+  <div className="flex flex-col gap-2">
+    <NorthArrow bearing={bearing} onReset={turnNorthUp} />
+    <ScaleBar metresPerPixel={metresPerPixel} />
+  </div>
+</CanvasSlot>;
+```
+
+- List only the layers that are visible, in layer order.
+- `ScaleBar` picks a round length for the zoom (10, 20, 50, 100 m and so on) and stretches to stay true between steps.
+- `bearing` is where north points on screen, in degrees clockwise from up.
+
+**Do** move the slot up if it would cover what is selected.
+
+**Don't** list hidden layers, or colours that aren't on the canvas.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

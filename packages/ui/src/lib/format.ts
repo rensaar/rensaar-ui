@@ -60,3 +60,26 @@ export function formatFileSize(bytes: number): string {
   const digits = unit === "B" || value >= 9.95 ? 0 : 1;
   return `${value.toFixed(digits)} ${unit}`;
 }
+
+const clock = new Intl.DateTimeFormat("en-GB", {
+  hour: "2-digit",
+  minute: "2-digit",
+});
+const dayMonth = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+});
+
+/**
+ * When something happened, for an activity list: "Today, 11:20", then
+ * "14 Dec, 17:03", with the year when it isn't this one. It uses the time zone of
+ * the machine it runs on, so call it in the browser, not while rendering on a
+ * server.
+ */
+export function formatActivityTime(date: Date, now = new Date()): string {
+  const time = clock.format(date);
+  if (date.toDateString() === now.toDateString()) return `Today, ${time}`;
+  const sameYear = date.getFullYear() === now.getFullYear();
+  const day = dayMonth.format(date);
+  return `${sameYear ? day : `${day} ${String(date.getFullYear())}`}, ${time}`;
+}

@@ -5,28 +5,55 @@ import * as S from "./Toast.stories";
 
 # Toast
 
-A short, transient message about an action the person just took (`.toast`): "Layout saved", "Invoice sent", "Couldn't reach the server". Built on Radix Toast.
+A brief confirmation of what just happened. It floats in the bottom corner and leaves by itself.
 
 ```tsx
-import { Toast, ToastProvider, ToastViewport } from "@rensaar/ui";
+import { Button, Toast, ToastProvider, ToastViewport } from "@rensaar/ui";
 
-// Once, around the app:
+// Once, around the app.
 <ToastProvider>
-  {app}
+  <App />
   <ToastViewport />
-</ToastProvider>;
+</ToastProvider>
 
-// Where the action happens:
-<Toast tone="success" open={sent} onOpenChange={setSent}>
-  Invoice sent.
-</Toast>;
+<Toast
+  tone="success"
+  open={exported}
+  onOpenChange={setExported}
+  description="Pavagada Phase 2 · DXF, PDF"
+>
+  Layout exported
+</Toast>
+
+<Toast
+  inverse
+  open={archived}
+  onOpenChange={setArchived}
+  action={
+    <Button variant="link" onClick={restore}>
+      Undo
+    </Button>
+  }
+  actionAltText="Undo archiving the project"
+>
+  Project archived
+</Toast>
 ```
 
-A floating sheet on the ground: `bg` fill, a `divider` hairline and `shadow-md`, square, no marks. Only the 18px status icon carries the status colour. Toasts stack bottom-right `space-2` apart, newest at the bottom; on mobile they span the bottom of the screen. Success and info dismiss themselves after 5 seconds; errors are announced at once and stay until dismissed. F8 moves focus to the toasts.
+| Tone             | Use                                             | Leaves after |
+| ---------------- | ----------------------------------------------- | ------------ |
+| `info` (default) | Something happened that people may want to know | 5 seconds    |
+| `success`        | What they asked for is done                     | 5 seconds    |
+| `warning`        | It is done, with something missing              | 5 seconds    |
+| `danger`         | It failed, and their work is safe               | Never        |
 
-**Do** keep it to one sentence, with at most one `action` (a ghost `Button` such as "Undo", with `actionAltText`).
+- It stays while the pointer or focus is on it. F8 moves focus to the toasts.
+- At most three show at once, the newest at the bottom. On phones they span the bottom of the screen.
+- `inverse` is for a toast with "Undo". It has no status icon.
 
-**Don't** use a toast for something the person must act on: that is an `Alert` or a `Dialog`.
+**Do** write one line in the past tense with no full stop, and name the object in `description`.
+
+**Don't** use it for something people must act on: use an `Alert` or a `Dialog`.
 
 <Primary />
 

@@ -5,26 +5,34 @@ import * as S from "./Skeleton.stories";
 
 # Skeleton
 
-A placeholder in `neutral-200` where content is about to load, shaped like what will replace it: a block for an image or chart, lines for text, cells for a table. It pulses slowly (`duration-skeleton`, `easing-skeleton`) between full and half opacity, and holds still when people ask for reduced motion. Square, like everything else.
+A placeholder in the shape of the content while it loads.
 
 ```tsx
-import { Card, Skeleton } from "@rensaar/ui";
+import { Card, CardBody, Skeleton } from "@rensaar/ui";
 
 <section aria-busy="true" aria-label="Loading projects">
   <Card>
-    <Skeleton className="aspect-video" />
-    <Skeleton variant="text" className="w-3/5" />
-    <Skeleton variant="text" />
+    <CardBody>
+      <Skeleton variant="circle" className="size-avatar-lg" />
+      <Skeleton variant="text" className="w-3/5" />
+      <Skeleton variant="text" />
+      <Skeleton className="aspect-video" />
+    </CardBody>
   </Card>
 </section>;
 ```
 
-- Skeletons are hidden from screen readers. Mark the region that is loading `aria-busy="true"` and name it; a named `section` is a region, which may carry a name (a plain `div` may not).
-- `variant="text"` is one line of body text; set its width so the lines look like a paragraph.
+| Variant           | Use                                | Give it  |
+| ----------------- | ---------------------------------- | -------- |
+| `block` (default) | An image, a chart or a card's body | A height |
+| `text`            | A line of body text                | A width  |
+| `circle`          | An avatar                          | A size   |
 
-**Do** use skeletons for loads you expect to take under a few seconds, where the layout is known.
+A light passes over it, slowly under reduced motion. Skeletons are hidden from screen readers, so mark the region that is loading `aria-busy="true"` and name it.
 
-**Don't** use them for an action in progress (use `Spinner` or `Progress`), or leave them showing when the load fails: show an `Alert`.
+**Do** match the sizes of the real layout so nothing jumps, and vary the widths of text lines. Show it after about 300 ms.
+
+**Don't** use it for an action in progress: use `Spinner` or `Progress`. When the load fails, replace it with an `Alert`.
 
 <Primary />
 

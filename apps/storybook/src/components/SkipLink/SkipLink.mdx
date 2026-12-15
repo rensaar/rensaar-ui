@@ -5,29 +5,30 @@ import * as S from "./SkipLink.stories";
 
 # Skip link
 
-A "Skip to content" link, the page's first focusable element, so keyboard users pass the header on every page (WCAG 2.4.1). It is hidden until a keyboard reaches it, then shows top left on the ground at `shadow-md` with the accent focus ring. `AppShell` renders one already (design system 1.10); pages with the top `Nav` add it themselves (design system 1.13).
+A link that takes keyboard users past the header to the page's content.
 
 ```tsx
-import { Nav, SkipLink } from "@rensaar/ui";
+import { SkipLink } from "@rensaar/ui";
+import { SiteNav } from "@rensaar/ui/marketing";
 
 <>
   <SkipLink />
-  <header>
-    <Nav>…</Nav>
-  </header>
+  <SiteNav variant="minimal" brand={logo}>
+    …
+  </SiteNav>
   <main id="main" tabIndex={-1} className="focus:outline-none">
     …
   </main>
 </>;
 ```
 
-- **`href`**: the page's `<main>`, default `#main`. Give `<main>` that id and `tabIndex={-1}`, so it takes focus, and `focus:outline-none`, so it takes it without a ring.
-- **children**: the words, default "Skip to content"; set them for another language.
-- It is placed absolutely, so its nearest positioned ancestor should be the page (or nothing).
+It is hidden until a keyboard reaches it, then shows at the top left. It goes to `#main` unless you set `href`. Give the page's `<main>` that `id`, `tabIndex={-1}` so it can take focus, and `focus:outline-none` so it shows no ring. Set the children to change the words.
 
-**Do** put it first in the page, before the header and outside the `<nav>`, so a keyboard reaches it before the brand and links.
+`AppShell` has its own skip link. Add one yourself on a page with a `SiteNav`.
 
-**Don't** add a second one inside `AppShell`, which has its own, or point it anywhere but the page's `<main>`.
+**Do** put it first in the page, before the header.
+
+**Don't** add a second one inside `AppShell`, or point it anywhere but `<main>`.
 
 <Primary />
 

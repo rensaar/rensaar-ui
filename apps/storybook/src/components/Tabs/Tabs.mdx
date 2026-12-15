@@ -5,26 +5,31 @@ import * as S from "./Tabs.stories";
 
 # Tabs
 
-A row of tabs on a hairline (`.tabs` + `.tab`), each showing one panel. Built on Radix Tabs, so it follows the WAI tabs pattern: arrow keys, Home and End move between tabs, and Tab moves into the open panel.
+Switches between sections of one object or page.
 
 ```tsx
-import { Tab, TabList, TabPanel, Tabs } from "@rensaar/ui";
+import { Count, Tab, TabList, TabPanel, Tabs } from "@rensaar/ui";
 
-<Tabs defaultValue="details">
-  <TabList aria-label="Invoice">
-    <Tab value="details">Details</Tab>
-    <Tab value="items">Line items</Tab>
+<Tabs defaultValue="overview">
+  <TabList aria-label="Project">
+    <Tab value="overview">Overview</Tab>
+    <Tab value="layouts">
+      Layouts <Count>12</Count>
+    </Tab>
   </TabList>
-  <TabPanel value="details">…</TabPanel>
-  <TabPanel value="items">…</TabPanel>
+  <TabPanel value="overview">…</TabPanel>
+  <TabPanel value="layouts">…</TabPanel>
 </Tabs>;
 ```
 
-Tabs are `muted` and turn `accent` on hover; the open tab is `ink` and carries a 2px `accent` rule on the `divider` hairline. A row wider than the screen scrolls sideways without a scrollbar. On touch screens each tab is 44px tall. Pass `value` and `onValueChange` to control it; the panels carry no padding of their own.
+- Arrow keys, Home and End move between tabs. Tab moves into the open panel.
+- A row wider than the screen scrolls sideways.
+- Pass `value` and `onValueChange` to control the open tab.
+- Panels have no padding of their own.
 
-**Do** use tabs to switch between views of one thing, such as the parts of an invoice.
+**Do** put tabs at the top of the content they switch, under the page's title.
 
-**Don't** use tabs for steps the user must take in order, or as site navigation: that is `Nav`.
+**Don't** use more than five tabs, or tabs for steps in a fixed order: that is a [Stepper](?path=/docs/components-navigation-stepper--docs).
 
 <Primary />
 

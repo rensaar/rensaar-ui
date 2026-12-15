@@ -1,0 +1,41 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./StackedBarChart.stories";
+
+<Meta of={S} name="Docs" />
+
+# Stacked bar chart
+
+Parts of a whole over time: generation by block, cost by category.
+
+```tsx
+import { ChartLegend, StackedBarChart } from "@rensaar/ui";
+
+<StackedBarChart
+  aria-label="Generation by block, last six months"
+  data={[{ month: "Jul", a: 28, b: 22 }]}
+  category="month"
+  categoryLabel="Month"
+  series={[
+    { key: "a", label: "Block A" },
+    { key: "b", label: "Block B" },
+  ]}
+  format={(value) => `${value} GWh`}
+/>;
+```
+
+- The first series is at the bottom. The hint reads from the top down and ends with the total.
+- Four series at most. Add any more up as a fifth, "Other", which is slate.
+- The bars never get thinner than 24px. With more than fit, the plot scrolls sideways, so add weeks up into months first.
+- The keys, the hint, the legend and the table work as in the [line chart](?path=/docs/components-line-chart--docs).
+
+**Do** use it when the total matters as much as the parts.
+
+**Don't** use it to compare one part over time, unless it is the bottom one. Use a [line chart](?path=/docs/components-line-chart--docs).
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

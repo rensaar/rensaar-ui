@@ -1,0 +1,44 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./HoverCard.stories";
+
+<Meta of={S} name="Docs" />
+
+# HoverCard
+
+A preview of the person or project behind a link, for people with a mouse.
+
+```tsx
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardHeader,
+  HoverCardTrigger,
+} from "@rensaar/ui";
+
+<HoverCard>
+  <HoverCardTrigger href="/people/kavya">Kavya S.</HoverCardTrigger>
+  <HoverCardContent>
+    <HoverCardHeader
+      avatar={<Avatar size="lg" name="Kavya S." />}
+      name="Kavya S."
+      context="Senior designer"
+    />
+  </HoverCardContent>
+</HoverCard>;
+```
+
+- It opens after a short rest on the link, and when the link gets keyboard focus.
+- It never opens on touch, where a tap follows the link.
+- Use at most two actions, and have both on the page the link opens: the keyboard can’t reach into the card.
+
+**Do** show the three facts people most often open the page for.
+
+**Don't** put anything only here.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

@@ -38,29 +38,21 @@ function Details() {
 }
 
 describe("Drawer", () => {
-  it("opens as a named floating sheet over the scrim, with no corner marks", async () => {
+  it("opens as a named floating sheet over the scrim", async () => {
     const user = userEvent.setup();
     render(<Details />);
     await user.click(screen.getByRole("button", { name: "Open block E-04" }));
     const drawer = screen.getByRole("dialog", { name: "Block E-04" });
     expect(drawer).toHaveAccessibleDescription("3.3 MW, approved.");
     expect(drawer).toHaveClass(
-      "bg-bg",
-      "shadow-lg",
-      "border-t",
-      "max-h-drawer-max-height",
+      "bg-surface-overlay",
+      "shadow-xl",
+      "w-full",
+      "h-full",
       "tablet:w-drawer-width",
       "tablet:border-l",
-      "tablet:border-t-0",
     );
-    expect(
-      drawer.querySelectorAll(":scope > [data-blueprint-corner]"),
-    ).toHaveLength(0);
-    expect(drawer.parentElement).toHaveClass(
-      "bg-scrim",
-      "items-end",
-      "tablet:justify-end",
-    );
+    expect(drawer.parentElement).toHaveClass("bg-scrim", "justify-end");
   });
 
   it("closes from its header button and returns focus to the trigger", async () => {
@@ -69,7 +61,7 @@ describe("Drawer", () => {
     const trigger = screen.getByRole("button", { name: "Open block E-04" });
     await user.click(trigger);
     const close = screen.getByRole("button", { name: "Close" });
-    expect(close).toHaveClass("text-accent");
+
     await user.click(close);
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(trigger).toHaveFocus();
@@ -83,19 +75,13 @@ describe("Drawer", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("stacks its actions on mobile and lines them up from tablet", async () => {
+  it("keeps its actions in view at the end", async () => {
     const user = userEvent.setup();
     render(<Details />);
     await user.click(screen.getByRole("button", { name: "Open block E-04" }));
     const actions = screen.getByRole("button", {
       name: "Edit block",
     }).parentElement;
-    expect(actions).toHaveClass(
-      "flex-col-reverse",
-      "*:w-full",
-      "tablet:flex-row",
-      "tablet:justify-end",
-      "border-t",
-    );
+    expect(actions).toHaveClass("justify-end", "border-t");
   });
 });

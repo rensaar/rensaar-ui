@@ -1,0 +1,48 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Badge.stories";
+
+<Meta of={S} name="Docs" />
+
+# Badge
+
+A short status label on a row, a card or a header.
+
+```tsx
+import { Check } from "lucide-react";
+import { Badge, Count, Icon, StatusDot } from "@rensaar/ui";
+
+<Badge tone="success">
+  <Icon icon={Check} />
+  Paid
+</Badge>
+<Badge tone="outline">v2.4</Badge>
+<Badge tone="brand" pill>
+  Beta
+</Badge>
+
+<StatusDot tone="warning">Exporting</StatusDot>
+<Count tone="brand">3</Count>
+```
+
+| Tone                | Use                                    |
+| ------------------- | -------------------------------------- |
+| `neutral` (default) | Drafts and inactive states             |
+| `brand`             | The plan or the version in use         |
+| `success`           | Settled: paid, exported                |
+| `warning`           | Needs attention soon: pending          |
+| `danger`            | Gone wrong: overdue, failed            |
+| `outline`           | A quiet fact, such as a version number |
+
+`StatusDot` is a dot and a word, for a table column where many badges would be loud. Its `live` tone adds a halo, for something running now. `Count` is a number beside a tab or a navigation item.
+
+**Do** use one or two words in sentence case. The word carries the meaning and the colour supports it.
+
+**Don't** make a badge clickable: use a `Pill` for a filter. Never show a dot without its word.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

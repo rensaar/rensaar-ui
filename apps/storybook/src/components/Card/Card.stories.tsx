@@ -1,129 +1,137 @@
 import {
+  Button,
   Card,
   CardBody,
-  CardKicker,
-  CardMeta,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardHeading,
   CardTitle,
-  Grid,
-  GridCell,
   Icon,
 } from "@rensaar/ui";
-import { Calendar } from "lucide-react";
+import { ArrowUpRight, Ellipsis, Sun } from "lucide-react";
 import { expect } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { rgb, transparent } from "../checks";
-import { atDesktop, atMobile, atTablet, px } from "../viewports";
+import { rgb } from "../checks";
+import { atDesktop, atMobile, atTablet } from "../viewports";
 
 const meta = preview.meta({
   title: "Components/Card",
   component: Card,
+  parameters: { ground: "subtle" },
   argTypes: {
-    elevation: { control: "inline-radio", options: ["none", "sm", "md", "lg"] },
+    variant: { control: "inline-radio", options: ["raised", "flat"] },
   },
 });
 
-const Content = ({ title = "Plant layout" }: { title?: string }) => (
+const FACTS = [
+  ["DC capacity", "50.04 MWp"],
+  ["Modules", "91,816"],
+  ["Inverters", "14"],
+] as const;
+
+const Summary = () => (
   <>
-    <CardKicker>Getting started</CardKicker>
-    <CardTitle>{title}</CardTitle>
+    <CardHeader>
+      <CardHeading>
+        <CardTitle>Plant summary</CardTitle>
+        <CardDescription>Pavagada Phase 2</CardDescription>
+      </CardHeading>
+      <Button variant="ghost" size="sm" iconOnly aria-label="More">
+        <Icon icon={Ellipsis} />
+      </Button>
+    </CardHeader>
     <CardBody>
-      Draw the boundary, pick a module and a tracker, and get a layout with
-      strings and inverters placed.
+      <dl className="divide-y divide-default">
+        {FACTS.map(([term, value]) => (
+          <div key={term} className="flex gap-4 py-2.5">
+            <dt className="w-32 shrink-0 text-muted">{term}</dt>
+            <dd className="text-strong tabular-nums">{value}</dd>
+          </div>
+        ))}
+      </dl>
     </CardBody>
-    <CardMeta>
-      <Icon icon={Calendar} size="meta" />
-      Updated 12 Dec 2026
-    </CardMeta>
+    <CardFooter>
+      <Button size="sm">Open layout</Button>
+    </CardFooter>
   </>
 );
 
-export const Default = meta.story({
-  args: { className: "max-w-tablet", children: <Content /> },
-  play: async ({ canvas }) => {
-    const title = canvas.getByRole("heading", { name: "Plant layout" });
-    const card = title.parentElement;
-    if (!card) throw new Error("The title sits inside the card.");
-    const s = getComputedStyle(card);
-    await expect(s.backgroundColor).toBe(transparent());
-    await expect(s.borderTopColor).toBe(rgb("color-divider"));
-    await expect(px(s.borderTopLeftRadius)).toBe(0);
-    await expect(
-      card.querySelectorAll(":scope > [data-blueprint-corner]"),
-    ).toHaveLength(4);
-    await expect(
-      getComputedStyle(canvas.getByText("Getting started")).color,
-    ).toBe(rgb("color-accent"));
-  },
-});
-
-export const Elevations = meta.story({
-  render: () => (
-    <Grid>
-      {(["none", "sm", "md", "lg"] as const).map((e) => (
-        <GridCell key={e} span={3}>
-          <Card elevation={e}>
-            <CardTitle>{`Elevation ${e}`}</CardTitle>
-            <CardBody>Only for a card that genuinely floats.</CardBody>
-          </Card>
-        </GridCell>
-      ))}
-    </Grid>
-  ),
-});
-
-export const AsListItem = meta.story({
-  render: () => (
-    <ul className="grid list-none gap-gutter-mobile p-0 tablet:grid-cols-2">
-      {["Survey", "Layout"].map((t) => (
-        <Card key={t} asChild>
-          <li>
-            <CardTitle>{t}</CardTitle>
-            <CardBody>A card in a list.</CardBody>
-          </li>
-        </Card>
-      ))}
-    </ul>
-  ),
-});
-
-/** One card per row on mobile, two on tablet, three on desktop. */
-const Cards = () => (
-  <Grid data-testid="cards">
-    {["Plant layout", "Energy yield", "Cable schedule"].map((t) => (
-      <GridCell key={t}>
-        <Card className="h-full">
-          <Content title={t} />
-        </Card>
-      </GridCell>
-    ))}
-  </Grid>
+const Product = () => (
+  <Card interactive asChild>
+    <a href="#solarlayout">
+      <CardBody className="flex flex-col gap-2">
+        <span className="flex size-avatar-md items-center justify-center rounded-sm bg-brand-subtle text-brand-text inset-ring inset-ring-brand-border">
+          <Icon icon={Sun} />
+        </span>
+        <CardTitle>SolarLayout</CardTitle>
+        <span className="text-muted">
+          Ground-mount PV layouts from a site boundary to a bill of quantities.
+        </span>
+        <span className="inline-flex items-center gap-1 font-medium text-brand-text">
+          Open app <Icon icon={ArrowUpRight} size="sm" />
+        </span>
+      </CardBody>
+    </a>
+  </Card>
 );
 
-const perRow = (grid: HTMLElement) => {
-  const tops = [...grid.children].map((c) => c.getBoundingClientRect().top);
-  return tops.filter((t) => t === tops[0]).length;
-};
+const Pair = () => (
+  <div className="@container">
+    <div className="grid gap-gutter-mobile @tablet:grid-cols-2 @tablet:gap-gutter-tablet @desktop:gap-gutter-desktop">
+      <Card>
+        <Summary />
+      </Card>
+      <Product />
+    </div>
+  </div>
+);
 
-export const Mobile = meta.story({
-  render: Cards,
-  globals: atMobile,
+/** The approved Card card, rebuilt from the components. */
+export const Reference = meta.story({ render: Pair });
+
+export const Default = meta.story({
+  args: {
+    "aria-label": "Summary",
+    role: "region",
+    className: "max-w-dialog-width-md",
+    children: <Summary />,
+  },
   play: async ({ canvas }) => {
-    await expect(perRow(canvas.getByTestId("cards"))).toBe(1);
+    const s = getComputedStyle(canvas.getByRole("region"));
+    await expect(s.backgroundColor).toBe(rgb("color-surface"));
+    await expect(s.borderTopColor).toBe(rgb("color-border"));
+    await expect(s.boxShadow).not.toBe("none");
+    await expect(
+      canvas.getByRole("heading", { level: 3, name: "Plant summary" }),
+    ).toBeVisible();
   },
 });
 
-export const Tablet = meta.story({
-  render: Cards,
-  globals: atTablet,
-  play: async ({ canvas }) => {
-    await expect(perRow(canvas.getByTestId("cards"))).toBe(2);
+export const Flat = meta.story({
+  args: {
+    variant: "flat",
+    className: "max-w-dialog-width-md",
+    children: <Summary />,
   },
 });
 
-export const Desktop = meta.story({
-  render: Cards,
-  globals: atDesktop,
-  play: async ({ canvas }) => {
-    await expect(perRow(canvas.getByTestId("cards"))).toBe(3);
+export const Interactive = meta.story({
+  render: () => (
+    <div className="max-w-dialog-width-md">
+      <Product />
+    </div>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+    const link = canvas.getByRole("link");
+    await expect(link).toHaveFocus();
+    await expect(getComputedStyle(link).outlineColor).toBe(
+      rgb("color-focus-ring"),
+    );
   },
 });
+
+export const Mobile = meta.story({ render: Pair, globals: atMobile });
+export const Tablet = meta.story({ render: Pair, globals: atTablet });
+export const Desktop = meta.story({ render: Pair, globals: atDesktop });

@@ -1,0 +1,42 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./CommandPalette.stories";
+
+<Meta of={S} name="Docs" />
+
+# CommandPalette
+
+Find a project, open a page or run an action by typing. ⌘K or Ctrl K opens it anywhere.
+
+```tsx
+import { CommandPalette } from "@rensaar/ui";
+
+<CommandPalette
+  open={open}
+  onOpenChange={setOpen}
+  groups={[
+    { label: "Projects", items: projects },
+    { label: "Actions", items: actions },
+  ]}
+  suggestions={[{ label: "Recent", items: recent }]}
+  onSearchHelp={openHelp}
+/>;
+```
+
+- Put one at the top of the app, with everything people can reach. It listens for the shortcut itself.
+- `shortcut` on an item shows the keys that do the same, written as in [Kbd](?path=/docs/components-kbd--docs): `"⌘E"`, or `"G B"` for one after the other.
+- `suggestions` show before anything is typed: the last five things opened, then two or three actions for the current screen.
+- A group shows its five best matches, then a row that shows the rest.
+- An item with `step` asks for one more thing in the same field, such as a new name or a folder. Escape goes back.
+- Give an item `href` so that ⌘Enter opens it in a new tab.
+
+**Do** start actions with a verb: "Export Pavagada Phase 2 as PDF".
+
+**Don't** put anything only here. Every item must also be reachable on a page.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

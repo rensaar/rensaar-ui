@@ -1,0 +1,46 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./FilterBuilder.stories";
+
+<Meta of={S} name="Docs" />
+
+# FilterBuilder
+
+Narrows a table by several conditions, and saves them as a view.
+
+```tsx
+import { FilterBuilder, SavedViews } from "@rensaar/ui";
+
+<SavedViews views={views} currentId={view} onSelect={openView} onNew={newView} />
+<FilterBuilder
+  fields={[
+    { key: "status", label: "Status", type: "choice", options: statuses },
+    { key: "capacity", label: "Capacity", type: "number", unit: "MWp" },
+  ]}
+  filters={filters}
+  onFiltersChange={setFilters}
+  savedFilters={savedView.filters}
+  onDraftChange={countMatches}
+  count={matches}
+  total={128}
+  onSave={saveView}
+/>;
+```
+
+- Each chip is one condition. A click on it opens the builder there.
+- The table changes only on Show. Until then `onDraftChange` gives you the conditions, so that the button can say how many will match.
+- Reset and Save view show only when the filters differ from `savedFilters`.
+- Conditions are joined by "and". There is no "or".
+- Keep the filters in the URL with `serializeFilters` and `parseFilters`, so that a link shows the same table.
+- On a phone the chips become one button, and the builder a sheet.
+
+**Do** name a view after what it holds: "Large sites".
+
+**Don't** use it for one or two filters. Use a [Select](?path=/docs/components-forms-select--docs) or a [PillGroup](?path=/docs/components-forms-segmented-control--docs).
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

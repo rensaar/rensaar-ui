@@ -20,9 +20,9 @@ describe("Tooltip", () => {
     expect(button).toHaveAccessibleDescription("Download CSV");
     const sheet = screen.getAllByText("Download CSV")[0];
     expect(sheet).toHaveClass(
-      "bg-ink",
-      "text-bg",
-      "text-hint",
+      "bg-surface-inverse",
+      "text-on-inverse",
+      "text-xs",
       "max-w-tooltip-max-width",
     );
     await user.keyboard("{Escape}");

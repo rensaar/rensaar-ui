@@ -1,0 +1,49 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./BarChart.stories";
+
+<Meta of={S} name="Docs" />
+
+# Bar chart
+
+Amounts by month, project or anything else with a name.
+
+```tsx
+import { BarChart, ChartLegend } from "@rensaar/ui";
+
+const series = [
+  { key: "actual", label: "Actual" },
+  { key: "forecast", label: "Forecast", forecast: true },
+];
+
+<ChartLegend series={series} />;
+<BarChart
+  aria-label="Energy yield, MWh per month, 2026"
+  data={[
+    { month: "Nov", actual: 6240 },
+    { month: "Dec", forecast: 5970 },
+  ]}
+  category="month"
+  categoryLabel="Month"
+  series={series}
+/>;
+```
+
+- Put it in a [card](?path=/docs/components-card--docs): the unit in the description, the legend on the right of the header.
+- Series take their colours in order. Keep the order the same on every page, so that a site keeps its colour.
+- A `forecast` is slate and outlined. It stands where the first series has no bar yet, and beside it where a row has both, as with a target.
+- Over a group, or with the arrow keys, the hint shows its numbers. Home and End go to the ends, and Escape puts it away. Screen readers get every number as a table.
+- To let people switch series off, give the [legend](?path=/docs/components-chart-parts--docs) and the chart the same `hiddenSeries`.
+- While it loads, or with nothing to draw, use `ChartLoading`, `ChartEmpty` or `ChartError` in its place.
+- Give it a height with `className` if the card needs a taller one.
+
+**Do** start from zero, and say the unit once, in the description.
+
+**Don't** use it for more than four series or for a single number. Use a [table](?path=/docs/components-table--docs) or a [stat card](?path=/docs/components-stat-card--docs).
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

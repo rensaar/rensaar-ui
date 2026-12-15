@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatAmount, formatFileSize } from "./format.ts";
+import { formatActivityTime, formatAmount, formatFileSize } from "./format.ts";
 
 describe("formatAmount", () => {
   it("groups in lakhs and crores with ₹ and a space", () => {
@@ -46,5 +46,16 @@ describe("formatFileSize", () => {
   it("refuses NaN and infinities", () => {
     expect(() => formatFileSize(Number.NaN)).toThrow(RangeError);
     expect(() => formatFileSize(Infinity)).toThrow(RangeError);
+  });
+});
+
+describe("formatActivityTime", () => {
+  const now = new Date(2026, 11, 15, 12, 0);
+  it.each([
+    [new Date(2026, 11, 15, 9, 5), "Today, 09:05"],
+    [new Date(2026, 11, 14, 17, 3), "14 Dec, 17:03"],
+    [new Date(2025, 11, 15, 17, 3), "15 Dec 2025, 17:03"],
+  ])("%s reads %s", (date, expected) => {
+    expect(formatActivityTime(date, now)).toBe(expected);
   });
 });

@@ -1,9 +1,18 @@
 import {
-  Amount,
+  Badge,
   BulkBar,
   BulkBarAction,
+  Button,
   Icon,
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuTrigger,
   NumCell,
+  PageNext,
+  PagePrevious,
+  PageSummary,
+  Pagination,
   Table,
   TableBody,
   TableCell,
@@ -13,84 +22,252 @@ import {
   TableSelectCell,
   TableSortHeader,
   TableWrap,
-  Tag,
-  Text,
+  type BadgeTone,
   type SortDirection,
+  SearchInput,
 } from "@rensaar/ui";
-import { layout, space } from "@rensaar/tokens";
-import { Download, Trash2 } from "lucide-react";
+import { Copy, Download, Ellipsis, ListFilter } from "lucide-react";
 import { useState } from "react";
-import { expect } from "storybook/test";
+import { expect, screen, waitFor, within } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { rgb, token } from "../checks";
+import { hasCoarseRule, rgb, token } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const meta = preview.meta({
   title: "Components/Table",
   component: Table,
+  parameters: { ground: "subtle" },
 });
 
-const rows = [
-  {
-    client: "Acme Solar",
-    site: "Bhadla, Rajasthan",
-    status: "live",
-    mw: 50,
-    amount: 482500,
-    date: "02 Dec 2026",
-  },
-  {
-    client: "Surya Grid",
-    site: "Pavagada, Karnataka",
-    status: "review",
-    mw: 120,
-    amount: 1240000,
-    date: "28 Nov 2026",
-  },
-  {
-    client: "Deccan Renewables",
-    site: "Anantapur, Andhra Pradesh",
-    status: "draft",
-    mw: 18.5,
-    amount: 96000,
-    date: "19 Nov 2026",
-  },
-] as const;
+interface Project {
+  name: string;
+  place: string;
+  status: string;
+  tone: BadgeTone;
+  capacity: number;
+  figure: string;
+  modules: string;
+  updated: string;
+}
 
-const status = {
-  live: <Tag tone="accent">Live</Tag>,
-  review: <Tag tone="outline">In review</Tag>,
-  draft: <Tag tone="neutral">Draft</Tag>,
-};
+const projects: readonly Project[] = [
+  {
+    name: "Pavagada Phase 2",
+    place: "Tumakuru, Karnataka",
+    status: "Exported",
+    tone: "success",
+    capacity: 50.04,
+    figure: "50.04 MWp",
+    modules: "91,816",
+    updated: "2 min ago",
+  },
+  {
+    name: "Bhadla Block C",
+    place: "Jodhpur, Rajasthan",
+    status: "In review",
+    tone: "warning",
+    capacity: 120,
+    figure: "120.00 MWp",
+    modules: "2,20,184",
+    updated: "1 hr ago",
+  },
+  {
+    name: "Kurnool Ultra Mega",
+    place: "Kurnool, Andhra Pradesh",
+    status: "Draft",
+    tone: "neutral",
+    capacity: 25.2,
+    figure: "25.20 MWp",
+    modules: "46,240",
+    updated: "Yesterday",
+  },
+  {
+    name: "Charanka BESS",
+    place: "Patan, Gujarat",
+    status: "Failed",
+    tone: "danger",
+    capacity: 40,
+    figure: "40 MWh",
+    modules: "—",
+    updated: "3 Dec 2026",
+  },
+];
 
-const Invoices = () => (
-  <TableWrap label="Projects and invoices">
-    <Table>
+const RowMenu = ({ name }: { name: string }) => (
+  <Menu>
+    <MenuTrigger asChild>
+      <Button
+        variant="ghost"
+        size="sm"
+        iconOnly
+        aria-label={`Actions for ${name}`}
+      >
+        <Icon icon={Ellipsis} />
+      </Button>
+    </MenuTrigger>
+    <MenuContent>
+      <MenuItem>Open project</MenuItem>
+      <MenuItem>Duplicate</MenuItem>
+      <MenuItem>Export layout</MenuItem>
+    </MenuContent>
+  </Menu>
+);
+
+const Pages = () => (
+  <Pagination>
+    <PageSummary>1–4 of 128 projects</PageSummary>
+    <PagePrevious disabled />
+    <PageNext href="#page-2" />
+  </Pagination>
+);
+
+/** Everything at once: search, filter, sort, select, act on rows and page. */
+function ProjectTable({
+  start = ["Pavagada Phase 2", "Bhadla Block C"],
+}: {
+  start?: string[];
+}) {
+  const [chosen, setChosen] = useState(start);
+  const [sort, setSort] = useState<SortDirection>("none");
+  const all = chosen.length === projects.length;
+  const rows =
+    sort === "none"
+      ? projects
+      : [...projects].sort(
+          (a, b) =>
+            a.name.localeCompare(b.name) * (sort === "ascending" ? 1 : -1),
+        );
+  return (
+    <div className="flex flex-col gap-4">
+      <TableWrap
+        label="Projects"
+        toolbar={
+          <>
+            <SearchInput
+              size="sm"
+              aria-label="Search projects"
+              placeholder="Search projects"
+              className="flex-1 tablet:max-w-popover-width"
+            />
+            <Button size="sm">
+              <Icon icon={ListFilter} />
+              Status
+            </Button>
+            <Button size="sm" className="ml-auto">
+              <Icon icon={Download} />
+              Export all
+            </Button>
+          </>
+        }
+        footer={<Pages />}
+      >
+        <Table>
+          <TableHead>
+            <TableRow>
+              <TableSelectCell
+                header
+                label="Select all projects"
+                checked={all}
+                indeterminate={chosen.length > 0 && !all}
+                onCheckedChange={(on) => {
+                  setChosen(on ? projects.map((p) => p.name) : []);
+                }}
+              />
+              <TableSortHeader
+                sort={sort}
+                onSort={() => {
+                  setSort((s) =>
+                    s === "ascending" ? "descending" : "ascending",
+                  );
+                }}
+              >
+                Project
+              </TableSortHeader>
+              <TableHeaderCell>Status</TableHeaderCell>
+              <TableHeaderCell numeric>Capacity</TableHeaderCell>
+              <TableHeaderCell numeric>Modules</TableHeaderCell>
+              <TableHeaderCell>Updated</TableHeaderCell>
+              <TableHeaderCell>
+                <span className="sr-only">Actions</span>
+              </TableHeaderCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {rows.map((p) => (
+              <TableRow key={p.name} selected={chosen.includes(p.name)}>
+                <TableSelectCell
+                  label={`Select ${p.name}`}
+                  checked={chosen.includes(p.name)}
+                  onCheckedChange={(on) => {
+                    setChosen((now) =>
+                      on ? [...now, p.name] : now.filter((n) => n !== p.name),
+                    );
+                  }}
+                />
+                <TableCell main sub={p.place}>
+                  {p.name}
+                </TableCell>
+                <TableCell>
+                  <Badge tone={p.tone}>{p.status}</Badge>
+                </TableCell>
+                <NumCell>{p.figure}</NumCell>
+                <NumCell>{p.modules}</NumCell>
+                <TableCell className="text-muted">{p.updated}</TableCell>
+                <TableCell actions>
+                  <RowMenu name={p.name} />
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableWrap>
+      {chosen.length > 0 ? (
+        <BulkBar
+          count={chosen.length}
+          onClear={() => {
+            setChosen([]);
+          }}
+        >
+          <BulkBarAction>
+            <Icon icon={Download} />
+            Export
+          </BulkBarAction>
+          <BulkBarAction>
+            <Icon icon={Copy} />
+            Duplicate
+          </BulkBarAction>
+          <Button variant="primary" size="sm">
+            Mark as reviewed
+          </Button>
+        </BulkBar>
+      ) : null}
+    </div>
+  );
+}
+
+/** The approved Data table card, rebuilt from the components. */
+export const Card = meta.story({ render: () => <ProjectTable /> });
+
+const Simple = ({ compact = false }: { compact?: boolean }) => (
+  <TableWrap label="Projects">
+    <Table compact={compact}>
       <TableHead>
         <TableRow>
-          <TableHeaderCell>Client</TableHeaderCell>
-          <TableHeaderCell>Site</TableHeaderCell>
+          <TableHeaderCell>Project</TableHeaderCell>
           <TableHeaderCell>Status</TableHeaderCell>
-          <TableHeaderCell numeric>Capacity (MWp)</TableHeaderCell>
-          <TableHeaderCell numeric>Amount</TableHeaderCell>
-          <TableHeaderCell>Issued</TableHeaderCell>
+          <TableHeaderCell numeric>Capacity</TableHeaderCell>
+          <TableHeaderCell>Updated</TableHeaderCell>
         </TableRow>
       </TableHead>
       <TableBody>
-        {rows.map((r) => (
-          <TableRow key={r.client}>
-            <TableCell>{r.client}</TableCell>
-            <TableCell className="whitespace-nowrap">{r.site}</TableCell>
-            <TableCell>{status[r.status]}</TableCell>
-            <NumCell>{r.mw.toFixed(1)}</NumCell>
-            <NumCell>
-              <Amount value={r.amount} />
-            </NumCell>
-            <TableCell className="whitespace-nowrap">
-              <Text as="span" variant="caption" tone="muted">
-                {r.date}
-              </Text>
+        {projects.map((p) => (
+          <TableRow key={p.name}>
+            <TableCell main>{p.name}</TableCell>
+            <TableCell>
+              <Badge tone={p.tone}>{p.status}</Badge>
             </TableCell>
+            <NumCell>{p.figure}</NumCell>
+            <TableCell className="text-muted">{p.updated}</TableCell>
           </TableRow>
         ))}
       </TableBody>
@@ -99,47 +276,41 @@ const Invoices = () => (
 );
 
 export const Default = meta.story({
-  render: Invoices,
+  render: () => <Simple />,
   play: async ({ canvas }) => {
-    const head = canvas.getByRole("columnheader", { name: "Client" });
-    await expect(getComputedStyle(head).color).toBe(rgb("color-text-muted"));
-    await expect(getComputedStyle(head).textTransform).toBe("uppercase");
-    await expect(getComputedStyle(head).borderBottomColor).toBe(
-      rgb("color-divider"),
+    const head = canvas.getByRole("columnheader", { name: "Project" });
+    const h = getComputedStyle(head);
+    await expect(h.color).toBe(rgb("color-text-muted"));
+    await expect(h.backgroundColor).toBe(rgb("color-bg-subtle"));
+    await expect(h.textTransform).toBe("none");
+    await expect(h.borderBottomColor).toBe(rgb("color-border"));
+    const figure = canvas.getByRole("cell", { name: "50.04 MWp" });
+    const f = getComputedStyle(figure);
+    await expect(f.textAlign).toBe("right");
+    await expect(f.fontVariantNumeric).toBe("tabular-nums");
+    await expect(figure.getBoundingClientRect().height).toBeGreaterThanOrEqual(
+      token("table-row-height"),
     );
-    const figure = canvas.getByRole("cell", { name: "₹ 4,82,500" });
-    await expect(getComputedStyle(figure).textAlign).toBe("right");
-    await expect(getComputedStyle(figure).fontVariantNumeric).toBe(
-      "tabular-nums",
-    );
+    const name = canvas.getByRole("cell", { name: "Pavagada Phase 2" });
+    await expect(getComputedStyle(name).color).toBe(rgb("color-text-strong"));
   },
 });
 
-export const Mobile = meta.story({
-  render: Invoices,
-  globals: atMobile,
-  play: async ({ canvas, userEvent }) => {
-    // Too wide for the screen: the wrap scrolls sideways, and takes focus.
-    const region = canvas.getByRole("region", {
-      name: "Projects and invoices",
-    });
-    await expect(region.scrollWidth).toBeGreaterThan(region.clientWidth);
+export const Compact = meta.story({
+  render: () => <Simple compact />,
+  play: async ({ canvas }) => {
     await expect(
-      canvas.getByRole("table").getBoundingClientRect().width,
-    ).toBeGreaterThanOrEqual(token("table-min-width"));
-    await userEvent.tab();
-    await expect(region).toHaveFocus();
+      canvas.getByRole("cell", { name: "50.04 MWp" }).getBoundingClientRect()
+        .height,
+    ).toBeLessThan(token("table-row-height"));
   },
 });
 
-export const Tablet = meta.story({ render: Invoices, globals: atTablet });
-export const Desktop = meta.story({ render: Invoices, globals: atDesktop });
-
-type Key = "client" | "mw" | "amount";
+type Key = "name" | "capacity";
 
 function Sortable() {
   const [sort, setSort] = useState<{ key: Key; dir: SortDirection }>({
-    key: "amount",
+    key: "capacity",
     dir: "descending",
   });
   const by = (key: Key) => () => {
@@ -151,7 +322,7 @@ function Sortable() {
   };
   const dirOf = (key: Key): SortDirection =>
     sort.key === key ? sort.dir : "none";
-  const sorted = [...rows].sort((a, b) => {
+  const sorted = [...projects].sort((a, b) => {
     const order = sort.dir === "ascending" ? 1 : -1;
     const x = a[sort.key];
     const y = b[sort.key];
@@ -162,31 +333,27 @@ function Sortable() {
       <Table>
         <TableHead>
           <TableRow>
-            <TableSortHeader sort={dirOf("client")} onSort={by("client")}>
-              Client
+            <TableSortHeader sort={dirOf("name")} onSort={by("name")}>
+              Project
             </TableSortHeader>
             <TableHeaderCell>Status</TableHeaderCell>
-            <TableSortHeader sort={dirOf("mw")} onSort={by("mw")} numeric>
-              Capacity (MWp)
-            </TableSortHeader>
             <TableSortHeader
-              sort={dirOf("amount")}
-              onSort={by("amount")}
+              sort={dirOf("capacity")}
+              onSort={by("capacity")}
               numeric
             >
-              Amount
+              Capacity
             </TableSortHeader>
           </TableRow>
         </TableHead>
         <TableBody>
-          {sorted.map((r) => (
-            <TableRow key={r.client}>
-              <TableCell>{r.client}</TableCell>
-              <TableCell>{status[r.status]}</TableCell>
-              <NumCell>{r.mw.toFixed(1)}</NumCell>
-              <NumCell>
-                <Amount value={r.amount} />
-              </NumCell>
+          {sorted.map((p) => (
+            <TableRow key={p.name}>
+              <TableCell main>{p.name}</TableCell>
+              <TableCell>
+                <Badge tone={p.tone}>{p.status}</Badge>
+              </TableCell>
+              <NumCell>{p.figure}</NumCell>
             </TableRow>
           ))}
         </TableBody>
@@ -199,132 +366,66 @@ export const Sorting = meta.story({
   render: () => <Sortable />,
   globals: atDesktop,
   play: async ({ canvas, userEvent }) => {
-    const amount = canvas.getByRole("columnheader", { name: "Amount" });
-    await expect(amount).toHaveAttribute("aria-sort", "descending");
-    const sortedButton = canvas.getByRole("button", { name: "Amount" });
-    await expect(getComputedStyle(sortedButton).color).toBe(rgb("color-text"));
+    const capacity = canvas.getByRole("columnheader", { name: "Capacity" });
+    await expect(capacity).toHaveAttribute("aria-sort", "descending");
+    const sortedButton = canvas.getByRole("button", { name: "Capacity" });
+    await expect(getComputedStyle(sortedButton).color).toBe(
+      rgb("color-text-strong"),
+    );
     const arrow = sortedButton.querySelector("svg");
     if (!arrow) throw new Error("no arrow");
-    await expect(getComputedStyle(arrow).color).toBe(rgb("color-accent"));
-    await expect(arrow.getBoundingClientRect().width).toBe(13);
-    const client = canvas.getByRole("button", { name: "Client" });
-    await expect(getComputedStyle(client).color).toBe(rgb("color-text-muted"));
-    await expect(getComputedStyle(client).textTransform).toBe("uppercase");
-    await userEvent.click(client);
+    await expect(arrow.getBoundingClientRect().width).toBe(token("icon-xs"));
+    const name = canvas.getByRole("button", { name: "Project" });
+    await expect(getComputedStyle(name).color).toBe(rgb("color-text-muted"));
     await expect(
-      canvas.getByRole("columnheader", { name: "Client" }),
+      hasCoarseRule("pointer-coarse:min-h-touch", "min-height"),
+    ).toBe(true);
+    await userEvent.click(name);
+    await expect(
+      canvas.getByRole("columnheader", { name: "Project" }),
     ).toHaveAttribute("aria-sort", "ascending");
-    await expect(amount).toHaveAttribute("aria-sort", "none");
-    const first = canvas.getAllByRole("row")[1];
-    await expect(first).toHaveTextContent("Acme Solar");
+    await expect(capacity).toHaveAttribute("aria-sort", "none");
+    await expect(canvas.getAllByRole("row")[1]).toHaveTextContent(
+      "Bhadla Block C",
+    );
+    // The button keeps focus, so Enter sorts the other way.
     await userEvent.keyboard("{Enter}");
-    await expect(canvas.getAllByRole("row")[1]).toHaveTextContent("Surya Grid");
+    await expect(canvas.getAllByRole("row")[1]).toHaveTextContent(
+      "Pavagada Phase 2",
+    );
   },
 });
 
-function Selectable() {
-  const [chosen, setChosen] = useState<string[]>(["Surya Grid"]);
-  const all = chosen.length === rows.length;
-  const toggle = (name: string) => (on: boolean) => {
-    setChosen((now) => (on ? [...now, name] : now.filter((n) => n !== name)));
-  };
-  return (
-    <div className="grid gap-2">
-      {chosen.length > 0 ? (
-        <BulkBar
-          count={chosen.length}
-          onClear={() => {
-            setChosen([]);
-          }}
-        >
-          <BulkBarAction>
-            <Icon icon={Download} size="button" />
-            Export
-          </BulkBarAction>
-          <BulkBarAction>
-            <Icon icon={Trash2} size="button" />
-            Delete
-          </BulkBarAction>
-        </BulkBar>
-      ) : (
-        <Text variant="caption" tone="muted">
-          Choose projects to export or delete them.
-        </Text>
-      )}
-      <TableWrap label="Projects to choose from">
-        <Table>
-          <TableHead>
-            <TableRow>
-              <TableSelectCell
-                header
-                label="Select all projects"
-                checked={all}
-                indeterminate={chosen.length > 0 && !all}
-                onCheckedChange={(on) => {
-                  setChosen(on ? rows.map((r) => r.client) : []);
-                }}
-              />
-              <TableHeaderCell>Client</TableHeaderCell>
-              <TableHeaderCell>Site</TableHeaderCell>
-              <TableHeaderCell numeric>Amount</TableHeaderCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {rows.map((r) => (
-              <TableRow key={r.client} selected={chosen.includes(r.client)}>
-                <TableSelectCell
-                  label={`Select ${r.client}`}
-                  checked={chosen.includes(r.client)}
-                  onCheckedChange={toggle(r.client)}
-                />
-                <TableCell>{r.client}</TableCell>
-                <TableCell className="whitespace-nowrap">{r.site}</TableCell>
-                <NumCell>
-                  <Amount value={r.amount} />
-                </NumCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </TableWrap>
-    </div>
-  );
-}
-
 export const Selection = meta.story({
-  render: () => <Selectable />,
+  render: () => <ProjectTable start={["Bhadla Block C"]} />,
   globals: atDesktop,
   play: async ({ canvas, userEvent }) => {
-    const row = canvas.getByRole("row", { name: /Surya Grid/ });
+    const row = canvas.getByRole("row", { name: /Bhadla Block C/ });
     await expect(row).toHaveAttribute("aria-selected", "true");
     await expect(getComputedStyle(row).backgroundColor).toBe(
-      rgb("color-accent-100"),
+      rgb("color-brand-subtle"),
     );
     const bar = canvas.getByRole("region", { name: "Bulk actions" });
     const b = getComputedStyle(bar);
-    await expect(b.backgroundColor).toBe(rgb("color-accent-900"));
-    await expect(b.color).toBe(rgb("color-bg"));
-    // target-min plus space-1 above and below (to layout's 1/64px).
-    await expect(bar.getBoundingClientRect().height).toBeCloseTo(
-      px(layout["target-min"]) + 2 * px(space["space-1"]),
-      1,
-    );
+    await expect(b.backgroundColor).toBe(rgb("color-surface-inverse"));
+    await expect(b.color).toBe(rgb("color-text-on-inverse"));
+    await expect(px(b.borderTopLeftRadius)).toBe(8);
     const exportButton = canvas.getByRole("button", { name: "Export" });
-    await expect(getComputedStyle(exportButton).color).toBe(rgb("color-bg"));
-    await expect(canvas.getByText("1 selected")).toHaveAttribute(
-      "aria-live",
-      "polite",
+    await expect(getComputedStyle(exportButton).color).toBe(
+      rgb("color-text-on-inverse"),
     );
+    const count = within(bar).getByText("selected");
+    await expect(count).toHaveTextContent("1 selected");
+    await expect(count).toHaveAttribute("aria-live", "polite");
     const all = canvas.getByRole("checkbox", { name: "Select all projects" });
     await expect(all).toBePartiallyChecked();
     await userEvent.click(all);
-    await expect(canvas.getByText("3 selected")).toBeInTheDocument();
-    // The bar's focus ring is bg, inside the bar.
+    await expect(count).toHaveTextContent("4 selected");
+    // The focus ring is the one that shows on the inverse surface.
     exportButton.focus();
     await expect(getComputedStyle(exportButton).outlineColor).toBe(
-      rgb("color-bg"),
+      rgb("color-focus-ring-on-inverse"),
     );
-    await expect(px(getComputedStyle(exportButton).outlineOffset)).toBe(-4);
     await userEvent.click(
       canvas.getByRole("button", { name: "Clear selection" }),
     );
@@ -335,41 +436,60 @@ export const Selection = meta.story({
 });
 
 export const SelectionMobile = meta.story({
-  render: () => <Selectable />,
+  render: () => <ProjectTable />,
   globals: atMobile,
+  play: async ({ canvas }) => {
+    const bar = canvas.getByRole("region", { name: "Bulk actions" });
+    const r = bar.getBoundingClientRect();
+    await expect(r.left).toBeGreaterThanOrEqual(0);
+    await expect(r.right).toBeLessThanOrEqual(window.innerWidth);
+  },
 });
 
-const many = Array.from({ length: 40 }, (_, i) => ({
+export const RowActions = meta.story({
+  render: () => <ProjectTable start={[]} />,
+  globals: atDesktop,
+  play: async ({ canvas, userEvent }) => {
+    const more = canvas.getByRole("button", {
+      name: "Actions for Kurnool Ultra Mega",
+    });
+    await userEvent.click(more);
+    const menu = await screen.findByRole("menu");
+    await waitFor(() => expect(menu).toBeVisible());
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(more).toHaveFocus());
+  },
+});
+
+const blocks = Array.from({ length: 40 }, (_, i) => ({
   block: `E-${String(i + 1).padStart(2, "0")}`,
-  mw: 3.3,
+  capacity: "3.30 MW",
   strings: 200 + i,
 }));
 
-const Sticky = () => (
-  <TableWrap label="Blocks" sticky className="max-h-screen">
-    <Table>
-      <TableHead>
-        <TableRow>
-          <TableHeaderCell>Block</TableHeaderCell>
-          <TableHeaderCell numeric>Capacity (MW)</TableHeaderCell>
-          <TableHeaderCell numeric>Strings</TableHeaderCell>
-        </TableRow>
-      </TableHead>
-      <TableBody>
-        {many.map((r) => (
-          <TableRow key={r.block}>
-            <TableCell>{r.block}</TableCell>
-            <NumCell>{r.mw.toFixed(1)}</NumCell>
-            <NumCell>{r.strings}</NumCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
-  </TableWrap>
-);
-
 export const StickyHeader = meta.story({
-  render: Sticky,
+  render: () => (
+    <TableWrap label="Blocks" className="max-h-popover-width">
+      <Table compact>
+        <TableHead>
+          <TableRow>
+            <TableHeaderCell>Block</TableHeaderCell>
+            <TableHeaderCell numeric>Capacity</TableHeaderCell>
+            <TableHeaderCell numeric>Strings</TableHeaderCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {blocks.map((r) => (
+            <TableRow key={r.block}>
+              <TableCell main>{r.block}</TableCell>
+              <NumCell>{r.capacity}</NumCell>
+              <NumCell>{r.strings}</NumCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </TableWrap>
+  ),
   play: async ({ canvas }) => {
     const region = canvas.getByRole("region", { name: "Blocks" });
     await expect(region.scrollHeight).toBeGreaterThan(region.clientHeight);
@@ -381,9 +501,37 @@ export const StickyHeader = meta.story({
         head.getBoundingClientRect().top - region.getBoundingClientRect().top,
       ),
     ).toBeLessThan(1);
-    await expect(getComputedStyle(head).backgroundColor).toBe(rgb("color-bg"));
+    await expect(getComputedStyle(head).backgroundColor).toBe(
+      rgb("color-bg-subtle"),
+    );
     await expect(getComputedStyle(head).borderBottomColor).toBe(
-      rgb("color-divider"),
+      rgb("color-border"),
     );
   },
+});
+
+export const Mobile = meta.story({
+  render: () => <Simple />,
+  globals: atMobile,
+  play: async ({ canvas, userEvent }) => {
+    // Too wide for the screen: the wrap scrolls sideways, and takes focus.
+    const region = canvas.getByRole("region", { name: "Projects" });
+    await expect(region.scrollWidth).toBeGreaterThan(region.clientWidth);
+    await expect(
+      canvas.getByRole("table").getBoundingClientRect().width,
+    ).toBeGreaterThanOrEqual(token("table-min-width"));
+    await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
+      window.innerWidth,
+    );
+    await userEvent.tab();
+    await expect(region).toHaveFocus();
+  },
+});
+export const Tablet = meta.story({
+  render: () => <ProjectTable start={[]} />,
+  globals: atTablet,
+});
+export const Desktop = meta.story({
+  render: () => <ProjectTable start={[]} />,
+  globals: atDesktop,
 });

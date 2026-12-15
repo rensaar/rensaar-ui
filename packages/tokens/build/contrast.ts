@@ -1,257 +1,237 @@
-// WCAG 2 contrast for the Rensaar Design System: a port of the plugin's
-// scripts/check_contrast.py (rensaar-design-system 1.2.0), with the pairs the
-// components use. Text needs 4.5:1; control edges, focus rings and icons 3:1.
-import type { Model, Theme } from "./model.ts";
-import { THEMES } from "./model.ts";
+// WCAG 2 contrast for every pair the design system documents, in both themes.
+// Text needs 4.5:1; focus rings, icons, chart series and the
+// edges of checkboxes, radios and switches 3:1. Text fields rest on a softer
+// edge, color-border-field, and are checked on hover and on focus (ADR 0015).
+// Placeholder and disabled text are exempt (brand book, Colour).
+import { type Model, type Theme, THEMES } from "./model.ts";
 
 export interface Pair {
   fg: string;
   bg: string;
   min: 4.5 | 3;
   what: string;
+  /** What lies under a translucent bg. Default color-surface. */
+  over?: string;
 }
 
-const statusPairs = (n: "error" | "warning" | "success"): Pair[] => [
-  {
-    fg: `color-${n}`,
-    bg: "color-bg",
-    min: 4.5,
-    what: `${n} text and icons on the ground`,
-  },
-  {
-    fg: `color-${n}`,
-    bg: "color-surface",
-    min: 4.5,
-    what: `${n} text on an input`,
-  },
-  {
-    fg: `color-${n}`,
-    bg: `color-${n}-100`,
-    min: 4.5,
-    what: `${n} alert title on its tint`,
-  },
-  {
-    fg: `color-${n}-800`,
-    bg: `color-${n}-100`,
-    min: 4.5,
-    what: `${n} status tag`,
-  },
-  {
-    fg: "color-text",
-    bg: `color-${n}-100`,
-    min: 4.5,
-    what: `alert body on the ${n} tint`,
-  },
-  { fg: `color-${n}`, bg: "color-bg", min: 3, what: `${n} field edge` },
+const PAGE = [
+  "color-bg",
+  "color-surface",
+  "color-surface-raised",
+  "color-surface-overlay",
 ];
+/** Every ground the brand book lets text and controls sit on. */
+export const GROUNDS = [...PAGE, "color-bg-subtle", "color-bg-muted"];
+
+const on = (
+  grounds: readonly string[],
+  fgs: readonly string[],
+  min: Pair["min"],
+  what: string,
+): Pair[] => fgs.flatMap((fg) => grounds.map((bg) => ({ fg, bg, min, what })));
 
 export const PAIRS: readonly Pair[] = [
-  // Design system 1.3: the corner marks are held to the text threshold.
-  {
-    fg: "color-blueprint-mark",
-    bg: "color-bg",
-    min: 4.5,
-    what: "blueprint corner marks on the ground",
-  },
-  // From check_contrast.py
-  {
-    fg: "color-text",
-    bg: "color-bg",
-    min: 4.5,
-    what: "body text on the ground",
-  },
-  { fg: "color-text", bg: "color-surface", min: 4.5, what: "text in inputs" },
-  {
-    fg: "color-text-muted",
-    bg: "color-bg",
-    min: 4.5,
-    what: "captions, meta, table headers",
-  },
-  {
-    fg: "color-text-muted",
-    bg: "color-surface",
-    min: 4.5,
-    what: "muted text in inputs",
-  },
-  {
-    fg: "color-accent",
-    bg: "color-bg",
-    min: 4.5,
-    what: "links, kickers, ghost buttons, outline tags",
-  },
-  {
-    fg: "color-accent",
-    bg: "color-surface",
-    min: 4.5,
-    what: "accent text on surface",
-  },
-  {
-    fg: "color-accent",
-    bg: "color-accent-100",
-    min: 4.5,
-    what: "ghost button on its hover fill",
-  },
-  {
-    fg: "color-bg",
-    bg: "color-accent",
-    min: 4.5,
-    what: "primary button label",
-  },
-  {
-    fg: "color-bg",
-    bg: "color-accent-700",
-    min: 4.5,
-    what: "primary button label, hover",
-  },
-  {
-    fg: "color-bg",
-    bg: "color-accent-800",
-    min: 4.5,
-    what: "primary button label, pressed",
-  },
-  {
-    fg: "color-accent-800",
-    bg: "color-accent-100",
-    min: 4.5,
-    what: "accent tag",
-  },
-  {
-    fg: "color-neutral-800",
-    bg: "color-neutral-100",
-    min: 4.5,
-    what: "neutral tag",
-  },
-  {
-    fg: "color-accent-700",
-    bg: "color-accent-100",
-    min: 4.5,
-    what: "pressed ghost button, highlighted menu item",
-  },
-  {
-    fg: "color-border-control",
-    bg: "color-bg",
-    min: 3,
-    what: "control edge on the ground",
-  },
-  {
-    fg: "color-border-control",
-    bg: "color-surface",
-    min: 3,
-    what: "control edge on surface",
-  },
-  { fg: "color-accent", bg: "color-bg", min: 3, what: "focus ring" },
-  ...statusPairs("error"),
-  ...statusPairs("warning"),
-  ...statusPairs("success"),
-  { fg: "color-bg", bg: "color-error", min: 4.5, what: "danger button label" },
-  {
-    fg: "color-bg",
-    bg: "color-error-700",
-    min: 4.5,
-    what: "danger button label, hover",
-  },
-  {
-    fg: "color-bg",
-    bg: "color-error-800",
-    min: 4.5,
-    what: "danger button label, pressed",
-  },
-  {
-    fg: "color-error-800",
-    bg: "color-error-100",
-    min: 4.5,
-    what: "destructive menu item, highlighted",
-  },
-  { fg: "color-bg", bg: "color-text", min: 4.5, what: "tooltip" },
-  {
-    fg: "color-bg",
-    bg: "color-accent-900",
-    min: 4.5,
-    what: "bulk-action bar text, buttons and focus ring",
-  },
-  {
-    fg: "color-text",
-    bg: "color-accent-100",
-    min: 4.5,
-    what: "selected table row",
-  },
-  {
-    fg: "color-border-control",
-    bg: "color-accent-100",
-    min: 3,
-    what: "row checkbox edge on a selected row",
-  },
-  {
-    fg: "color-accent",
-    bg: "color-accent-100",
-    min: 3,
-    what: "drop-zone frame and marks while dragging over",
-  },
-  // Components in this library beyond the plugin's list
-  {
-    fg: "color-text-muted",
-    bg: "color-accent-100",
-    min: 4.5,
-    what: "muted text on a highlighted row",
-  },
-  {
-    fg: "color-accent",
-    bg: "color-surface",
-    min: 3,
-    what: "focus ring on an input",
-  },
-  {
-    fg: "color-error",
-    bg: "color-surface",
-    min: 3,
-    what: "error edge on an input",
-  },
+  ...on(
+    GROUNDS,
+    [
+      "color-text",
+      "color-text-strong",
+      "color-text-muted",
+      "color-brand-text",
+      "color-danger",
+    ],
+    4.5,
+    "text",
+  ),
+  // On tints and muted grounds, success and warning text use the -text tokens.
+  ...on(
+    PAGE,
+    ["color-success", "color-warning"],
+    4.5,
+    "status text on the page or a surface",
+  ),
+  ...on(
+    GROUNDS,
+    ["color-success-text", "color-warning-text", "color-danger-text"],
+    4.5,
+    "status text on any ground",
+  ),
+  ...["success", "warning", "danger"].flatMap((s) =>
+    on(
+      [`color-${s}-subtle`],
+      [`color-${s}-text`, "color-text", "color-text-strong"],
+      4.5,
+      `text on the ${s} tint`,
+    ),
+  ),
+  ...on(
+    ["color-danger-subtle"],
+    ["color-danger"],
+    4.5,
+    "secondary danger button, hovered",
+  ),
+  ...on(
+    ["color-brand-subtle", "color-brand-subtle-hover"],
+    ["color-brand-text", "color-text", "color-text-strong"],
+    4.5,
+    "text on the brand tint",
+  ),
+  ...on(
+    [
+      "color-brand",
+      "color-brand-hover",
+      "color-brand-active",
+      "color-danger-solid",
+      "color-danger-solid-hover",
+    ],
+    ["color-text-on-brand"],
+    4.5,
+    "label on a solid button",
+  ),
+  ...on(
+    ["color-warning-solid"],
+    ["color-text-on-warning"],
+    4.5,
+    "label on solid warning",
+  ),
+  ...on(
+    ["color-surface-inverse"],
+    [
+      "color-text-on-inverse",
+      "color-text-on-inverse-muted",
+      "color-brand-text-on-inverse",
+    ],
+    4.5,
+    "text on the inverse surface",
+  ),
+  ...on(
+    ["color-bg-inverse"],
+    [
+      "color-text-inverse",
+      "color-text-inverse-muted",
+      "color-brand-text-inverse",
+    ],
+    4.5,
+    "text on the inverse band",
+  ),
+  ...["1", "2", "3", "4", "5"].flatMap((n) =>
+    on(
+      [`color-avatar-${n}`],
+      [`color-avatar-${n}-text`],
+      4.5,
+      "avatar initials",
+    ),
+  ),
+  ...on(
+    GROUNDS,
+    ["color-border-control"],
+    3,
+    "edge of a checkbox or radio, and of a field on hover",
+  ),
+  ...on(
+    GROUNDS,
+    ["color-focus-ring"],
+    3,
+    "focus ring, and edge of a focused field",
+  ),
+  ...on(
+    ["color-surface-inverse"],
+    ["color-focus-ring-on-inverse"],
+    3,
+    "focus ring on the inverse surface",
+  ),
+  ...on(
+    ["color-bg-inverse"],
+    ["color-focus-ring-on-band"],
+    3,
+    "focus ring on the inverse band",
+  ),
+  ...on(
+    [...GROUNDS, "color-canvas"],
+    ["color-selection"],
+    3,
+    "selection outline on the canvas",
+  ),
+  ...on(
+    ["color-selection-tag"],
+    ["color-selection-tag-text"],
+    4.5,
+    "name tag of a selection on the canvas",
+  ),
+  ...on(GROUNDS, ["color-switch-track"], 3, "switch, off"),
+  ...on(
+    ["color-switch-track", "color-brand"],
+    ["color-switch-thumb"],
+    3,
+    "switch thumb on its track",
+  ),
+  // On dark raised surfaces and overlays the brand fill itself is 2.7 to 2.9.
+  // The brand book accepts that (Accessibility rules): the white label, tick or
+  // thumb on it, checked above, identifies the control.
+  ...on(
+    ["color-bg", "color-surface"],
+    ["color-brand"],
+    3,
+    "checked control, primary button",
+  ),
+  ...on(["color-surface"], ["color-danger"], 3, "edge of an invalid field"),
+  ...on(
+    GROUNDS,
+    ["color-scrollbar-thumb", "color-scrollbar-thumb-hover"],
+    3,
+    "scrollbar thumb",
+  ),
+  ...on(GROUNDS, ["color-brand-mark"], 3, "sun mark"),
+  ...on(
+    ["color-bg-inverse"],
+    ["color-brand-mark-inverse"],
+    3,
+    "sun mark on the inverse band",
+  ),
+  ...on(
+    ["color-surface"],
+    ["1", "2", "3", "4", "5"].map((n) => `color-chart-${n}`),
+    3,
+    "chart series",
+  ),
 ];
 
 type Rgb = readonly [number, number, number];
 
-/** #rgb, #rrggbb, or rgb()/rgba() with plain numbers: channels 0-255 and alpha. */
 function parse(colour: string): { rgb: Rgb; alpha: number } {
-  const fn =
-    /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)$/i.exec(
-      colour.trim(),
-    );
-  if (fn) {
-    const [, r, g, b, a] = fn;
+  const fn = /^rgba\((\d+), (\d+), (\d+), ([\d.]+)\)$/.exec(colour);
+  if (fn)
     return {
-      rgb: [Number(r), Number(g), Number(b)],
-      alpha: a === undefined ? 1 : Number(a),
+      rgb: [Number(fn[1]), Number(fn[2]), Number(fn[3])],
+      alpha: Number(fn[4]),
     };
-  }
-  let h = colour.replace("#", "");
-  if (h.length === 3 || h.length === 4)
-    h = h.slice(0, 3).replace(/[0-9a-f]/gi, "$&$&");
-  if (!/^[0-9a-f]{6}/i.test(h)) throw new Error(`not a colour: ${colour}`);
-  const c = (i: number): number => parseInt(h.slice(i, i + 2), 16);
-  return { rgb: [c(0), c(2), c(4)], alpha: 1 };
+  if (!/^#[0-9a-f]{6}$/i.test(colour))
+    throw new Error(`not a colour: ${colour}`);
+  const c = (i: number): number => parseInt(colour.slice(i, i + 2), 16);
+  return { rgb: [c(1), c(3), c(5)], alpha: 1 };
+}
+
+/** Paint a colour over an opaque one, as the browser does. */
+function over(top: string, under: Rgb): Rgb {
+  const { rgb, alpha } = parse(top);
+  const mix = (i: 0 | 1 | 2) =>
+    Math.round(rgb[i] * alpha + under[i] * (1 - alpha));
+  return [mix(0), mix(1), mix(2)];
 }
 
 function luminance([r, g, b]: Rgb): number {
   const channel = (v: number): number => {
     const c = v / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
   };
   return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
 }
 
-/**
- * WCAG ratio of fg on bg. A translucent fg (rgba) is first composited over
- * the opaque bg and rounded to whole channels, as the browser paints it.
- */
-export function ratio(fg: string, bg: string): number {
-  const back = parse(bg);
-  if (back.alpha !== 1) throw new Error(`background must be opaque: ${bg}`);
-  const front = parse(fg);
-  const painted = front.rgb.map((v, i) =>
-    Math.round(v * front.alpha + (back.rgb[i] ?? 0) * (1 - front.alpha)),
-  ) as unknown as Rgb;
-  const a = luminance(painted);
-  const b = luminance(back.rgb);
+/** WCAG ratio of fg on bg; a translucent bg is painted over `under` first. */
+export function ratio(fg: string, bg: string, under = "#ffffff"): number {
+  const back = over(bg, parse(under).rgb);
+  const a = luminance(over(fg, back));
+  const b = luminance(back);
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
@@ -264,11 +244,20 @@ export interface Result extends Pair {
 }
 
 export function checkAll(m: Model, pairs: readonly Pair[] = PAIRS): Result[] {
+  const value = (name: string, theme: Theme): string => {
+    const t = m.byName.get(name);
+    if (!t) throw new Error(`contrast pair names an unknown token: ${name}`);
+    return t.value[theme];
+  };
   return THEMES.flatMap((theme) =>
     pairs.map((p) => {
-      const fgValue = m.colorValue(p.fg, theme);
-      const bgValue = m.colorValue(p.bg, theme);
-      const r = ratio(fgValue, bgValue);
+      const fgValue = value(p.fg, theme);
+      const bgValue = value(p.bg, theme);
+      const r = ratio(
+        fgValue,
+        bgValue,
+        value(p.over ?? "color-surface", theme),
+      );
       return { ...p, theme, fgValue, bgValue, ratio: r, pass: r >= p.min };
     }),
   );

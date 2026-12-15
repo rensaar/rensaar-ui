@@ -3,6 +3,8 @@
 - Status: accepted
 - Date: 2026-12-13
 
+> Version 2 keeps these libraries and restyles them to the Web Design System.
+
 ## Context
 
 Design system 1.7 adds a combobox (single and multiple choice) and a date

@@ -1,0 +1,43 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./SiteFooter.stories";
+
+<Meta of={S} name="Docs" />
+
+# Site footer
+
+The foot of a marketing page.
+
+```tsx
+import {
+  SiteFooter,
+  SiteFooterColumn,
+  SiteFooterLink,
+  SiteLogo,
+} from "@rensaar/ui/marketing";
+
+<SiteFooter
+  brand={<SiteLogo />}
+  description="Design software for solar, storage and substations."
+  legal="© 2026 Rensaar Private Limited"
+  legalLinks={<SiteFooterLink href="/privacy">Privacy</SiteFooterLink>}
+>
+  <SiteFooterColumn title="Products">
+    <SiteFooterLink href="/solarlayout">SolarLayout</SiteFooterLink>
+  </SiteFooterColumn>
+</SiteFooter>;
+```
+
+- The brand and three columns of links: two across on a phone, one row from 600px.
+- Links are 44px tall on touch screens.
+
+**Do** use three columns of about three links.
+
+**Don't** repeat the call to action here.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

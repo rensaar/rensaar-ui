@@ -1,56 +1,32 @@
-import type { ComponentPropsWithRef } from "react";
-import { cva, type VariantProps } from "class-variance-authority";
+"use client";
+
+import {
+  type ComponentPropsWithRef,
+  createContext,
+  type MouseEvent,
+  useContext,
+} from "react";
 import { Slot } from "radix-ui";
 import { cn } from "../../lib/cn.ts";
-import { BlueprintCorners } from "../Blueprint/Blueprint.tsx";
+import {
+  type ButtonSize,
+  type ButtonVariant,
+  buttonVariants,
+} from "./button-variants.ts";
 
-/**
- * `.btn` and its variants from the design system's bundle.css. Labels are
- * `button-label` (Barlow Condensed 14px / 600). Focus and the 45% disabled
- * state come from the theme's base layer, so they are not restyled here.
- */
-export const buttonVariants = cva(
-  [
-    "relative inline-flex cursor-pointer items-center justify-center gap-button-gap border px-button-padding-inline py-2",
-    "font-heading text-button-label font-semibold text-ink no-underline select-none",
-    "pointer-coarse:min-h-touch",
-    "[&_svg]:block [&_svg]:shrink-0",
-  ],
-  {
-    variants: {
-      variant: {
-        /** The one main action of a view: the solid object on the board. */
-        primary:
-          "border-accent bg-accent text-bg hover:bg-accent-700 active:bg-accent-800",
-        /** Secondary actions: a control edge and an ink tint on hover. */
-        secondary:
-          "border-control bg-transparent hover:bg-ink/7 active:bg-ink/14",
-        /** Tertiary, text-like actions: no border, no corner marks. */
-        ghost:
-          "border-transparent bg-transparent px-1 text-accent hover:bg-accent-100 active:bg-accent-100 active:text-accent-700",
-        /** Only to confirm a destructive action, in the primary's place. */
-        danger:
-          "border-error bg-error text-bg hover:border-error-700 hover:bg-error-700 active:border-error-800 active:bg-error-800",
-      },
-      size: {
-        default: "",
-        /** Icon only, 36px square (44px on touch). Give it an aria-label. */
-        icon: "size-min p-0 pointer-coarse:size-touch",
-      },
-      block: {
-        true: "mt-2 w-full",
-        false: "",
-      },
-    },
-    defaultVariants: { variant: "secondary", size: "default", block: false },
-  },
-);
+const GroupContext = createContext<{ size: ButtonSize } | null>(null);
 
-type ButtonVariants = VariantProps<typeof buttonVariants>;
-export type ButtonVariant = NonNullable<ButtonVariants["variant"]>;
-
-export interface ButtonProps
-  extends ComponentPropsWithRef<"button">, ButtonVariants {
+export interface ButtonProps extends ComponentPropsWithRef<"button"> {
+  /** What the action is for. Keep one `primary` per view. Default `secondary`. */
+  variant?: ButtonVariant;
+  /** `sm` in toolbars and tables, `md` on screens, `lg` for auth, `xl` and `2xl` for marketing. */
+  size?: ButtonSize;
+  /** A square button holding one icon. Give it an `aria-label`. */
+  iconOnly?: boolean;
+  /** Fill the width of the container. */
+  block?: boolean;
+  /** Show a spinner and ignore clicks. The width, name and focus stay. Not with `asChild`. */
+  loading?: boolean;
   /**
    * Render your own element, usually a link: `<Button asChild><a href="/x">Go</a></Button>`.
    * Use `aria-disabled` on a disabled link.
@@ -58,42 +34,93 @@ export interface ButtonProps
   asChild?: boolean;
 }
 
-/** Primary, secondary and danger buttons are blueprint objects; ghost is not. */
-const FRAMED: ReadonlySet<ButtonVariant> = new Set([
-  "primary",
-  "secondary",
-  "danger",
-]);
-
-/**
- * An action. Keep one `primary` per view; `danger` replaces the primary only
- * when confirming a destructive action. Icon-only buttons need an
- * `aria-label`.
- */
+/** An action. Start its label with a verb, in sentence case: "Export layout". */
 export function Button({
   variant,
   size,
+  iconOnly,
   block,
+  loading = false,
   asChild = false,
   className,
   children,
   type,
+  onClick,
   ...props
 }: ButtonProps) {
-  const classes = cn(buttonVariants({ variant, size, block }), className);
-  const framed = FRAMED.has(variant ?? "secondary");
-  if (asChild) {
+  const group = useContext(GroupContext);
+  const classes = cn(
+    buttonVariants({
+      variant,
+      size: size ?? group?.size,
+      iconOnly,
+      block,
+      grouped: group !== null,
+    }),
+    className,
+  );
+  if (asChild)
     return (
-      <Slot.Root className={classes} {...props}>
-        <Slot.Slottable>{children}</Slot.Slottable>
-        {framed ? <BlueprintCorners /> : null}
+      <Slot.Root className={classes} onClick={onClick} {...props}>
+        {children}
       </Slot.Root>
     );
-  }
+  const ignoreClick = (e: MouseEvent) => {
+    e.preventDefault();
+  };
   return (
-    <button type={type ?? "button"} className={classes} {...props}>
-      {children}
-      {framed ? <BlueprintCorners /> : null}
+    <button
+      type={type ?? "button"}
+      aria-busy={loading || undefined}
+      className={cn(classes, loading && "pointer-events-none")}
+      onClick={loading ? ignoreClick : onClick}
+      {...props}
+    >
+      {loading ? (
+        <>
+          <span className="inline-flex items-center justify-center gap-button-gap opacity-0">
+            {children}
+          </span>
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 flex items-center justify-center"
+          >
+            <span className="size-icon-sm animate-spinner spinner-ring motion-reduce:animation-reduced" />
+          </span>
+        </>
+      ) : (
+        children
+      )}
     </button>
+  );
+}
+
+export interface ButtonGroupProps extends ComponentPropsWithRef<"div"> {
+  /** What the group is for, for screen readers. */
+  "aria-label": string;
+  /** The size of every button in it. Default `md`. */
+  size?: ButtonSize;
+}
+
+/**
+ * Related buttons drawn as one object. Mark the chosen ones with
+ * `aria-pressed`. To switch between views, use a SegmentedControl.
+ */
+export function ButtonGroup({
+  size = "md",
+  className,
+  ...props
+}: ButtonGroupProps) {
+  return (
+    <GroupContext value={{ size }}>
+      <div
+        role="group"
+        className={cn(
+          "inline-flex rounded-sm bg-surface-raised shadow-button-secondary",
+          className,
+        )}
+        {...props}
+      />
+    </GroupContext>
   );
 }

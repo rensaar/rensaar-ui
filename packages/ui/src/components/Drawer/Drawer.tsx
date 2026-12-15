@@ -1,9 +1,8 @@
 import type { ComponentPropsWithRef } from "react";
 import { Dialog as Primitive } from "radix-ui";
-import { X } from "lucide-react";
 import { cn } from "../../lib/cn.ts";
-import { Button } from "../Button/Button.tsx";
-import { Icon } from "../Icon/Icon.tsx";
+import { scrimClasses } from "../../lib/floating.ts";
+import { HintedButton } from "../../lib/hinted-button.tsx";
 
 // No "use client" here: these wrap Radix parts, which carry their own.
 
@@ -14,31 +13,44 @@ export const DrawerTrigger = Primitive.Trigger;
 /** Closes the drawer. Use `asChild` with a `Button`. */
 export const DrawerClose = Primitive.Close;
 
-export type DrawerContentProps = ComponentPropsWithRef<
+export interface DrawerContentProps extends ComponentPropsWithRef<
   typeof Primitive.Content
->;
+> {
+  /**
+   * `left` is for a panel that is docked on the left of wider screens, such as
+   * a `LayerPanel`: it slides in from there, and from the bottom on a phone.
+   */
+  side?: "right" | "left";
+}
 
 /**
- * `.drawer-backdrop` + `.drawer`: a side panel over the page, for one item's
- * details or a short edit. A floating sheet, not a framed object: the ground,
- * a hairline on its inner edge and `shadow-lg` over `color-scrim`, no corner
- * marks. `drawer-width` wide and full height on the right from 600px; below
- * that a full-width bottom sheet, at most `drawer-max-height` tall. It traps
- * focus, closes on Escape and returns focus to its trigger. It appears in
- * place: nothing slides in.
+ * A panel that slides in from the right, for one item's details or a form of
+ * up to about eight fields, without leaving the page. On a phone it fills
+ * the screen. It traps focus, closes on Escape and returns focus to its
+ * trigger.
  */
 export function DrawerContent({
+  side = "right",
   className,
   children,
   ...props
 }: DrawerContentProps) {
   return (
     <Primitive.Portal>
-      <Primitive.Overlay className="fixed inset-0 z-50 flex items-end bg-scrim tablet:items-stretch tablet:justify-end">
+      <Primitive.Overlay
+        className={cn(
+          scrimClasses,
+          "flex overflow-hidden",
+          side === "left" ? "items-end tablet:items-stretch" : "justify-end",
+        )}
+      >
         <Primitive.Content
           className={cn(
-            "flex max-h-drawer-max-height w-full flex-col border-t border-divider bg-bg text-ink shadow-lg",
-            "tablet:max-h-none tablet:w-drawer-width tablet:max-w-full tablet:border-t-0 tablet:border-l",
+            "flex w-full flex-col bg-surface-overlay font-sans text-md text-default shadow-xl outline-hidden",
+            side === "left"
+              ? "h-3/4 animate-sheet overflow-hidden rounded-t-lg tablet:h-full tablet:w-canvas-panel-width tablet:animate-nav-sheet tablet:rounded-none tablet:border-r tablet:border-default"
+              : "h-full animate-drawer tablet:w-drawer-width tablet:border-l tablet:border-default",
+            "data-[state=closed]:animate-exit motion-reduce:animate-fade",
             className,
           )}
           {...props}
@@ -55,10 +67,7 @@ export interface DrawerHeaderProps extends ComponentPropsWithRef<"div"> {
   closeLabel?: string;
 }
 
-/**
- * `.drawer-head`: the title and a close button (a ghost icon button with
- * Lucide `x`) over a hairline.
- */
+/** The title, and a button that closes the drawer. */
 export function DrawerHeader({
   closeLabel = "Close",
   className,
@@ -68,32 +77,27 @@ export function DrawerHeader({
   return (
     <div
       className={cn(
-        "flex items-center justify-between gap-2 border-b border-divider px-4 py-3",
+        "flex items-center gap-3 border-b border-default px-5 py-4",
         className,
       )}
       {...props}
     >
-      <div className="min-w-0">{children}</div>
+      <div className="min-w-0 flex-1">{children}</div>
       <Primitive.Close asChild>
-        <Button variant="ghost" size="icon" aria-label={closeLabel}>
-          <Icon icon={X} size="iconButton" />
-        </Button>
+        <HintedButton label={closeLabel} />
       </Primitive.Close>
     </div>
   );
 }
 
-/** `.drawer-title`: names the drawer. Barlow Condensed 20px. */
+/** Names the drawer. */
 export function DrawerTitle({
   className,
   ...props
 }: ComponentPropsWithRef<typeof Primitive.Title>) {
   return (
     <Primitive.Title
-      className={cn(
-        "m-0 font-heading text-heading-4 font-semibold text-ink",
-        className,
-      )}
+      className={cn("text-lg font-semibold text-strong", className)}
       {...props}
     />
   );
@@ -106,13 +110,13 @@ export function DrawerDescription({
 }: ComponentPropsWithRef<typeof Primitive.Description>) {
   return (
     <Primitive.Description
-      className={cn("m-0 font-body text-body-sm text-muted", className)}
+      className={cn("text-sm text-muted", className)}
       {...props}
     />
   );
 }
 
-/** `.drawer-body`: the content, 14px, scrolling on its own. */
+/** The content, scrolling on its own. */
 export function DrawerBody({
   className,
   ...props
@@ -120,7 +124,7 @@ export function DrawerBody({
   return (
     <div
       className={cn(
-        "flex-1 overflow-y-auto p-4 font-body text-input-text",
+        "flex flex-1 flex-col gap-5 overflow-y-auto p-5",
         className,
       )}
       {...props}
@@ -128,10 +132,7 @@ export function DrawerBody({
   );
 }
 
-/**
- * `.drawer-actions`: buttons at the end over a hairline, the main action
- * last. On mobile they stack full width with the main action on top.
- */
+/** The buttons, always in view: Cancel, then the action. */
 export function DrawerActions({
   className,
   ...props
@@ -139,7 +140,7 @@ export function DrawerActions({
   return (
     <div
       className={cn(
-        "flex flex-col-reverse gap-2 border-t border-divider px-4 py-3 *:w-full tablet:flex-row tablet:justify-end tablet:*:w-auto",
+        "flex justify-end gap-2 border-t border-default px-5 pt-3 pb-safe tablet:pb-3",
         className,
       )}
       {...props}

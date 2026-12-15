@@ -1,0 +1,49 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./StatusBar.stories";
+
+<Meta of={S} name="Docs" />
+
+# StatusBar
+
+The thin bar under a canvas: where the pointer is, what is selected, what snaps, and whether it is saved.
+
+```tsx
+import {
+  StatusBar,
+  StatusItem,
+  StatusSave,
+  StatusSeparator,
+  StatusToggle,
+} from "@rensaar/ui";
+import { Crosshair, Magnet } from "lucide-react";
+
+<StatusBar end={<StatusSave saving={saving} />}>
+  <StatusItem icon={Crosshair} optional>
+    X <b>412.6 m</b> Y <b>188.2 m</b>
+  </StatusItem>
+  <StatusSeparator />
+  <StatusToggle
+    icon={Magnet}
+    label="Snap"
+    pressed={snap}
+    onPressedChange={setSnap}
+  />
+</StatusBar>;
+```
+
+- Keep the order: coordinates, the selection, then the toggles. Put the background job and the save state in `end`.
+- On touch the bar grows to 44px, and its buttons fill it.
+- Put each value in a `<b>`, so figures stay steady as they change.
+- The bar sizes to its own width. Below 1024px the toggles and the job lose their text; below 600px anything marked `optional` goes, and so does the job.
+
+**Do** keep it to facts that change as people work.
+
+**Don't** put errors here. Put them next to their cause, or in a toast.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

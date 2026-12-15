@@ -22,9 +22,35 @@ describe("package entries (ARCHITECTURE §8.1: root and subpath)", () => {
     expect(index).toContain(`export * from "./components/${name}/index.ts";`);
   });
 
+  it("keeps the marketing blocks in one subpath of their own, out of the root", () => {
+    expect(pkg.exports["./marketing"]).toEqual({
+      types: "./dist/marketing/index.d.ts",
+      import: "./dist/marketing/index.js",
+    });
+    expect(index).not.toContain("marketing");
+    const marketing = readFileSync(
+      join(root, "src", "marketing", "index.ts"),
+      "utf8",
+    );
+    for (const file of readdirSync(join(root, "src", "marketing")))
+      if (/^[A-Z]\w*\.tsx$/.test(file))
+        expect(marketing).toContain(`export * from "./${file}";`);
+  });
+
+  it("has Clerk's look in a subpath of its own, with no Clerk dependency", () => {
+    expect(pkg.exports["./clerk"]).toEqual({
+      types: "./dist/clerk/index.d.ts",
+      import: "./dist/clerk/index.js",
+    });
+    expect(index).not.toContain("clerk");
+    expect(JSON.stringify(pkg)).not.toContain("@clerk/");
+  });
+
   it("has no subpath for a component that does not exist", () => {
     const subpaths = Object.keys(pkg.exports).filter(
-      (k) => k !== "." && !/\.(css|json)$/.test(k),
+      (k) =>
+        ![".", "./marketing", "./clerk"].includes(k) &&
+        !/\.(css|json)$/.test(k),
     );
     expect(subpaths.sort()).toEqual(
       components.map((c) => `./${kebab(c)}`).sort(),
@@ -48,8 +74,9 @@ describe('"use client" only where needed (ARCHITECTURE §8.1)', () => {
     rel: p.slice(root.length + 1),
     text: readFileSync(p, "utf8"),
   }));
-  // Hooks (React's or ours) and context need the client.
-  const CLIENT_ONLY = /\buse[A-Z]\w*\(|\bcreateContext\(/;
+  // Hooks (React's or ours), context and Recharts, which doesn't say so itself
+  // (ADR 0017), need the client.
+  const CLIENT_ONLY = /\buse[A-Z]\w*\(|\bcreateContext\(|from "recharts"/;
 
   it.each(files.map((f) => [f.rel, f] as const))("%s", (_, f) => {
     const needsClient = CLIENT_ONLY.test(f.text);
@@ -59,7 +86,8 @@ describe('"use client" only where needed (ARCHITECTURE §8.1)', () => {
     ).toBe(needsClient);
   });
 
-  it("never imports from next/*", () => {
-    for (const f of files) expect(f.text, f.rel).not.toMatch(/from "next\//);
+  it("never imports from next/* or @clerk/*", () => {
+    for (const f of files)
+      expect(f.text, f.rel).not.toMatch(/from "(next|@clerk)\//);
   });
 });

@@ -5,34 +5,41 @@ import * as S from "./AppShell.stories";
 
 # App shell
 
-The frame of an app screen with several sections: a sidebar of the sections beside the page, a header with the page's title and its main action, and the page itself.
+The frame of an app with several sections: a sidebar, a bar across the top and the page.
 
 ```tsx
+import { Folder, House, Settings } from "lucide-react";
 import {
+  AccountMenu,
   AppShell,
   AppShellBody,
   AppShellHeader,
   AppShellTitle,
-  Button,
+  MenuItem,
   Sidebar,
   SidebarBrand,
   SidebarFooter,
   SidebarGroup,
   SidebarLink,
 } from "@rensaar/ui";
-import { FileText, Folder, Settings } from "lucide-react";
 
 <AppShell
-  account={<AccountMenu />}
+  account={
+    <AccountMenu label="Account" name="Asha Rao">
+      <MenuItem onSelect={signOut}>Sign out</MenuItem>
+    </AccountMenu>
+  }
   sidebar={
     <Sidebar>
-      <SidebarBrand name="SolarLayout" />
+      <SidebarBrand name="SolarLayout" asChild>
+        <a href="/" />
+      </SidebarBrand>
       <SidebarGroup>
-        <SidebarLink href="/projects" icon={Folder}>
-          Projects
+        <SidebarLink href="/" icon={House}>
+          Home
         </SidebarLink>
-        <SidebarLink href="/invoices" icon={FileText} current>
-          Invoices
+        <SidebarLink href="/projects" icon={Folder} current count={12}>
+          Projects
         </SidebarLink>
       </SidebarGroup>
       <SidebarFooter>
@@ -44,25 +51,28 @@ import { FileText, Folder, Settings } from "lucide-react";
   }
 >
   <AppShellHeader>
-    <AppShellTitle>Invoices</AppShellTitle>
-    <Button variant="primary">New invoice</Button>
+    <AppShellTitle>Projects</AppShellTitle>
   </AppShellHeader>
   <AppShellBody>…</AppShellBody>
 </AppShell>;
 ```
 
-**Which navigation:** an app with several sections uses the App shell. Marketing pages and single-purpose tools keep the top `Nav`. One app never uses both.
+| Width        | Sidebar                                        |
+| ------------ | ---------------------------------------------- |
+| From 1024px  | Pinned on the left, 240px wide                 |
+| Below 1024px | A 280px sheet that the bar's menu button opens |
 
-- The sidebar sits on the ground behind a `divider` hairline, with no fill and no shadow, and stays in view as the page scrolls. The current link is ink with a `tab-indicator` accent rule on its left; the others are `text-muted`, `accent` on hover.
-- From 1024px it is `sidebar-width` wide (`collapsed` makes it the rail). From 600 to 1023px it is the `sidebar-rail-width` rail of icons, names in tooltips (`expanded` keeps it full). Below 600px it leaves the page: the header's menu button opens it as a sheet over the scrim, focused on the current page, closing on Escape, the scrim or a link.
-- With your router, pass the link through `asChild`, with the name inside it: `<SidebarLink asChild icon={Map}><Link href="/layouts">Layouts</Link></SidebarLink>`.
-- `AppShellBody` is the `<main>` landmark; `AppShellTitle` is the page's `<h1>`.
-- `account` is the signed-in person's control, usually an avatar that opens a `Menu` (manage account, sign out, and so on). Pass it once to the shell: every `AppShellHeader` ends with it, after the page's own action, at every width; on phones it sits opposite the menu button. The app supplies it, so the library works with any sign-in provider. Use `AccountMenu`: a round `Avatar` in a ghost icon `Button`, which meets the touch target, opening a `Menu` that starts with the person's name and email (design system 1.14).
-- The shell starts with a skip link (design system 1.10): hidden until a keyboard reaches it, then top left on the ground at `shadow-md` with the accent focus ring, so keyboard users pass the sidebar on every page. It moves focus to `AppShellBody` (`id="main"`, `tabIndex={-1}`), which takes it without a ring. Set `skipLinkLabel` for another language and `mainId` if `main` is taken.
+- The sheet opens on the current section. It closes on Escape, the scrim, its close button or a link, and focus goes back to the menu button.
+- The bar is glass and stays at the top. It casts a shadow once the page scrolls under it.
+- `account` is passed once and shows at the right end of every `AppShellHeader`.
+- The first thing a keyboard reaches is a skip link to `AppShellBody`, the page's `<main>`.
+- `SidebarBrand switcher` shows a chevron, for a brand that opens a menu of workspaces.
+- `countTone="brand"` marks a count of something new, such as unread items. `icon` also takes an `<Avatar size="xs">`.
+- With a router, put its link inside: `<SidebarLink asChild icon={Folder}><Link href="/projects">Projects</Link></SidebarLink>`.
 
-**Do** keep the sections to a handful and group them with labels; put settings in the footer and the account control in `account`.
+**Do** keep section names to one or two words, and hide the `Breadcrumb` on phones with `hidden tablet:block`.
 
-**Don't** fill the sidebar with colour or the deep steel, nest a second sidebar, or put the page's actions in it.
+**Don't** put the page's main action in the bar. It goes beside the page's title. Don't use [`SiteNav`](?path=/docs/marketing-site-nav--docs) in the same app.
 
 <Primary />
 

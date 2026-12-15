@@ -1,0 +1,18 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as Stories from "./responsive.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# Responsive
+
+Mobile first, with two prefixes: `tablet:` and `desktop:`. They are for page
+layout. A component responds to its container instead, with `@tablet:` and
+`@desktop:`, so it fits wherever it is put.
+
+On touch screens, at any width, controls grow to 44px and field text to 16px.
+
+<Canvas of={Stories.Breakpoints} />
+
+## Layout sizes
+
+<Canvas of={Stories.Widths} />

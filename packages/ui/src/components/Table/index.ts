@@ -16,6 +16,7 @@ export {
   type SortDirection,
   type TableCellProps,
   type TableHeaderCellProps,
+  type TableProps,
   type TableRowProps,
   type TableSelectCellProps,
   type TableSortHeaderProps,

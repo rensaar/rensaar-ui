@@ -5,7 +5,7 @@ import * as S from "./Grid.stories";
 
 # Grid
 
-The modular grid: 4 columns on mobile, 8 on tablet, 12 on desktop, with the viewport's gutter. A `GridCell` spans the full row on mobile, half on tablet and a third on desktop by default.
+The page grid: 4 columns on mobile, 8 on tablet, 12 on desktop.
 
 ```tsx
 import { Grid, GridCell } from "@rensaar/ui";
@@ -16,6 +16,8 @@ import { Grid, GridCell } from "@rensaar/ui";
 </Grid>;
 ```
 
+Gutters are 16, 20 and 24px. A `GridCell` says how many columns it takes on desktop, and steps down by itself:
+
 | `span`      | Mobile | Tablet | Desktop      |
 | ----------- | ------ | ------ | ------------ |
 | 3           | full   | half   | 3 of 12      |
@@ -23,9 +25,9 @@ import { Grid, GridCell } from "@rensaar/ui";
 | 6, 8        | full   | full   | 6 or 8 of 12 |
 | 12          | full   | full   | full         |
 
-**Do** keep the grid visible at every size: equal cells, a strong rhythm.
+**Do** lay a page out with one grid inside a `Container`.
 
-**Don't** shrink a three-up desktop row into three tiny mobile columns; let it stack.
+**Don't** shrink a three-up desktop row into three tiny mobile columns: let it stack.
 
 <Primary />
 

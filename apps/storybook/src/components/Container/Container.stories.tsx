@@ -10,10 +10,10 @@ const meta = preview.meta({
 });
 
 const Demo = () => (
-  <Container data-testid="container">
-    <div className="border border-divider p-3">
-      <Text variant="caption" tone="muted">
-        Page content sits inside the page margins, at most container-max wide.
+  <Container data-testid="container" className="bg-subtle py-4">
+    <div className="rounded-md border border-default bg-surface p-3">
+      <Text variant="sm" tone="muted">
+        Page content sits inside the page margins, at most 1200px wide.
       </Text>
     </div>
   </Container>
@@ -21,7 +21,30 @@ const Demo = () => (
 
 const margin = (el: HTMLElement) => getComputedStyle(el).paddingLeft;
 
-export const Default = meta.story({ render: Demo });
+export const Default = meta.story({
+  render: Demo,
+  play: async ({ canvas }) => {
+    await expect(
+      getComputedStyle(canvas.getByTestId("container")).maxWidth,
+    ).toBe(layout["container-app"]);
+  },
+});
+
+/** On your own element, such as the page's `<main>`. */
+export const AsMain = meta.story({
+  render: () => (
+    <Container asChild>
+      <main>
+        <Text>The page’s main content.</Text>
+      </main>
+    </Container>
+  ),
+  play: async ({ canvas }) => {
+    await expect(getComputedStyle(canvas.getByRole("main")).maxWidth).toBe(
+      layout["container-app"],
+    );
+  },
+});
 
 export const Mobile = meta.story({
   render: Demo,

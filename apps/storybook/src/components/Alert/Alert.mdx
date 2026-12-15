@@ -5,21 +5,40 @@ import * as S from "./Alert.stories";
 
 # Alert
 
-An inline message about the page or a section of it (`.alert`): information, a confirmation, a warning or an error that stays until the cause is gone.
+An inline message about a page or a section, in the flow of the content.
 
 ```tsx
 import { Alert } from "@rensaar/ui";
 
-<Alert tone="error" role="alert" title="2 fields need attention">
-  Fix the amount and the place of supply to create the invoice.
-</Alert>;
+<Alert tone="success" role="status">
+  Payment received. Your plan renews on 15 Jan 2027.
+</Alert>
+
+<Alert
+  tone="warning"
+  title="3 strings exceed the inverter's maximum voltage"
+  actions={<a href="/strings">Review strings</a>}
+>
+  At the site's minimum temperature, Voc reaches 1,512 V.
+</Alert>
+
+<Alert tone="danger" role="alert" onDismiss={() => setError(null)}>
+  Export failed: the boundary polygon intersects itself.
+</Alert>
 ```
 
-The fill is the status tint (`*-100`; information uses `accent-100`), framed by a hairline in the status colour. Square, no registration marks. The 18px Lucide icon (`info`, `circle-check`, `triangle-alert`, `circle-alert`) and the title, in Barlow Condensed 600 at 16px, take the status colour; the body is `ink`. Give it `role="alert"` for an error that appears after an action and `role="status"` for the rest. It spans its container at every size.
+| Tone             | Use                                        |
+| ---------------- | ------------------------------------------ |
+| `info` (default) | Something worth knowing                    |
+| `success`        | Something finished, when it must stay seen |
+| `warning`        | Something to fix soon                      |
+| `danger`         | Something failed or blocks the next step   |
 
-**Do** write the title as what happened and the body as what to do next.
+Each tone has its own icon. Give the alert `role="alert"` for an error that appears after an action and `role="status"` for other messages that appear. Pass `onDismiss` to show a dismiss button, and leave it out while the cause remains. An alert fills the width of its container.
 
-**Don't** stack several alerts: combine them, or use a form's error summary. Never tell statuses apart by colour alone: the icon and the words carry them too.
+**Do** say what happened and what to do next, and link the action. Add a title only when there is also a body.
+
+**Don't** stack several alerts: combine them. For a confirmation that needs no action use a `Toast`, and for an account-wide message a `Banner`.
 
 <Primary />
 

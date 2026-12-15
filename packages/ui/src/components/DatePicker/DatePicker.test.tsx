@@ -68,13 +68,13 @@ describe("Calendar", () => {
       "Su",
     ]);
     expect(heads[0]?.closest("thead")).toHaveAttribute("aria-hidden", "true");
-    expect(heads[0]).toHaveClass("text-table-head", "text-muted", "uppercase");
+    expect(heads[0]).toHaveClass("text-2xs", "font-medium", "text-muted");
     expect(
       screen.getByRole("button", { name: /\b14 December/ }),
     ).toHaveAccessibleName("Monday 14 December 2026");
   });
 
-  it("bars today, fills the chosen day and mutes the days around the month", () => {
+  it("picks out today, fills the chosen day and mutes the days around the month", () => {
     render(
       <Calendar
         mode="single"
@@ -84,17 +84,12 @@ describe("Calendar", () => {
       />,
     );
     const todayButton = screen.getByRole("button", { name: /\b13 December/ });
-    expect(todayButton).toHaveClass(
-      "after:w-calendar-today-width",
-      "after:h-tab-indicator",
-      "after:bottom-calendar-today-offset",
-      "after:bg-accent",
-    );
+    expect(todayButton).toHaveClass("font-semibold", "text-brand-text");
     expect(todayButton).toHaveAccessibleName("Today, Sunday 13 December 2026");
     const chosen = screen.getByRole("button", { name: /\b16 December/ });
     expect(chosen).toHaveAccessibleName("Wednesday 16 December 2026, selected");
-    expect(chosen).toHaveClass("bg-accent", "text-bg");
-    expect(chosen).toHaveClass("size-min", "font-dense", "tabular-nums");
+    expect(chosen).toHaveClass("bg-brand", "text-on-brand");
+    expect(chosen).toHaveClass("h-control-md", "tabular-nums");
     const outside = screen.getByRole("button", { name: /\b30 November/ });
     expect(outside).toHaveClass("text-muted");
   });
@@ -109,11 +104,11 @@ describe("Calendar", () => {
       />,
     );
     expect(screen.getByRole("button", { name: /\b18 December/ })).toHaveClass(
-      "bg-accent-100",
-      "text-accent-800",
+      "rounded-none",
+      "bg-brand-subtle",
     );
     expect(screen.getByRole("button", { name: /\b20 December/ })).toHaveClass(
-      "bg-accent",
+      "bg-brand",
     );
   });
 });
@@ -191,7 +186,7 @@ describe("DateRangePicker", () => {
         onValueChange={onValueChange}
       />,
     );
-    await user.click(screen.getByRole("button", { name: "Choose date" }));
+    await user.click(screen.getByRole("button", { name: "Choose dates" }));
     await user.click(screen.getByRole("button", { name: /\b16 December/ }));
     expect(screen.getByRole("grid")).toBeVisible();
     await user.click(screen.getByRole("button", { name: /\b20 December/ }));
@@ -216,7 +211,7 @@ describe("DateRangePicker", () => {
         onValueChange={onValueChange}
       />,
     );
-    await user.click(screen.getByRole("button", { name: "Choose date" }));
+    await user.click(screen.getByRole("button", { name: "Choose dates" }));
     await user.click(screen.getByRole("button", { name: /\b10 December/ }));
     expect(onValueChange).toHaveBeenLastCalledWith({
       from: day(10),

@@ -45,15 +45,15 @@ describe("Tabs", () => {
   it("styles the row and the tabs from the tokens", () => {
     render(<Invoice />);
     expect(screen.getByRole("tablist")).toHaveClass(
-      "border-divider",
+      "border-default",
       "scrollbar-none",
       "overflow-x-auto",
     );
     expect(screen.getByRole("tab", { name: "Details" })).toHaveClass(
       "text-muted",
-      "aria-selected:text-ink",
+      "aria-selected:text-strong",
       "aria-selected:after:h-tab-indicator",
-      "aria-selected:after:bg-accent",
+      "aria-selected:after:bg-brand",
       "pointer-coarse:min-h-touch",
     );
   });

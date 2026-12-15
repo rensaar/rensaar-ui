@@ -5,23 +5,24 @@ import * as S from "./Switch.stories";
 
 # Switch
 
-An on/off setting that applies at once (`.switch`): a native checkbox with `role="switch"`, so screen readers say "on" and "off", the space bar toggles it and it still submits with a form.
+Turns a setting on or off at once, with no Save button.
 
 ```tsx
 import { Switch } from "@rensaar/ui";
 
-<Switch defaultChecked onCheckedChange={setAutosave}>
-  Autosave
+<Switch defaultChecked onCheckedChange={setExportEmails}>
+  Email me when an export finishes
 </Switch>;
 ```
 
-Square track, square thumb, like everything in Rensaar but the sun mark. Off, the thumb is `control` on the ground; on, the track fills with `accent` and the thumb moves right in `bg`. On touch screens the row is 44px tall.
+- It is a native checkbox with `role="switch"`, so screen readers say "on" and "off" and Space toggles it.
+- Save the change in `onCheckedChange`. Confirm with a `Toast` only if the effect can't be seen.
+- Pass `checked` and `onCheckedChange` to control it.
+- On touch screens the row is 44px tall.
 
-The track's colour and the thumb's slide take `duration-state` (120ms) on `easing-state`. With reduced motion turned on, the switch changes at once.
+**Do** label it with what is on when it is on: "Weekly usage summary".
 
-**Do** use a switch for a setting the user expects to take effect the moment they flip it.
-
-**Don't** use one inside a form that needs a submit button: use a `Checkbox` there.
+**Don't** use it in a form that has a Save button: use a `Checkbox` there.
 
 <Primary />
 

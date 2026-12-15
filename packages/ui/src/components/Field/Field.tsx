@@ -17,7 +17,7 @@ export interface FieldProps extends Omit<
 > {
   /** The label above the control. */
   label: ReactNode;
-  /** One Input or Textarea. It gets the field's id, description and state. */
+  /** One Input or Textarea, or an InputGroup around an Input. It gets the field's id, description and state. */
   children: ReactNode;
   /** A hint below the control. */
   help?: ReactNode;
@@ -25,12 +25,14 @@ export interface FieldProps extends Omit<
   error?: ReactNode;
   disabled?: boolean;
   required?: boolean;
+  /** Mark the label "Optional". Required fields carry no mark. */
+  optional?: boolean;
   /** The control's id (set it here, not on the control, so the label follows). Generated if left out. */
   id?: string;
 }
 
 /**
- * `.field`: a label above one text control, with optional help and error
+ * A label above one text control, with optional help and error
  * below it. It wires `htmlFor`, `aria-describedby` and `aria-invalid` for you.
  */
 export function Field({
@@ -40,6 +42,7 @@ export function Field({
   error,
   disabled,
   required,
+  optional,
   id,
   className,
   ...props
@@ -53,16 +56,20 @@ export function Field({
     () => ({
       id: controlId,
       labelId: `${controlId}-label`,
+      label,
       describedBy: joinIds(helpId, errorId),
       invalid,
       disabled,
       required,
     }),
-    [controlId, helpId, errorId, invalid, disabled, required],
+    [controlId, label, helpId, errorId, invalid, disabled, required],
   );
   return (
-    <div className={cn("block", className)} {...props}>
-      <Label id={`${controlId}-label`} htmlFor={controlId}>
+    <div
+      className={cn("flex min-w-0 flex-col gap-field-gap", className)}
+      {...props}
+    >
+      <Label id={`${controlId}-label`} htmlFor={controlId} optional={optional}>
         {label}
       </Label>
       <FieldContext value={value}>{children}</FieldContext>

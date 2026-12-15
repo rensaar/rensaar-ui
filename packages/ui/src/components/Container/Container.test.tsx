@@ -7,7 +7,7 @@ describe("Container", () => {
     render(<Container data-testid="c" />);
     expect(screen.getByTestId("c")).toHaveClass(
       "mx-auto",
-      "max-w-page",
+      "max-w-app",
       "px-margin-mobile",
       "tablet:px-margin-tablet",
       "desktop:px-margin-desktop",
@@ -20,6 +20,6 @@ describe("Container", () => {
         <main>Body</main>
       </Container>,
     );
-    expect(screen.getByRole("main")).toHaveClass("max-w-page");
+    expect(screen.getByRole("main")).toHaveClass("max-w-app");
   });
 });
