@@ -1,3 +1,5 @@
+> **Superseded, kept as history:** the version 1 list of components the design system lacked. DescriptionList and PageFirst are ordinary components in version 2.
+
 # Extensions
 
 Components the library has that the Rensaar Design System doesn't define yet

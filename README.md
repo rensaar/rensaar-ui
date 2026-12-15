@@ -1,19 +1,23 @@
 # Rensaar UI
 
-The shared React component library for every Rensaar web app. It implements
-the **Rensaar Design System**, Rensaar's approved brand design system; it
-does not define the brand.
+The shared React component library for every Rensaar web app. It is the
+home of the **Rensaar Web Design System**: the values, the rules and the
+components.
 
-| Package           | What it is                                                                            |
-| ----------------- | ------------------------------------------------------------------------------------- |
-| `@rensaar/tokens` | Design tokens generated from the design system: CSS variables, typed constants, fonts |
-| `@rensaar/ui`     | React 19 components and the Tailwind CSS v4 theme                                     |
+| Package                  | What it is                                                       |
+| ------------------------ | ---------------------------------------------------------------- |
+| `@rensaar/tokens`        | The design values: CSS variables, typed constants, fonts         |
+| `@rensaar/ui`            | React 19 components and the Tailwind CSS v4 theme                |
+| `@rensaar/eslint-config` | A lint rule that keeps handwritten colours and sizes out of apps |
 
-Versions follow the design system: `1.x.y` is Rensaar Design System V1.
+Version 2 is the first on the Web Design System. Apps on version 1 follow
+[`docs/MIGRATING-2.0.md`](docs/MIGRATING-2.0.md).
 
 | Document                                           | For                                                             |
 | -------------------------------------------------- | --------------------------------------------------------------- |
 | [`docs/PACKAGE-ACCESS.md`](docs/PACKAGE-ACCESS.md) | Setting up a machine to install the packages (once per machine) |
+| [`docs/brand-book.md`](docs/brand-book.md)         | The design rules                                                |
+| [`docs/TOKENS.md`](docs/TOKENS.md)                 | Changing a colour, size or other value                          |
 | [`docs/RELEASING.md`](docs/RELEASING.md)           | Releasing a new version, step by step                           |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)     | How the library is built and why                                |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md)               | Adding or changing a component                                  |
@@ -74,6 +78,7 @@ follows this section word for word.
    pnpm add @rensaar/ui @rensaar/tokens lucide-react
    pnpm add react react-dom
    pnpm add -D tailwindcss @tailwindcss/turbopack   # Next.js; Vite: @tailwindcss/vite
+   pnpm add -D @rensaar/eslint-config
    ```
 
    `lucide-react` is for the icons the app passes to components
@@ -122,13 +127,22 @@ Then, in the app's global stylesheet:
 @source "../node_modules/@rensaar/ui/dist"; /* Tailwind v4 does not scan node_modules */
 ```
 
-The theme replaces Tailwind's defaults with the design system's tokens only:
-`bg-bg`, `text-ink`, `text-muted`, `border-control`, `text-error`,
-`font-heading`, `text-heading-1`, `p-1`…`p-8`, `min-h-touch`, `shadow-md`,
-`rounded-code`, and the `tablet:` (600px) and `desktop:` (1024px)
-breakpoints. Default utilities such as `bg-blue-500`, `rounded-xl` or `md:`
-produce nothing. The fonts are self-hosted and load with the theme. The full
-mapping is in [ARCHITECTURE §6.2](docs/ARCHITECTURE.md).
+The theme replaces Tailwind's defaults with the design system's own values:
+`bg-default`, `bg-subtle`, `text-muted`, `border-control`, `text-heading-1`,
+`h-control-md`, `rounded-md`, `shadow-lg`, and the `tablet:` (600px),
+`desktop:` (1024px) and `wide:` (1280px) breakpoints. Tailwind's own, such as
+`bg-blue-500` or `md:`, produce nothing. The fonts are self-hosted and load
+with the theme. Storybook's Foundations pages list every utility.
+
+Add the lint rule, so a colour or size written by hand is reported with the
+token to use instead:
+
+```js
+// eslint.config.js
+import { app } from "@rensaar/eslint-config";
+
+export default [/* your config, */ app()];
+```
 
 For values CSS cannot reach (charts, canvas, email), import the typed
 constants: `import { color } from "@rensaar/tokens"`.
@@ -200,9 +214,5 @@ Every change to a package adds a changeset (`pnpm changeset`; see
 workflow opens a "Version packages" pull request; merging it publishes the
 new versions to GitHub Packages and creates the GitHub releases. The whole
 process, step by step: [`docs/RELEASING.md`](docs/RELEASING.md).
-
-The design system reaches this repo only through `pnpm sync:design-system`
-(from the installed `rensaar-design-system` plugin), on a branch, with a
-changeset. After a sync, run `pnpm generate` and commit what changes.
 
 Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before adding a component.

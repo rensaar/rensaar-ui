@@ -1,7 +1,9 @@
 # 0001. Architecture of Rensaar UI
 
-- Status: accepted
+- Status: amended by 0010
 - Date: 2026-12-13
+
+> [ADR 0010](0010-own-the-web-design-system.md) moves the authority for the design into this repo.
 
 ## Context
 

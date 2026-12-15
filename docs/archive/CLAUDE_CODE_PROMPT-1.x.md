@@ -1,3 +1,5 @@
+> **Superseded, kept as history:** the plan that built version 1. Version 2 follows [`V2-BUILD-BRIEF.md`](../V2-BUILD-BRIEF.md).
+
 # Build prompt: Rensaar UI library and reference app
 
 > **How to use this file.** Open a terminal in `~/codebase/rensaar-ui` and

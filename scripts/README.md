@@ -1,3 +1,10 @@
 # Scripts
 
-Repo scripts: `sync-design-system.ts` and `check-contrast.ts` arrive in Phase 2.
+| Command               | What it does                                                                                    |
+| --------------------- | ----------------------------------------------------------------------------------------------- |
+| `pnpm check:contrast` | `check-contrast.ts`: measures every documented colour pair in both themes                       |
+| `pnpm test:smoke`     | `smoke-test.ts`: packs the packages, installs them in new Next.js and Vite apps and builds both |
+
+`pnpm tokens` and `pnpm tokens:check` live in
+[`packages/tokens/build`](../packages/tokens/build); see
+[`docs/TOKENS.md`](../docs/TOKENS.md).

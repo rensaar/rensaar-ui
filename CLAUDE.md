@@ -1,41 +1,46 @@
 # Rensaar UI: standing rules for Claude Code
 
-This repo is the shared React component library for every Rensaar web app
-(`@rensaar/tokens`, `@rensaar/ui`) and its Storybook. The full spec is
-[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md); the build plan is
-[`docs/CLAUDE_CODE_PROMPT.md`](docs/CLAUDE_CODE_PROMPT.md).
+This repo is the home of the Rensaar Web Design System: the shared React
+component library for every Rensaar web app (`@rensaar/tokens`, `@rensaar/ui`,
+`@rensaar/eslint-config`) and its Storybook. How it is built:
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). The plan for version 2:
+[`docs/V2-BUILD-BRIEF.md`](docs/V2-BUILD-BRIEF.md).
 
-## The design system is the authority
+## The design system lives here
 
-The **Rensaar Design System** is the brand. This library implements it and
-never defines it.
+| What                                 | Where                                                             |
+| ------------------------------------ | ----------------------------------------------------------------- |
+| The rules                            | [`docs/brand-book.md`](docs/brand-book.md)                        |
+| Every value                          | `packages/tokens/src/tokens.json` ([`TOKENS.md`](docs/TOKENS.md)) |
+| What each component should look like | `design/web-ds-v3.1/components/<Name>/`                           |
 
-- Before building or restyling anything, invoke
-  `/rensaar-design-system:rensaar-design-system`. Say which source it used
-  (live artifact or bundled copy) and its version.
-- Read the plugin's `references/brand-book.md`, `references/formats.md`
-  (section "Web pages, app screens, HTML email") and `assets/tokens.json`.
-  Use `assets/bundle.css` as the visual reference for each component: match
-  it, don't copy it.
-- **Precedence:** brand book > design system tokens > `docs/ARCHITECTURE.md`
-  > the build prompt > your own judgement.
-- If the plugin isn't installed, stop and say so. Don't build from memory.
-- Brand files reach this repo only through `pnpm sync:design-system`, on a
-  branch, with a changeset. Never edit `packages/tokens/src/source/` by hand.
+- Before building or restyling a component, read the brand book's section on
+  it, and its card: the preview, the README and its styles in
+  `components/bundle.css`. Match the card; don't copy its CSS.
+- **Precedence:** brand book > tokens > the component's card >
+  `docs/ARCHITECTURE.md` > your own judgement. If the card and the brand book
+  disagree on something new, stop and ask.
+- `design/` is frozen. Never edit it.
+- Never edit a generated file. Edit `tokens.json` and run `pnpm tokens`.
+- Rensaar's print design system (decks, documents, letterheads) does not apply
+  here, and neither does its Claude plugin.
 
 ## Rules
 
 - **Nothing invented.** Every colour, font, size, space, radius, shadow and
-  state comes from the tokens. No new hues, no rounded corners (code blocks
-  only), no other logo, no emoji. Missing from the design system? Follow the
-  extension process (ARCHITECTURE §8.4) and tell the user.
-- **No hard-coding.** No hex, rgb, px or arbitrary Tailwind values (`-[...]`)
-  in component code; only theme utilities generated from the tokens.
+  duration comes from a token. No other logo, no emoji. If a value is missing,
+  add a token. If a component needs a new look, draw a card and get the owner's
+  approval before building it (ARCHITECTURE §8.4).
+- **No literals.** No hex, rgb, px, ms or arbitrary Tailwind values (`-[...]`)
+  in components or stories. `rensaar/no-literals` enforces it, with no
+  exceptions.
+- **Differences from the approved reference** need the owner's approval and a
+  reason in the token (`com.rensaar.changed`).
 - **Accessible in both themes.** Text ≥ 4.5:1; control edges, focus rings and
   icons ≥ 3:1; light and dark; keyboard support and visible focus everywhere.
-- **Responsive.** Mobile-first; only the breakpoints `tablet:` (600px) and
-  `desktop:` (1024px); container queries inside components; 44px touch
-  targets.
+- **Responsive.** Mobile-first; only the breakpoints `tablet:` (600px),
+  `desktop:` (1024px) and `wide:` (1280px); container queries where a component
+  can sit in a narrow column; 44px touch targets.
 - **Current versions, checked.** Run `npm view <pkg> version` and read the
   current docs before adding a dependency. If a tool's setup differs from
   ARCHITECTURE.md, follow the tool and write an ADR in `docs/adr/`.
@@ -56,9 +61,11 @@ never defines it.
 | `pnpm build`                   | Build every package (and Storybook) through Turborepo             |
 | `pnpm test`                    | Unit, interaction and accessibility tests                         |
 | `pnpm typecheck`               | `tsc --noEmit` in every package                                   |
-| `pnpm lint`                    | ESLint (including the Tailwind guards) on the whole repo          |
+| `pnpm lint`                    | ESLint, including `rensaar/no-literals`, on the whole repo        |
 | `pnpm format` / `format:check` | Prettier                                                          |
-| `pnpm sync:design-system`      | Import the design system from the installed plugin (Phase 2)      |
+| `pnpm tokens`                  | Regenerate everything that comes from `tokens.json`               |
+| `pnpm tokens:check`            | Fail if a generated file is out of date                           |
+| `pnpm check:contrast`          | Measure every documented colour pair in both themes               |
 | `pnpm changeset`               | Record a change for the next release                              |
 | `pnpm check:package`           | publint, attw and `"use client"` in the built packages            |
 | `pnpm test:smoke`              | Install the packed packages into fresh Next.js and Vite apps      |
@@ -67,6 +74,8 @@ never defines it.
 
 | Task                                         | Follow                                             |
 | -------------------------------------------- | -------------------------------------------------- |
+| Adding or changing a design value            | [`docs/TOKENS.md`](docs/TOKENS.md)                 |
+| Adding a component                           | [`CONTRIBUTING.md`](CONTRIBUTING.md)               |
 | Setting up a machine to install `@rensaar/*` | [`docs/PACKAGE-ACCESS.md`](docs/PACKAGE-ACCESS.md) |
 | Releasing a version                          | [`docs/RELEASING.md`](docs/RELEASING.md)           |
 
@@ -103,11 +112,10 @@ GitHub setting; never publish from this machine.
 
 A component is done when:
 
-1. It matches the design system (brand book, tokens, `bundle.css`
-   reference) in both themes.
+1. It matches its design card in light and dark, at 360, 768 and 1280px,
+   compared side by side.
 2. It uses only theme utilities: no arbitrary values, no literals.
-3. It has stories for every variant, state, theme and viewport
-   (360 / 768 / 1280).
+3. It has stories for every variant and state, and a `Card` story.
 4. Interaction and unit tests pass; axe passes; contrast passes.
 5. It has docs: autodocs plus usage and dos and don'ts.
 6. It is exported from the package entry and its own subpath.

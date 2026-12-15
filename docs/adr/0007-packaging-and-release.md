@@ -1,7 +1,9 @@
 # 0007. Package checks and the release workflow
 
-- Status: accepted
+- Status: amended by 0012
 - Date: 2026-12-13
+
+> [ADR 0012](0012-versions-follow-the-web-design-system.md) changes what the major version follows.
 
 ## Context
 

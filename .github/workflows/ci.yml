@@ -2,14 +2,11 @@ name: CI
 
 on:
   pull_request:
-    paths: &code
-      # Everything but Markdown and docs/: those get the Docs workflow. The
-      # design system's imported README is guarded by the source check, so it
-      # still runs CI.
+    paths:
+      &code # Everything but Markdown and docs/: those get the Docs workflow.
       - "**"
       - "!**/*.md"
       - "!docs/**"
-      - "packages/tokens/src/source/**"
   push:
     branches: [main]
     paths: *code

@@ -1,7 +1,9 @@
 # 0003. How the tokens and Tailwind theme are built and shipped
 
-- Status: accepted
+- Status: superseded by 0011
 - Date: 2026-12-13
+
+> Replaced by [ADR 0011](0011-token-source-and-generation.md).
 
 ## Context
 
