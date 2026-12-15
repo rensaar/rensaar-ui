@@ -1,11 +1,17 @@
 import type { ComponentPropsWithRef } from "react";
 import { cn } from "../../lib/cn.ts";
 
+const SIZES = {
+  sm: "size-icon-sm",
+  md: "size-icon-md",
+  lg: "size-icon-xl",
+} as const;
+
 export interface SpinnerProps extends ComponentPropsWithRef<"span"> {
   /** What is loading, for screen readers. */
   label?: string;
-  /** `lg` to centre one in an empty region. */
-  size?: "md" | "lg";
+  /** `lg` to centre one in an empty region, `sm` beside small text. */
+  size?: keyof typeof SIZES;
 }
 
 /**
@@ -26,7 +32,7 @@ export function Spinner({
       {...props}
       className={cn(
         "inline-block shrink-0 animate-spinner spinner-track motion-reduce:animation-reduced",
-        size === "lg" ? "size-icon-xl" : "size-icon-md",
+        SIZES[size],
         className,
       )}
     />

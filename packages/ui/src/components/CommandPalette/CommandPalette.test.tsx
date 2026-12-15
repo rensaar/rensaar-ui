@@ -1,9 +1,13 @@
 import { useState } from "react";
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { FileText, Folder, Pencil } from "lucide-react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { CommandPalette, type CommandPaletteProps } from "./CommandPalette.tsx";
+import {
+  type CommandGroup,
+  CommandPalette,
+  type CommandPaletteProps,
+} from "./CommandPalette.tsx";
 
 beforeAll(() => {
   Element.prototype.scrollIntoView = vi.fn();
@@ -170,5 +174,67 @@ describe("CommandPalette", () => {
     );
     await user.keyboard("{Enter}");
     expect(onSearchHelp).toHaveBeenCalledWith("zzz");
+  });
+
+  describe("with results from a server", () => {
+    const actions = {
+      label: "Actions",
+      items: [{ id: "new", label: "New project bhadla", icon: FileText }],
+    };
+    const server = (state: Partial<CommandGroup>) => (
+      <CommandPalette
+        open
+        onOpenChange={vi.fn()}
+        groups={[
+          { label: "Projects", items: projects.slice(0, 1), ...state },
+          actions,
+        ]}
+      />
+    );
+
+    it("keeps the last results, and says it is searching only when that takes time", () => {
+      vi.useFakeTimers();
+      try {
+        render(server({ loading: true }));
+        fireEvent.change(screen.getByRole("combobox"), {
+          target: { value: "bhadla" },
+        });
+        // Found for an earlier search, so it doesn't match this one.
+        expect(screen.getByRole("option", { name: /Pavagada/ })).toBeVisible();
+        act(() => {
+          vi.advanceTimersByTime(149);
+        });
+        expect(screen.getByRole("status")).toBeEmptyDOMElement();
+        act(() => {
+          vi.advanceTimersByTime(1);
+        });
+        expect(screen.getByRole("status")).toHaveTextContent("Searching…");
+        expect(screen.getByRole("combobox")).toHaveAttribute(
+          "aria-busy",
+          "true",
+        );
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it("doesn't say that nothing matches before the answer", async () => {
+      const user = userEvent.setup();
+      const { rerender } = render(server({ items: [], loading: true }));
+      await user.type(screen.getByRole("combobox"), "xyz");
+      expect(screen.queryByText(/No matches/)).toBeNull();
+      rerender(server({ items: [] }));
+      expect(screen.getByRole("status")).toHaveTextContent(/No matches/);
+    });
+
+    it("says a search failed, and tries again from the keyboard", async () => {
+      const user = userEvent.setup();
+      const onRetry = vi.fn();
+      render(server({ items: [], error: "Couldn't search projects", onRetry }));
+      await user.type(screen.getByRole("combobox"), "bhadla{Enter}");
+      expect(onRetry).toHaveBeenCalledOnce();
+      expect(screen.getByRole("dialog")).toBeVisible();
+      expect(screen.getByRole("option", { name: /New project/ })).toBeVisible();
+    });
   });
 });

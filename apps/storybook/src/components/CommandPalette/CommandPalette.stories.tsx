@@ -12,6 +12,7 @@ import {
   Folder,
   FolderInput,
   Pencil,
+  Plus,
   Settings,
 } from "lucide-react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
@@ -233,6 +234,52 @@ export const NoMatches = meta.story({
     await expect(
       page(context.canvasElement).getByRole("option", {
         name: "Search help for “substation”",
+      }),
+    ).toBeVisible();
+  },
+});
+
+const server = (state: Partial<CommandGroup>): CommandGroup[] => [
+  { label: "Projects", items: [], ...state },
+  {
+    label: "Actions",
+    items: [
+      { id: "new", label: "New project", icon: Plus, keywords: "bhadla" },
+    ],
+  },
+];
+
+/**
+ * The approved CommandPaletteStates card. The projects come from a server: the
+ * last ones stay, dimmed, and the actions are never dimmed.
+ */
+export const Searching = meta.story({
+  render: () => (
+    <Demo groups={server({ loading: true, items: projects.slice(2, 4) })} />
+  ),
+  play: async (context) => {
+    await search("bhad")(context);
+    const body = page(context.canvasElement);
+    await body.findByText("Searching…", { selector: "[aria-hidden]" });
+    const colour = (name: string) =>
+      getComputedStyle(body.getByText(name)).color;
+    await expect(colour("Charanka BESS")).toBe(rgb("color-text-muted"));
+    await expect(colour("New project")).toBe(rgb("color-text-strong"));
+  },
+});
+
+/** The search failed: its first row tries again, and the rest still works. */
+export const SearchFailed = meta.story({
+  render: () => (
+    <Demo
+      groups={server({ error: "Couldn't search projects", onRetry: fn() })}
+    />
+  ),
+  play: async (context) => {
+    await search("bhad")(context);
+    await expect(
+      page(context.canvasElement).getByRole("option", {
+        name: "Couldn't search projects Try again",
       }),
     ).toBeVisible();
   },
