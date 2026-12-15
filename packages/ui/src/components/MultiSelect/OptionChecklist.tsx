@@ -1,5 +1,3 @@
-"use client";
-
 import type { ReactNode } from "react";
 import { CircleAlert, Plus } from "lucide-react";
 import { cn } from "../../lib/cn.ts";
