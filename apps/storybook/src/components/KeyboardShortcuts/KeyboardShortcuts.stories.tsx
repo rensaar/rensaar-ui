@@ -102,6 +102,7 @@ export const Card = meta.story({
 /** By its name or its keys. */
 export const Searching = meta.story({
   play: async () => {
+    await settled();
     const box = within(await dialog());
     const search = box.getByRole("searchbox");
     await userEvent.type(search, "fit");
