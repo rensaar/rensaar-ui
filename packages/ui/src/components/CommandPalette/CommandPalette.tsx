@@ -117,6 +117,13 @@ interface Row {
   run: (newTab: boolean) => void;
 }
 
+/** The address in full, or nothing if it isn't a web page (`javascript:`). */
+function webAddress(href: string | undefined): string | undefined {
+  if (!href || !URL.canParse(href, window.location.href)) return undefined;
+  const url = new URL(href, window.location.href);
+  return /^https?:$/.test(url.protocol) ? url.href : undefined;
+}
+
 /**
  * One box to jump to any project or page and run any action, opened with ⌘K
  * or from the top bar's search. Arrow keys move, Enter runs the row, ⌘Enter
@@ -225,9 +232,10 @@ function Palette({
         enter(item.step);
         return;
       }
-      if (newTab && item.href) window.open(item.href, "_blank", "noopener");
+      const href = webAddress(item.href);
+      if (newTab && href) window.open(href, "_blank", "noopener");
       else if (item.onSelect) item.onSelect();
-      else if (item.href) window.location.assign(item.href);
+      else if (href) window.location.assign(href);
       close();
     },
   });

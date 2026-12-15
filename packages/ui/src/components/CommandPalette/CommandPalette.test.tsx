@@ -89,6 +89,30 @@ describe("CommandPalette", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
+  it("opens web addresses in a new tab, and nothing else", async () => {
+    const opened = vi.spyOn(window, "open").mockReturnValue(null);
+    const user = userEvent.setup();
+    const items = ["/billing", "javascript:alert(1)"].map((href, i) => ({
+      id: href,
+      label: `Page ${String(i)}`,
+      icon: Folder,
+      href,
+    }));
+    render(<Demo groups={[{ label: "Go to", items }]} />);
+    const go = async (name: string) => {
+      await user.keyboard(`{Meta>}k{/Meta}${name}{Meta>}{Enter}{/Meta}`);
+    };
+    await go("page 1");
+    expect(opened).not.toHaveBeenCalled();
+    await go("page 0");
+    expect(opened).toHaveBeenCalledWith(
+      new URL("/billing", window.location.href).href,
+      "_blank",
+      "noopener",
+    );
+    opened.mockRestore();
+  });
+
   it("shows five of a group, then all of it", async () => {
     const user = userEvent.setup();
     render(<Demo />);

@@ -17,6 +17,7 @@ export * from "./components/AppShell/index.ts";
 export * from "./components/Avatar/index.ts";
 export * from "./components/Badge/index.ts";
 export * from "./components/Banner/index.ts";
+export * from "./components/BarChart/index.ts";
 export * from "./components/BrandMark/index.ts";
 export * from "./components/Breadcrumb/index.ts";
 export * from "./components/Button/index.ts";

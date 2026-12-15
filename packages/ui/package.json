@@ -44,6 +44,10 @@
       "types": "./dist/components/Banner/index.d.ts",
       "import": "./dist/components/Banner/index.js"
     },
+    "./bar-chart": {
+      "types": "./dist/components/BarChart/index.d.ts",
+      "import": "./dist/components/BarChart/index.js"
+    },
     "./brand-mark": {
       "types": "./dist/components/BrandMark/index.d.ts",
       "import": "./dist/components/BrandMark/index.js"
@@ -349,6 +353,8 @@
     "downshift": "9.5.3",
     "lucide-react": "1.90.0",
     "radix-ui": "1.8.4",
+    "react-is": "19.3.1",
+    "recharts": "3.11.3",
     "tailwind-merge": "3.7.3"
   },
   "peerDependencies": {

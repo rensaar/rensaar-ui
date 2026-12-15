@@ -262,7 +262,8 @@ Tailwind v4 sets the browser support: Safari 16.4+, Chrome 111+, Firefox 128+.
 ### 8.1 Foundation
 
 - **Radix UI primitives** for behaviour (dialogs, menus, tabs, selects),
-  downshift for the combobox and DayPicker for calendars (ADR 0006). Plain
+  downshift for the combobox and DayPicker for calendars (ADR 0006), Recharts
+  for charts (ADR 0017). Plain
   elements for the rest.
 - **`cva`** for variants and **`cn()`** for merging classes.
 - `ref` and `className` pass through; `asChild` where an app needs its own
@@ -277,7 +278,7 @@ Tailwind v4 sets the browser support: Safari 16.4+, Chrome 111+, Firefox 128+.
 | Actions               | Button, Menu, AccountMenu, ThemeSwitch                                                                                                                                                                                             |
 | Forms                 | Field, Input, SearchInput, Textarea, NumberInput, Select, Combobox, MultiSelect, Checkbox, RadioGroup, Switch, Slider, RangeSlider, SegmentedControl, DatePicker, DateRangePicker, FileUpload, OtpInput, InlineEdit, StickySaveBar |
 | Content               | Card, Badge, Count, StatusDot, Avatar, AvatarStack, DescriptionList, EmptyState, StatCard, Timeline, Accordion, Heading, Text, Amount, Icon, Kbd                                                                                   |
-| Data                  | Table, BulkBar, RecordList, Pagination, FilterBuilder, SavedViews, Tree                                                                                                                                                            |
+| Data                  | Table, BulkBar, RecordList, Pagination, FilterBuilder, SavedViews, Tree, BarChart, ChartLegend                                                                                                                                     |
 | Navigation and layout | AppShell, Nav, PageHeader, Breadcrumb, Tabs, Stepper, CommandPalette, WorkspaceSwitcher, Container, Grid, SkipLink, BrandMark                                                                                                      |
 | Canvas                | Canvas, CanvasToolbar, ZoomControls, LayerPanel, CanvasLegend, ScaleBar, NorthArrow, Inspector, SplitPane, JobProgress, StatusBar                                                                                                  |
 | Feedback              | Alert, Banner, Toast, NotificationCentre, Progress, Spinner, Skeleton                                                                                                                                                              |
