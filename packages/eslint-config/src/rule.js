@@ -29,8 +29,9 @@ const RAMP = /-(?:brand|neutral|success|warning|danger)-\d{2,3}(?:\/|$)/;
 // A whole class in brackets is a CSS declaration ([mask:none]); without a colon
 // it is a DOM selector in a test ([data-status]).
 const ARBITRARY = /^\[[\w-]+:.+\]$|-\[.+\]|-\(.+\)$/;
+// Not a link to a part of the page, such as #add-client.
 const COLOUR =
-  /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b|\b(?:rgba?|hsla?|hwb|oklch|oklab|lab|lch)\(/;
+  /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])|\b(?:rgba?|hsla?|hwb|oklch|oklab|lab|lch)\(/;
 const UNIT = /(?:^|[^\w-])-?\d*\.?\d+(?:px|rem|ms)\b/;
 const COMPONENT = new Set(componentTokens);
 
