@@ -61,7 +61,7 @@ export function FormSection({
           {footer ? <CardFooter>{footer}</CardFooter> : null}
         </Card>
       ) : (
-        <div className="flex max-w-prose min-w-0 flex-1 flex-col gap-5 font-sans text-md text-default">
+        <div className="flex w-prose max-w-full min-w-0 flex-col gap-5 font-sans text-md text-default">
           {children}
         </div>
       )}

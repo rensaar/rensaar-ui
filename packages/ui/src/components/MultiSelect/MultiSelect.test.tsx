@@ -31,6 +31,21 @@ describe("MultiSelect with a mouse", () => {
     expect(onValuesChange).toHaveBeenLastCalledWith([]);
   });
 
+  it("keeps every letter, however fast they come", () => {
+    // Outside act, as in a browser: the next key doesn't wait for effects.
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", false);
+    render(<MultiSelect aria-label="Regions" options={regions} />);
+    const input = screen.getByRole<HTMLInputElement>("combobox");
+    const type = (value: string) =>
+      Reflect.set(HTMLInputElement.prototype, "value", value, input);
+    for (const letter of "raj") {
+      type(input.value + letter);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    expect(input).toHaveValue("raj");
+    vi.unstubAllGlobals();
+  });
+
   it("leaves no text behind, and keeps values it has no option for", async () => {
     const user = userEvent.setup();
     const onValuesChange = vi.fn();

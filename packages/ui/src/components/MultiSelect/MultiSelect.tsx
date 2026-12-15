@@ -2,6 +2,7 @@
 
 import {
   type AriaAttributes,
+  type ChangeEvent,
   type FocusEvent,
   type ReactNode,
   type Ref,
@@ -456,15 +457,14 @@ function TagsField({
         inputValue: "",
       };
     },
-    onStateChange: ({ inputValue, type, selectedItem }) => {
+    onStateChange: ({ type, selectedItem }) => {
       if (
         type === useCombobox.stateChangeTypes.InputKeyDownEnter ||
         type === useCombobox.stateChangeTypes.ItemClick
       ) {
         if (selectedItem) choose(selectedItem);
         if (selectedItem?.value !== RETRY) setQuery("");
-      } else if (type === useCombobox.stateChangeTypes.InputChange)
-        setQuery(inputValue ?? "");
+      }
     },
   });
   useEscapeToClose(isOpen, closeMenu);
@@ -531,6 +531,11 @@ function TagsField({
             ref: mergedRef,
             placeholder,
             onFocus,
+            onChange: (event: ChangeEvent<HTMLInputElement>) => {
+              // Here, not in onStateChange: that comes after the render, which
+              // would put the old text back over the next letter.
+              setQuery(event.currentTarget.value);
+            },
             onBlur: (event: FocusEvent<HTMLElement>) => {
               // What was typed only searches; left behind it would look chosen.
               setQuery("");

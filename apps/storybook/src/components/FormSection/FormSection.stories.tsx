@@ -107,6 +107,7 @@ export const Desktop = meta.story({
     );
     await expect(second.top).toBe(first.top);
     await expect(second.left).toBeGreaterThan(first.right);
+    await expect(second.right - first.left).toBe(token("container-prose"));
   },
 });
 
