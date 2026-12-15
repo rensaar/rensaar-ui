@@ -1,6 +1,6 @@
 import { Button } from "@rensaar/ui";
-import { SiteLogo, SiteNav, SiteNavLink } from "@rensaar/ui/marketing";
-import { expect, screen, waitFor } from "storybook/test";
+import { Section, SiteLogo, SiteNav, SiteNavLink } from "@rensaar/ui/marketing";
+import { expect, screen, waitFor, within } from "storybook/test";
 import preview from "../../.storybook/preview";
 import { atDesktop, atMobile, atTablet } from "../components/viewports";
 import { DemoNav } from "./demo";
@@ -114,5 +114,30 @@ export const MinimalMobile = Minimal.extend({ globals: atMobile });
 
 export const Mobile = meta.story({ globals: atMobile });
 export const Tablet = meta.story({ globals: atTablet });
-export const Desktop = meta.story({ globals: atDesktop });
+/** The bar's content lines up with the page's sections. */
+export const Desktop = meta.story({
+  globals: atDesktop,
+  render: (args) => (
+    <>
+      <DemoNav {...args} />
+      <Section aria-label="Layouts">
+        <p>Plan a solar plant.</p>
+      </Section>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const bar = within(canvas.getByRole("banner"));
+    const section = canvas
+      .getByText("Plan a solar plant.")
+      .getBoundingClientRect();
+    await expect(
+      bar.getByRole("link", { name: "SolarLayout" }).getBoundingClientRect()
+        .left,
+    ).toBe(section.left);
+    await expect(
+      bar.getByRole("button", { name: "Start free" }).getBoundingClientRect()
+        .right,
+    ).toBe(section.right);
+  },
+});
 export const Dark = meta.story({ globals: { theme: "dark" } });
