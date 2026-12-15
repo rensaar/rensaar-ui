@@ -3,6 +3,7 @@
 
 export { cn } from "./lib/cn.ts";
 export {
+  formatActivityTime,
   formatAmount,
   formatFileSize,
   type FormatAmountOptions,
@@ -37,6 +38,7 @@ export * from "./components/Kbd/index.ts";
 export * from "./components/Menu/index.ts";
 export * from "./components/Nav/index.ts";
 export * from "./components/NumberInput/index.ts";
+export * from "./components/PageHeader/index.ts";
 export * from "./components/Pagination/index.ts";
 export * from "./components/Popover/index.ts";
 export * from "./components/Progress/index.ts";
@@ -47,12 +49,14 @@ export * from "./components/Select/index.ts";
 export * from "./components/Skeleton/index.ts";
 export * from "./components/SkipLink/index.ts";
 export * from "./components/Spinner/index.ts";
+export * from "./components/StatCard/index.ts";
 export * from "./components/Stepper/index.ts";
 export * from "./components/Switch/index.ts";
-export * from "./components/ThemeSwitch/index.ts";
 export * from "./components/Table/index.ts";
 export * from "./components/Tabs/index.ts";
 export * from "./components/Text/index.ts";
 export * from "./components/ThemeProvider/index.ts";
+export * from "./components/ThemeSwitch/index.ts";
+export * from "./components/Timeline/index.ts";
 export * from "./components/Toast/index.ts";
 export * from "./components/Tooltip/index.ts";

@@ -24,7 +24,10 @@ export function Breadcrumb({
     <nav
       aria-label={label}
       {...props}
-      className={cn("min-w-0 font-sans text-sm text-muted", className)}
+      className={cn(
+        "min-w-0 font-sans text-sm leading-md text-muted",
+        className,
+      )}
     >
       <ol className="flex min-w-0 items-center gap-1.5">
         {Children.toArray(children).map((item, i, all) => (

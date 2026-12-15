@@ -1,0 +1,39 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./StatCard.stories";
+
+<Meta of={S} name="Docs" />
+
+# Stat card
+
+One headline number, with its label and how it changed.
+
+```tsx
+import { Amount, Delta, StatCard, StatGrid } from "@rensaar/ui";
+
+<StatGrid>
+  <StatCard
+    label="Revenue this month"
+    value={<Amount value={482500} />}
+    delta={<Delta direction="up">12.4%</Delta>}
+    period="vs November"
+  />
+</StatGrid>;
+```
+
+- `StatGrid` puts cards two across, then four from 1280px. With `columns={3}` they are one across on a phone and three from 600px.
+- Two across on a phone leaves room for about `₹ 4,82,500`. For longer amounts use `columns={3}`.
+- `Delta` is green for up and red for down. For a number that should fall, such as a cost, set `good`.
+- The arrow is read out as "Up" or "Down".
+- Anything else, such as a `Progress` bar, goes inside the card.
+
+**Do** say what the change is measured against.
+
+**Don't** show more than four in a row, or a number nobody acts on.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

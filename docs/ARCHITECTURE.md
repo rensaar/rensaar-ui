@@ -276,9 +276,9 @@ Tailwind v4 sets the browser support: Safari 16.4+, Chrome 111+, Firefox 128+.
 | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Actions               | Button, Menu, AccountMenu, ThemeSwitch                                                                                                                                     |
 | Forms                 | Field, Input, SearchInput, Textarea, NumberInput, Select, Combobox, MultiCombobox, Checkbox, RadioGroup, Switch, SegmentedControl, DatePicker, DateRangePicker, FileUpload |
-| Content               | Card, Badge, Count, StatusDot, Avatar, AvatarStack, DescriptionList, EmptyState, Heading, Text, Amount, Icon, Kbd                                                          |
+| Content               | Card, Badge, Count, StatusDot, Avatar, AvatarStack, DescriptionList, EmptyState, StatCard, Timeline, Heading, Text, Amount, Icon, Kbd                                      |
 | Data                  | Table, BulkBar, RecordList, Pagination                                                                                                                                     |
-| Navigation and layout | AppShell, Nav, Breadcrumb, Tabs, Stepper, Container, Grid, SkipLink, BrandMark                                                                                             |
+| Navigation and layout | AppShell, Nav, PageHeader, Breadcrumb, Tabs, Stepper, Container, Grid, SkipLink, BrandMark                                                                                 |
 | Feedback              | Alert, Banner, Toast, Progress, Spinner, Skeleton                                                                                                                          |
 | Overlays              | Dialog, Drawer, Popover, Tooltip                                                                                                                                           |
 | Setup                 | ThemeProvider, ThemeScript                                                                                                                                                 |

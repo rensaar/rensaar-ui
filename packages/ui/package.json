@@ -128,6 +128,10 @@
       "types": "./dist/components/NumberInput/index.d.ts",
       "import": "./dist/components/NumberInput/index.js"
     },
+    "./page-header": {
+      "types": "./dist/components/PageHeader/index.d.ts",
+      "import": "./dist/components/PageHeader/index.js"
+    },
     "./pagination": {
       "types": "./dist/components/Pagination/index.d.ts",
       "import": "./dist/components/Pagination/index.js"
@@ -168,6 +172,10 @@
       "types": "./dist/components/Spinner/index.d.ts",
       "import": "./dist/components/Spinner/index.js"
     },
+    "./stat-card": {
+      "types": "./dist/components/StatCard/index.d.ts",
+      "import": "./dist/components/StatCard/index.js"
+    },
     "./stepper": {
       "types": "./dist/components/Stepper/index.d.ts",
       "import": "./dist/components/Stepper/index.js"
@@ -195,6 +203,10 @@
     "./theme-switch": {
       "types": "./dist/components/ThemeSwitch/index.d.ts",
       "import": "./dist/components/ThemeSwitch/index.js"
+    },
+    "./timeline": {
+      "types": "./dist/components/Timeline/index.d.ts",
+      "import": "./dist/components/Timeline/index.js"
     },
     "./toast": {
       "types": "./dist/components/Toast/index.d.ts",

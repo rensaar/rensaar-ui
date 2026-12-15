@@ -6,7 +6,7 @@
 
 Version 2 moves every component to the Rensaar Web Design System: Inter, rounded corners, a blue accent, layered shadows, thin scrollbars, and both themes redrawn (design system 3.3). This package set now owns the design system.
 
-- New: `Badge`, `Count`, `StatusDot`, `Banner`, `Kbd`, `AvatarStack`, `ButtonGroup`, `InputGroup`, `PillGroup`, `MenuGroup`, `PageSummary` and `SearchInput`. Dialogs have a header, a body and a footer; tables have a toolbar, a footer and a compact size; buttons have a loading state.
+- New: `Badge`, `Count`, `StatusDot`, `Banner`, `Kbd`, `AvatarStack`, `ButtonGroup`, `InputGroup`, `PillGroup`, `MenuGroup`, `PageSummary`, `SearchInput`, `PageHeader`, `StatCard`, `StatGrid`, `Delta` and `Timeline`. Dialogs have a header, a body and a footer; tables have a toolbar, a footer and a compact size; buttons have a loading state.
 - New package `@rensaar/eslint-config`: reports colours and sizes written by hand in an app.
 - Breaking: `Tag` is `Badge`; `Blueprint`, `Figure`, `Duotone`, `CardKicker` and `CardMeta` are removed; the `error` tone is `danger`; class names and CSS variables have new names; spacing steps are 4px instead of 3.4px.
 
