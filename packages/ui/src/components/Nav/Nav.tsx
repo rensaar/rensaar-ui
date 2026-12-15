@@ -28,7 +28,7 @@ export function Nav({ label = "Main", className, ...props }: NavProps) {
 
 /** The sun mark and name, pushing what follows to the right. */
 export function NavBrand({ className, ...props }: LogoProps) {
-  return <Logo className={cn("mr-auto", className)} {...props} />;
+  return <Logo className={cn("mr-auto touch-area", className)} {...props} />;
 }
 
 /** The links: a scrolling second row on mobile, inline from tablet up. */

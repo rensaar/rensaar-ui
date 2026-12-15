@@ -75,7 +75,7 @@ export function RecordListItem({
           {status}
         </div>
         {meta && meta.length > 0 ? (
-          <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted tabular-nums">
+          <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm leading-md text-muted tabular-nums">
             {meta.map((item, i) => (
               <span key={i}>{item}</span>
             ))}
@@ -135,7 +135,7 @@ export function RecordSelect({
       <Checkbox
         checked={checked}
         onCheckedChange={onCheckedChange}
-        className="flex gap-0"
+        className="touch-area flex gap-0"
       >
         <span className="sr-only">{label}</span>
       </Checkbox>

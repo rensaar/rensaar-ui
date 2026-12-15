@@ -47,7 +47,7 @@ export function Logo({
     <Comp
       className={cn(
         "inline-flex items-center rounded-sm font-sans font-semibold whitespace-nowrap text-strong no-underline",
-        size === "lg" ? "gap-2.5 text-xl tracking-tight" : "gap-2 text-md",
+        size === "lg" ? "gap-2.5 text-heading-3" : "gap-2 text-md",
         className,
       )}
       {...props}

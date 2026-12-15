@@ -73,11 +73,11 @@ describe("AccountMenu", () => {
     // The button's box, so the header holds still, with the round skeleton.
     const status = screen.getByRole("status", { name: "Loading account" });
     expect(status).toHaveClass(
-      "size-control-md",
-      "pointer-coarse:size-control-lg",
+      "size-control-sm",
+      "pointer-coarse:size-control-md",
     );
     expect(status.firstElementChild).toHaveClass(
-      "size-avatar-md",
+      "size-avatar-sm",
       "rounded-full",
     );
   });

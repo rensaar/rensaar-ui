@@ -20,6 +20,13 @@ describe("Logo", () => {
     expect(lockup.firstElementChild).toHaveClass("fill-brand-mark");
   });
 
+  it("has a larger size for auth pages", () => {
+    const { container } = render(<Logo size="lg" />);
+    const lockup = container.firstElementChild;
+    expect(lockup).toHaveClass("gap-2.5", "text-heading-3", "text-strong");
+    expect(lockup?.firstElementChild).toHaveClass("size-brand-mark-size");
+  });
+
   it("takes a product name", () => {
     render(<Logo name="SolarLayout" />);
     expect(screen.getByText("SolarLayout")).toBeInTheDocument();

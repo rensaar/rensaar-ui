@@ -107,7 +107,7 @@ export function DropZone({
           disabled={disabled}
           aria-describedby={hintId}
           onClick={() => input.current?.click()}
-          className="cursor-pointer rounded-xs font-medium text-brand-text underline-offset-link hover:underline disabled:cursor-not-allowed disabled:text-disabled disabled:no-underline touch-area"
+          className="cursor-pointer rounded-xs text-brand-text underline-offset-link hover:underline disabled:cursor-not-allowed disabled:text-disabled disabled:no-underline touch-area"
         >
           {buttonLabel}
         </button>{" "}
@@ -150,7 +150,7 @@ export function FileList({
   return (
     <ul
       aria-label={label}
-      className={cn("mt-3 flex flex-col gap-2", className)}
+      className={cn("mt-4 flex flex-col gap-2", className)}
       {...props}
     />
   );
@@ -164,7 +164,7 @@ export interface FileItemProps extends Omit<
 > {
   /** The file's name, as chosen. */
   name: string;
-  /** Its size in bytes, shown as "4.2 MB". Leave it out if unknown. */
+  /** Its size in bytes, shown as "4.2 MB" except beside a progress bar. Leave it out if unknown. */
   size?: number;
   status: FileStatus;
   /** While uploading: 0 to 100. Leave it out when the amount is unknown. */
@@ -195,9 +195,11 @@ const STATUS_ICON = {
   },
 } as const;
 
+const amountClasses = "shrink-0 text-sm text-muted tabular-nums";
+
 /**
  * One file: its name, its size and an action. While uploading it shows a
- * progress bar; when done, a check; when it failed, the reason.
+ * progress bar and how much is done in place of the size; when done, a check; when it failed, the reason.
  */
 export function FileItem({
   name,
@@ -211,6 +213,7 @@ export function FileItem({
   ...props
 }: FileItemProps) {
   const glyph = STATUS_ICON[status];
+  const sent = status === "uploading" ? progress : undefined;
   return (
     <li
       data-status={status}
@@ -228,31 +231,21 @@ export function FileItem({
       >
         <Icon icon={glyph.icon} />
       </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <div className="flex items-baseline gap-3">
-          <span className="min-w-0 flex-1 truncate text-md font-medium text-strong">
-            {name}
-          </span>
-          {size === undefined ? null : (
-            <span className="shrink-0 text-xs text-muted tabular-nums">
-              {formatFileSize(size)}
-            </span>
-          )}
-          {status === "uploading" && progress !== undefined ? (
-            // The bar says this to screen readers.
-            <span
-              aria-hidden="true"
-              className="shrink-0 text-xs text-muted tabular-nums"
-            >
-              {Math.round(progress)}%
-            </span>
-          ) : null}
-        </div>
-        {status === "uploading" && progress !== undefined ? (
-          <Progress value={progress} aria-label={`${uploadingLabel} ${name}`} />
-        ) : null}
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <span className="truncate text-md font-medium text-strong">{name}</span>
+        {sent === undefined ? null : (
+          <Progress value={sent} aria-label={`${uploadingLabel} ${name}`} />
+        )}
         {status === "error" && error ? <FieldError>{error}</FieldError> : null}
       </div>
+      {sent !== undefined ? (
+        // The bar says this to screen readers.
+        <span aria-hidden="true" className={amountClasses}>
+          {Math.round(sent)}%
+        </span>
+      ) : size !== undefined ? (
+        <span className={amountClasses}>{formatFileSize(size)}</span>
+      ) : null}
       {status === "uploading" && progress === undefined ? (
         <Spinner label={`${uploadingLabel} ${name}`} />
       ) : null}

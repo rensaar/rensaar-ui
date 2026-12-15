@@ -18,7 +18,7 @@ export const DialogClose = Primitive.Close;
 
 const dialogVariants = cva(
   [
-    "relative flex w-full flex-col rounded-t-lg border border-default bg-surface-overlay font-sans text-md text-default shadow-xl outline-hidden",
+    "group/dialog relative flex w-full flex-col rounded-t-lg border border-default bg-surface-overlay font-sans text-md text-default shadow-xl outline-hidden",
     "animate-sheet data-[state=closed]:animate-exit motion-reduce:animate-fade",
     "tablet:rounded-lg tablet:animate-dialog tablet:motion-reduce:animate-fade",
   ],
@@ -97,7 +97,10 @@ export function DialogHeader({
       {...props}
     >
       {dangerIcon ? (
-        <span className="flex size-dialog-icon shrink-0 items-center justify-center rounded-full bg-danger-subtle text-danger inset-ring inset-ring-danger-border">
+        <span
+          data-dialog-icon=""
+          className="flex size-dialog-icon shrink-0 items-center justify-center rounded-full bg-danger-subtle text-danger inset-ring inset-ring-danger-border"
+        >
           <Icon icon={dangerIcon} />
         </span>
       ) : null}
@@ -127,14 +130,20 @@ export function DialogTitle({
   );
 }
 
-/** The content between the header and the actions. */
+/**
+ * The content between the header and the actions. Under a header with a
+ * `dangerIcon` it lines up with the title.
+ */
 export function DialogBody({
   className,
   ...props
 }: ComponentPropsWithRef<"div">) {
   return (
     <div
-      className={cn("flex flex-col gap-4 px-6 pt-2 pb-5", className)}
+      className={cn(
+        "flex flex-col gap-4 px-6 pt-2 pb-5 group-has-data-dialog-icon/dialog:ml-12",
+        className,
+      )}
       {...props}
     />
   );

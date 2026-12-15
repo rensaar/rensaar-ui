@@ -36,7 +36,7 @@ function CalendarDay({
         "flex h-control-md w-full cursor-pointer items-center justify-center rounded-sm",
         "font-sans text-sm text-default tabular-nums",
         "hover:bg-state-hover focus-visible:focus-inside",
-        "disabled:pointer-events-none disabled:text-disabled pointer-coarse:h-touch",
+        "disabled:pointer-events-none disabled:text-disabled pointer-coarse:size-touch",
         // Muted, not the disabled colour: these days can be chosen.
         modifiers.outside && "text-muted",
         modifiers.today && "font-semibold text-brand-text",
@@ -56,7 +56,7 @@ export type CalendarProps = DayPickerProps;
 
 const navButton = cn(
   buttonVariants({ variant: "ghost", size: "sm", iconOnly: true }),
-  "disabled:pointer-events-none",
+  "disabled:pointer-events-none pointer-coarse:size-touch",
 );
 
 /**
@@ -89,7 +89,11 @@ export function Calendar({ className, ...props }: CalendarProps) {
       }}
       components={{ Chevron, DayButton: CalendarDay }}
       classNames={{
-        root: cn("w-calendar-width max-w-full font-sans", className),
+        root: cn(
+          // On touch screens it is as wide as seven 44px days.
+          "w-calendar-width max-w-full font-sans pointer-coarse:w-fit",
+          className,
+        ),
         // The title sits between two buttons pinned to the row's ends.
         months: "relative",
         month: "relative",
@@ -98,9 +102,12 @@ export function Calendar({ className, ...props }: CalendarProps) {
         caption_label: "text-md font-semibold text-strong",
         button_previous: cn(navButton, "absolute top-0 left-0"),
         button_next: cn(navButton, "absolute top-0 right-0"),
-        month_grid: "w-full table-fixed border-separate border-spacing-y-0.5",
+        month_grid:
+          // Touch: as wide as its 44px days. A fixed table in a fit-content box
+          // would have no width to share out.
+          "w-full table-fixed border-separate border-spacing-0.5 pointer-coarse:w-auto pointer-coarse:table-auto pointer-coarse:border-spacing-x-0",
         weekdays: "",
-        weekday: "pb-1 text-center text-2xs font-medium text-muted",
+        weekday: "py-1 text-center text-2xs font-medium text-muted",
         weeks: "",
         week: "",
         day: "p-0",

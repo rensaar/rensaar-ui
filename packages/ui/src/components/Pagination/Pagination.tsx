@@ -5,9 +5,11 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
+import { ChevronLeft, ChevronRight, type LucideIcon } from "lucide-react";
 import { Slot } from "radix-ui";
 import { cn } from "../../lib/cn.ts";
 import { buttonVariants } from "../Button/button-variants.ts";
+import { Icon } from "../Icon/Icon.tsx";
 
 export interface PaginationProps extends ComponentPropsWithRef<"nav"> {
   /** The landmark's name. */
@@ -30,7 +32,7 @@ export function Pagination({
       aria-label={label}
       {...props}
       className={cn(
-        "flex flex-wrap items-center gap-2 font-sans text-sm text-muted",
+        "flex flex-wrap items-center gap-x-3 gap-y-2 font-sans text-sm text-muted",
         className,
       )}
     />
@@ -92,7 +94,7 @@ export function PageSummary({
   className,
   ...props
 }: ComponentPropsWithRef<"p">) {
-  return <p {...props} className={cn("mr-auto tabular-nums", className)} />;
+  return <p {...props} className={cn("flex-1 tabular-nums", className)} />;
 }
 
 export type PageStepProps = Omit<PageLinkProps, "current">;
@@ -105,15 +107,28 @@ export type PageStepProps = Omit<PageLinkProps, "current">;
  */
 function PageStep({
   label,
+  before,
+  after,
   asChild = false,
   disabled = false,
   className,
   href,
   children,
   ...props
-}: PageStepProps & { label: string }) {
+}: PageStepProps & {
+  label: string;
+  before?: LucideIcon;
+  after?: LucideIcon;
+}) {
   const slotted = asChild && !disabled && isValidElement(children);
   const Comp = slotted ? Slot.Root : "a";
+  const content = (
+    <>
+      {before ? <Icon icon={before} size="sm" /> : null}
+      {label}
+      {after ? <Icon icon={after} size="sm" /> : null}
+    </>
+  );
   return (
     <Comp
       href={disabled ? undefined : href}
@@ -131,9 +146,9 @@ function PageStep({
         ? cloneElement(
             children as ReactElement<{ children?: ReactNode }>,
             undefined,
-            label,
+            content,
           )
-        : label}
+        : content}
     </Comp>
   );
 }
@@ -156,12 +171,12 @@ export function PagePrevious({
   label = "Previous",
   ...props
 }: PageButtonProps) {
-  return <PageStep label={label} {...props} />;
+  return <PageStep label={label} before={ChevronLeft} {...props} />;
 }
 
 /** The next page. Disable it on the last page. */
 export function PageNext({ label = "Next", ...props }: PageButtonProps) {
-  return <PageStep label={label} {...props} />;
+  return <PageStep label={label} after={ChevronRight} {...props} />;
 }
 
 /**

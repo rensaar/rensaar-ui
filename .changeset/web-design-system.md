@@ -1,0 +1,13 @@
+---
+"@rensaar/tokens": major
+"@rensaar/ui": major
+"@rensaar/eslint-config": major
+---
+
+Version 2 moves every component to the Rensaar Web Design System: Inter, rounded corners, a blue accent, layered shadows, and both themes redrawn. This package set now owns the design system.
+
+- New: `Badge`, `Count`, `StatusDot`, `Banner`, `Kbd`, `AvatarStack`, `ButtonGroup`, `InputGroup`, `PillGroup`, `MenuGroup`, `PageSummary` and `SearchInput`. Dialogs have a header and a scrolling body; tables have a toolbar, a footer and a compact size; buttons have a loading state.
+- New package `@rensaar/eslint-config`: reports colours and sizes written by hand in an app.
+- Breaking: `Tag` is `Badge`; `Blueprint`, `Figure`, `Duotone`, `CardKicker` and `CardMeta` are removed; the `error` tone is `danger`; class names and CSS variables have new names; spacing steps are 4px instead of 3.4px.
+
+What to change in an app: https://github.com/rensaar/rensaar-ui/blob/main/docs/MIGRATING-2.0.md

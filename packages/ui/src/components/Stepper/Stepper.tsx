@@ -70,7 +70,7 @@ export function Stepper({
                 MARKER[state],
               )}
             >
-              {state === "done" ? <Icon icon={Check} size="xs" /> : index + 1}
+              {state === "done" ? <Icon icon={Check} size="sm" /> : index + 1}
             </span>
             <span
               className={cn(

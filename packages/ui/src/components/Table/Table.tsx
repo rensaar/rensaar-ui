@@ -189,7 +189,9 @@ export function TableCell({
     >
       {children}
       {sub === undefined ? null : (
-        <span className="block text-sm font-regular text-muted">{sub}</span>
+        <span className="block text-sm leading-md font-regular text-muted">
+          {sub}
+        </span>
       )}
     </td>
   );
@@ -298,7 +300,7 @@ export function TableSelectCell({
         indeterminate={indeterminate}
         onCheckedChange={onCheckedChange}
         // A block, so the box sits on the row's middle, not its baseline.
-        className="flex gap-0 *:mt-0"
+        className="touch-area flex gap-0 *:mt-0"
       >
         <span className="sr-only">{label}</span>
       </Checkbox>
@@ -347,8 +349,12 @@ export function BulkBar({
       )}
       {...props}
     >
-      <span aria-live="polite" className="font-medium tabular-nums">
-        {countLabel ?? `${String(count)} selected`}
+      <span aria-live="polite" className="tabular-nums">
+        {countLabel ?? (
+          <>
+            <strong className="font-semibold">{count}</strong> selected
+          </>
+        )}
       </span>
       <span
         aria-hidden="true"

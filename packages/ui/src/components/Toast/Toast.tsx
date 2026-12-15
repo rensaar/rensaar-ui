@@ -93,9 +93,7 @@ export function Toast({
         className,
       )}
     >
-      {inverse ? null : (
-        <Icon icon={s.icon} className={cn("mt-0.5 shrink-0", s.ink)} />
-      )}
+      {inverse ? null : <Icon icon={s.icon} size="lg" className={s.ink} />}
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <Primitive.Title
           className={cn(
@@ -132,7 +130,8 @@ export function Toast({
           iconOnly
           aria-label={dismissLabel}
           className={cn(
-            "-my-1 -mr-2",
+            // Beside one line, the button doesn't make the toast taller.
+            !description && "-my-1",
             inverse &&
               "text-on-inverse-muted hover:bg-inverse-hover hover:text-on-inverse focus-visible:outline-focus-ring-on-inverse active:bg-inverse-hover",
           )}

@@ -11,11 +11,11 @@ describe("Progress", () => {
     expect(bar.firstElementChild).toHaveStyle({ width: "50%" });
   });
 
-  it("clamps the bar", () => {
+  it("clamps the bar and the value it reports", () => {
     render(<Progress value={140} aria-label="Uploading" />);
-    expect(screen.getByRole("progressbar").firstElementChild).toHaveStyle({
-      width: "100%",
-    });
+    const bar = screen.getByRole("progressbar");
+    expect(bar).toHaveAttribute("aria-valuenow", "100");
+    expect(bar.firstElementChild).toHaveStyle({ width: "100%" });
   });
 
   it("turns amber or red for a usage meter that runs high", () => {

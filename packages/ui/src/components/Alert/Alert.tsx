@@ -54,7 +54,9 @@ export function Alert({
         ) : null}
         {children ? <div>{children}</div> : null}
         {actions ? (
-          <div className="mt-2 flex flex-wrap gap-3 font-medium">{actions}</div>
+          <div className="mt-2 flex flex-wrap gap-3 font-medium [&_a]:touch-area">
+            {actions}
+          </div>
         ) : null}
       </div>
       {onDismiss ? (
@@ -64,7 +66,6 @@ export function Alert({
           iconOnly
           aria-label={dismissLabel}
           onClick={onDismiss}
-          className="-my-1 -mr-1"
         >
           <Icon icon={X} />
         </Button>

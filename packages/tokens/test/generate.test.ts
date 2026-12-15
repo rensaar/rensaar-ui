@@ -171,3 +171,27 @@ describe("contrast", () => {
     expect(ratio("rgba(0, 0, 0, 0.5)", "#ffffff")).toBeCloseTo(3.95, 2);
   });
 });
+
+describe("the brand book", () => {
+  it("names only tokens and text styles that exist", () => {
+    const m = loadModel();
+    const known = new Set([
+      ...m.tokens.map((t) => t.name),
+      ...m.textStyles.map((t) => t.name),
+      // The book calls the type ladder's display steps by their short names.
+      ...m.textStyles.map((t) => t.name.replace(/^text-/, "")),
+      ...m.family("typography").map((t) => t.name.replace(/^font-size-/, "")),
+    ]);
+    // CSS features, and the classes of the artifact's own stylesheet.
+    const other = /^(?:rw-|aria-|prefers-|backdrop-)/;
+    const book = readFileSync(
+      join(PACKAGE_ROOT, "..", "..", "docs", "brand-book.md"),
+      "utf8",
+    );
+    const named = [...book.matchAll(/`([a-z][a-z0-9]*(?:-[a-z0-9]+)+)`/g)]
+      .map((x) => x[1] ?? "")
+      .filter((n) => !other.test(n));
+    expect(named.length).toBeGreaterThan(80);
+    expect([...new Set(named)].filter((n) => !known.has(n))).toEqual([]);
+  });
+});

@@ -347,6 +347,11 @@ export function themeCss(m: Model): string {
     ref(`spacing-${n}`, n);
   each("component", (n) => (NOT_SPACING.has(n) ? undefined : `spacing-${n}`));
   // Derived lengths, so a part follows the token it depends on.
+  // Room for an icon at the start of a field: its inset, the icon, a gap.
+  set(
+    "spacing-input-icon-inset",
+    "calc(var(--rw-space-2-5) + var(--rw-icon-md) + var(--rw-space-2))",
+  );
   set(
     "spacing-switch-travel",
     "calc(var(--rw-switch-width) - var(--rw-switch-thumb) - var(--rw-space-1))",
@@ -536,7 +541,22 @@ export function themeCss(m: Model): string {
     "    &::before {",
     '      content: "";',
     "      position: absolute;",
-    "      inset: calc(var(--rw-space-2) * -1);",
+    "      top: 50%;",
+    "      left: 50%;",
+    "      width: max(100%, var(--rw-target-touch));",
+    "      height: max(100%, var(--rw-target-touch));",
+    "      translate: -50% -50%;",
+    "    }",
+    "  }",
+    "}",
+    "/* For controls packed closer than 44px, where that would cover a neighbour. */",
+    "@utility touch-area-tight {",
+    "  @media (pointer: coarse) {",
+    "    position: relative;",
+    "    &::before {",
+    '      content: "";',
+    "      position: absolute;",
+    "      inset: calc(var(--rw-space-1-5) * -1);",
     "    }",
     "  }",
     "}",
@@ -607,6 +627,10 @@ export function themeCss(m: Model): string {
     "}",
     "",
     "@layer base {",
+    "  /* A bare `border` or `divide-y` draws a hairline, not a line in the text colour. */",
+    "  *, ::before, ::after {",
+    "    border-color: var(--rw-color-border);",
+    "  }",
     "  html {",
     "    background-color: var(--rw-color-bg);",
     "    color: var(--rw-color-text);",

@@ -86,7 +86,7 @@ describe("Avatar", () => {
 
   it("shows a person icon when there is no name either", () => {
     const { container } = render(<Avatar />);
-    expect(box(container).querySelector("svg")).not.toBeNull();
+    expect(box(container).querySelector("svg")).toHaveClass("size-2/5");
     expect(box(container)).toHaveTextContent("");
   });
 

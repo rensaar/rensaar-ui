@@ -14,7 +14,7 @@ import {
   type UseComboboxState,
   type UseComboboxStateChangeOptions,
 } from "downshift";
-import { Check, ChevronsUpDown, X } from "lucide-react";
+import { Check, type LucideIcon, Search, X } from "lucide-react";
 import { cn } from "../../lib/cn.ts";
 import { sheetClasses } from "../../lib/floating.ts";
 import { joinIds, useField } from "../Field/field-context.ts";
@@ -25,6 +25,7 @@ import {
 } from "../Input/control-classes.ts";
 import { Icon } from "../Icon/Icon.tsx";
 import { Badge } from "../Badge/Badge.tsx";
+import { Kbd } from "../Kbd/Kbd.tsx";
 
 /** One choice in a combobox. */
 export interface ComboboxOption {
@@ -32,6 +33,8 @@ export interface ComboboxOption {
   value: string;
   /** What people see and type to find it. */
   label: string;
+  /** Shown before the label. Give one to every option or to none. */
+  icon?: LucideIcon;
   disabled?: boolean;
 }
 
@@ -57,16 +60,74 @@ interface SharedProps extends Omit<
   name?: string;
 }
 
-/** The two arrows at the end of the field, as on a `Select`. */
-function Arrows({ disabled }: { disabled: boolean | undefined }) {
+/** The glass at the start of the field: this list is searched, not scanned. */
+function SearchIcon({
+  disabled,
+  className,
+}: {
+  disabled: boolean | undefined;
+  className: string;
+}) {
   return (
     <Icon
-      icon={ChevronsUpDown}
+      icon={Search}
       className={cn(
-        "pointer-events-none absolute inset-y-0 right-2.5 my-auto",
+        "pointer-events-none",
         disabled ? "text-disabled" : "text-muted",
+        className,
       )}
     />
+  );
+}
+
+/** What an option shows: its icon, its name and, once chosen, a check. */
+function OptionContent({
+  option,
+  query,
+  chosen,
+}: {
+  option: ComboboxOption;
+  query: string;
+  chosen: boolean;
+}) {
+  return (
+    <>
+      {option.icon ? (
+        <Icon
+          icon={option.icon}
+          className={option.disabled ? "text-disabled" : "text-muted"}
+        />
+      ) : null}
+      <span className="min-w-0 truncate">
+        <Highlighted label={option.label} query={query} />
+      </span>
+      {chosen ? (
+        <Icon icon={Check} className="ml-auto shrink-0 text-brand-text" />
+      ) : null}
+    </>
+  );
+}
+
+/**
+ * The keys that work in the list, for people looking at it; a screen reader
+ * already says them for a combobox. Not on touch screens, which have no keys.
+ */
+function KeyHints() {
+  return (
+    <div
+      aria-hidden="true"
+      className="mx-1 flex gap-3 border-t border-default px-3 py-2 text-xs text-muted pointer-coarse:hidden"
+    >
+      <span>
+        <Kbd>↑↓</Kbd> move
+      </span>
+      <span>
+        <Kbd>↵</Kbd> select
+      </span>
+      <span>
+        <Kbd>esc</Kbd> close
+      </span>
+    </div>
   );
 }
 
@@ -87,7 +148,10 @@ function Highlighted({ label, query }: { label: string; query: string }) {
 }
 
 /** The floating sheet the list sits in. */
-const sheetPosition = cn(sheetClasses, "absolute inset-x-0 top-full mt-1");
+const sheetPosition = cn(
+  sheetClasses,
+  "absolute inset-x-0 top-full mt-1 bg-surface-raised",
+);
 
 /**
  * The list itself scrolls, so that it is the combobox's popup: dragging its
@@ -179,6 +243,20 @@ export function Combobox({
     selectedItem: chosen,
     inputId: id ?? field?.id ?? `${generated}-input`,
     menuId: `${generated}-list`,
+    stateReducer: (
+      state: UseComboboxState<ComboboxOption>,
+      { changes, type }: UseComboboxStateChangeOptions<ComboboxOption>,
+    ) => {
+      // Leaving the field settles its text, so that it always shows what is
+      // chosen: emptied, nothing is; otherwise the chosen option's name.
+      if (type !== useCombobox.stateChangeTypes.InputBlur) return changes;
+      const picked = changes.selectedItem ?? state.selectedItem;
+      const emptied =
+        state.inputValue === "" && picked?.value === state.selectedItem?.value;
+      return emptied
+        ? { ...changes, selectedItem: null, inputValue: "" }
+        : { ...changes, inputValue: picked?.label ?? "" };
+    },
     onSelectedItemChange: ({ selectedItem }) => {
       const next = selectedItem?.value ?? null;
       if (value === undefined) setInner(next);
@@ -208,9 +286,12 @@ export function Combobox({
             ...props,
             ...named,
           })}
-          className={cn(controlClasses, "pr-8")}
+          className={cn(controlClasses, "pl-input-icon-inset")}
         />
-        <Arrows disabled={props.disabled ?? field?.disabled} />
+        <SearchIcon
+          disabled={props.disabled ?? field?.disabled}
+          className="absolute inset-y-0 left-2.5 my-auto"
+        />
       </span>
       {name ? (
         // The form gets the chosen value, not the label shown in the input.
@@ -232,18 +313,16 @@ export function Combobox({
                 <li
                   key={option.value}
                   {...getItemProps({ item: option, index })}
+                  // The chosen option; the highlighted one is the field's
+                  // active descendant.
+                  aria-selected={option.value === chosenValue}
                   className={optionClasses(highlightedIndex === index)}
                 >
-                  <span className="min-w-0 truncate">
-                    <Highlighted label={option.label} query={query ?? ""} />
-                  </span>
-                  {option.value === chosenValue ? (
-                    <Icon
-                      icon={Check}
-                      size="md"
-                      className="ml-auto shrink-0 text-brand-text"
-                    />
-                  ) : null}
+                  <OptionContent
+                    option={option}
+                    query={query ?? ""}
+                    chosen={option.value === chosenValue}
+                  />
                 </li>
               ))
             : null}
@@ -251,6 +330,7 @@ export function Combobox({
         {isOpen && shown.length === 0 ? (
           <p className={emptyClasses}>{emptyText}</p>
         ) : null}
+        {isOpen && shown.length > 0 ? <KeyHints /> : null}
       </div>
     </div>
   );
@@ -387,9 +467,10 @@ export function MultiCombobox({
         onClick={() => inputRef.current?.focus()}
         className={cn(
           fieldBoxClasses,
-          "relative flex min-h-control-md cursor-text flex-wrap items-center gap-1 py-1 pr-8 pl-1.5 pointer-coarse:min-h-control-lg",
+          "relative flex min-h-control-md cursor-text flex-wrap items-center gap-1 py-1 pr-1.5 pl-2.5 pointer-coarse:min-h-control-lg",
         )}
       >
+        <SearchIcon disabled={disabled} className="mr-1" />
         {chosen.map((option, index) => (
           <Badge
             key={option.value}
@@ -406,7 +487,7 @@ export function MultiCombobox({
                 event.stopPropagation();
                 removeSelectedItem(option);
               }}
-              className="-mr-1 inline-flex size-icon-sm shrink-0 cursor-pointer items-center justify-center rounded-xs text-muted hover:text-strong disabled:text-disabled touch-area"
+              className="-mr-1 inline-flex size-icon-sm shrink-0 cursor-pointer items-center justify-center rounded-xs text-muted hover:text-strong disabled:text-disabled touch-area-tight"
             >
               <Icon icon={X} size="xs" />
             </button>
@@ -442,7 +523,6 @@ export function MultiCombobox({
               />
             ))
           : null}
-        <Arrows disabled={disabled} />
       </div>
       <div className={cn(sheetPosition, !isOpen && "hidden")}>
         <ul
@@ -457,16 +537,11 @@ export function MultiCombobox({
                   aria-selected={chosenValues.includes(option.value)}
                   className={optionClasses(highlightedIndex === index)}
                 >
-                  <span className="min-w-0 truncate">
-                    <Highlighted label={option.label} query={query} />
-                  </span>
-                  {chosenValues.includes(option.value) ? (
-                    <Icon
-                      icon={Check}
-                      size="md"
-                      className="ml-auto shrink-0 text-brand-text"
-                    />
-                  ) : null}
+                  <OptionContent
+                    option={option}
+                    query={query}
+                    chosen={chosenValues.includes(option.value)}
+                  />
                 </li>
               ))
             : null}
@@ -474,6 +549,7 @@ export function MultiCombobox({
         {isOpen && shown.length === 0 ? (
           <p className={emptyClasses}>{emptyText}</p>
         ) : null}
+        {isOpen && shown.length > 0 ? <KeyHints /> : null}
       </div>
     </div>
   );

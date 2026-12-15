@@ -391,6 +391,7 @@
   --spacing-dialog-width-lg: var(--rw-dialog-width-lg);
   --spacing-drawer-width: var(--rw-drawer-width);
   --spacing-toast-width: var(--rw-toast-width);
+  --spacing-input-icon-inset: calc(var(--rw-space-2-5) + var(--rw-icon-md) + var(--rw-space-2));
   --spacing-switch-travel: calc(var(--rw-switch-width) - var(--rw-switch-thumb) - var(--rw-space-1));
   --spacing-segment-height: calc(var(--rw-control-sm) - 2 * var(--rw-segmented-padding) + var(--rw-space-1));
   --grid-template-columns-details: minmax(0, 2fr) minmax(0, 3fr);
@@ -549,7 +550,22 @@
     &::before {
       content: "";
       position: absolute;
-      inset: calc(var(--rw-space-2) * -1);
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--rw-target-touch));
+      height: max(100%, var(--rw-target-touch));
+      translate: -50% -50%;
+    }
+  }
+}
+/* For controls packed closer than 44px, where that would cover a neighbour. */
+@utility touch-area-tight {
+  @media (pointer: coarse) {
+    position: relative;
+    &::before {
+      content: "";
+      position: absolute;
+      inset: calc(var(--rw-space-1-5) * -1);
     }
   }
 }
@@ -620,6 +636,10 @@
 }
 
 @layer base {
+  /* A bare `border` or `divide-y` draws a hairline, not a line in the text colour. */
+  *, ::before, ::after {
+    border-color: var(--rw-color-border);
+  }
   html {
     background-color: var(--rw-color-bg);
     color: var(--rw-color-text);

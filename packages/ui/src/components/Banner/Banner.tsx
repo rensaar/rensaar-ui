@@ -11,7 +11,7 @@ export function Banner({ className, ...props }: ComponentPropsWithRef<"div">) {
     <div
       className={cn(
         "flex items-center gap-3 bg-brand px-6 py-2.5 font-sans text-md text-on-brand",
-        "[&_a]:font-medium [&_a]:text-inherit [&_a]:underline [&_a:focus-visible]:outline-current",
+        "[&_a]:shrink-0 [&_a]:touch-area [&_a]:font-medium [&_a]:text-inherit [&_a]:underline [&_a:focus-visible]:outline-current",
         className,
       )}
       {...props}

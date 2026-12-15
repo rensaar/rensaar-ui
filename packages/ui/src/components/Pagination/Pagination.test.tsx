@@ -50,6 +50,7 @@ describe("Pagination", () => {
     );
     const prev = screen.getByRole("link", { name: "Previous" });
     expect(prev).toHaveAttribute("aria-disabled", "true");
+    expect(prev.querySelector(".lucide-chevron-left")).not.toBeNull();
     expect(prev).not.toHaveAttribute("href");
     expect(screen.getByRole("link", { name: "Next" })).toHaveAttribute(
       "href",

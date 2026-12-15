@@ -107,6 +107,12 @@ describe("token utilities exist and point at the tokens", () => {
 });
 
 describe("base styles", () => {
+  it("colour a bare border as a hairline", () => {
+    expect(build([])).toMatch(
+      /\*, ::before, ::after \{\s*border-color: var\(--rw-color-border\);/,
+    );
+  });
+
   it("theme the focus ring and load the self-hosted fonts", () => {
     const base = build([]);
     expect(base).toMatch(/:focus-visible[^}]*--rw-color-focus-ring/);

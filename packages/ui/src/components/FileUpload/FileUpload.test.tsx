@@ -110,13 +110,15 @@ describe("FileItem", () => {
     );
     const list = screen.getByRole("list", { name: "Files" });
     expect(list).toBeVisible();
-    expect(screen.getByText("4.2 MB")).toHaveClass("tabular-nums");
+    expect(screen.getByText("820 KB")).toHaveClass("tabular-nums");
     const bar = screen.getByRole("progressbar", {
       name: "Uploading bhadla-boundary.kmz",
     });
     expect(bar).toHaveAttribute("aria-valuenow", "40");
     const items = screen.getAllByRole("listitem");
+    // The share done takes the size's place until the file is there.
     expect(items[0]).toHaveTextContent("40%");
+    expect(items[0]).not.toHaveTextContent("4.2 MB");
     expect(items[1]?.querySelector("svg")?.parentElement).toHaveClass(
       "text-success",
     );

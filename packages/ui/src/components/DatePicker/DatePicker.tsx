@@ -165,7 +165,7 @@ function DateField<V>({
             onBlur={handleBlur}
             className={cn(
               controlClasses,
-              "pr-control-md tabular-nums pointer-coarse:pr-control-lg",
+              "pl-control-md tabular-nums pointer-coarse:pl-control-lg",
             )}
           />
           {formValues.map(([key, v]) => (
@@ -185,7 +185,7 @@ function DateField<V>({
               iconOnly
               aria-label={calendarLabel}
               disabled={disabled}
-              className="absolute inset-y-0 right-1 my-auto disabled:bg-transparent"
+              className="absolute inset-y-0 left-1.5 my-auto disabled:bg-transparent [&_svg]:size-icon-md"
             >
               <Icon icon={CalendarDays} size="md" />
             </Button>
@@ -194,14 +194,18 @@ function DateField<V>({
       </Primitive.Anchor>
       <Primitive.Portal>
         <Primitive.Content
-          align="end"
+          align="start"
           sideOffset={floatingOffset}
           // The calendar focuses the chosen day, or today, itself.
           onOpenAutoFocus={(event) => {
             event.preventDefault();
           }}
           aria-label={calendarLabel}
-          className={cn(sheetClasses, floatingMotion, "p-3")}
+          className={cn(
+            sheetClasses,
+            floatingMotion,
+            "w-calendar-width bg-surface-raised p-3 pointer-coarse:w-auto",
+          )}
         >
           {renderCalendar(() => {
             setOpen(false);
@@ -263,6 +267,7 @@ export function DatePicker({
       renderCalendar={(close) => (
         <Calendar
           mode="single"
+          className="w-full"
           autoFocus
           today={today}
           disabled={disabledDays}
@@ -342,6 +347,7 @@ export function DateRangePicker({
       renderCalendar={(close) => (
         <Calendar
           mode="range"
+          className="w-full"
           autoFocus
           today={today}
           disabled={disabledDays}

@@ -33,13 +33,14 @@ export function Progress({
   className,
   ...props
 }: ProgressProps) {
-  const pct = Math.min(100, Math.max(0, (value / max) * 100));
+  // A value past either end would be announced as more than all of it.
+  const now = Math.min(max, Math.max(0, value));
   return (
     <div
       role="progressbar"
       aria-valuemin={0}
       aria-valuemax={max}
-      aria-valuenow={value}
+      aria-valuenow={now}
       {...props}
       className={cn(
         "h-1.5 overflow-hidden rounded-full bg-muted shadow-field",
@@ -49,7 +50,7 @@ export function Progress({
       <div
         className={cn("sheen h-full rounded-full", BAR[tone])}
         // The one value that comes from data, not the theme: the bar's length.
-        style={{ width: `${String(pct)}%` }}
+        style={{ width: `${String((now / max) * 100)}%` }}
       />
     </div>
   );

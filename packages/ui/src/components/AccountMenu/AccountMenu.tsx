@@ -71,11 +71,11 @@ export function AccountMenu({
         role="status"
         aria-label={loadingLabel}
         className={cn(
-          "inline-flex size-control-md shrink-0 items-center justify-center pointer-coarse:size-control-lg",
+          "inline-flex size-control-sm shrink-0 items-center justify-center pointer-coarse:size-control-md",
           className,
         )}
       >
-        <Skeleton variant="circle" className="size-avatar-md" />
+        <Skeleton variant="circle" className="size-avatar-sm" />
       </span>
     );
   return (
@@ -83,11 +83,18 @@ export function AccountMenu({
       <MenuTrigger asChild>
         <Button
           variant="ghost"
+          size="sm"
           iconOnly
           aria-label={buttonLabel}
           className={cn("rounded-full", className)}
         >
-          <Avatar src={src} name={name} id={id} onInitialsShown={setFailed} />
+          <Avatar
+            src={src}
+            name={name}
+            id={id}
+            size="sm"
+            onInitialsShown={setFailed}
+          />
         </Button>
       </MenuTrigger>
       {/* Named by the label, not the trigger: the initials belong to the button. */}

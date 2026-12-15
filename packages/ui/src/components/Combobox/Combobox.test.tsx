@@ -1,5 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MapPin } from "lucide-react";
 import { describe, expect, it, vi } from "vitest";
 import { Field } from "../Field/Field.tsx";
 import {
@@ -46,7 +47,7 @@ describe("Combobox", () => {
     expect(list.parentElement).toHaveClass(
       "shadow-lg",
       "border-default",
-      "bg-surface-overlay",
+      "bg-surface-raised",
     );
   });
 
@@ -102,6 +103,71 @@ describe("Combobox", () => {
     expect(retired).toHaveAttribute("aria-disabled", "true");
     await user.click(retired);
     expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it("marks only the chosen option as selected, not the highlighted one", async () => {
+    const user = userEvent.setup();
+    render(
+      <Combobox
+        aria-label="Inverter model"
+        options={inverters}
+        defaultValue="sg3300"
+      />,
+    );
+    const input = screen.getByRole("combobox");
+    await user.clear(input);
+    await user.type(input, "sg3");
+    await user.keyboard("{ArrowDown}");
+    const [first, second] = screen.getAllByRole("option");
+    expect(input).toHaveAttribute("aria-activedescendant", first?.id);
+    expect(first).toHaveAttribute("aria-selected", "false");
+    expect(second).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("clears the choice when it is emptied, and puts its name back over other text", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <form aria-label="Site">
+        <Combobox
+          aria-label="Inverter model"
+          name="inverter"
+          options={inverters}
+          defaultValue="pvs800"
+          onValueChange={onValueChange}
+        />
+      </form>,
+    );
+    const input = screen.getByRole("combobox");
+    const sent = () =>
+      new FormData(screen.getByRole<HTMLFormElement>("form")).get("inverter");
+    await user.clear(input);
+    await user.type(input, "zzz");
+    await user.tab();
+    expect(input).toHaveValue("PVS800-57");
+    expect(sent()).toBe("pvs800");
+    expect(onValueChange).not.toHaveBeenCalled();
+    await user.clear(input);
+    await user.tab();
+    expect(input).toHaveValue("");
+    expect(sent()).toBe("");
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith(null);
+  });
+
+  it("shows an option's icon, and the keys only while there are options", async () => {
+    const user = userEvent.setup();
+    render(
+      <Combobox
+        aria-label="Region"
+        options={[{ value: "ka", label: "Karnataka", icon: MapPin }]}
+      />,
+    );
+    await user.click(screen.getByRole("combobox"));
+    expect(screen.getByRole("option").querySelector("svg")).not.toBeNull();
+    const hints = screen.getByText("esc").closest("[aria-hidden]");
+    expect(hints).toHaveClass("pointer-coarse:hidden");
+    await user.keyboard("x");
+    expect(screen.queryByText("esc")).toBeNull();
   });
 
   it("says when nothing matches", async () => {

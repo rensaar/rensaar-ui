@@ -109,7 +109,8 @@ describe("BulkBar", () => {
     );
     const bar = screen.getByRole("region", { name: "Bulk actions" });
     expect(bar).toHaveClass("bg-surface-inverse", "text-on-inverse", "sticky");
-    const count = screen.getByText("3 selected");
+    const count = screen.getByText("selected");
+    expect(count).toHaveTextContent("3 selected");
     expect(count).toHaveAttribute("aria-live", "polite");
     expect(count).toHaveClass("tabular-nums");
     const action = screen.getByRole("button", { name: "Export" });

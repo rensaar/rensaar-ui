@@ -235,6 +235,7 @@ export const themeNames = {
     "dialog-width-lg",
     "drawer-width",
     "toast-width",
+    "input-icon-inset",
     "switch-travel",
     "segment-height"
   ],

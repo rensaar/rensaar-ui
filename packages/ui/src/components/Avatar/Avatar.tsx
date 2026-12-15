@@ -122,7 +122,13 @@ export function Avatar({
             letters ? avatarTint(id ?? name ?? "") : "bg-muted text-muted",
           )}
         >
-          {letters || <Icon icon={icon} className="size-1/2" />}
+          {letters || (
+            // 40% of the avatar, like the initials, and never under 12px.
+            <Icon
+              icon={icon}
+              className="size-2/5 min-h-icon-xs min-w-icon-xs"
+            />
+          )}
         </span>
       ) : null}
       {status === "loading" ? null : (

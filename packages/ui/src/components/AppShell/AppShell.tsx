@@ -12,11 +12,11 @@ import {
   useSyncExternalStore,
 } from "react";
 import { Dialog as Primitive, Slot } from "radix-ui";
-import { Menu, X } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "../../lib/cn.ts";
 import { scrimClasses } from "../../lib/floating.ts";
-import { Count } from "../Badge/Badge.tsx";
+import { Count, type CountProps } from "../Badge/Badge.tsx";
 import { BrandMark } from "../BrandMark/BrandMark.tsx";
 import { Button } from "../Button/Button.tsx";
 import { Icon } from "../Icon/Icon.tsx";
@@ -174,17 +174,19 @@ export function Sidebar({ className, children, ...props }: SidebarProps) {
                 {children}
               </SheetContext.Provider>
             </nav>
-            <Primitive.Close asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                iconOnly
-                aria-label={shell.closeLabel}
-                className="absolute top-4 right-3"
-              >
-                <Icon icon={X} />
-              </Button>
-            </Primitive.Close>
+            {/* Centred on the brand's row. */}
+            <div className="absolute top-3 right-3 flex h-avatar-lg items-center">
+              <Primitive.Close asChild>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  iconOnly
+                  aria-label={shell.closeLabel}
+                >
+                  <Icon icon={X} />
+                </Button>
+              </Primitive.Close>
+            </div>
           </Primitive.Content>
         </Primitive.Overlay>
       </Primitive.Portal>
@@ -197,12 +199,17 @@ export interface SidebarBrandProps extends ComponentPropsWithRef<"span"> {
   name?: string;
   /** Render your own element, usually a home link. */
   asChild?: boolean;
+  /**
+   * It opens a menu of workspaces: shows a chevron at the end. Pass the menu's button with `asChild`.
+   */
+  switcher?: boolean;
 }
 
 /** The sun mark and a name at the top of the sidebar. */
 export function SidebarBrand({
   name = "Rensaar",
   asChild = false,
+  switcher = false,
   className,
   children,
   ...props
@@ -214,7 +221,7 @@ export function SidebarBrand({
     <Comp
       className={cn(
         "mb-2 flex h-avatar-lg shrink-0 items-center gap-2 rounded-sm px-2 text-md font-semibold text-strong no-underline",
-        asChild && "hover:bg-state-hover",
+        asChild && "cursor-pointer hover:bg-state-hover",
         // Clear of the sheet's close button.
         inSheet && "mr-8",
         className,
@@ -224,6 +231,9 @@ export function SidebarBrand({
       {asChild ? <Slot.Slottable>{children}</Slot.Slottable> : null}
       <BrandMark />
       <span className="truncate">{name}</span>
+      {switcher ? (
+        <Icon icon={ChevronDown} size="sm" className="ml-auto text-muted" />
+      ) : null}
     </Comp>
   );
 }
@@ -271,12 +281,14 @@ export function SidebarFooter({
 }
 
 export interface SidebarLinkProps extends ComponentPropsWithRef<"a"> {
-  /** A Lucide icon. */
-  icon: LucideIcon;
+  /** A Lucide icon, or an `<Avatar size="xs">` for a person. */
+  icon: LucideIcon | ReactElement;
   /** The page you are on. */
   current?: boolean;
   /** How many things are in the section. */
   count?: number;
+  /** `brand` when the count is of something new, such as unread items. */
+  countTone?: CountProps["tone"];
   /**
    * Use your router's link, with the name inside it:
    * `<SidebarLink asChild icon={Map}><Link href="/layouts">Layouts</Link></SidebarLink>`.
@@ -291,6 +303,7 @@ export function SidebarLink({
   icon,
   current = false,
   count,
+  countTone,
   asChild = false,
   className,
   children,
@@ -305,14 +318,22 @@ export function SidebarLink({
       : null;
   const inner = (
     <>
-      <Icon
-        icon={icon}
-        className={cn("shrink-0", current ? "text-brand-text" : "text-muted")}
-      />
+      {isValidElement(icon) ? (
+        icon
+      ) : (
+        <Icon
+          icon={icon}
+          className={current ? "text-brand-text" : "text-muted"}
+        />
+      )}
       <span className="truncate">
         {child ? child.props.children : children}
       </span>
-      {count === undefined ? null : <Count className="ml-auto">{count}</Count>}
+      {count === undefined ? null : (
+        <Count tone={countTone} className="ml-auto">
+          {count}
+        </Count>
+      )}
     </>
   );
   const Comp = child ? Slot.Root : "a";
@@ -368,19 +389,18 @@ export function AppShellHeader({
       <Primitive.Trigger asChild>
         <Button
           variant="ghost"
+          size="sm"
           iconOnly
           aria-label={menuLabel}
-          className="-ml-2 desktop:hidden"
+          className="desktop:hidden"
         >
           <Icon icon={Menu} />
         </Button>
       </Primitive.Trigger>
-      {children}
+      {/* Takes the free room, so an auto margin inside can't move the account. */}
+      <div className="flex min-w-0 flex-1 items-center gap-3">{children}</div>
       {shell.account != null && (
-        <div
-          data-shell-account=""
-          className="ml-auto flex shrink-0 items-center"
-        >
+        <div data-shell-account="" className="flex shrink-0 items-center">
           {shell.account}
         </div>
       )}
@@ -418,7 +438,7 @@ export function AppShellBody({
       id={shell?.mainId ?? "main"}
       tabIndex={-1}
       className={cn(
-        "w-full max-w-app flex-1 px-margin-mobile py-6 outline-none tablet:px-margin-tablet desktop:px-margin-desktop",
+        "mx-auto w-full max-w-app flex-1 px-margin-mobile pt-5 pb-12 outline-none tablet:px-margin-tablet tablet:pt-6 desktop:px-margin-desktop",
         className,
       )}
       {...props}

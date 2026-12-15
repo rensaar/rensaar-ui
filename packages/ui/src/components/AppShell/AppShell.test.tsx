@@ -139,6 +139,37 @@ describe("AppShell", () => {
     expect(menu).toHaveFocus();
   });
 
+  it("shows a switcher's chevron, a new count in brand and a person's avatar", () => {
+    render(
+      <AppShell
+        sidebar={
+          <Sidebar>
+            <SidebarBrand switcher asChild>
+              <button type="button" />
+            </SidebarBrand>
+            <SidebarLink
+              href="/inbox"
+              icon={FileText}
+              count={3}
+              countTone="brand"
+            >
+              Inbox
+            </SidebarLink>
+            <SidebarLink href="/me" icon={<span data-testid="avatar" />}>
+              Asha Rao
+            </SidebarLink>
+          </Sidebar>
+        }
+      />,
+    );
+    const brand = screen.getByRole("button", { name: "Rensaar" });
+    expect(brand.querySelector(".lucide-chevron-down")).not.toBeNull();
+    expect(screen.getByText("3")).toHaveClass("bg-brand");
+    const person = screen.getByRole("link", { name: "Asha Rao" });
+    expect(within(person).getByTestId("avatar")).toBeInTheDocument();
+    expect(person.querySelector("svg")).toBeNull();
+  });
+
   it("takes a router link through asChild", () => {
     render(
       <AppShell
