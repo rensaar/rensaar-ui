@@ -116,7 +116,7 @@ Checked in both themes against all six grounds: `color-bg`, `-bg-subtle`, `-bg-m
 - **Search fields** (top bar, sidebar, table toolbars) may go without a visible label: the search icon (`color-text-muted`, over 4.5:1) and placeholder identify them, and they carry an accessible name ("Search projects"). No other field may drop its label.
 - **Brand fills in dark.** `color-brand` as the fill of a checked checkbox, an on switch or a selected segment is under 3:1 on raised and overlay grounds in dark. Accepted: the white tick, thumb or label identifies the state, and the unchecked edge is 3:1.
 - **Primary button label.** In dark the hover has no sheen (`color-sheen-hover` is transparent), so the white label stays at 4.5:1 or more across the button.
-- **Hit areas.** 24×24 px or more with a fine pointer; 44 px (`target-touch`) under `pointer: coarse`. Where 44 px would overlap a neighbour — the remove button on a chosen tag in a multi-select — a touch layout replaces the tags with an "N selected" summary that opens the list, where every option is a full-width 44 px row with its own checkbox.
+- **Hit areas.** 24×24 px or more with a fine pointer; 44 px (`target-touch`) under `pointer: coarse`. Where 44 px would overlap a neighbour — the remove button on a chosen tag in a multi-select — a touch layout replaces the tags with an "N selected" summary that opens the list, where every option is a full-width 44 px row with its own checkbox. In code, `.rw-hit` gives any small control that invisible area (`target-compact`, or `target-touch` under `pointer: coarse`).
 
 ## Brand mark
 
@@ -136,4 +136,6 @@ Follow the Rensaar voice guide: sentence case, plain words, verbs on buttons ("E
 
 Drawn in v3.4 (group **Canvas**, page **EditorPage**): the layout editor's tool palette, zoom, layer panel, legend with scale bar and north arrow, inspector, split panes, job progress and status bar.
 
-Planned for `@rensaar/ui` 2.x, not yet drawn here (next, in this order): the multi-select on touch; command palette, notification centre and workspace switcher; slider, one-time code input, filter builder with saved views, inline edit and sticky save bar; accordion, tree and hover card. Later: onboarding checklist, auth screens (sign-in, SSO, OTP), 404 and 500 pages; line, area, stacked and donut charts with tooltip and legend specs.
+Drawn in v3.5: MultiSelect (with its touch layout), CommandPalette, NotificationCentre, WorkspaceSwitcher, Slider, OtpInput, FilterBuilder with saved views, InlineEdit, StickySaveBar, Accordion, Tree and HoverCard.
+
+Planned for `@rensaar/ui` 2.x, not yet drawn here: onboarding checklist, auth screens (sign-in, SSO, OTP), 404 and 500 pages; line, area, stacked and donut charts with tooltip and legend specs.

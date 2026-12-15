@@ -1,6 +1,13 @@
-# Rensaar Web Design System v3.4 — reference bundle
+# Rensaar Web Design System v3.5 — reference bundle
 
 The folder keeps its v3.1 name so open sessions and the build prompt still find it.
+
+**v3.5 (15 Dec 2026):** the second batch of cards, approved by the owner on 15 Dec 2026. Build notes are in `REVIEW-ANSWERS-v3.5.md`.
+- New cards: **Forms** MultiSelect (mouse and touch layouts), Slider, OtpInput, InlineEdit, StickySaveBar · **Navigation** CommandPalette, WorkspaceSwitcher · **Feedback** NotificationCentre · **Data display** FilterBuilder (with saved views), Accordion, Tree, HoverCard.
+- New tokens: size `target-compact`, `tag-height`, `slider-track`, `slider-thumb`, `otp-cell-width`, `otp-cell-height`; layout `command-palette-width`, `notifications-width`, `workspace-menu-width`, `save-bar-width`. No colour changes.
+- New reference CSS: the v3.5 section of `components/bundle.css`, including `.rw-hit` (an invisible `target-compact` / `target-touch` hit area for small controls).
+- Brand book: the Roadmap and the "Hit areas" rule updated.
+- Screenshots for every new card, plus `screenshots/widths/` at 360, 768 and 1280 in both themes.
 
 **v3.4 (15 Dec 2026):** the Canvas cards, approved by the owner on 15 Dec 2026.
 - New cards, group **Canvas**: CanvasToolbar, ZoomControls, LayerPanel, CanvasLegend (legend, scale bar, north arrow), Inspector (single and multiple selection), SplitPane, JobProgress (running, done, failed), StatusBar. New page: **EditorPage**, the layout editor at 1280, 768 and 360.

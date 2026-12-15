@@ -64,8 +64,8 @@
  },
  "lastChange": {
   "by": "Arun Patra",
-  "at": "2026-12-15T10:07:59Z",
+  "at": "2026-12-15T10:21:19Z",
   "via": "Claude",
-  "note": "v3.4: Canvas cards (toolbar, zoom, layers, legend and scale, inspector, split panes, job progress, status bar) and the EditorPage; two v3.3 fixes."
+  "note": "v3.5: MultiSelect, CommandPalette, NotificationCentre, WorkspaceSwitcher, Slider, OtpInput, FilterBuilder, InlineEdit, StickySaveBar, Accordion, Tree, HoverCard."
  }
 }
