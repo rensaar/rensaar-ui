@@ -105,6 +105,7 @@ import {
 - Give `TableWrap` a maximum height and the rows scroll under the header.
 - `TableSortHeader` sets `aria-sort` and calls `onSort`. You sort the rows and choose the next direction.
 - Render `BulkBar` after the table while rows are chosen. It stays at the foot of the screen, and screen readers hear the count change.
+- Give `BulkBar` at most three actions, with the primary one last, and put the rest in a "More" menu. Below 600px the actions go on a second row, so the clear button never moves. An action that doesn't fit takes a row of its own.
 - `<Table compact>` has shorter rows, for dense data.
 
 **Do** put the unit in the cell, "50.04 MWp", and show a `RecordList` instead on phones for an app's main collection. To keep the toolbar and footer, put both in the `TableWrap`: the list with `rounded-none border-0 shadow-none tablet:hidden`, the `Table` with `hidden tablet:table`.

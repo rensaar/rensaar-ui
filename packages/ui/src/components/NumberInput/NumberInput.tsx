@@ -104,7 +104,11 @@ export interface NumberInputProps extends Omit<
    * left, with a line under it that says so.
    */
   steppers?: boolean;
-  /** In a form, the plain number is sent under this name: `482500`. */
+  /**
+   * In a form, the plain number is sent under this name: `482500`. Text that is
+   * not a number stops the form. With `noValidate` it is sent as typed, so
+   * check it on the server.
+   */
   name?: string;
   /**
    * What the browser says when a form is sent with text that is not a number,
@@ -389,12 +393,15 @@ export function NumberInput({
         )}
       />
       {name ? (
-        // The form gets the number, not the grouped text.
+        // The form gets the number, not the grouped text. Text that is not a
+        // number goes as typed: the server can refuse it, not miss it.
         <input
           type="hidden"
           name={name}
           form={form}
-          value={unreadable ? "" : (current ?? "")}
+          value={
+            typed && Number.isNaN(parseNumber(text)) ? text : (current ?? "")
+          }
           disabled={disabled}
         />
       ) : null}

@@ -56,7 +56,9 @@ Behaviour that changed without a new name, so TypeScript won't point it out:
 - **`Combobox`:** emptying the field and leaving it now clears the choice and
   calls `onValueChange(null)`. Version 1 kept the old choice.
 - **`NumberInput`:** with a `name`, the form now receives the plain number
-  (`482500`), not the grouped text (`4,82,500`).
+  (`482500`), not the grouped text (`4,82,500`). Text that is not a number
+  stops the form; in a form with `noValidate` it is sent as typed (from 2.0.1;
+  2.0.0 sent an empty value or the last number), so check it on the server.
 - **`Select`:** `className` applies to the wrapper, so use it for width and
   position.
 - **`BulkBar`:** the count is in its own element, so a test that looks for the
@@ -76,6 +78,9 @@ line before Tailwind's import:
 ```css
 @layer theme, base, clerk, components, utilities;
 ```
+
+`clerkAppearance` also styles the window that Clerk's `openUserProfile()` opens
+(from 2.0.1).
 
 ## Class names
 

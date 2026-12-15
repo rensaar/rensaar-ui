@@ -23,7 +23,8 @@ import { Combobox, Field } from "@rensaar/ui";
 ```
 
 - The part of each name that matches what was typed is picked out, and the chosen option has a check.
-- The arrow keys move, Enter chooses and Escape closes.
+- Typing highlights the first match that can be chosen, so Enter chooses it. The arrow keys move from there, and Escape closes.
+- With nothing highlighted, Enter does nothing.
 - Leaving the field empty clears the choice. Leaving other text in it puts the chosen name back.
 - Pass `filter` to match more than the label, such as a code, and `emptyText` to say what to try when nothing matches.
 - With a `name`, a form sends the chosen `value`, not the label.

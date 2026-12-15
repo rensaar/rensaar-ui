@@ -26,6 +26,7 @@ describe("no-literals reports", () => {
     ['"[mask:none]"', "arbitrary"],
     ['"#1f6db9"', "colour"],
     ['"rgb(0, 0, 0)"', "colour"],
+    ['"hwb(209 12% 29%)"', "colour"],
     ['"0 1px 2px"', "unit"],
     ['"200ms"', "unit"],
     ["`${n}px`", "unit"],
@@ -56,6 +57,7 @@ describe("no-literals allows", () => {
     '"[&_svg]:shrink-0 data-[state=open]:bg-state-pressed w-full h-1/2"',
     '"[data-status] [aria-hidden=true]"',
     '"Issue #43 took 12 days (see p-notes)"',
+    '<a href="#add-client" />',
     "<a style={{ padding: 0 }} />",
   ])("%s", (code) => {
     expect(ids(`x = ${code}`, app)).toEqual([]);

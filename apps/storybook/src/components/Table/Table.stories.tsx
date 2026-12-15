@@ -435,6 +435,10 @@ export const Selection = meta.story({
   },
 });
 
+/**
+ * On a phone the count and the clear button keep the first row, and the
+ * actions share the second. An action that doesn't fit takes a row of its own.
+ */
 export const SelectionMobile = meta.story({
   render: () => <ProjectTable />,
   globals: atMobile,
@@ -443,6 +447,23 @@ export const SelectionMobile = meta.story({
     const r = bar.getBoundingClientRect();
     await expect(r.left).toBeGreaterThanOrEqual(0);
     await expect(r.right).toBeLessThanOrEqual(window.innerWidth);
+    const box = (el: HTMLElement) => el.getBoundingClientRect();
+    const button = (name: string) =>
+      box(within(bar).getByRole("button", { name }));
+    const count = box(within(bar).getByText("selected"));
+    const clear = button("Clear selection");
+    const [first, second, primary] = [
+      button("Export"),
+      button("Duplicate"),
+      button("Mark as reviewed"),
+    ];
+    await expect(clear.top).toBeLessThan(count.bottom);
+    await expect(clear.right).toBeCloseTo(primary.right);
+    await expect(first.top).toBeGreaterThanOrEqual(clear.bottom);
+    await expect(second.top).toBeCloseTo(first.top);
+    await expect(primary.top).toBeGreaterThanOrEqual(first.bottom);
+    await expect(primary.left).toBeCloseTo(first.left);
+    await expect(primary.right).toBeCloseTo(second.right);
   },
 });
 

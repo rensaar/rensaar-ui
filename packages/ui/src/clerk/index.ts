@@ -1,3 +1,4 @@
+import { badgeVariants } from "../components/Badge/Badge.tsx";
 import { buttonVariants } from "../components/Button/button-variants.ts";
 import { labelClasses } from "../components/Field/Label.tsx";
 import {
@@ -38,7 +39,7 @@ const button =
 const input = "max-h-none disabled:opacity-100";
 
 /**
- * The look of Clerk's forms. Pass it to the app's provider:
+ * The look of Clerk's forms and of its account window. Pass it to the app's provider:
  * `<ClerkProvider appearance={clerkAppearance}>`. The app's CSS declares the
  * `clerk` layer before Tailwind's:
  * `@layer theme, base, clerk, components, utilities;`.
@@ -115,6 +116,23 @@ export const clerkAppearance = {
     footerAction: "gap-1",
     footerActionText: "font-sans text-md text-muted",
     footerActionLink: cn(link, "text-md"),
+    // The account window. Clerk writes text in `colorPrimary`, which is a fill
+    // and too faint for text, and draws its badges from the border colour.
+    badge: cn(badgeVariants(), "border-0"),
+    // Every button of Clerk's; only its links, and not all of them have a name.
+    button: "data-[variant=link]:data-[color=primary]:text-brand-text",
+    formButtonReset: "text-brand-text",
+    profileSectionPrimaryButton: "text-brand-text",
+    // Not the "…" of a row, which is neutral.
+    menuButton: "data-[color=primary]:text-brand-text",
+    avatarImageActionsUpload: cn(
+      buttonVariants({ variant: "secondary", size: "sm" }),
+      button,
+    ),
+    // As the sidebar's links.
+    navbarButton:
+      "rounded-sm bg-transparent font-medium text-default not-data-active:hover:bg-state-hover not-data-active:hover:text-strong data-active:bg-surface-raised data-active:text-strong data-active:shadow-button-secondary",
+    navbarButtonIcon: "text-muted opacity-100 in-data-active:text-brand-text",
   },
   // Only on the pages inside an AuthShell. Clerk's dialogs and menus keep their card.
   signIn: page,

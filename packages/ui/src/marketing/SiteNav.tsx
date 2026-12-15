@@ -27,8 +27,12 @@ const onScroll = (notify: () => void) => {
   };
 };
 
+// The bar has the side padding and its content the maximum width, as in
+// `Section`, `Hero` and `SiteFooter`, so that they all line up.
+const barClasses =
+  "sticky top-0 z-sticky px-margin-mobile font-sans text-md tablet:px-margin-tablet desktop:px-margin-desktop";
 const innerClasses =
-  "mx-auto flex h-topbar-height max-w-marketing items-center gap-6 px-margin-mobile tablet:px-margin-tablet desktop:px-margin-desktop";
+  "mx-auto flex h-topbar-height max-w-marketing items-center gap-6";
 
 /** Set inside the sheet, where a link is a full row and closes it. */
 const SheetContext = createContext<(() => void) | null>(null);
@@ -82,13 +86,7 @@ export function SiteNav({
   useCloseWhenWide(open, setOpen);
   if (variant === "minimal")
     return (
-      <header
-        className={cn(
-          "sticky top-0 z-sticky font-sans text-md glass",
-          className,
-        )}
-        {...props}
-      >
+      <header className={cn(barClasses, "glass", className)} {...props}>
         <div className={innerClasses}>
           {brand}
           <div className="ml-auto flex items-center gap-6">
@@ -101,11 +99,7 @@ export function SiteNav({
   return (
     <header
       data-scrolled={scrolled || undefined}
-      className={cn(
-        "sticky top-0 z-sticky font-sans text-md",
-        scrolled && "glass",
-        className,
-      )}
+      className={cn(barClasses, scrolled && "glass", className)}
       {...props}
     >
       <div className={innerClasses}>

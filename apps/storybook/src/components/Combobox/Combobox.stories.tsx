@@ -57,7 +57,6 @@ export const Card = meta.story({
     const input = canvas.getByRole("combobox", { name: "Region" });
     await userEvent.clear(input);
     await userEvent.type(input, "kar");
-    await userEvent.keyboard("{ArrowDown}");
     await expect(canvas.getAllByRole("option")).toHaveLength(3);
   },
 });
@@ -80,11 +79,10 @@ export const Default = meta.story({
     await expect(list.getBoundingClientRect().height).toBeLessThanOrEqual(
       token("listbox-max-height"),
     );
-    // Filter, move and choose with the keyboard.
+    // Typing highlights the first match, and Enter chooses it.
     await userEvent.type(input, "sg3");
     const options = within(list).getAllByRole("option");
     await expect(options).toHaveLength(4);
-    await userEvent.keyboard("{ArrowDown}");
     const [first] = options;
     if (!first) throw new Error("no option");
     await expect(getComputedStyle(first).backgroundColor).toBe(
@@ -127,13 +125,54 @@ export const Closes = meta.story({
   },
 });
 
+/**
+ * Enter chooses the first match that can be chosen. With nothing to choose, it
+ * leaves the list and the text alone.
+ */
+export const EnterChooses = meta.story({
+  args: {
+    options: [
+      { value: "sg3600", label: "SG3600UD-MV (discontinued)", disabled: true },
+      ...inverters.filter((o) => o.value !== "sg3600"),
+    ],
+  },
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole("combobox");
+    const active = () =>
+      document.getElementById(input.getAttribute("aria-activedescendant") ?? "")
+        ?.textContent;
+    const nothingToChoose = async (text: string) => {
+      await expect(active()).toBeUndefined();
+      await userEvent.keyboard("{Enter}");
+      await expect(input).toHaveAttribute("aria-expanded", "true");
+      await expect(input).toHaveValue(text);
+    };
+    // Opened, but nothing typed.
+    await userEvent.click(input);
+    await nothingToChoose("");
+    await userEvent.type(input, "topcon");
+    await nothingToChoose("topcon");
+    await userEvent.clear(input);
+    await nothingToChoose("");
+    // Each letter moves the highlight to the new first match.
+    await userEvent.type(input, "sg3");
+    await expect(active()).toBe("SG3125HV-MV");
+    await userEvent.type(input, "4");
+    await expect(active()).toBe("SG3400HV-MV");
+    await userEvent.keyboard("{Enter}");
+    await expect(input).toHaveValue("SG3400HV-MV");
+    await expect(input).toHaveAttribute("aria-expanded", "false");
+  },
+});
+
 /** Emptied and left, it has no choice; other text gives way to the choice. */
 export const Cleared = meta.story({
   args: { defaultValue: "sg3300" },
   play: async ({ canvas }) => {
     const input = canvas.getByRole("combobox");
     await userEvent.clear(input);
-    await userEvent.type(input, "not an inverter");
+    // It matches another inverter, but only Enter or a click chooses.
+    await userEvent.type(input, "pvs8");
     await userEvent.tab();
     await expect(input).toHaveValue("SG3300UD-MV");
     await userEvent.clear(input);

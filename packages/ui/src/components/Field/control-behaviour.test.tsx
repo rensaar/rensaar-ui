@@ -50,7 +50,7 @@ describe("NumberInput in a form", () => {
     expect(onValueChange).toHaveBeenLastCalledWith(900000);
   });
 
-  it("sends the plain number, and nothing for text that is not one", async () => {
+  it("sends the plain number, and text that is not one as it was typed", async () => {
     const user = userEvent.setup();
     const { container } = render(
       <form>
@@ -60,9 +60,10 @@ describe("NumberInput in a form", () => {
     expect(sent(container)).toEqual({ value: "482500" });
     const input = screen.getByRole("textbox");
     await user.type(input, "x");
+    expect(sent(container)).toEqual({ value: "482500x" });
     await user.tab();
     expect(input).toBeInvalid();
-    expect(sent(container)).toEqual({ value: "" });
+    expect(sent(container)).toEqual({ value: "482500x" });
     expect(formOf(container).checkValidity()).toBe(false);
   });
 
