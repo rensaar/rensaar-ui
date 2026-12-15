@@ -13,3 +13,6 @@ docs/CLAUDE_CODE_PROMPT.md
 packages/tokens/src/generated/
 packages/ui/theme.css
 packages/ui/src/lib/theme-names.generated.ts
+
+# Approved design references: frozen, byte for byte (a change is a new version).
+design/

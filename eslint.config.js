@@ -17,6 +17,8 @@ export default tseslint.config(
       "**/coverage/**",
       "**/node_modules/**",
       "**/.turbo/**",
+      // Frozen design references, not source code.
+      "design/**",
       // Linted on purpose by packages/ui/test/lint-guards.test.ts.
       "packages/ui/test/fixtures/**",
     ],

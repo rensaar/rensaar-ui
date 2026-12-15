@@ -1,0 +1,2 @@
+# Design references are frozen byte for byte: no line-ending conversion.
+design/** -text

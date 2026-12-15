@@ -1,0 +1,71 @@
+{
+ "v": 3,
+ "layout": "files",
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-15T06:06:17Z"
+ },
+ "title": "Rensaar Web Design System",
+ "namespace": "RensaarWeb",
+ "libraries": [],
+ "sections": {},
+ "groups": [
+  "Brand mark",
+  "Fonts"
+ ],
+ "assetGroups": {
+  "Brand mark": {
+   "name": "Brand mark",
+   "tile": "m",
+   "order": [
+    "sun-mark-steel.svg",
+    "sun-mark-steel-light.svg",
+    "sun-mark-ink.svg",
+    "sun-mark-paper.svg"
+   ],
+   "files": {
+    "sun-mark-steel.svg": {
+     "name": "sun-mark-steel.svg",
+     "blob": "cc40b2c4ba27b9b9808d267b4e710d0a",
+     "size": 180,
+     "type": "image/svg+xml"
+    },
+    "sun-mark-steel-light.svg": {
+     "name": "sun-mark-steel-light.svg",
+     "blob": "d296b9d3d92f04e40778966e5365a292",
+     "size": 180,
+     "type": "image/svg+xml"
+    },
+    "sun-mark-ink.svg": {
+     "name": "sun-mark-ink.svg",
+     "blob": "c35a5167c33290cdf349b898ef45172e",
+     "size": 180,
+     "type": "image/svg+xml"
+    },
+    "sun-mark-paper.svg": {
+     "name": "sun-mark-paper.svg",
+     "blob": "84d4ff2c499b26533a1de904a36e242a",
+     "size": 180,
+     "type": "image/svg+xml"
+    }
+   }
+  },
+  "Fonts": {
+   "name": "Fonts",
+   "tile": "s",
+   "order": [],
+   "files": {}
+  }
+ },
+ "blobs": {},
+ "docs": {
+  "readme": "project/README.md",
+  "sections": []
+ },
+ "lastChange": {
+  "by": "Arun Patra",
+  "at": "2026-12-15T07:13:04Z",
+  "via": "Claude",
+  "note": "v3.1 after the second review: chart fills its card, depth separates in dark, true-inverse surface, avatar stack, last literals tokenised, realistic glass demo, placeholders flagged."
+ }
+}

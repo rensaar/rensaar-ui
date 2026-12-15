@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rensaar Web Design System v3.1 — card viewer</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components/bundle.css">
+<style>
+  .viewer-bar { position: sticky; top: 0; z-index: 9999; display: flex; gap: 8px; align-items: center; padding: 8px 16px; background: var(--color-bg-subtle); box-shadow: var(--shadow-glass); font: 13px/18px var(--font-sans); }
+  .viewer-bar select, .viewer-bar input { height: 28px; }
+</style>
+</head>
+<body>
+<div class="viewer-bar">
+  <label>Card <select id="card"></select></label>
+  <label>Theme <select id="theme"><option>light</option><option>dark</option></select></label>
+  <label>Width <input id="width" type="number" value="1280" step="10" style="width:80px"> px</label>
+  <span style="margin-left:auto;color:var(--color-text-muted)">Serve this folder over HTTP (e.g. <code>npx serve .</code>); ?card=Button&amp;theme=dark&amp;width=360</span>
+</div>
+<div id="stage" style="margin:0 auto"></div>
+<script>
+const CARDS = ["Alert","Avatar","Badge","BrandMark","Breadcrumb","Button","Card","Chart","Checkbox","CtaBand","DashboardPage","DataTable","DatePicker","Depth","DescriptionList","Dialog","Drawer","EmptyState","FeatureGrid","FileUpload","Glass","Hero","Illustrations","LandingPage","LogoStrip","Menu","Motion","PageHeader","Pagination","Patterns","Pricing","Progress","ProjectDetailPage","RecordList","Responsive","SegmentedControl","Select","SettingsPage","Sheet","Sidebar","SiteFooter","SiteNav","Sizes","Skeleton","StatCard","StatsBand","Stepper","Switch","Tabs","TextField","Timeline","Toast","Tooltip","Topbar","Cover"];
+// the artifact serves the sun mark from its asset store; locally the same files live in assets/brand-mark
+const BLOBS = {"cc40b2c4ba27b9b9808d267b4e710d0a":"assets/brand-mark/sun-mark-steel.svg","d296b9d3d92f04e40778966e5365a292":"assets/brand-mark/sun-mark-steel-light.svg","c35a5167c33290cdf349b898ef45172e":"assets/brand-mark/sun-mark-ink.svg","84d4ff2c499b26533a1de904a36e242a":"assets/brand-mark/sun-mark-paper.svg"};
+const q = new URLSearchParams(location.search);
+const sel = document.getElementById('card'), th = document.getElementById('theme'), wd = document.getElementById('width'), stage = document.getElementById('stage');
+CARDS.forEach(c => sel.add(new Option(c, c)));
+sel.value = q.get('card') || 'DashboardPage'; th.value = q.get('theme') || 'light'; wd.value = q.get('width') || 1280;
+async function render() {
+  document.documentElement.dataset.theme = th.value;
+  stage.style.width = wd.value + 'px';
+  let html = await (await fetch(`components/${sel.value}/preview.html`)).text();
+  for (const [id, p] of Object.entries(BLOBS)) html = html.split(`/_blob/${id}`).join(p);
+  stage.innerHTML = html;
+  stage.querySelectorAll('script').forEach(s => { const n = document.createElement('script'); n.textContent = s.textContent; s.replaceWith(n); });
+  history.replaceState(null, '', `?card=${sel.value}&theme=${th.value}&width=${wd.value}`);
+}
+[sel, th, wd].forEach(e => e.addEventListener('change', render));
+render();
+</script>
+</body>
+</html>
