@@ -62,6 +62,30 @@ it("opens the links in a sheet that a link closes", async () => {
   });
 });
 
+it("closes the sheet when its logo takes you home", async () => {
+  const user = userEvent.setup();
+  render(nav);
+  await user.click(screen.getByRole("button", { name: "Open menu" }));
+  await user.click(screen.getByRole("link", { name: "SolarLayout" }));
+  await waitFor(() => {
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+});
+
+it("reveals an item itself, without a wrapper", () => {
+  render(
+    <ul>
+      <Reveal asChild index={1}>
+        <li className="item">Pro</li>
+      </Reveal>
+    </ul>,
+  );
+  const item = screen.getByRole("listitem");
+  expect(item.parentElement?.tagName).toBe("UL");
+  expect(item).toHaveClass("item");
+  expect(item).toHaveAttribute("data-state", "shown");
+});
+
 it("closes the sheet in a window wide enough for the links", async () => {
   const user = userEvent.setup();
   setMedia(desktopQuery);

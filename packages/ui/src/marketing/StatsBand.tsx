@@ -60,7 +60,7 @@ export function StatsBandItem({
   return (
     <div
       className={cn(
-        "flex min-w-0 flex-col-reverse justify-end border-inverse-band-divider px-4 last:odd:col-span-2 tablet:not-first:-ml-px tablet:not-first:border-l tablet:last:odd:col-span-1",
+        "flex min-w-0 flex-col-reverse justify-end border-inverse-band-divider tablet:px-2 desktop:px-4 last:odd:col-span-2 tablet:not-first:-ml-px tablet:not-first:border-l tablet:last:odd:col-span-1",
         className,
       )}
       {...props}

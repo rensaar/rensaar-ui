@@ -23,7 +23,7 @@ const LandingPage = () => (
     <SkipLink />
     <DemoNav />
     <main id="main" tabIndex={-1} className="outline-hidden">
-      <DemoHero />
+      <DemoHero underNav />
       <DemoLogos className="pt-6 pb-12 tablet:pt-6 tablet:pb-12 desktop:pt-6 desktop:pb-12" />
       <DemoFeatures tone="subtle" />
       <DemoStats />

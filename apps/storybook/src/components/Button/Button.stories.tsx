@@ -139,8 +139,9 @@ export const Soft = meta.story({
 export const InverseOutline = meta.story({
   args: { variant: "inverse-outline", children: "Book a demo" },
   render: (args) => (
-    <div className="bg-inverse p-6">
+    <div className="flex gap-2 bg-inverse p-6">
       <Button {...args} />
+      <Button {...args} disabled />
     </div>
   ),
 });

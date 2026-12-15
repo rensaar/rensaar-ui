@@ -115,7 +115,14 @@ export function SiteNav({
                   <Primitive.Title className="sr-only">
                     {navLabel}
                   </Primitive.Title>
-                  <div className="mb-2 flex h-avatar-lg items-center justify-between gap-2 pl-2">
+                  <div
+                    className="mb-2 flex h-avatar-lg items-center justify-between gap-2 pl-2"
+                    onClick={(event) => {
+                      // The brand can be any link, so it can't close the sheet itself.
+                      if ((event.target as Element).closest("a"))
+                        setOpen(false);
+                    }}
+                  >
                     {brand}
                     <Primitive.Close asChild>
                       <HintedButton label={closeLabel} />

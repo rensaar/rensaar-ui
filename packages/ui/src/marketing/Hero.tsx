@@ -20,6 +20,8 @@ export interface HeroProps extends Omit<
   note?: ReactNode;
   /** The product, in a `HeroFrame`. */
   media?: ReactNode;
+  /** Starts the background behind the `SiteNav` just above, which is clear at the top of the page. */
+  underNav?: boolean;
 }
 
 /**
@@ -33,6 +35,7 @@ export function Hero({
   actions,
   note,
   media,
+  underNav = false,
   className,
   ...props
 }: HeroProps) {
@@ -40,6 +43,7 @@ export function Hero({
     <section
       className={cn(
         "relative overflow-hidden bg-default px-margin-mobile pt-16 pb-12 font-sans text-md text-default tablet:px-margin-tablet tablet:pt-24 tablet:pb-16 desktop:px-margin-desktop desktop:pt-32 desktop:pb-20",
+        underNav && "-mt-topbar-height",
         className,
       )}
       {...props}
@@ -52,6 +56,7 @@ export function Hero({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 pattern-dots fade-mask"
       />
+      {underNav ? <div className="h-topbar-height" /> : null}
       <div className="relative mx-auto flex max-w-marketing flex-col items-center gap-5 text-center">
         {announcement}
         <h1 className="text-display-lg text-balance text-strong tablet:text-display-xl desktop:max-w-5/6 desktop:text-display-2xl">

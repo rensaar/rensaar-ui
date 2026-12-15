@@ -43,6 +43,8 @@ import {
 
 Every part is optional. `CardTitle` is an `h3`; set `level` to fit the page outline. `interactive` lifts the card on hover, for a card that is itself one link.
 
+When a title and its actions don't fit on one row, the actions move to a second row. To cut a long title short instead, give the `CardHeading` `className="min-w-0"` and the `CardTitle` `className="truncate"`.
+
 **Do** place cards on the `bg-subtle` ground, one per row on phones and two or more from tablet up.
 
 **Don't** put a card in a card, or a button inside an interactive card.

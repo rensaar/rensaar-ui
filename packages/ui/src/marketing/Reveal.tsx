@@ -1,11 +1,14 @@
 "use client";
 
 import { type ComponentPropsWithRef, useEffect, useRef, useState } from "react";
+import { Slot } from "radix-ui";
 import { cn } from "../lib/cn.ts";
 
 export interface RevealProps extends ComponentPropsWithRef<"div"> {
   /** Its place in a row that arrives one after another, from 0. */
   index?: number;
+  /** Animates its one child itself, such as a card in a grid, instead of a `div` around it. */
+  asChild?: boolean;
 }
 
 /**
@@ -15,6 +18,7 @@ export interface RevealProps extends ComponentPropsWithRef<"div"> {
  */
 export function Reveal({
   index = 0,
+  asChild = false,
   className,
   style,
   ref,
@@ -39,8 +43,9 @@ export function Reveal({
       observer.disconnect();
     };
   }, []);
+  const Comp = asChild ? Slot.Root : "div";
   return (
-    <div
+    <Comp
       ref={(node) => {
         own.current = node;
         if (typeof ref === "function") return ref(node);
