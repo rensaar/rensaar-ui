@@ -198,7 +198,7 @@ export function CommandPalette({
             aria-describedby={undefined}
             className={cn(
               "flex w-full flex-col overflow-hidden rounded-b-lg bg-surface-overlay font-sans text-md text-default shadow-xl outline-hidden",
-              "tablet:max-w-command-palette-width tablet:rounded-lg tablet:border tablet:border-default",
+              "tablet:max-w-command-palette-width tablet:rounded-lg tablet:border tablet:border-elevated",
               "animate-dialog data-[state=closed]:animate-exit motion-reduce:animate-fade",
             )}
           >

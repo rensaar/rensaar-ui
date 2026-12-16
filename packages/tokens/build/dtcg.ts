@@ -109,9 +109,23 @@ export function toDtcg(bundle: Bundle): Json {
       .map((t) => [t.name, t]),
   );
 
+  // The design system's format allows "{other-token}" for a colour only. The
+  // model follows it to a value and refuses a loop (ADR 0021).
+  const colours = new Set(bundle.color.tokens.map((t) => t.name));
+  const ALIAS = /^\{([^{}]+)\}$/;
+
   const token = (family: string, t: BundleToken): Json => {
     const side = (theme: "light" | "dark") => {
       const value = typeof t.value === "string" ? t.value : t.value[theme];
+      const alias = ALIAS.exec(value)?.[1];
+      if (alias !== undefined) {
+        if (family !== "color" || !colours.has(alias))
+          throw new Error(`${t.name}: {${alias}} is not a colour token`);
+        if (t.ref?.[theme] !== undefined)
+          throw new Error(`${t.name} is both an alias and a ramp step`);
+        const tier = ramps.has(alias) ? "primitive" : "semantic";
+        return { $type: "color", $value: `{${tier}.color.${alias}}` };
+      }
       const result = typed(family, t.name, value);
       const step = t.ref?.[theme];
       if (step === undefined) return result;

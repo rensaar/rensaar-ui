@@ -28,8 +28,13 @@ import { CtaBand } from "@rensaar/ui/marketing";
 ```
 
 - The second button is `variant="inverse-outline"`, which only works on a dark band.
+- `pattern` adds a faint `"grid"` or `"dots"` behind the content, faded from the
+  top centre. With none, the default, the band is the dark ground and its glow.
 
 **Do** use it once a page, just above the footer.
+
+**Do** give at most one surface on a page a pattern: the `Hero`, the
+`StatsBand` and the `CtaBand` counted together.
 
 **Don't** add a third button or a form.
 

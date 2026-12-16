@@ -10,11 +10,14 @@ import {
   PIN,
   readBundle,
   readPin,
+  readRelease,
   REFERENCE,
+  releaseProblems,
 } from "../packages/tokens/build/reference.ts";
 
 /** What the repo needs. Not the screenshots and the viewer: 19 MB a version. */
 const KEEP = [
+  "release.json",
   "tokens.json",
   "tokens.css",
   "README.md",
@@ -37,6 +40,15 @@ if (bundle.version !== version) {
   );
   process.exit(1);
 }
+// The design system's own record of what it published, checked file by file.
+const problems = releaseProblems(from);
+if (problems.length > 0) {
+  console.error(
+    `${from} doesn't match its release.json:\n- ${problems.join("\n- ")}`,
+  );
+  process.exit(1);
+}
+const { artifactVersion } = readRelease(from);
 
 const copy = (source: string, target: string) => {
   cpSync(source, target, {
@@ -55,6 +67,8 @@ for (const name of readdirSync(marks).filter((n) => n.endsWith(".svg")))
 
 writeFileSync(
   PIN,
-  `${JSON.stringify({ version, sha256: checksum() }, null, 2)}\n`,
+  `${JSON.stringify({ version, artifactVersion, sha256: checksum() }, null, 2)}\n`,
 );
-console.log(`Imported ${bundle.name} ${version}. Now run pnpm tokens.`);
+console.log(
+  `Imported ${bundle.name} ${version} (artifact version ${artifactVersion}). Now run pnpm tokens.`,
+);

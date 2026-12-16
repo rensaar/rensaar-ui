@@ -108,7 +108,6 @@ export const componentTokens = [
   "grid-filter-row",
   "opacity-disabled",
   "opacity-logo-strip",
-  "opacity-band-pattern",
   "opacity-illo-dash",
   "opacity-chart-area",
   "motion-enter-offset",
@@ -118,5 +117,8 @@ export const componentTokens = [
   "motion-check-scale",
   "card-hover-lift",
   "illo-stroke",
-  "icon-stroke"
+  "icon-stroke",
+  "hero-drift-x",
+  "hero-drift-y",
+  "hero-drift-scale"
 ];

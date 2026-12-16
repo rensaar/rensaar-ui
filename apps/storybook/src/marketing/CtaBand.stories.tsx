@@ -2,7 +2,12 @@ import { CtaBand } from "@rensaar/ui/marketing";
 import { expect } from "storybook/test";
 import preview from "../../.storybook/preview";
 import { atDesktop, atMobile, atTablet } from "../components/viewports";
-import { rgb, settled } from "../components/checks";
+import {
+  bandPatterns,
+  drawsBandPattern,
+  rgb,
+  settled,
+} from "../components/checks";
 import { DemoCta } from "./demo";
 
 const meta = preview.meta({
@@ -16,9 +21,10 @@ const meta = preview.meta({
   render: (args) => <DemoCta {...args} />,
 });
 
-/** The approved CtaBand card. */
+/** The approved CtaBand card: no pattern, the default. */
 export const Card = meta.story({
-  play: async ({ canvas, userEvent }) => {
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await expect(bandPatterns(canvasElement)).toHaveLength(0);
     const demo = canvas.getByRole("button", { name: "Book a demo" });
     await expect(getComputedStyle(demo).color).toBe(rgb("color-text-inverse"));
     await userEvent.tab();
@@ -30,6 +36,18 @@ export const Card = meta.story({
     );
     demo.blur();
   },
+});
+
+/** `pattern="grid"`: faint lines, faded from the top centre. */
+export const Grid = meta.story({
+  args: { pattern: "grid" },
+  play: drawsBandPattern("color-pattern-line-on-inverse"),
+});
+
+/** `pattern="dots"`. */
+export const Dots = meta.story({
+  args: { pattern: "dots" },
+  play: drawsBandPattern("color-pattern-dot-on-inverse"),
 });
 
 export const Mobile = meta.story({ tags: ["!test"], globals: atMobile });

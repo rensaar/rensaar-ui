@@ -1,16 +1,22 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { cn } from "../lib/cn.ts";
+import type { BandPattern } from "./band-pattern.tsx";
 import {
-  Section,
   SectionHead,
   type SectionHeadingProps,
   type SectionProps,
 } from "./Section.tsx";
+import { SectionBase } from "./section-base.tsx";
 
 export interface StatsBandProps
   extends Omit<SectionProps, "title" | "tone">, SectionHeadingProps {
   /** Three or four `StatsBandItem`s. */
   children: ReactNode;
+  /**
+   * A faint pattern behind the figures, faded from the top centre. At most
+   * one patterned band a page.
+   */
+  pattern?: BandPattern;
 }
 
 /**
@@ -22,10 +28,11 @@ export function StatsBand({
   title,
   lead,
   children,
+  pattern = "none",
   ...props
 }: StatsBandProps) {
   return (
-    <Section tone="inverse" {...props}>
+    <SectionBase tone="inverse" pattern={pattern} {...props}>
       <SectionHead
         inverse
         align="center"
@@ -36,7 +43,7 @@ export function StatsBand({
       <dl className="grid grid-cols-2 gap-y-8 text-center tablet:auto-cols-fr tablet:grid-flow-col tablet:grid-cols-none">
         {children}
       </dl>
-    </Section>
+    </SectionBase>
   );
 }
 

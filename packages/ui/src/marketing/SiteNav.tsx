@@ -130,7 +130,7 @@ export function SiteNav({
                 <Primitive.Content
                   aria-describedby={undefined}
                   className={cn(
-                    "fixed inset-y-0 left-0 flex w-sheet-nav-width max-w-5/6 flex-col gap-1 overflow-y-auto border-r border-default bg-subtle p-3 font-sans text-md shadow-xl outline-hidden",
+                    "fixed inset-y-0 left-0 flex w-sheet-nav-width max-w-5/6 flex-col gap-1 overflow-y-auto border-r border-elevated bg-subtle p-3 font-sans text-md shadow-xl outline-hidden",
                     "animate-nav-sheet data-[state=closed]:animate-exit motion-reduce:animate-fade",
                   )}
                 >

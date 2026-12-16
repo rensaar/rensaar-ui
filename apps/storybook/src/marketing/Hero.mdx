@@ -40,7 +40,26 @@ import { Hero, HeroAnnouncement, HeroFrame } from "@rensaar/ui/marketing";
 - The headline is 48px on a phone, 60px on a tablet and 72px on a desktop.
 - Right below a `SiteNav`, set `underNav`, so the background starts behind the clear bar.
 - `HeroFrame` is a browser window that leans back 8 degrees.
+- The background is the dawn: three soft glows, brand blue from the top
+  centre, teal at the upper right and sun at the upper left.
+- `motion="settle"` (the default) glides the glows once into place when the
+  hero first renders, over 5 seconds, and they hold there. `motion="still"`
+  starts them at rest. Nothing moves for someone who asks their system for
+  reduced motion, and the motion never loops or replays.
+- The settle time is one setting for the whole app, from 0 (no motion) to 5
+  seconds, which is also the ceiling. Spread `heroSettleStyle(ms)` on an element
+  round the page, such as `<body style={heroSettleStyle(3000)}>`. A value
+  outside 0–5000 is clamped. Ending within 5 seconds is why the hero needs no
+  pause control (WCAG 2.2.2).
+- `pattern` adds `"dots"` or a `"grid"` at the sides, framing the headline. It
+  fades from the top and keeps the headline's column clear, so it shows only on
+  wide screens. Default `"none"`.
+- Inside the hero the focus ring is drawn in `color-focus-ring-on-glow`, which
+  stays visible over the glows.
 - **The product drawing in these stories is a placeholder.** Use a real screen.
+
+**Do** give at most one surface on a page a pattern: the `Hero`, the
+`StatsBand` and the `CtaBand` counted together.
 
 **Do** put the primary button first.
 

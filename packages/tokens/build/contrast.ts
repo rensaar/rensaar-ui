@@ -10,8 +10,11 @@ export interface Pair {
   bg: string;
   min: 4.5 | 3;
   what: string;
-  /** What lies under a translucent bg. Default color-surface. */
-  over?: string;
+  /**
+   * What lies under a translucent bg: one opaque colour, or a stack painted
+   * from the bottom up, the first opaque. Default color-surface.
+   */
+  over?: string | readonly string[];
 }
 
 const PAGE = [
@@ -146,6 +149,41 @@ export const PAIRS: readonly Pair[] = [
     3,
     "focus ring on the inverse band",
   ),
+  // A band's brightest point (CtaBand card): the brand glow's peak, under a
+  // crossing of two grid lines or the centre of a dot. The teal glow has faded
+  // out there, so it isn't counted.
+  ...(
+    [
+      ["grid crossing", "color-pattern-line-on-inverse", 2],
+      ["dot", "color-pattern-dot-on-inverse", 1],
+    ] as const
+  ).flatMap(([where, pattern, layers]) =>
+    [
+      ...on(
+        [pattern],
+        [
+          "color-text-inverse",
+          "color-text-inverse-muted",
+          "color-brand-text-inverse",
+        ],
+        4.5,
+        `text on the inverse band, at the glow's peak on a ${where}`,
+      ),
+      ...on(
+        [pattern],
+        ["color-focus-ring-on-band"],
+        3,
+        `focus ring on the inverse band, at the glow's peak on a ${where}`,
+      ),
+    ].map((p) => ({
+      ...p,
+      over: [
+        "color-bg-inverse",
+        "color-glow-brand-on-inverse",
+        ...Array<string>(layers - 1).fill(pattern),
+      ],
+    })),
+  ),
   ...on(
     [...GROUNDS, "color-canvas"],
     ["color-selection"],
@@ -227,9 +265,23 @@ function luminance([r, g, b]: Rgb): number {
   return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
 }
 
-/** WCAG ratio of fg on bg; a translucent bg is painted over `under` first. */
-export function ratio(fg: string, bg: string, under = "#ffffff"): number {
-  const back = over(bg, parse(under).rgb);
+/**
+ * WCAG ratio of fg on bg; a translucent bg is painted over `under` first, an
+ * opaque colour or a stack from the bottom up.
+ */
+export function ratio(
+  fg: string,
+  bg: string,
+  under: string | readonly string[] = "#ffffff",
+): number {
+  const [base = "#ffffff", ...layers] =
+    typeof under === "string" ? [under] : under;
+  if (parse(base).alpha !== 1) throw new Error(`not opaque: ${base}`);
+  const ground = layers.reduce(
+    (rgb, layer) => over(layer, rgb),
+    parse(base).rgb,
+  );
+  const back = over(bg, ground);
   const a = luminance(over(fg, back));
   const b = luminance(back);
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
@@ -253,10 +305,13 @@ export function checkAll(m: Model, pairs: readonly Pair[] = PAIRS): Result[] {
     pairs.map((p) => {
       const fgValue = value(p.fg, theme);
       const bgValue = value(p.bg, theme);
+      const under = p.over ?? "color-surface";
       const r = ratio(
         fgValue,
         bgValue,
-        value(p.over ?? "color-surface", theme),
+        typeof under === "string"
+          ? value(under, theme)
+          : under.map((name) => value(name, theme)),
       );
       return { ...p, theme, fgValue, bgValue, ratio: r, pass: r >= p.min };
     }),

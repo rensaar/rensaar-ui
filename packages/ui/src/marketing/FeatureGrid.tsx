@@ -67,7 +67,7 @@ export function Feature({
   return (
     <div
       className={cn(
-        "flex min-w-0 flex-col gap-2 rounded-xl border border-default bg-surface p-6 shadow-xs transition-lift hover:border-strong hover:shadow-md",
+        "flex min-w-0 flex-col gap-2 rounded-xl border border-elevated bg-surface p-6 shadow-xs transition-lift hover:border-elevated-strong hover:shadow-md",
         className,
       )}
       {...props}

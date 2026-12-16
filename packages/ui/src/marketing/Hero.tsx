@@ -1,4 +1,5 @@
-import type { ComponentPropsWithRef, ReactNode } from "react";
+import { duration } from "@rensaar/tokens";
+import type { ComponentPropsWithRef, CSSProperties, ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { Slot } from "radix-ui";
 import { Icon } from "../components/Icon/Icon.tsx";
@@ -22,7 +23,49 @@ export interface HeroProps extends Omit<
   media?: ReactNode;
   /** Starts the background behind the `SiteNav` just above, which is clear at the top of the page. */
   underNav?: boolean;
+  /**
+   * A pattern at the sides, framing the headline: `dots` or `grid`. Default
+   * `none`. Give at most one surface on a page a pattern, the hero and dark
+   * bands counted together.
+   */
+  pattern?: HeroPattern;
+  /**
+   * `settle` (default): the glows behind the hero glide once into place when
+   * it first renders, then hold. `still`: they start at rest. Nothing moves
+   * for someone who asks their system for reduced motion.
+   */
+  motion?: HeroMotion;
 }
+
+export type HeroPattern = "none" | "dots" | "grid";
+export type HeroMotion = "settle" | "still";
+
+/** The longest a hero takes to settle, in milliseconds: also the default. */
+export const HERO_SETTLE_MAX_MS = Number.parseFloat(
+  duration["duration-hero-settle"],
+);
+
+/**
+ * How long every hero inside takes to settle, from 0 (no motion) to
+ * `HERO_SETTLE_MAX_MS`; a value outside that range is clamped to it. Spread it
+ * on an element round the page, such as `<body>` or a layout:
+ * `<body style={heroSettleStyle(3000)}>`.
+ */
+export function heroSettleStyle(ms: number): CSSProperties {
+  const clamped = Number.isNaN(ms)
+    ? HERO_SETTLE_MAX_MS
+    : Math.min(Math.max(ms, 0), HERO_SETTLE_MAX_MS);
+  // A share of the token, so the time keeps the token's own unit.
+  return {
+    "--rw-hero-settle-duration": `calc(var(--rw-duration-hero-settle) * ${String(clamped / HERO_SETTLE_MAX_MS)})`,
+  } as CSSProperties;
+}
+
+const GLOWS = [
+  "hero-glow-brand motion-safe:animate-hero-settle-brand",
+  "hero-glow-teal motion-safe:animate-hero-settle-teal",
+  "hero-glow-sun motion-safe:animate-hero-settle-sun",
+];
 
 /**
  * The top of a marketing page: what the product does for someone, what to do
@@ -36,26 +79,47 @@ export function Hero({
   note,
   media,
   underNav = false,
+  pattern = "none",
+  motion = "settle",
   className,
   ...props
 }: HeroProps) {
   return (
     <section
       className={cn(
-        "relative overflow-hidden bg-default px-margin-mobile pt-16 pb-12 font-sans text-md text-default tablet:px-margin-tablet tablet:pt-24 tablet:pb-16 desktop:px-margin-desktop desktop:pt-32 desktop:pb-20",
+        "relative overflow-hidden bg-default focus-on-glow px-margin-mobile pt-16 pb-12 font-sans text-md text-default tablet:px-margin-tablet tablet:pt-24 tablet:pb-16 desktop:px-margin-desktop desktop:pt-32 desktop:pb-20",
         underNav && "-mt-topbar-height",
         className,
       )}
       {...props}
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 hero-backdrop"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 pattern-dots fade-mask"
-      />
+      {motion === "still" ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 hero-backdrop"
+        />
+      ) : (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 hero-settle"
+        >
+          {GLOWS.map((glow) => (
+            <span
+              key={glow}
+              className={cn("pointer-events-none absolute block", glow)}
+            />
+          ))}
+        </div>
+      )}
+      {pattern === "none" ? null : (
+        <div
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute inset-0 hero-pattern",
+            pattern === "dots" ? "pattern-dots" : "pattern-grid",
+          )}
+        />
+      )}
       {underNav ? <div className="h-topbar-height" /> : null}
       <div className="relative mx-auto flex max-w-marketing flex-col items-center gap-5 text-center">
         {announcement}

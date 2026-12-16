@@ -17,8 +17,8 @@ reference Next.js app that consumes it.
 
 The **Rensaar Web Design System** covers the apps (SolarLayout, BESS,
 SubstationLayout) and the marketing site. It is kept outside this repo, as an
-artifact owned by Arun Patra. This repo builds from a pinned copy of it and never
-defines it (ADR 0010):
+artifact owned by Arun Patra, at <https://claude.ai/artifact/ApMiN8r1YYvGEfjHJNvBpE>. This repo builds
+from a pinned copy of it and never defines it (ADR 0010):
 
 | What                                          | Where                                        |
 | --------------------------------------------- | -------------------------------------------- |

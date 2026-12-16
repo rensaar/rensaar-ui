@@ -1,13 +1,8 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { cn } from "../lib/cn.ts";
+import { SectionBase, type SectionTone } from "./section-base.tsx";
 
-export type SectionTone = "default" | "subtle" | "inverse";
-
-const TONES: Record<SectionTone, string> = {
-  default: "bg-default text-default",
-  subtle: "bg-subtle text-default",
-  inverse: "relative overflow-hidden bg-inverse text-inverse-muted",
-};
+export type { SectionTone };
 
 export interface SectionProps extends ComponentPropsWithRef<"section"> {
   /**
@@ -22,37 +17,8 @@ export interface SectionProps extends ComponentPropsWithRef<"section"> {
  * vertical space for the viewport and its content at most 1200px wide. The
  * other blocks are built on it; use it directly for a section of your own.
  */
-export function Section({
-  tone = "default",
-  className,
-  children,
-  ...props
-}: SectionProps) {
-  return (
-    <section
-      className={cn(
-        "px-margin-mobile py-16 font-sans text-md tablet:px-margin-tablet tablet:py-20 desktop:px-margin-desktop desktop:py-24",
-        TONES[tone],
-        className,
-      )}
-      {...props}
-    >
-      {tone === "inverse" ? (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 band-glow"
-        />
-      ) : null}
-      <div
-        className={cn(
-          "mx-auto max-w-marketing",
-          tone === "inverse" && "relative focus-on-band",
-        )}
-      >
-        {children}
-      </div>
-    </section>
-  );
+export function Section(props: SectionProps) {
+  return <SectionBase {...props} />;
 }
 
 /** A section's title and the words around it, which most blocks take. */

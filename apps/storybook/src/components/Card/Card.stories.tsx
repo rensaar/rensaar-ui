@@ -13,7 +13,7 @@ import {
 import { ArrowUpRight, Ellipsis, Sun } from "lucide-react";
 import { expect } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { rgb, styleWhen } from "../checks";
+import { expectElevatedEdge, rgb, styleWhen, transparent } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const meta = preview.meta({
@@ -101,8 +101,12 @@ export const Default = meta.story({
   play: async ({ canvas }) => {
     const s = getComputedStyle(canvas.getByRole("region"));
     await expect(s.backgroundColor).toBe(rgb("color-surface"));
-    await expect(s.borderTopColor).toBe(rgb("color-border"));
-    await expect(s.boxShadow).not.toBe("none");
+    // One edge: the border in light, the shadow's ring in dark.
+    await expectElevatedEdge(
+      canvas.getByRole("region"),
+      ["Top", "Right", "Bottom", "Left"],
+      "shadow-xs",
+    );
     await expect(px(s.borderTopLeftRadius)).toBe(8);
     const title = canvas.getByRole("heading", {
       level: 3,
@@ -125,11 +129,20 @@ export const Default = meta.story({
   },
 });
 
+/** No shadow, so it keeps its border in both themes. */
 export const Flat = meta.story({
   args: {
     variant: "flat",
+    "aria-label": "Summary",
+    role: "region",
     className: "max-w-dialog-width-md",
     children: <Summary />,
+  },
+  play: async ({ canvas }) => {
+    const s = getComputedStyle(canvas.getByRole("region"));
+    await expect(s.borderTopColor).toBe(rgb("color-border"));
+    for (const layer of s.boxShadow.match(/rgba?\([^)]*\)/g) ?? [])
+      await expect(layer).toBe(transparent());
   },
 });
 

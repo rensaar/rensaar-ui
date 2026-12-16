@@ -64,8 +64,8 @@
   },
   "lastChange": {
     "by": "Arun Patra",
-    "at": "2026-12-15T19:45:00Z",
+    "at": "2026-12-16T12:05:00Z",
     "via": "Claude",
-    "note": "v3.17 (issue #57): SiteNav padding on the outer bar; combobox highlights the first enabled match while typing; BulkBar actions on their own row below 600px."
+    "note": "v3.29: sidebar nav items space-1 apart (the current chip no longer merges with a hovered neighbour); Hero pattern note fixed (no rw-fade-mask)."
   }
 }

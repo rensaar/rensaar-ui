@@ -22,12 +22,7 @@ export function ToolHint({ label, shortcut, side, children }: ToolHintProps) {
       content={
         <span className="flex items-center gap-2">
           {label}
-          {shortcut ? (
-            <Shortcut
-              keys={shortcut}
-              capClassName="bg-inverse-hover text-on-inverse-muted shadow-none"
-            />
-          ) : null}
+          {shortcut ? <Shortcut keys={shortcut} /> : null}
         </span>
       }
     >

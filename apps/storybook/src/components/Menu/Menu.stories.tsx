@@ -12,7 +12,13 @@ import {
 import { Copy, Ellipsis, FileDown, Pencil, Trash2 } from "lucide-react";
 import { expect, fn, screen, waitFor } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { hasCoarseRule, rgb, token, transparent } from "../checks";
+import {
+  expectElevatedEdge,
+  hasCoarseRule,
+  rgb,
+  token,
+  transparent,
+} from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const Actions = ({ onRename }: { onRename?: () => void }) => (
@@ -108,7 +114,11 @@ export const Default = meta.story({
     const menu = await open({ canvas, userEvent });
     const m = getComputedStyle(menu);
     await expect(m.backgroundColor).toBe(rgb("color-surface-overlay"));
-    await expect(m.boxShadow).not.toBe("none");
+    await expectElevatedEdge(
+      menu,
+      ["Top", "Right", "Bottom", "Left"],
+      "shadow-lg",
+    );
     await expect(px(m.borderTopLeftRadius)).toBe(token("space-2"));
     await expect(px(m.minWidth)).toBe(token("menu-min-width"));
     const item = screen.getByRole("menuitem", { name: /Rename/ });

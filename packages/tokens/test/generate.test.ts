@@ -13,19 +13,22 @@ import {
   PACKAGE_ROOT,
   readBundle,
   readPin,
+  readRelease,
   REFERENCE,
+  releaseProblems,
 } from "../build/reference.ts";
 
 const m = loadModel();
 const out = generateAll();
 
-/** Formatting only: 0.10 and 0.1, 0px and 0. */
+/** Formatting only: 0.10 and 0.1, 0px and 0, a shadow's spread of 0 or none. */
 const norm = (s: string): string =>
   s
     .replace(/\s+/g, " ")
     .replace(/(\.\d*?)0+(?=\D|$)/g, "$1")
     .replace(/\.(?=\D|$)/g, "")
     .replace(/(^|[\s(])0(px|em)\b/g, "$10")
+    .replace(/((?:^|, )(?:inset )?(?:-?[\d.]+(?:px)? ){3})0 (?=rgba|#)/g, "$1")
     .trim();
 
 describe("the pinned design system", () => {
@@ -35,6 +38,9 @@ describe("the pinned design system", () => {
     const pin = readPin();
     expect(readBundle().version).toBe(pin.version);
     expect(checksum()).toBe(pin.sha256);
+    // The files are the ones the design system says it published.
+    expect(releaseProblems(REFERENCE)).toEqual([]);
+    expect(readRelease().artifactVersion).toBe(pin.artifactVersion);
   });
 
   // The design system writes tokens.css itself, so this catches a value that
@@ -49,6 +55,16 @@ describe("the pinned design system", () => {
         /--([a-z0-9-]+):\s*([^;]+);/g,
       ))
         theirs.set(`${theme} ${name}`, norm(value));
+    }
+    // It writes an alias as var(--other); compare the value it points to.
+    for (const [key, value] of theirs) {
+      const [theme = ""] = key.split(" ");
+      const to = /^var\(--([a-z0-9-]+)\)$/.exec(value)?.[1];
+      const target =
+        to === undefined
+          ? undefined
+          : (theirs.get(`${theme} ${to}`) ?? theirs.get(`light ${to}`));
+      if (target !== undefined) theirs.set(key, target);
     }
     const ours = new Map(
       m.tokens.flatMap((t) =>
@@ -126,6 +142,22 @@ describe("the conversion", () => {
     });
   });
 
+  it("turns the design system's {token} into an alias of that token", () => {
+    const border = { name: "color-border", value: "#dbdee3" };
+    const elevated = {
+      name: "color-border-elevated",
+      value: { light: "{color-border}", dark: "rgba(0, 0, 0, 0)" },
+    };
+    const model = loadModel(toDtcg(bundle([border, elevated])));
+    expect(model.byName.get("color-border-elevated")).toMatchObject({
+      value: { light: "#dbdee3", dark: "rgba(0, 0, 0, 0)" },
+      alias: { light: "color-border", dark: undefined },
+    });
+    expect(() =>
+      toDtcg(bundle([border, { name: "color-x", value: "{color-nope}" }])),
+    ).toThrow("is not a colour token");
+  });
+
   it("refuses a link whose values differ, and a value or list it can't read", () => {
     const brand = (value: string): BundleToken => ({
       name: "color-brand",
@@ -143,21 +175,35 @@ describe("the conversion", () => {
 });
 
 describe("the token file", () => {
-  it("only points down a tier", () => {
-    const bad = (value: string) => ({
+  it("points at its own tier or a lower one, never up and never in a loop", () => {
+    const black = { colorSpace: "srgb", components: [0, 0, 0], hex: "#000000" };
+    const file = (a: unknown, c: unknown) => ({
       $extensions: { "com.rensaar.design-system": {} },
       primitive: {
-        color: { a: { $type: "color", $value: value } },
+        color: { a: { $type: "color", $value: a } },
         fontFamily: { $extensions: { "com.rensaar.faces": [] } },
       },
       semantic: {
-        color: { b: { $type: "color", $value: "{primitive.color.a}" } },
+        color: {
+          b: { $type: "color", $value: "{primitive.color.a}" },
+          c: { $type: "color", $value: c },
+        },
         text: {},
       },
       component: {},
     });
-    expect(() => loadModel(bad("{semantic.color.b}"))).toThrow("may not point");
-    expect(() => loadModel(bad("{primitive.color.x}"))).toThrow("not a token");
+    const c = loadModel(file(black, "{semantic.color.b}")).byName.get("c");
+    expect(c?.value.light).toBe("#000000");
+    expect(c?.alias.light).toBe("b");
+    expect(() => loadModel(file("{semantic.color.b}", black))).toThrow(
+      "may not point up",
+    );
+    expect(() => loadModel(file(black, "{semantic.color.c}"))).toThrow(
+      "a loop of aliases: c → c",
+    );
+    expect(() => loadModel(file("{primitive.color.x}", black))).toThrow(
+      "not a token",
+    );
   });
 });
 
@@ -168,8 +214,11 @@ describe("generated files", () => {
   });
 
   it("only name variables that exist", () => {
+    // Tokens, and the few a utility declares for itself (hero-settle).
     const declared = new Set(
-      [...out.tokensCss.matchAll(/^\s+(--rw-[a-z0-9-]+):/gm)].map((x) => x[1]),
+      [out.tokensCss, out.themeCss].flatMap((css) =>
+        [...css.matchAll(/^\s+(--rw-[a-z0-9-]+):/gm)].map((x) => x[1]),
+      ),
     );
     for (const css of [out.tokensCss, out.themeCss])
       for (const [, name] of css.matchAll(/var\((--rw-[a-z0-9-]+)\)/g))
@@ -181,6 +230,108 @@ describe("generated files", () => {
     expect(files).toHaveLength(m.fontFaces.length);
     for (const [, file = ""] of files)
       expect(existsSync(join(PACKAGE_ROOT, "src", file)), file).toBe(true);
+  });
+
+  it("draw the gradients and patterns as the design system's bundle.css does", () => {
+    // Our utility, and the rule in bundle.css it is copied from.
+    const RECIPES = {
+      "hero-backdrop": ".rw-hero-backdrop",
+      "hero-glow-brand": ".rw-hero-glow--brand",
+      "hero-glow-teal": ".rw-hero-glow--teal",
+      "hero-glow-sun": ".rw-hero-glow--sun",
+      "hero-settle": ".rw-hero-backdrop--settle",
+      "hero-pattern": ".rw-hero-pattern",
+      "band-glow": ".rw-section--inverse::before",
+      "cta-glow": ".rw-cta-band::before",
+      "auth-glow": ".rw-auth-glow",
+      "plan-glow": ".rw-price-card.is-featured",
+      "pattern-dots": ".rw-pattern-dots",
+      "pattern-grid": ".rw-pattern-grid",
+      "band-pattern-grid": ".rw-band-pattern--grid",
+      "band-pattern-dots": ".rw-band-pattern--dots",
+      "fade-mask": ".rw-fade-mask",
+      "canvas-dots": ".rw-canvas",
+      sheen: ".rw-btn--primary",
+      "sheen-hover": ".rw-btn--primary:hover",
+    };
+    const PROPERTIES = [
+      "background-image",
+      "background-size",
+      "mask-image",
+      "mask-composite",
+      "left",
+      "top",
+      "width",
+      "height",
+      "--hero-settle",
+      "--hero-pattern-clear",
+    ];
+    const bundleCss = readFileSync(
+      join(REFERENCE, "components/bundle.css"),
+      "utf8",
+    );
+    const declarations = (body: string) =>
+      new Map(
+        body
+          .split(";")
+          .map((d) => /^\s*([a-z-]+)\s*:\s*([\s\S]+?)\s*$/.exec(d))
+          .filter((d) => d !== null)
+          .map(([, p = "", v = ""]) => [
+            p.replace(/^--rw-/, "--"),
+            v.replace(/\s+/g, " "),
+          ]),
+      );
+    const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    for (const [utility, selector] of Object.entries(RECIPES)) {
+      const ours = new RegExp(`@utility ${utility} \\{([^}]*)\\n\\}`).exec(
+        out.themeCss,
+      )?.[1];
+      const theirs = new RegExp(
+        `(?:^|\\n)${escape(selector)} \\{([^}]*)\\}`,
+      ).exec(bundleCss)?.[1];
+      expect(ours, utility).toBeDefined();
+      expect(theirs, selector).toBeDefined();
+      const a = declarations(ours ?? "");
+      const b = declarations(theirs ?? "");
+      for (const property of PROPERTIES.filter((p) => a.has(p)))
+        expect(
+          a.get(property)?.replaceAll("var(--rw-", "var(--"),
+          `${utility} ${property}`,
+        ).toBe(
+          b.get(property) ??
+            (property === "background-image" ? b.get("background") : undefined),
+        );
+    }
+  });
+
+  it("settle the hero's glows as the design system's bundle.css does", () => {
+    const bundleCss = readFileSync(
+      join(REFERENCE, "components/bundle.css"),
+      "utf8",
+    );
+    const ours = out.themeCss.replaceAll("var(--rw-", "var(--");
+    for (const glow of ["brand", "teal", "sun"]) {
+      // The same starting offset.
+      const keyframes = (css: string) =>
+        new RegExp(
+          `@keyframes rw-hero-settle-${glow} \\{ from \\{ ([^}]*) \\} \\}`,
+        ).exec(css)?.[1];
+      expect(keyframes(ours), glow).toBeDefined();
+      expect(keyframes(ours), glow).toBe(keyframes(bundleCss));
+      // The same share of the settle time, easing, once, held at both ends.
+      const theirs = new RegExp(
+        `\\.rw-hero-backdrop--settle \\.rw-hero-glow--${glow} \\{[^}]*?animation-duration: ([^;]+);`,
+      ).exec(bundleCss)?.[1];
+      const animation = new RegExp(
+        `--animate-hero-settle-${glow}: rw-hero-settle-${glow} ([^;]+);`,
+      ).exec(ours)?.[1];
+      expect(animation, glow).toBe(
+        `${theirs ?? "var(--hero-settle)"} var(--ease-drift) 1 both`,
+      );
+    }
+    expect(bundleCss).toContain(
+      ".rw-hero-backdrop--settle .rw-hero-glow { animation: var(--hero-settle) var(--ease-drift) 1 both; }",
+    );
   });
 
   it("do not turn the colour ramps into utilities", () => {
@@ -199,6 +350,14 @@ describe("contrast", () => {
     expect(ratio("#777777", "#ffffff")).toBeCloseTo(4.48, 2);
     // 50% black over white paints #808080.
     expect(ratio("rgba(0, 0, 0, 0.5)", "#ffffff")).toBeCloseTo(3.95, 2);
+    // A stack is painted from the bottom up: 50% black, then 50% black again,
+    // over white paints #404040, the same as one 75% layer.
+    expect(
+      ratio("#ffffff", "rgba(0, 0, 0, 0.5)", ["#ffffff", "rgba(0, 0, 0, 0.5)"]),
+    ).toBeCloseTo(ratio("#ffffff", "rgba(0, 0, 0, 0.75)"), 2);
+    expect(() => ratio("#000000", "#ffffff", ["rgba(0, 0, 0, 0.5)"])).toThrow(
+      "not opaque",
+    );
   });
 });
 
@@ -215,7 +374,11 @@ describe("the brand book", () => {
     // CSS and HTML features, and the classes of the artifact's own stylesheet.
     const other =
       /^(?:rw-|aria-|prefers-|backdrop-|scrollbar-(?:width|color)$|color-scheme$|data-theme$)/;
-    const book = readFileSync(join(REFERENCE, "README.md"), "utf8");
+    // The rules, not the Roadmap: its version history names removed tokens.
+    const [book = ""] = readFileSync(
+      join(REFERENCE, "README.md"),
+      "utf8",
+    ).split(/^## Roadmap$/m);
     const named = [...book.matchAll(/`([a-z][a-z0-9]*(?:-[a-z0-9]+)+)`/g)]
       .map((x) => x[1] ?? "")
       .filter((n) => !other.test(n));

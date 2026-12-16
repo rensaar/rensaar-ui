@@ -48,8 +48,8 @@ export function DrawerContent({
           className={cn(
             "flex w-full flex-col bg-surface-overlay font-sans text-md text-default shadow-xl outline-hidden",
             side === "left"
-              ? "h-3/4 animate-sheet overflow-hidden rounded-t-lg tablet:h-full tablet:w-canvas-panel-width tablet:animate-nav-sheet tablet:rounded-none tablet:border-r tablet:border-default"
-              : "h-full animate-drawer tablet:w-drawer-width tablet:border-l tablet:border-default",
+              ? "h-3/4 animate-sheet overflow-hidden rounded-t-lg tablet:h-full tablet:w-canvas-panel-width tablet:animate-nav-sheet tablet:rounded-none tablet:border-r tablet:border-elevated"
+              : "h-full animate-drawer tablet:w-drawer-width tablet:border-l tablet:border-elevated",
             "data-[state=closed]:animate-exit motion-reduce:animate-fade",
             className,
           )}

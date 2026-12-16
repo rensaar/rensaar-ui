@@ -17,7 +17,7 @@ export function RecordList({ className, ...props }: RecordListProps) {
   return (
     <ul
       className={cn(
-        "flex flex-col rounded-md border border-default bg-surface font-sans text-md shadow-xs",
+        "flex flex-col rounded-md border border-elevated bg-surface font-sans text-md shadow-xs",
         className,
       )}
       {...props}

@@ -40,7 +40,7 @@ import {
 } from "lucide-react";
 import { expect, screen, waitFor, within } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { rgb, styleWhen, token } from "../checks";
+import { expectElevatedEdge, rgb, styleWhen, token } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const AppSidebar = () => (
@@ -184,10 +184,42 @@ const meta = preview.meta({
   render: (args) => <App {...args} />,
 });
 
-/** The approved Sidebar card, rebuilt from the component. It shows from 1024px. */
+/**
+ * The approved Sidebar card, rebuilt from the component. It shows from 1024px.
+ * CurrentBetweenHovered renders the same sidebar and checks it.
+ */
 export const Card = meta.story({
+  tags: ["!test"],
   globals: atDesktop,
   render: () => <AppShell sidebar={<AppSidebar />} />,
+});
+
+/**
+ * The current item between two hovered neighbours: space-1 apart, so its ring
+ * and, in dark, its drop never merge with them. A pointer hovers one item at a
+ * time, so the neighbours are painted with the page's own hover fill.
+ */
+export const CurrentBetweenHovered = meta.story({
+  globals: atDesktop,
+  render: () => <AppShell sidebar={<AppSidebar />} />,
+  play: async ({ canvas }) => {
+    const nav = canvas.getByRole("navigation", { name: "Main" });
+    const link = (name: string) => within(nav).getByRole("link", { name });
+    const [above, current, below] = [
+      link("Home"),
+      link("Projects"),
+      link("Reports"),
+    ];
+    const gap = (a: HTMLElement, b: HTMLElement) =>
+      b.getBoundingClientRect().top - a.getBoundingClientRect().bottom;
+    await expect(gap(above, current)).toBe(token("space-1"));
+    await expect(gap(current, below)).toBe(token("space-1"));
+    for (const neighbour of [above, below]) {
+      const fill = styleWhen(neighbour, ":hover", "background-color");
+      await expect(fill).toBe(rgb("color-state-hover"));
+      neighbour.style.backgroundColor = fill ?? "";
+    }
+  },
 });
 
 /** The approved Topbar card, rebuilt from the component. */
@@ -372,7 +404,8 @@ async function sheetOpensAndCloses(
   await user.click(menu);
   const sheet = await screen.findByRole("dialog", { name: "Main" });
   const s = getComputedStyle(sheet);
-  await expect(s.boxShadow).not.toBe("none");
+  // One edge: the border in light, the shadow's ring in dark.
+  await expectElevatedEdge(sheet, ["Right"], "shadow-xl");
   await expect(s.backgroundColor).toBe(rgb("color-bg-subtle"));
   await expect(px(s.width)).toBe(token("sheet-nav-width"));
   const overlay = sheet.parentElement;

@@ -1,4 +1,5 @@
-import { color, component, layout, size, space } from "@rensaar/tokens";
+import { color, component, layout, shadow, size, space } from "@rensaar/tokens";
+import { expect } from "storybook/test";
 
 const measures = { ...component, ...layout, ...size, ...space };
 
@@ -30,6 +31,77 @@ export function rgb(name: ColourName): string {
   const theme =
     document.documentElement.dataset.theme === "dark" ? "dark" : "light";
   return computedColour(color[theme][name]);
+}
+
+/**
+ * The decorative layers inside `root` drawn in a dark band's pattern colours:
+ * the grid's lines or the dots. (A button's sheen can share a colour, but it
+ * isn't a hidden layer.)
+ */
+export function bandPatterns(root: HTMLElement): HTMLElement[] {
+  const colours = [
+    rgb("color-pattern-line-on-inverse"),
+    rgb("color-pattern-dot-on-inverse"),
+  ];
+  const layers = root.querySelectorAll<HTMLElement>('[aria-hidden="true"]');
+  return [...layers].filter((el) => {
+    const image = getComputedStyle(el).backgroundImage;
+    return colours.some((c) => image.includes(c));
+  });
+}
+
+/**
+ * A story's `play`: the band has one pattern layer, drawn in `colour`, with
+ * no opacity of its own to fade it.
+ */
+export const drawsBandPattern =
+  (colour: "color-pattern-line-on-inverse" | "color-pattern-dot-on-inverse") =>
+  async ({ canvasElement }: { canvasElement: HTMLElement }): Promise<void> => {
+    const layers = bandPatterns(canvasElement);
+    await expect(layers).toHaveLength(1);
+    for (const layer of layers) {
+      const style = getComputedStyle(layer);
+      await expect(style.backgroundImage).toContain(rgb(colour));
+      await expect(style.opacity).toBe("1");
+    }
+  };
+
+type ShadowName = keyof (typeof shadow)["light"];
+type Side = "Top" | "Right" | "Bottom" | "Left";
+
+/** A shadow token as the browser reports it, for the theme the story runs in. */
+function computedShadow(name: ShadowName): string {
+  const theme =
+    document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+  const probe = document.createElement("div");
+  probe.style.boxShadow = shadow[theme][name];
+  document.body.append(probe);
+  const computed = getComputedStyle(probe).boxShadow;
+  probe.remove();
+  return computed;
+}
+
+/**
+ * One edge for a surface with a shadow: its border is `color-border-elevated`
+ * (the border in light, none in dark) on `sides`, and its shadow is `name`,
+ * whose ring is the edge in dark.
+ */
+export async function expectElevatedEdge(
+  el: HTMLElement,
+  sides: readonly Side[],
+  name: ShadowName,
+): Promise<void> {
+  const s = getComputedStyle(el);
+  for (const side of sides)
+    await expect(s.getPropertyValue(`border-${side.toLowerCase()}-color`)).toBe(
+      rgb("color-border-elevated"),
+    );
+  // Tailwind puts empty layers in front for its rings; they draw nothing.
+  const drawn = s.boxShadow
+    .split(/,\s*(?![^(]*\))/)
+    .filter((layer) => !layer.startsWith(transparent()))
+    .join(", ");
+  await expect(drawn).toBe(computedShadow(name));
 }
 
 /** No fill at all, as the browser reports it. */

@@ -47,6 +47,8 @@ export function Tooltip({
           {...props}
           className={cn(
             "z-tooltip max-w-tooltip-max-width rounded-xs bg-surface-inverse px-2 py-1 font-sans text-xs text-on-inverse shadow-md *:focus-on-inverse",
+            // A key cap in the hint takes the inverse surface's colours.
+            "[&_kbd]:bg-inverse-hover [&_kbd]:text-on-inverse-muted [&_kbd]:shadow-none",
             "animate-fade data-[state=closed]:animate-exit",
             className,
           )}

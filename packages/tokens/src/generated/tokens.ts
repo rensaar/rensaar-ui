@@ -3,7 +3,7 @@
 /** The design system, and the version these values come from. */
 export const designSystem = {
   "name": "Rensaar Web Design System",
-  "version": "3.17"
+  "version": "3.29"
 } as const;
 
 /** Semantic colours per theme, for charts, canvas and email. In CSS use the theme utilities. */
@@ -92,7 +92,7 @@ export const color = {
     "color-glow-teal": "rgba(29, 153, 153, 0.1)",
     "color-glow-sun": "rgba(244, 183, 64, 0.12)",
     "color-chart-area": "rgba(31, 109, 185, 0.22)",
-    "color-pattern": "#dbdee3",
+    "color-pattern": "rgba(25, 31, 38, 0.1)",
     "color-avatar-1": "#e1f0ff",
     "color-avatar-1-text": "#1d4972",
     "color-avatar-2": "#dff4e5",
@@ -112,7 +112,16 @@ export const color = {
     "color-chart-2": "#0f9293",
     "color-chart-3": "#c8800d",
     "color-chart-4": "#7457a3",
-    "color-chart-5": "#78818c"
+    "color-chart-5": "#78818c",
+    "color-border-elevated": "#dbdee3",
+    "color-border-elevated-strong": "#c3c7cc",
+    "color-glow-brand-on-inverse": "rgba(79, 144, 209, 0.24)",
+    "color-glow-teal-on-inverse": "rgba(29, 153, 153, 0.12)",
+    "color-glow-sun-on-inverse": "rgba(244, 183, 64, 0.08)",
+    "color-pattern-line-on-inverse": "rgba(255, 255, 255, 0.06)",
+    "color-focus-ring-on-glow": "#1f6db9",
+    "color-pattern-dot": "rgba(25, 31, 38, 0.15)",
+    "color-pattern-dot-on-inverse": "rgba(255, 255, 255, 0.1)"
   },
   "dark": {
     "color-bg": "#0e1217",
@@ -218,7 +227,16 @@ export const color = {
     "color-chart-2": "#49b8b8",
     "color-chart-3": "#eca851",
     "color-chart-4": "#a98ed9",
-    "color-chart-5": "#888d93"
+    "color-chart-5": "#888d93",
+    "color-border-elevated": "rgba(0, 0, 0, 0)",
+    "color-border-elevated-strong": "rgba(0, 0, 0, 0)",
+    "color-glow-brand-on-inverse": "rgba(79, 144, 209, 0.24)",
+    "color-glow-teal-on-inverse": "rgba(29, 153, 153, 0.12)",
+    "color-glow-sun-on-inverse": "rgba(244, 183, 64, 0.08)",
+    "color-pattern-line-on-inverse": "rgba(255, 255, 255, 0.06)",
+    "color-focus-ring-on-glow": "#7baee2",
+    "color-pattern-dot": "rgba(255, 255, 255, 0.1)",
+    "color-pattern-dot-on-inverse": "rgba(255, 255, 255, 0.1)"
   }
 } as const;
 
@@ -248,19 +266,19 @@ export const shadow = {
     "shadow-glass-float": "inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 0 0 1px rgba(25, 31, 38, 0.06), 0 8px 24px -8px rgba(30, 52, 88, 0.18)"
   },
   "dark": {
-    "shadow-xs": "inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 0 0 1px rgba(255, 255, 255, 0.05), 0 1px 1px rgba(0, 0, 0, 0.3)",
-    "shadow-sm": "inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 0 0 1px rgba(255, 255, 255, 0.06), 0 1px 3px rgba(0, 0, 0, 0.5)",
-    "shadow-md": "inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.08), 0 6px 14px -4px rgba(0, 0, 0, 0.6)",
-    "shadow-lg": "inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 0 0 1px rgba(255, 255, 255, 0.1), 0 16px 32px -8px rgba(0, 0, 0, 0.65)",
-    "shadow-xl": "inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.12), 0 32px 64px -12px rgba(0, 0, 0, 0.75)",
+    "shadow-xs": "0 -1px 0 rgba(255, 255, 255, 0.04), 0 0 0 1px rgba(255, 255, 255, 0.08), 0 1px 1px rgba(0, 0, 0, 0.3)",
+    "shadow-sm": "0 -1px 0 rgba(255, 255, 255, 0.04), 0 0 0 1px rgba(255, 255, 255, 0.06), 0 1px 3px rgba(0, 0, 0, 0.5)",
+    "shadow-md": "0 -1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.08), 0 6px 14px -4px rgba(0, 0, 0, 0.6)",
+    "shadow-lg": "0 -1px 0 rgba(255, 255, 255, 0.07), 0 0 0 1px rgba(255, 255, 255, 0.1), 0 16px 32px -8px rgba(0, 0, 0, 0.65)",
+    "shadow-xl": "0 -1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.12), 0 32px 64px -12px rgba(0, 0, 0, 0.75)",
     "shadow-2xl": "0 0 0 1px rgba(255, 255, 255, 0.08), 0 50px 100px -20px rgba(0, 0, 0, 0.8)",
     "shadow-button-primary": "inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 0 0 1px rgba(123, 174, 226, 0.35), 0 1px 2px rgba(0, 0, 0, 0.5), 0 4px 12px -2px rgba(31, 109, 185, 0.4)",
     "shadow-button-primary-hover": "inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 0 0 1px rgba(123, 174, 226, 0.45), 0 1px 2px rgba(0, 0, 0, 0.5), 0 6px 16px -2px rgba(31, 109, 185, 0.5)",
-    "shadow-button-pressed": "inset 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(123, 174, 226, 0.3)",
+    "shadow-button-pressed": "inset 0 1px 3px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(123, 174, 226, 0.3)",
     "shadow-button-danger": "inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 0 1px rgba(234, 139, 132, 0.35), 0 1px 2px rgba(0, 0, 0, 0.5), 0 4px 12px -2px rgba(187, 64, 62, 0.35)",
     "shadow-button-secondary": "inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.5)",
     "shadow-button-secondary-hover": "inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.16), 0 1px 2px rgba(0, 0, 0, 0.5)",
-    "shadow-button-secondary-pressed": "inset 0 1px 2px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.1)",
+    "shadow-button-secondary-pressed": "inset 0 1px 3px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(255, 255, 255, 0.1)",
     "shadow-thumb": "inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.06), 0 1px 3px rgba(0, 0, 0, 0.5)",
     "shadow-field": "inset 0 1px 2px rgba(0, 0, 0, 0.3)",
     "shadow-field-rest": "0 1px 2px rgba(0, 0, 0, 0.4)",
@@ -514,7 +532,6 @@ export const component = {
   "grid-filter-row": "60px minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.2fr) 28px",
   "opacity-disabled": "0.5",
   "opacity-logo-strip": "0.7",
-  "opacity-band-pattern": "0.25",
   "opacity-illo-dash": "0.6",
   "opacity-chart-area": "0.12",
   "motion-enter-offset": "8px",
@@ -524,7 +541,10 @@ export const component = {
   "motion-check-scale": "0.6",
   "card-hover-lift": "1px",
   "illo-stroke": "1.5px",
-  "icon-stroke": "1.75"
+  "icon-stroke": "1.75",
+  "hero-drift-x": "12%",
+  "hero-drift-y": "10%",
+  "hero-drift-scale": "1.08"
 } as const;
 
 /** Motion durations. */
@@ -538,7 +558,8 @@ export const duration = {
   "duration-stagger": "30ms",
   "duration-spinner": "800ms",
   "duration-spinner-reduced": "2400ms",
-  "duration-skeleton": "1400ms"
+  "duration-skeleton": "1400ms",
+  "duration-hero-settle": "5000ms"
 } as const;
 
 /** Motion curves. */
@@ -546,7 +567,8 @@ export const easing = {
   "ease-standard": "cubic-bezier(0.2, 0, 0, 1)",
   "ease-enter": "cubic-bezier(0, 0, 0.2, 1)",
   "ease-exit": "cubic-bezier(0.4, 0, 1, 1)",
-  "ease-spring": "cubic-bezier(0.2, 1.2, 0.3, 1)"
+  "ease-spring": "cubic-bezier(0.2, 1.2, 0.3, 1)",
+  "ease-drift": "cubic-bezier(0.37, 0, 0.63, 1)"
 } as const;
 
 /** Stacking order. */
@@ -1539,6 +1561,11 @@ export const tokenInfo = {
     "family": "duration",
     "usage": "One skeleton shimmer pass."
   },
+  "duration-hero-settle": {
+    "tier": "primitive",
+    "family": "duration",
+    "usage": "How long the hero glows take to glide into place after the page loads: the default, and also the most a page may set (WCAG 2.2.2 allows motion that ends within 5 s without a pause control). The library exposes it as one setting, from 0 (no motion) to 5 s; teal and sun take fixed shares of it."
+  },
   "ease-standard": {
     "tier": "primitive",
     "family": "easing",
@@ -1558,6 +1585,11 @@ export const tokenInfo = {
     "tier": "primitive",
     "family": "easing",
     "usage": "A gentle overshoot for switch thumbs, checkmarks and toasts; never for large surfaces."
+  },
+  "ease-drift": {
+    "tier": "primitive",
+    "family": "easing",
+    "usage": "The hero backdrop settling into place: a sine in-out, so it starts and stops softly."
   },
   "z-sticky": {
     "tier": "primitive",
@@ -1722,12 +1754,12 @@ export const tokenInfo = {
   "color-text-inverse": {
     "tier": "semantic",
     "family": "color",
-    "usage": "Text on color-bg-inverse and color-surface-inverse."
+    "usage": "Text on color-bg-inverse (marketing bands, the auth panel). Not on color-surface-inverse, which turns light in dark: use color-text-on-inverse there."
   },
   "color-text-inverse-muted": {
     "tier": "semantic",
     "family": "color",
-    "usage": "Secondary text on inverse grounds."
+    "usage": "Secondary text on color-bg-inverse. On color-surface-inverse use color-text-on-inverse-muted."
   },
   "color-border": {
     "tier": "semantic",
@@ -2017,17 +2049,17 @@ export const tokenInfo = {
   "color-glow-brand": {
     "tier": "semantic",
     "family": "color",
-    "usage": "Hero and CTA glow: the main stop, brand blue."
+    "usage": "Glow on page backgrounds (the Hero): the main stop, brand blue. On color-bg-inverse use color-glow-brand-on-inverse."
   },
   "color-glow-teal": {
     "tier": "semantic",
     "family": "color",
-    "usage": "Hero glow: the cool secondary stop."
+    "usage": "Glow on page backgrounds (the Hero): the cool secondary stop. On color-bg-inverse use color-glow-teal-on-inverse."
   },
   "color-glow-sun": {
     "tier": "semantic",
     "family": "color",
-    "usage": "Hero glow: the warm \"dawn\" stop that echoes the sun."
+    "usage": "Glow on page backgrounds (the Hero): the warm dawn stop. On color-bg-inverse use color-glow-sun-on-inverse."
   },
   "color-chart-area": {
     "tier": "semantic",
@@ -2037,7 +2069,7 @@ export const tokenInfo = {
   "color-pattern": {
     "tier": "semantic",
     "family": "color",
-    "usage": "Dot grids and line patterns behind marketing heroes and empty states."
+    "usage": "Lines of a pattern on a page background (rw-pattern-grid). Translucent, so lines read the same over the plain page and over the hero glows. Dots use color-pattern-dot."
   },
   "color-avatar-1": {
     "tier": "semantic",
@@ -2138,6 +2170,51 @@ export const tokenInfo = {
     "tier": "semantic",
     "family": "color",
     "usage": "Forecasts, targets, \"other\": slate. Draw forecasts outlined or hatched, not solid."
+  },
+  "color-border-elevated": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Border of a surface that also has an elevation shadow (cards, tables, menus, popovers, dialogs, toasts). In light it is color-border; in dark it is transparent because the shadow-* ring is the edge there, so the edge is never doubled."
+  },
+  "color-border-elevated-strong": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "The hover border of an interactive elevated surface (interactive card, feature card). Transparent in dark for the same reason as color-border-elevated."
+  },
+  "color-glow-brand-on-inverse": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Main glow stop on color-bg-inverse (CtaBand, inverse sections, the auth panel). The same in both themes, because the band is dark in both."
+  },
+  "color-glow-teal-on-inverse": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Cool secondary glow stop on color-bg-inverse."
+  },
+  "color-glow-sun-on-inverse": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Warm glow stop on color-bg-inverse."
+  },
+  "color-pattern-line-on-inverse": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Grid lines of a pattern on an inverse band (CtaBand). The same strength in both themes, because the band is dark in both."
+  },
+  "color-focus-ring-on-glow": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Focus ring inside the Hero, over the dawn backdrop. In light the glows tint the page blue-green and color-focus-ring falls to about 2.9:1 there, so the ring takes brand blue (4.4:1 at the worst point any glow reaches); in dark it is the normal ring."
+  },
+  "color-pattern-dot": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Dots of a pattern on a page background (rw-pattern-dots: the Hero, big empty states). Translucent, so a dot reads the same over the plain page and over the hero glows (about 1.3:1 to 1.4:1 against what lies under it, in both themes)."
+  },
+  "color-pattern-dot-on-inverse": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Dots of a pattern on an inverse band. Stronger than lines because a dot covers less area, so both read equally faint."
   },
   "shadow-xs": {
     "tier": "semantic",
@@ -3019,11 +3096,6 @@ export const tokenInfo = {
     "family": "effect",
     "usage": "Customer logos at rest in a logo strip; full on hover."
   },
-  "opacity-band-pattern": {
-    "tier": "component",
-    "family": "effect",
-    "usage": "The grid pattern on inverse marketing bands."
-  },
   "opacity-illo-dash": {
     "tier": "component",
     "family": "effect",
@@ -3073,6 +3145,21 @@ export const tokenInfo = {
     "tier": "component",
     "family": "effect",
     "usage": "Lucide stroke width in the UI."
+  },
+  "hero-drift-x": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "How far from its rest position a hero glow starts, sideways, as a share of the glow's own width (a transform percentage). The brand glow starts half this away."
+  },
+  "hero-drift-y": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "How far above its rest position the teal and sun glows start, as a share of the glow's own height. The brand glow does not move vertically."
+  },
+  "hero-drift-scale": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "The brand glow starts at this scale and settles to 1. Scale spreads the glow; it never makes its peak brighter."
   }
 } as const;
 
@@ -3901,6 +3988,70 @@ export const contrast = [
     "min": 3,
     "ratio": 7.11,
     "what": "focus ring on the inverse band"
+  },
+  {
+    "theme": "light",
+    "fg": "color-text-inverse",
+    "bg": "color-pattern-line-on-inverse",
+    "min": 4.5,
+    "ratio": 8.16,
+    "what": "text on the inverse band, at the glow's peak on a grid crossing"
+  },
+  {
+    "theme": "light",
+    "fg": "color-text-inverse-muted",
+    "bg": "color-pattern-line-on-inverse",
+    "min": 4.5,
+    "ratio": 4.81,
+    "what": "text on the inverse band, at the glow's peak on a grid crossing"
+  },
+  {
+    "theme": "light",
+    "fg": "color-brand-text-inverse",
+    "bg": "color-pattern-line-on-inverse",
+    "min": 4.5,
+    "ratio": 4.83,
+    "what": "text on the inverse band, at the glow's peak on a grid crossing"
+  },
+  {
+    "theme": "light",
+    "fg": "color-focus-ring-on-band",
+    "bg": "color-pattern-line-on-inverse",
+    "min": 3,
+    "ratio": 3.5,
+    "what": "focus ring on the inverse band, at the glow's peak on a grid crossing"
+  },
+  {
+    "theme": "light",
+    "fg": "color-text-inverse",
+    "bg": "color-pattern-dot-on-inverse",
+    "min": 4.5,
+    "ratio": 8.56,
+    "what": "text on the inverse band, at the glow's peak on a dot"
+  },
+  {
+    "theme": "light",
+    "fg": "color-text-inverse-muted",
+    "bg": "color-pattern-dot-on-inverse",
+    "min": 4.5,
+    "ratio": 5.04,
+    "what": "text on the inverse band, at the glow's peak on a dot"
+  },
+  {
+    "theme": "light",
+    "fg": "color-brand-text-inverse",
+    "bg": "color-pattern-dot-on-inverse",
+    "min": 4.5,
+    "ratio": 5.07,
+    "what": "text on the inverse band, at the glow's peak on a dot"
+  },
+  {
+    "theme": "light",
+    "fg": "color-focus-ring-on-band",
+    "bg": "color-pattern-dot-on-inverse",
+    "min": 3,
+    "ratio": 3.66,
+    "what": "focus ring on the inverse band, at the glow's peak on a dot"
   },
   {
     "theme": "light",
@@ -5069,6 +5220,70 @@ export const contrast = [
     "min": 3,
     "ratio": 6.82,
     "what": "focus ring on the inverse band"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-text-inverse",
+    "bg": "color-pattern-line-on-inverse",
+    "min": 4.5,
+    "ratio": 7.85,
+    "what": "text on the inverse band, at the glow's peak on a grid crossing"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-text-inverse-muted",
+    "bg": "color-pattern-line-on-inverse",
+    "min": 4.5,
+    "ratio": 4.62,
+    "what": "text on the inverse band, at the glow's peak on a grid crossing"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-brand-text-inverse",
+    "bg": "color-pattern-line-on-inverse",
+    "min": 4.5,
+    "ratio": 4.65,
+    "what": "text on the inverse band, at the glow's peak on a grid crossing"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-focus-ring-on-band",
+    "bg": "color-pattern-line-on-inverse",
+    "min": 3,
+    "ratio": 3.36,
+    "what": "focus ring on the inverse band, at the glow's peak on a grid crossing"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-text-inverse",
+    "bg": "color-pattern-dot-on-inverse",
+    "min": 4.5,
+    "ratio": 8.31,
+    "what": "text on the inverse band, at the glow's peak on a dot"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-text-inverse-muted",
+    "bg": "color-pattern-dot-on-inverse",
+    "min": 4.5,
+    "ratio": 4.89,
+    "what": "text on the inverse band, at the glow's peak on a dot"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-brand-text-inverse",
+    "bg": "color-pattern-dot-on-inverse",
+    "min": 4.5,
+    "ratio": 4.92,
+    "what": "text on the inverse band, at the glow's peak on a dot"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-focus-ring-on-band",
+    "bg": "color-pattern-dot-on-inverse",
+    "min": 3,
+    "ratio": 3.56,
+    "what": "focus ring on the inverse band, at the glow's peak on a dot"
   },
   {
     "theme": "dark",

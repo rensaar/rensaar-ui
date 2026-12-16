@@ -32,6 +32,8 @@ Two themes, light first; set `data-theme="dark"` on `<html>`.
 
 - **Grounds and elevation:** `color-bg` content area · `color-bg-subtle` sidebar, table headers, card footers · `color-bg-muted` tracks, addons · `color-surface` cards and inputs · `color-surface-raised` popovers, secondary buttons · `color-surface-overlay` menus, dialogs, toasts · `color-surface-thumb` the selected segment. In dark each step is visibly lighter than the one below (#0e1217 → #161a1f → #20252c → #252a31), because dark interfaces show elevation with lightness, not shadow.
 - **Inverse:** `color-bg-inverse` for marketing bands (a deep steel #172330 in dark, lighter than the page so the band still reads) with `color-text-inverse` (+ `-muted`), `color-brand-text-inverse`, `color-inverse-ring`, `-band-hover`, `-band-divider`. `color-surface-inverse` is a true inversion in both themes — dark ink in light, pale steel in dark — for the inverse toast, tooltips and the bulk-action bar, with `color-text-on-inverse` (+ `-muted`), `color-brand-text-on-inverse`, `color-inverse-hover` and `color-inverse-divider`.
+- **Two inverse families, never mixed.** `color-bg-inverse` (bands, the auth panel) is dark in both themes, so everything on it uses the fixed `*-inverse` and `*-on-inverse` band colours: `color-text-inverse`, `color-brand-text-inverse`, `color-focus-ring-on-band`, `color-inverse-ring`, the `color-glow-*-on-inverse` glows and the `color-pattern-*-on-inverse` patterns. `color-surface-inverse` (toasts, tooltips, the bulk bar, the save bar) flips with the theme, so everything on it uses the `color-*-on-inverse` set that flips with it: `color-text-on-inverse`, `color-brand-text-on-inverse`, `color-focus-ring-on-inverse`, `color-inverse-hover`, `color-inverse-divider`. Page colours (`color-text`, `color-pattern`, `color-glow-brand`, `color-surface`…) never go inside either; components nested inside (a key cap, a ghost button) take that surface's colours.
+- **One edge per surface.** A surface with an elevation shadow (cards, tables, menus, popovers, dialogs, toasts, palettes) takes its border colour from `color-border-elevated` (hover: `color-border-elevated-strong`): the normal border in light, transparent in dark, because in dark the `shadow-*` ring is the edge. A surface without a border relies on that ring alone. Never add a `color-border` border on top of an elevation shadow. A surface with no shadow keeps `color-border` in both themes (a flat card, the docked sidebar); one that gains a shadow when it floats (the sidebar as a navigation sheet, `.rw-sidebar--sheet`) switches to `color-border-elevated` with it. Single-side borders (a drawer's left edge) follow the same rule. Brand borders (the featured price card, UpgradePrompt) are accents and stay.
 - **Controls:** `color-switch-track`, `color-switch-thumb`; `color-surface-raised-1` is the level-3 surface in dark.
 - **Text:** `color-text` · `color-text-strong` headings and figures · `color-text-muted` meta and help · `color-text-placeholder` placeholders only · `color-text-disabled` disabled only. Readable text passes 4.5:1 on every ground in both themes; placeholder and disabled text are exempt.
 - **Borders:** `color-border` hairlines · `color-border-strong` emphasis · `color-border-field` text fields at rest (soft, about 1.7:1) · `color-border-control` checkboxes, radios and every field on hover (3:1). Buttons and pills have no border: they use ring shadows.
@@ -42,7 +44,7 @@ Two themes, light first; set `data-theme="dark"` on `<html>`.
 - **Gradient stops:** `color-sheen` (filled buttons), `color-glow-brand` / `-teal` / `-sun` (hero and inverse bands), `color-chart-area` (sparklines and area charts).
 - **Avatars:** `color-avatar-1…5` with `-text`, picked by a hash of the person's id, so initials aren't all blue.
 - **Charts:** `color-chart-1…4` (brand, teal, amber, violet), `color-chart-5` slate for forecasts — drawn outlined or dashed, never as solid bars beside actuals. All pass 3:1 on white.
-- **Illustration:** `color-illo-line`, `-fill`, `-fill-2`, `-accent`, `-sun`; `color-pattern`.
+- **Illustration:** `color-illo-line`, `-fill`, `-fill-2`, `-accent`, `-sun`; `color-pattern` (on page backgrounds); `color-pattern-line-on-inverse` and `color-pattern-dot-on-inverse` (on inverse bands, the same in both themes).
 
 ## Gradients
 
@@ -85,7 +87,7 @@ For things that float over moving or visual content. `.rw-glass` (sticky bars): 
 
 ## Motion
 
-`duration-instant` 50 press · `duration-fast` 100 hover · `duration-base` 160 menus, popovers, tooltips, switches · `duration-slow` 240 dialogs, drawers, toasts · `duration-slower` 360 mobile sheets and marketing reveals · `duration-exit` 120 anything leaving · `duration-stagger` 30 between revealed items. Easing: `ease-standard`, `ease-enter`, `ease-exit`, and a gentle `ease-spring` for small things only. Ready-made: `rw-anim-menu`, `-dialog`, `-toast`, `-fade`, `-reveal`. Animate opacity and transform only; under `prefers-reduced-motion` movement becomes a fade and nothing lifts or presses.
+`duration-instant` 50 press · `duration-fast` 100 hover · `duration-base` 160 menus, popovers, tooltips, switches · `duration-slow` 240 dialogs, drawers, toasts · `duration-slower` 360 mobile sheets and marketing reveals · `duration-exit` 120 anything leaving · `duration-stagger` 30 between revealed items. Easing: `ease-standard`, `ease-enter`, `ease-exit`, and a gentle `ease-spring` for small things only. Ready-made: `rw-anim-menu`, `-dialog`, `-toast`, `-fade`, `-reveal`. Animate opacity and transform only; under `prefers-reduced-motion` movement becomes a fade and nothing lifts or presses. **Hero settle:** the only decorative motion is the Hero's dawn backdrop. With `motion="settle"` (the default; `"still"` is the alternative), its three glows glide once into place when the page loads, by `transform` only, with `ease-drift`, over one library setting, `duration-hero-settle` (5 s by default, configurable from 0 to 5 s and capped there; teal and sun take 0.875 and 0.9375 of it), from offsets of `hero-drift-x` / `-y` / `-scale`. It ends inside 5 s, so it needs no pause control (WCAG 2.2.2). It never loops or replays on scroll, and it doesn't run under reduced motion. Auth pages, inverse bands and app screens stay still.
 
 ## Iconography
 
@@ -94,7 +96,7 @@ Lucide, inline SVG, stroke `icon-stroke` (1.75), on `currentColor`: 16px in butt
 ## Graphics and illustration
 
 - **Spot illustrations:** flat front-view line-and-fill drawings of panel rows, boundaries, inverters, cable routes, batteries and outcomes; 160 × 120, `illo-stroke` 1.5px, coloured only by the `color-illo-*` roles. For first-run empty states, onboarding, success screens and marketing features. Not for filtered "no results" states, tables, forms or navigation.
-- **Patterns:** `rw-pattern-dots`, `rw-pattern-grid`, `rw-glow`, `rw-hero-backdrop`, faded with `rw-fade-mask` — behind marketing heroes, inverse bands, auth pages and big empty states only.
+- **Patterns:** `rw-pattern-dots` (in `color-pattern-dot`), `rw-pattern-grid` (in `color-pattern`), `rw-glow` and `rw-hero-backdrop`, faded with `rw-fade-mask`. They go behind marketing heroes and big empty states only, and patterns are always optional. The Hero takes `pattern` none (default), `dots` or `grid` through `.rw-hero-pattern`, which keeps the pattern out of the text column and fades it from the top: dots or lines frame the headline from about 1050 px wide and never sit under text. Inverse bands (CtaBand, StatsBand) also default to no pattern; they may take `.rw-band-pattern--grid` or `--dots` in the inverse pattern colours. **At most one patterned surface per page, the hero and bands counted together.** Auth pages use the glow only.
 - **Product imagery:** real product screens (or precise vector renders of them) in a browser frame with `shadow-2xl`, a lit top edge and a slight 8° tilt. No stock photos, people, abstract 3D renders or emoji.
 
 ## Canvas surfaces
@@ -172,6 +174,28 @@ Drawn in v3.10: NoAccessPage, OfflinePage, ConnectionBanner, UpgradePrompt and K
 Drawn in v3.12, for parts the library already had: AccountMenu, ThemeSwitch, NumberInput, Banner, SkipLink, GroupError and ChartStates; the error toast, the shortened breadcrumb, cursor pagination (First / Next), the file drop state and SiteNav's minimal variant. Removed: numbered pagination, and `Nav` (use SiteNav, minimal variant).
 
 v3.13 restores the marketing glows, patterns and button sheen that v3.11–v3.12 lost on this page: gradients are written in `components/bundle.css` again (built from colour tokens), and fine-grained values moved from `component` to a new `effect` family so each family stays within this page's 60-token limit.
+
+v3.29 sets sidebar items (`.rw-nav-section`) `space-1` apart instead of 1px, so the current item's ring and drop shadow no longer merge with a hovered neighbour. The Hero notes now say `.rw-hero-pattern` takes no `rw-fade-mask`.
+
+v3.28 replaces v3.27's endless drift with a one-time settle: the hero glows glide into place in under 5 s after load, then hold. `motion` is `settle` (default) or `still`, and there is no pause control. The three `duration-hero-drift-*` tokens became one, `duration-hero-settle` (5000ms). It is the default and the ceiling of a library setting for 0–5 s.
+
+v3.27 gives the Hero two options. `motion`: `drift` (default, the dawn glows move slowly) or `still`. `pattern`: none (default), `dots` or `grid`, kept out of the text column. New tokens: `duration-hero-drift-brand`, `-teal`, `-sun`, `ease-drift`, `hero-drift-x`, `-y`, `-scale`, `color-pattern-dot` and `color-focus-ring-on-glow`. `color-pattern` is now translucent in light, so the pattern no longer fades into the glow. The rule is now one patterned surface per page.
+
+v3.25–v3.26 correct the band contrast notes: the worst point is the brand glow's peak at the band's top edge under a crossing of two grid lines; measured on the rendered band in Chromium at 2x, text-inverse-muted is 4.66 (dark) and focus-ring-on-band 3.39. No visual change.
+
+v3.24 settles the last three surfaces under "One edge per surface": the drawer's left border becomes `color-border-elevated`; the sidebar used as a navigation sheet takes `.rw-sidebar--sheet` (shadow plus elevated border) while the docked sidebar keeps `color-border`; a flat card, with no shadow, keeps `color-border` in both themes.
+
+v3.23 removes the unused `opacity-band-pattern` token.
+
+v3.22 finishes v3.21: the dark `shadow-xs` to `shadow-xl` drew their top highlight inside the surface (`inset 0 1px 0`), which, once the border became transparent, sat 1 px below the ring and read as a double line at the top. The highlight now sits on the ring (`0 -1px 0 0`), so the top edge is one slightly brighter line.
+
+v3.21 removes the doubled edge in dark: surfaces with both a 1 px border and an elevation shadow showed the border and the shadow's 1 px ring side by side (about 2 px). They now take `color-border-elevated`, transparent in dark, and the smallest shadow's dark ring rises from 5% to 8% white so cards and tables keep the same edge strength as table dividers. Light is unchanged.
+
+v3.20 softens the pressed state in dark: the inner top shadow of `shadow-button-pressed` (primary, danger) goes from 45% to 22% black and of `shadow-button-secondary-pressed` from 40% to 20%, both over 3 px, so a pressed button reads as recessed instead of growing a dark top line. Light is unchanged.
+
+v3.19 is an audit of the same mistake elsewhere: the band and auth-panel glows used the page glows, which differ by theme, so light-theme bands glowed weaker (and warmer) than dark ones; they now use fixed `color-glow-*-on-inverse` colours. Key caps in any tooltip and ghost buttons in the inverse toast now take the inverse surface's colours. The usage notes on `color-text-inverse`, `-muted` and the page glows now say which surface they belong to.
+
+v3.18 fixes the CtaBand pattern, which reused the light-background `color-pattern` and so looked strong in light and invisible in dark: inverse bands now default to no pattern, and may take `grid` or `dots` in two new colours (`color-pattern-line-on-inverse` 6% white, `color-pattern-dot-on-inverse` 10% white) that read the same in both themes. `opacity-band-pattern` was deprecated here and removed in v3.23 (nothing used it).
 
 v3.14 gives the auth brand panel (SignIn, SignUp, VerifyCode, from 1024 px) the band glow, the product statement in `display-sm` and three product points with icon tiles. No grid, pattern or drawing.
 

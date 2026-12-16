@@ -18,7 +18,7 @@ export const DialogClose = Primitive.Close;
 
 const dialogVariants = cva(
   [
-    "group/dialog relative flex w-full flex-col rounded-t-lg border border-default bg-surface-overlay font-sans text-md text-default shadow-xl outline-hidden",
+    "group/dialog relative flex w-full flex-col rounded-t-lg border border-elevated bg-surface-overlay font-sans text-md text-default shadow-xl outline-hidden",
     "animate-sheet data-[state=closed]:animate-exit motion-reduce:animate-fade",
     "tablet:rounded-lg tablet:animate-dialog tablet:motion-reduce:animate-fade",
   ],

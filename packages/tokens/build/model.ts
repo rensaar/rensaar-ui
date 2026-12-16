@@ -164,13 +164,17 @@ export function loadModel(source: Json = toDtcg(readBundle())): Model {
     semantic: 1,
     component: 2,
   };
-  /** Follow aliases to a literal. A tier may only point at a lower one. */
+  /**
+   * Follow aliases to a literal. A token may point at its own tier or a lower
+   * one, never a higher one, and never round a loop (ADR 0021).
+   */
   const resolve = (
     type: string,
     v: unknown,
     theme: Theme,
     from: Tier,
     unit: string | undefined,
+    seen: readonly string[],
   ): string => {
     const ref = refOf(v);
     if (ref === undefined) return css(type, v, unit);
@@ -178,14 +182,17 @@ export function loadModel(source: Json = toDtcg(readBundle())): Model {
     const target = raw.get(name);
     if (!target || ref !== `${target.tier}.${target.family}.${name}`)
       throw new Error(`{${ref}} is not a token`);
-    if (ORDER[target.tier] >= ORDER[from])
-      throw new Error(`a ${from} token may not point at {${ref}}`);
+    if (ORDER[target.tier] > ORDER[from])
+      throw new Error(`a ${from} token may not point up at {${ref}}`);
+    if (seen.includes(name))
+      throw new Error(`a loop of aliases: ${[...seen, name].join(" → ")}`);
     return resolve(
       target.t.$type,
       modeValue(target.t, theme),
       theme,
       target.tier,
       target.t.$extensions?.[UNIT] as string | undefined,
+      [...seen, name],
     );
   };
   const modeValue = (t: RawToken, theme: Theme): unknown => {
@@ -196,7 +203,7 @@ export function loadModel(source: Json = toDtcg(readBundle())): Model {
   const tokens = [...raw].map(([name, { tier, family, t }]): Token => {
     const unit = t.$extensions?.[UNIT] as string | undefined;
     const value = (th: Theme) =>
-      resolve(t.$type, modeValue(t, th), th, tier, unit);
+      resolve(t.$type, modeValue(t, th), th, tier, unit, [name]);
     const alias = (th: Theme) => refOf(modeValue(t, th))?.split(".").pop();
     return {
       name,

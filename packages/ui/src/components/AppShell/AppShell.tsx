@@ -162,7 +162,7 @@ export function Sidebar({ className, children, ...props }: SidebarProps) {
             }}
             className={cn(
               sidebarClasses,
-              "fixed inset-y-0 left-0 flex w-sheet-nav-width max-w-5/6 shadow-xl outline-hidden",
+              "fixed inset-y-0 left-0 flex w-sheet-nav-width max-w-5/6 border-elevated shadow-xl outline-hidden",
               "animate-nav-sheet data-[state=closed]:animate-exit motion-reduce:animate-fade",
             )}
           >
@@ -249,7 +249,7 @@ export function SidebarGroup({
   useShell("SidebarGroup");
   return (
     <div
-      className={cn("flex flex-col gap-px not-first:mt-3", className)}
+      className={cn("flex flex-col gap-1 not-first:mt-3", className)}
       {...props}
     >
       {label ? (

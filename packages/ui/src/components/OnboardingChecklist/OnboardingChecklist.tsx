@@ -80,7 +80,7 @@ export function OnboardingChecklist({
     <section
       aria-labelledby={id}
       className={cn(
-        "w-full max-w-checklist-width overflow-hidden rounded-lg border border-default bg-surface font-sans text-md shadow-sm",
+        "w-full max-w-checklist-width overflow-hidden rounded-lg border border-elevated bg-surface font-sans text-md shadow-sm",
         className,
       )}
       {...props}

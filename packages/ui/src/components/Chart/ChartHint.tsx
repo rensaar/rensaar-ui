@@ -57,7 +57,7 @@ export function ChartHint({
   return (
     <div
       className={cn(
-        "pointer-events-none w-max max-w-full min-w-chart-hint-min-width rounded-md border border-default bg-surface-overlay px-3 py-2 font-sans text-sm text-muted shadow-lg",
+        "pointer-events-none w-max max-w-full min-w-chart-hint-min-width rounded-md border border-elevated bg-surface-overlay px-3 py-2 font-sans text-sm text-muted shadow-lg",
         className,
       )}
       {...props}

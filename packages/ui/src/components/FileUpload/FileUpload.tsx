@@ -253,7 +253,7 @@ export function FileItem({
     <li
       data-status={status}
       className={cn(
-        "flex items-center gap-3 rounded-md border border-default bg-surface p-3 font-sans shadow-xs",
+        "flex items-center gap-3 rounded-md border border-elevated bg-surface p-3 font-sans shadow-xs",
         className,
       )}
       {...props}
