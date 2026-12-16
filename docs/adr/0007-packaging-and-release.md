@@ -48,4 +48,5 @@ what §11.1 wrote down, or needed a choice it didn't make.
 - The smoke test needs the network and adds about a minute to CI.
 - Storybook's Vercel deploy is written but skipped until a project is linked
   (repository variables `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, secret
-  `VERCEL_TOKEN`).
+  `VERCEL_TOKEN`). Amended by [ADR 0022](0022-deploy-storybook-by-hand.md):
+  Storybook deploys only by hand, from the Deploy workflow.

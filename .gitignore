@@ -24,3 +24,6 @@ coverage/
 
 # Local package tarballs (pack-and-install smoke test)
 *.tgz
+
+# Vercel CLI settings and build output (deployment.yml)
+.vercel

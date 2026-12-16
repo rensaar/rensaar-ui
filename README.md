@@ -216,3 +216,49 @@ new versions to GitHub Packages and creates the GitHub releases. The whole
 process, step by step: [`docs/RELEASING.md`](docs/RELEASING.md).
 
 Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before adding a component.
+
+## Deployment
+
+Storybook is hosted on **Vercel**, in the SolarLayout team, behind Vercel's
+deployment protection: only signed-in team members can open it.
+`apps/storybook/vercel.json` sets `git.deploymentEnabled: false`, so pushing
+does **not** deploy. Deployment is always the **Deploy** workflow
+(`.github/workflows/deployment.yml`), run by hand from the Actions tab on
+`main`, choosing `Production`, the only environment
+([ADR 0022](docs/adr/0022-deploy-storybook-by-hand.md)). After deploying, it
+checks that the site refuses a visitor who isn't signed in.
+
+### What the deployment needs
+
+Configure these once, before the first run.
+
+**Environment**: Settings ▸ Environments. Create `Production`, and under
+**Deployment branches and tags** allow `main` only. The workflow's dropdown
+lists the repository's environments. Add reviewers if a deploy should need
+approval.
+
+**Secret**, in the `Production` environment (Settings ▸ Environments ▸
+Production ▸ Environment secrets), not the repository, so only a run from
+`main` can read it:
+
+| Secret         | Where to get it                                                                 |
+| -------------- | ------------------------------------------------------------------------------- |
+| `VERCEL_TOKEN` | Vercel ▸ Account Settings ▸ Tokens. Scope it to the team that owns the project. |
+
+**Variables**: Settings ▸ Secrets and variables ▸ Actions ▸ Variables:
+
+| Variable            | Where to get it                                        |
+| ------------------- | ------------------------------------------------------ |
+| `VERCEL_ORG_ID`     | Vercel ▸ Team Settings ▸ General ▸ Team ID             |
+| `VERCEL_PROJECT_ID` | Vercel ▸ the project ▸ Settings ▸ General ▸ Project ID |
+
+**On the Vercel project itself:**
+
+- **Imported from GitHub** (`rensaar/rensaar-ui`), with **Root Directory**
+  `apps/storybook`.
+- **Framework preset, build, install and output settings:** leave as they
+  are. `vercel.json` sets them, and the workflow's `vercel build` reads it.
+- **Deployment Protection:** Vercel Authentication on. After the first
+  deploy, open the production address in a private window: it must ask you to
+  sign in.
+- **Environment variables:** none.
