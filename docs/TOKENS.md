@@ -33,13 +33,14 @@ import refuses any other.
    brand book and the cards. Update the components to match.
 5. Look at the result in Storybook, in both themes.
 6. Commit the copy and the generated files together, with a changeset. Name
-   the version and the artifact's revision in the commit message, as
-   `BUNDLE-README.md` gives it ("artifact version 1797421379-c357"). The
-   import doesn't keep that file, so the commit is where the revision is
-   recorded.
+   the version and the artifact's revision in the commit message.
 
-The import stops if the folder's version isn't the one you named. A test fails
-if a file in the copy changes in any other way.
+The import reads the bundle's `release.json`, which the design system writes
+after each publish. It stops if that file names another version than
+`tokens.json`, or if any file it lists has a different SHA-256, and it records
+the artifact's revision (`artifactVersion`) in `design/web-ds.json`. It also
+stops if the folder's version isn't the one you named. A test fails if a file
+in the copy changes in any other way.
 
 ## How a token is written
 

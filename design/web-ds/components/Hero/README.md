@@ -38,7 +38,7 @@ When the page loads, the glows glide once into their rest positions and stop. No
 
 ## Pattern (optional)
 - `pattern`: `none` (default), `dots` or `grid`. With `none` the hero is the backdrop alone; nothing else changes.
-- A pattern is `.rw-hero-pattern` plus `rw-pattern-dots` or `rw-pattern-grid`, plus `rw-fade-mask`. It is one absolute layer above the backdrop and below the content.
+- A pattern is `.rw-hero-pattern` plus `rw-pattern-dots` or `rw-pattern-grid`, with no `rw-fade-mask`: `.rw-hero-pattern` has its own mask, which fades from the top and keeps the text column clear. It is one absolute layer above the backdrop and below the content.
 - Dots use `color-pattern-dot` and lines `color-pattern`. Both are translucent, so the pattern reads the same over the plain page and over the glows, in both themes:
   - dots: about 1.34–1.36:1 in light and 1.30–1.36:1 in dark against what lies under them;
   - lines: about 1.2:1.

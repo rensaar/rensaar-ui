@@ -175,6 +175,8 @@ Drawn in v3.12, for parts the library already had: AccountMenu, ThemeSwitch, Num
 
 v3.13 restores the marketing glows, patterns and button sheen that v3.11–v3.12 lost on this page: gradients are written in `components/bundle.css` again (built from colour tokens), and fine-grained values moved from `component` to a new `effect` family so each family stays within this page's 60-token limit.
 
+v3.29 sets sidebar items (`.rw-nav-section`) `space-1` apart instead of 1px, so the current item's ring and drop shadow no longer merge with a hovered neighbour. The Hero notes now say `.rw-hero-pattern` takes no `rw-fade-mask`.
+
 v3.28 replaces v3.27's endless drift with a one-time settle: the hero glows glide into place in under 5 s after load, then hold. `motion` is `settle` (default) or `still`, and there is no pause control. The three `duration-hero-drift-*` tokens became one, `duration-hero-settle` (5000ms). It is the default and the ceiling of a library setting for 0–5 s.
 
 v3.27 gives the Hero two options. `motion`: `drift` (default, the dawn glows move slowly) or `still`. `pattern`: none (default), `dots` or `grid`, kept out of the text column. New tokens: `duration-hero-drift-brand`, `-teal`, `-sun`, `ease-drift`, `hero-drift-x`, `-y`, `-scale`, `color-pattern-dot` and `color-focus-ring-on-glow`. `color-pattern` is now translucent in light, so the pattern no longer fades into the glow. The rule is now one patterned surface per page.

@@ -64,8 +64,8 @@
   },
   "lastChange": {
     "by": "Arun Patra",
-    "at": "2026-12-16T11:45:00Z",
+    "at": "2026-12-16T12:05:00Z",
     "via": "Claude",
-    "note": "v3.28: Hero motion is a one-time settle (glows glide into place after load) in a library setting of 0-5 s, default and cap 5 s, so no pause control is needed; still remains the alternative."
+    "note": "v3.29: sidebar nav items space-1 apart (the current chip no longer merges with a hovered neighbour); Hero pattern note fixed (no rw-fade-mask)."
   }
 }

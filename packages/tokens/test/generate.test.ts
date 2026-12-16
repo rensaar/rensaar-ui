@@ -13,7 +13,9 @@ import {
   PACKAGE_ROOT,
   readBundle,
   readPin,
+  readRelease,
   REFERENCE,
+  releaseProblems,
 } from "../build/reference.ts";
 
 const m = loadModel();
@@ -36,6 +38,9 @@ describe("the pinned design system", () => {
     const pin = readPin();
     expect(readBundle().version).toBe(pin.version);
     expect(checksum()).toBe(pin.sha256);
+    // The files are the ones the design system says it published.
+    expect(releaseProblems(REFERENCE)).toEqual([]);
+    expect(readRelease().artifactVersion).toBe(pin.artifactVersion);
   });
 
   // The design system writes tokens.css itself, so this catches a value that
