@@ -2,7 +2,7 @@
 "@rensaar/tokens": minor
 ---
 
-Design system 3.26.
+Design system 3.28.
 
 - Seven new colours. `color-pattern-line-on-inverse` and
   `color-pattern-dot-on-inverse` draw a pattern on a dark band.
@@ -20,3 +20,13 @@ Design system 3.26.
 - **Removed:** `opacity-band-pattern` (`--rw-opacity-band-pattern` and the
   `opacity-band-pattern` utility). Nothing uses it since bands draw their
   pattern in the colours above.
+- `color-pattern` is translucent in light (`rgba(25, 31, 38, 0.10)`, was
+  opaque `#dbdee3`), so a page pattern reads the same over the plain page and
+  over a glow. New `color-pattern-dot` draws the dots, which `pattern-dots` now
+  uses.
+- New `color-focus-ring-on-glow`, the focus ring over the hero's glows.
+- The hero's settle: `duration-hero-settle` (5000ms, the default and the
+  ceiling), `ease-drift`, `hero-drift-x`, `hero-drift-y` and
+  `hero-drift-scale`, with the utilities `hero-glow-brand`, `-teal` and
+  `-sun`, `hero-settle`, `animate-hero-settle-brand`, `-teal` and `-sun`, and
+  `hero-pattern` for a hero's optional pattern.

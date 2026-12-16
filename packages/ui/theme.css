@@ -138,6 +138,8 @@
   --color-glow-teal-on-inverse: var(--rw-color-glow-teal-on-inverse);
   --color-glow-sun-on-inverse: var(--rw-color-glow-sun-on-inverse);
   --color-pattern-line-on-inverse: var(--rw-color-pattern-line-on-inverse);
+  --color-focus-ring-on-glow: var(--rw-color-focus-ring-on-glow);
+  --color-pattern-dot: var(--rw-color-pattern-dot);
   --color-pattern-dot-on-inverse: var(--rw-color-pattern-dot-on-inverse);
   --border-color-control-hover: var(--rw-color-text-muted);
   --background-color-rule: var(--rw-color-border);
@@ -451,6 +453,8 @@
   --spacing-listbox-max-height-long: var(--rw-listbox-max-height-long);
   --spacing-filter-builder-width: var(--rw-filter-builder-width);
   --spacing-card-hover-lift: var(--rw-card-hover-lift);
+  --spacing-hero-drift-x: var(--rw-hero-drift-x);
+  --spacing-hero-drift-y: var(--rw-hero-drift-y);
   --spacing-input-icon-inset: calc(var(--rw-space-2-5) + var(--rw-icon-md) + var(--rw-space-2));
   --spacing-switch-travel: calc(var(--rw-switch-width) - var(--rw-switch-thumb) - var(--rw-space-1));
   --spacing-segment-height: calc(var(--rw-control-sm) - 2 * var(--rw-segmented-padding) + var(--rw-space-1));
@@ -541,10 +545,12 @@
   --transition-duration-spinner: var(--rw-duration-spinner);
   --transition-duration-spinner-reduced: var(--rw-duration-spinner-reduced);
   --transition-duration-skeleton: var(--rw-duration-skeleton);
+  --transition-duration-hero-settle: var(--rw-duration-hero-settle);
   --ease-standard: var(--rw-ease-standard);
   --ease-enter: var(--rw-ease-enter);
   --ease-exit: var(--rw-ease-exit);
   --ease-spring: var(--rw-ease-spring);
+  --ease-drift: var(--rw-ease-drift);
   --animate-spinner: rw-spin var(--rw-duration-spinner) linear infinite;
   --animate-skeleton: rw-shimmer var(--rw-duration-skeleton) var(--rw-ease-standard) infinite;
   --animate-dialog: rw-enter-up var(--rw-duration-slow) var(--rw-ease-enter) both;
@@ -558,7 +564,13 @@
   --animate-accordion-open: rw-accordion-open var(--rw-duration-base) var(--rw-ease-standard);
   --animate-accordion-close: rw-accordion-close var(--rw-duration-base) var(--rw-ease-standard);
   --animate-exit: rw-exit var(--rw-duration-exit) var(--rw-ease-exit) both;
+  --animate-hero-settle-brand: rw-hero-settle-brand var(--rw-hero-settle) var(--rw-ease-drift) 1 both;
+  --animate-hero-settle-teal: rw-hero-settle-teal calc(var(--rw-hero-settle) * 0.875) var(--rw-ease-drift) 1 both;
+  --animate-hero-settle-sun: rw-hero-settle-sun calc(var(--rw-hero-settle) * 0.9375) var(--rw-ease-drift) 1 both;
   @keyframes rw-spin { to { transform: rotate(360deg); } }
+  @keyframes rw-hero-settle-brand { from { transform: translateX(calc(var(--rw-hero-drift-x) * -0.5)) scale(var(--rw-hero-drift-scale)); } }
+  @keyframes rw-hero-settle-teal { from { transform: translate(var(--rw-hero-drift-x), calc(var(--rw-hero-drift-y) * -1)); } }
+  @keyframes rw-hero-settle-sun { from { transform: translate(calc(var(--rw-hero-drift-x) * -1), calc(var(--rw-hero-drift-y) * -1)); } }
   @keyframes rw-shimmer { to { transform: translateX(100%); } }
   @keyframes rw-enter-up { from { opacity: 0; transform: translateY(var(--rw-motion-enter-offset)) scale(var(--rw-motion-enter-scale)); } }
   @keyframes rw-reveal { from { opacity: 0; transform: translateY(var(--rw-motion-reveal-offset)); } }
@@ -644,6 +656,38 @@
 @utility hero-backdrop {
   background-image: radial-gradient(60% 50% at 50% 0%, var(--rw-color-glow-brand), transparent 70%), radial-gradient(35% 30% at 85% 8%, var(--rw-color-glow-teal), transparent 70%), radial-gradient(30% 28% at 14% 12%, var(--rw-color-glow-sun), transparent 70%);
 }
+/* The same dawn as three glows, each its own box, for motion="settle". At rest it is hero-backdrop. */
+@utility hero-glow-brand {
+  left: 8%;
+  top: -35%;
+  width: 84%;
+  height: 70%;
+  background-image: radial-gradient(closest-side, var(--rw-color-glow-brand), transparent);
+}
+@utility hero-glow-teal {
+  left: 60.5%;
+  top: -13%;
+  width: 49%;
+  height: 42%;
+  background-image: radial-gradient(closest-side, var(--rw-color-glow-teal), transparent);
+}
+@utility hero-glow-sun {
+  left: -7%;
+  top: -7.6%;
+  width: 42%;
+  height: 39.2%;
+  background-image: radial-gradient(closest-side, var(--rw-color-glow-sun), transparent);
+}
+/* The settle time: --rw-hero-settle-duration on any ancestor, never above duration-hero-settle. */
+@utility hero-settle {
+  --rw-hero-settle: min(var(--rw-hero-settle-duration, var(--rw-duration-hero-settle)), var(--rw-duration-hero-settle));
+}
+/* A hero's optional pattern: fades from the top and keeps the headline's column clear. */
+@utility hero-pattern {
+  --rw-hero-pattern-clear: calc(var(--rw-hero-headline-measure) / 2);
+  mask-image: linear-gradient(to bottom, #000, transparent 60%), linear-gradient(to right, #000 calc(50% - var(--rw-hero-pattern-clear) - var(--rw-space-16)), transparent calc(50% - var(--rw-hero-pattern-clear)), transparent calc(50% + var(--rw-hero-pattern-clear)), #000 calc(50% + var(--rw-hero-pattern-clear) + var(--rw-space-16)));
+  mask-composite: intersect;
+}
 @utility band-glow {
   background-image: radial-gradient(60% 120% at 50% 0%, var(--rw-color-glow-brand-on-inverse), transparent 70%);
 }
@@ -654,7 +698,7 @@
   background-image: linear-gradient(180deg, var(--rw-color-brand-subtle), var(--rw-color-surface) 40%);
 }
 @utility pattern-dots {
-  background-image: radial-gradient(var(--rw-color-pattern) var(--rw-pattern-dot-size), transparent calc(var(--rw-pattern-dot-size) * 1.2));
+  background-image: radial-gradient(var(--rw-color-pattern-dot) var(--rw-pattern-dot-size), transparent calc(var(--rw-pattern-dot-size) * 1.2));
   background-size: var(--rw-pattern-dots-spacing) var(--rw-pattern-dots-spacing);
 }
 @utility pattern-grid {

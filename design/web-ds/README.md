@@ -87,7 +87,7 @@ For things that float over moving or visual content. `.rw-glass` (sticky bars): 
 
 ## Motion
 
-`duration-instant` 50 press · `duration-fast` 100 hover · `duration-base` 160 menus, popovers, tooltips, switches · `duration-slow` 240 dialogs, drawers, toasts · `duration-slower` 360 mobile sheets and marketing reveals · `duration-exit` 120 anything leaving · `duration-stagger` 30 between revealed items. Easing: `ease-standard`, `ease-enter`, `ease-exit`, and a gentle `ease-spring` for small things only. Ready-made: `rw-anim-menu`, `-dialog`, `-toast`, `-fade`, `-reveal`. Animate opacity and transform only; under `prefers-reduced-motion` movement becomes a fade and nothing lifts or presses.
+`duration-instant` 50 press · `duration-fast` 100 hover · `duration-base` 160 menus, popovers, tooltips, switches · `duration-slow` 240 dialogs, drawers, toasts · `duration-slower` 360 mobile sheets and marketing reveals · `duration-exit` 120 anything leaving · `duration-stagger` 30 between revealed items. Easing: `ease-standard`, `ease-enter`, `ease-exit`, and a gentle `ease-spring` for small things only. Ready-made: `rw-anim-menu`, `-dialog`, `-toast`, `-fade`, `-reveal`. Animate opacity and transform only; under `prefers-reduced-motion` movement becomes a fade and nothing lifts or presses. **Hero settle:** the only decorative motion is the Hero's dawn backdrop. With `motion="settle"` (the default; `"still"` is the alternative), its three glows glide once into place when the page loads, by `transform` only, with `ease-drift`, over one library setting, `duration-hero-settle` (5 s by default, configurable from 0 to 5 s and capped there; teal and sun take 0.875 and 0.9375 of it), from offsets of `hero-drift-x` / `-y` / `-scale`. It ends inside 5 s, so it needs no pause control (WCAG 2.2.2). It never loops or replays on scroll, and it doesn't run under reduced motion. Auth pages, inverse bands and app screens stay still.
 
 ## Iconography
 
@@ -96,7 +96,7 @@ Lucide, inline SVG, stroke `icon-stroke` (1.75), on `currentColor`: 16px in butt
 ## Graphics and illustration
 
 - **Spot illustrations:** flat front-view line-and-fill drawings of panel rows, boundaries, inverters, cable routes, batteries and outcomes; 160 × 120, `illo-stroke` 1.5px, coloured only by the `color-illo-*` roles. For first-run empty states, onboarding, success screens and marketing features. Not for filtered "no results" states, tables, forms or navigation.
-- **Patterns:** `rw-pattern-dots`, `rw-pattern-grid`, `rw-glow`, `rw-hero-backdrop`, faded with `rw-fade-mask` — behind marketing heroes and big empty states only. Inverse bands (CtaBand, StatsBand) show no pattern by default; they may take an optional `.rw-band-pattern--grid` or `--dots` in the inverse pattern colours. Auth pages use the glow only.
+- **Patterns:** `rw-pattern-dots` (in `color-pattern-dot`), `rw-pattern-grid` (in `color-pattern`), `rw-glow` and `rw-hero-backdrop`, faded with `rw-fade-mask`. They go behind marketing heroes and big empty states only, and patterns are always optional. The Hero takes `pattern` none (default), `dots` or `grid` through `.rw-hero-pattern`, which keeps the pattern out of the text column and fades it from the top: dots or lines frame the headline from about 1050 px wide and never sit under text. Inverse bands (CtaBand, StatsBand) also default to no pattern; they may take `.rw-band-pattern--grid` or `--dots` in the inverse pattern colours. **At most one patterned surface per page, the hero and bands counted together.** Auth pages use the glow only.
 - **Product imagery:** real product screens (or precise vector renders of them) in a browser frame with `shadow-2xl`, a lit top edge and a slight 8° tilt. No stock photos, people, abstract 3D renders or emoji.
 
 ## Canvas surfaces
@@ -174,6 +174,10 @@ Drawn in v3.10: NoAccessPage, OfflinePage, ConnectionBanner, UpgradePrompt and K
 Drawn in v3.12, for parts the library already had: AccountMenu, ThemeSwitch, NumberInput, Banner, SkipLink, GroupError and ChartStates; the error toast, the shortened breadcrumb, cursor pagination (First / Next), the file drop state and SiteNav's minimal variant. Removed: numbered pagination, and `Nav` (use SiteNav, minimal variant).
 
 v3.13 restores the marketing glows, patterns and button sheen that v3.11–v3.12 lost on this page: gradients are written in `components/bundle.css` again (built from colour tokens), and fine-grained values moved from `component` to a new `effect` family so each family stays within this page's 60-token limit.
+
+v3.28 replaces v3.27's endless drift with a one-time settle: the hero glows glide into place in under 5 s after load, then hold. `motion` is `settle` (default) or `still`, and there is no pause control. The three `duration-hero-drift-*` tokens became one, `duration-hero-settle` (5000ms). It is the default and the ceiling of a library setting for 0–5 s.
+
+v3.27 gives the Hero two options. `motion`: `drift` (default, the dawn glows move slowly) or `still`. `pattern`: none (default), `dots` or `grid`, kept out of the text column. New tokens: `duration-hero-drift-brand`, `-teal`, `-sun`, `ease-drift`, `hero-drift-x`, `-y`, `-scale`, `color-pattern-dot` and `color-focus-ring-on-glow`. `color-pattern` is now translucent in light, so the pattern no longer fades into the glow. The rule is now one patterned surface per page.
 
 v3.25–v3.26 correct the band contrast notes: the worst point is the brand glow's peak at the band's top edge under a crossing of two grid lines; measured on the rendered band in Chromium at 2x, text-inverse-muted is 4.66 (dark) and focus-ring-on-band 3.39. No visual change.
 

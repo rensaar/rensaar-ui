@@ -117,5 +117,8 @@ export const componentTokens = [
   "motion-check-scale",
   "card-hover-lift",
   "illo-stroke",
-  "icon-stroke"
+  "icon-stroke",
+  "hero-drift-x",
+  "hero-drift-y",
+  "hero-drift-scale"
 ];

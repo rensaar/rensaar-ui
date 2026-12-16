@@ -199,10 +199,12 @@
   --rw-duration-spinner: 800ms;
   --rw-duration-spinner-reduced: 2400ms;
   --rw-duration-skeleton: 1400ms;
+  --rw-duration-hero-settle: 5000ms;
   --rw-ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --rw-ease-enter: cubic-bezier(0, 0, 0.2, 1);
   --rw-ease-exit: cubic-bezier(0.4, 0, 1, 1);
   --rw-ease-spring: cubic-bezier(0.2, 1.2, 0.3, 1);
+  --rw-ease-drift: cubic-bezier(0.37, 0, 0.63, 1);
   --rw-z-sticky: 100;
   --rw-z-dropdown: 1000;
   --rw-z-overlay: 1300;
@@ -380,6 +382,9 @@
   --rw-card-hover-lift: 1px;
   --rw-illo-stroke: 1.5px;
   --rw-icon-stroke: 1.75;
+  --rw-hero-drift-x: 12%;
+  --rw-hero-drift-y: 10%;
+  --rw-hero-drift-scale: 1.08;
 }
 
 :root,
@@ -468,7 +473,7 @@
   --rw-color-glow-teal: rgba(29, 153, 153, 0.1);
   --rw-color-glow-sun: rgba(244, 183, 64, 0.12);
   --rw-color-chart-area: rgba(31, 109, 185, 0.22);
-  --rw-color-pattern: var(--rw-neutral-200);
+  --rw-color-pattern: rgba(25, 31, 38, 0.1);
   --rw-color-avatar-1: var(--rw-brand-100);
   --rw-color-avatar-1-text: var(--rw-brand-800);
   --rw-color-avatar-2: var(--rw-success-100);
@@ -495,6 +500,8 @@
   --rw-color-glow-teal-on-inverse: rgba(29, 153, 153, 0.12);
   --rw-color-glow-sun-on-inverse: rgba(244, 183, 64, 0.08);
   --rw-color-pattern-line-on-inverse: rgba(255, 255, 255, 0.06);
+  --rw-color-focus-ring-on-glow: var(--rw-color-brand);
+  --rw-color-pattern-dot: rgba(25, 31, 38, 0.15);
   --rw-color-pattern-dot-on-inverse: rgba(255, 255, 255, 0.1);
   --rw-shadow-xs: 0 1px 2px rgba(24, 39, 64, 0.08);
   --rw-shadow-sm: 0 1px 2px rgba(24, 39, 64, 0.06), 0 2px 4px -1px rgba(24, 39, 64, 0.1);
@@ -631,6 +638,8 @@
   --rw-color-glow-teal-on-inverse: rgba(29, 153, 153, 0.12);
   --rw-color-glow-sun-on-inverse: rgba(244, 183, 64, 0.08);
   --rw-color-pattern-line-on-inverse: rgba(255, 255, 255, 0.06);
+  --rw-color-focus-ring-on-glow: var(--rw-color-focus-ring);
+  --rw-color-pattern-dot: rgba(255, 255, 255, 0.1);
   --rw-color-pattern-dot-on-inverse: rgba(255, 255, 255, 0.1);
   --rw-shadow-xs: 0 -1px 0 rgba(255, 255, 255, 0.04), 0 0 0 1px rgba(255, 255, 255, 0.08), 0 1px 1px rgba(0, 0, 0, 0.3);
   --rw-shadow-sm: 0 -1px 0 rgba(255, 255, 255, 0.04), 0 0 0 1px rgba(255, 255, 255, 0.06), 0 1px 3px rgba(0, 0, 0, 0.5);

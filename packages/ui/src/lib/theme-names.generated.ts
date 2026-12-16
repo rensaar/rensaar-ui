@@ -91,6 +91,8 @@ export const themeNames = {
     "glow-teal-on-inverse",
     "glow-sun-on-inverse",
     "pattern-line-on-inverse",
+    "focus-ring-on-glow",
+    "pattern-dot",
     "pattern-dot-on-inverse",
     "default",
     "subtle",
@@ -292,6 +294,8 @@ export const themeNames = {
     "listbox-max-height-long",
     "filter-builder-width",
     "card-hover-lift",
+    "hero-drift-x",
+    "hero-drift-y",
     "input-icon-inset",
     "switch-travel",
     "segment-height",
@@ -414,7 +418,8 @@ export const themeNames = {
     "standard",
     "enter",
     "exit",
-    "spring"
+    "spring",
+    "drift"
   ],
   "animate": [
     "spinner",
@@ -429,7 +434,10 @@ export const themeNames = {
     "reveal",
     "accordion-open",
     "accordion-close",
-    "exit"
+    "exit",
+    "hero-settle-brand",
+    "hero-settle-teal",
+    "hero-settle-sun"
   ],
   "duration": [
     "instant",
@@ -441,7 +449,8 @@ export const themeNames = {
     "stagger",
     "spinner",
     "spinner-reduced",
-    "skeleton"
+    "skeleton",
+    "hero-settle"
   ],
   "zIndex": [
     "sticky",

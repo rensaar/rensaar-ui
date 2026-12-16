@@ -3,7 +3,7 @@
 /** The design system, and the version these values come from. */
 export const designSystem = {
   "name": "Rensaar Web Design System",
-  "version": "3.26"
+  "version": "3.28"
 } as const;
 
 /** Semantic colours per theme, for charts, canvas and email. In CSS use the theme utilities. */
@@ -92,7 +92,7 @@ export const color = {
     "color-glow-teal": "rgba(29, 153, 153, 0.1)",
     "color-glow-sun": "rgba(244, 183, 64, 0.12)",
     "color-chart-area": "rgba(31, 109, 185, 0.22)",
-    "color-pattern": "#dbdee3",
+    "color-pattern": "rgba(25, 31, 38, 0.1)",
     "color-avatar-1": "#e1f0ff",
     "color-avatar-1-text": "#1d4972",
     "color-avatar-2": "#dff4e5",
@@ -119,6 +119,8 @@ export const color = {
     "color-glow-teal-on-inverse": "rgba(29, 153, 153, 0.12)",
     "color-glow-sun-on-inverse": "rgba(244, 183, 64, 0.08)",
     "color-pattern-line-on-inverse": "rgba(255, 255, 255, 0.06)",
+    "color-focus-ring-on-glow": "#1f6db9",
+    "color-pattern-dot": "rgba(25, 31, 38, 0.15)",
     "color-pattern-dot-on-inverse": "rgba(255, 255, 255, 0.1)"
   },
   "dark": {
@@ -232,6 +234,8 @@ export const color = {
     "color-glow-teal-on-inverse": "rgba(29, 153, 153, 0.12)",
     "color-glow-sun-on-inverse": "rgba(244, 183, 64, 0.08)",
     "color-pattern-line-on-inverse": "rgba(255, 255, 255, 0.06)",
+    "color-focus-ring-on-glow": "#7baee2",
+    "color-pattern-dot": "rgba(255, 255, 255, 0.1)",
     "color-pattern-dot-on-inverse": "rgba(255, 255, 255, 0.1)"
   }
 } as const;
@@ -537,7 +541,10 @@ export const component = {
   "motion-check-scale": "0.6",
   "card-hover-lift": "1px",
   "illo-stroke": "1.5px",
-  "icon-stroke": "1.75"
+  "icon-stroke": "1.75",
+  "hero-drift-x": "12%",
+  "hero-drift-y": "10%",
+  "hero-drift-scale": "1.08"
 } as const;
 
 /** Motion durations. */
@@ -551,7 +558,8 @@ export const duration = {
   "duration-stagger": "30ms",
   "duration-spinner": "800ms",
   "duration-spinner-reduced": "2400ms",
-  "duration-skeleton": "1400ms"
+  "duration-skeleton": "1400ms",
+  "duration-hero-settle": "5000ms"
 } as const;
 
 /** Motion curves. */
@@ -559,7 +567,8 @@ export const easing = {
   "ease-standard": "cubic-bezier(0.2, 0, 0, 1)",
   "ease-enter": "cubic-bezier(0, 0, 0.2, 1)",
   "ease-exit": "cubic-bezier(0.4, 0, 1, 1)",
-  "ease-spring": "cubic-bezier(0.2, 1.2, 0.3, 1)"
+  "ease-spring": "cubic-bezier(0.2, 1.2, 0.3, 1)",
+  "ease-drift": "cubic-bezier(0.37, 0, 0.63, 1)"
 } as const;
 
 /** Stacking order. */
@@ -1552,6 +1561,11 @@ export const tokenInfo = {
     "family": "duration",
     "usage": "One skeleton shimmer pass."
   },
+  "duration-hero-settle": {
+    "tier": "primitive",
+    "family": "duration",
+    "usage": "How long the hero glows take to glide into place after the page loads: the default, and also the most a page may set (WCAG 2.2.2 allows motion that ends within 5 s without a pause control). The library exposes it as one setting, from 0 (no motion) to 5 s; teal and sun take fixed shares of it."
+  },
   "ease-standard": {
     "tier": "primitive",
     "family": "easing",
@@ -1571,6 +1585,11 @@ export const tokenInfo = {
     "tier": "primitive",
     "family": "easing",
     "usage": "A gentle overshoot for switch thumbs, checkmarks and toasts; never for large surfaces."
+  },
+  "ease-drift": {
+    "tier": "primitive",
+    "family": "easing",
+    "usage": "The hero backdrop settling into place: a sine in-out, so it starts and stops softly."
   },
   "z-sticky": {
     "tier": "primitive",
@@ -2050,7 +2069,7 @@ export const tokenInfo = {
   "color-pattern": {
     "tier": "semantic",
     "family": "color",
-    "usage": "Dot grids and line patterns behind marketing heroes and empty states."
+    "usage": "Lines of a pattern on a page background (rw-pattern-grid). Translucent, so lines read the same over the plain page and over the hero glows. Dots use color-pattern-dot."
   },
   "color-avatar-1": {
     "tier": "semantic",
@@ -2181,6 +2200,16 @@ export const tokenInfo = {
     "tier": "semantic",
     "family": "color",
     "usage": "Grid lines of a pattern on an inverse band (CtaBand). The same strength in both themes, because the band is dark in both."
+  },
+  "color-focus-ring-on-glow": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Focus ring inside the Hero, over the dawn backdrop. In light the glows tint the page blue-green and color-focus-ring falls to about 2.9:1 there, so the ring takes brand blue (4.4:1 at the worst point any glow reaches); in dark it is the normal ring."
+  },
+  "color-pattern-dot": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Dots of a pattern on a page background (rw-pattern-dots: the Hero, big empty states). Translucent, so a dot reads the same over the plain page and over the hero glows (about 1.3:1 to 1.4:1 against what lies under it, in both themes)."
   },
   "color-pattern-dot-on-inverse": {
     "tier": "semantic",
@@ -3116,6 +3145,21 @@ export const tokenInfo = {
     "tier": "component",
     "family": "effect",
     "usage": "Lucide stroke width in the UI."
+  },
+  "hero-drift-x": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "How far from its rest position a hero glow starts, sideways, as a share of the glow's own width (a transform percentage). The brand glow starts half this away."
+  },
+  "hero-drift-y": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "How far above its rest position the teal and sun glows start, as a share of the glow's own height. The brand glow does not move vertically."
+  },
+  "hero-drift-scale": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "The brand glow starts at this scale and settles to 1. Scale spreads the glow; it never makes its peak brighter."
   }
 } as const;
 

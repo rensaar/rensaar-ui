@@ -586,11 +586,32 @@ a:hover { text-decoration: underline; text-underline-offset: 2px; }
 .rw-hero { position: relative; overflow: hidden; padding: var(--space-16) var(--page-margin-mobile) var(--space-12); }
 .rw-hero-backdrop { position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(60% 50% at 50% 0%, var(--color-glow-brand), transparent 70%), radial-gradient(35% 30% at 85% 8%, var(--color-glow-teal), transparent 70%), radial-gradient(30% 28% at 14% 12%, var(--color-glow-sun), transparent 70%); }
+/* Layered dawn backdrop that glides into place once, in under 5 s, after the page loads (v3.28). Each glow is its own box, centred on the old gradient's centre and sized to where it fades out, so at rest it is identical to .rw-hero-backdrop. Only transform moves. */
+.rw-hero-backdrop--layered { background: none; }
+.rw-hero-glow { position: absolute; display: block; pointer-events: none; }
+.rw-hero-glow--brand { left: 8%; top: -35%; width: 84%; height: 70%; background: radial-gradient(closest-side, var(--color-glow-brand), transparent); }
+.rw-hero-glow--teal { left: 60.5%; top: -13%; width: 49%; height: 42%; background: radial-gradient(closest-side, var(--color-glow-teal), transparent); }
+.rw-hero-glow--sun { left: -7%; top: -7.6%; width: 42%; height: 39.2%; background: radial-gradient(closest-side, var(--color-glow-sun), transparent); }
+@keyframes rw-hero-settle-brand { from { transform: translateX(calc(var(--hero-drift-x) * -0.5)) scale(var(--hero-drift-scale)); } }
+@keyframes rw-hero-settle-teal { from { transform: translate(var(--hero-drift-x), calc(var(--hero-drift-y) * -1)); } }
+@keyframes rw-hero-settle-sun { from { transform: translate(calc(var(--hero-drift-x) * -1), calc(var(--hero-drift-y) * -1)); } }
+.rw-hero-backdrop--settle { --hero-settle: min(var(--hero-settle-duration, var(--duration-hero-settle)), var(--duration-hero-settle)); }
+@media (prefers-reduced-motion: no-preference) {
+  .rw-hero-backdrop--settle .rw-hero-glow { animation: var(--hero-settle) var(--ease-drift) 1 both; }
+  .rw-hero-backdrop--settle .rw-hero-glow--brand { animation-name: rw-hero-settle-brand; }
+  .rw-hero-backdrop--settle .rw-hero-glow--teal { animation-name: rw-hero-settle-teal; animation-duration: calc(var(--hero-settle) * 0.875); }
+  .rw-hero-backdrop--settle .rw-hero-glow--sun { animation-name: rw-hero-settle-sun; animation-duration: calc(var(--hero-settle) * 0.9375); }
+}
+.rw-hero :focus-visible { outline-color: var(--color-focus-ring-on-glow); }
+.rw-hero-pattern { position: absolute; inset: 0; pointer-events: none; --hero-pattern-clear: calc(var(--hero-headline-measure) / 2);
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent 60%), linear-gradient(to right, #000 calc(50% - var(--hero-pattern-clear) - var(--space-16)), transparent calc(50% - var(--hero-pattern-clear)), transparent calc(50% + var(--hero-pattern-clear)), #000 calc(50% + var(--hero-pattern-clear) + var(--space-16)));
+  mask-image: linear-gradient(to bottom, #000, transparent 60%), linear-gradient(to right, #000 calc(50% - var(--hero-pattern-clear) - var(--space-16)), transparent calc(50% - var(--hero-pattern-clear)), transparent calc(50% + var(--hero-pattern-clear)), #000 calc(50% + var(--hero-pattern-clear) + var(--space-16)));
+  -webkit-mask-composite: source-in; mask-composite: intersect; }
 .rw-hero-inner { position: relative; max-width: var(--container-marketing); margin: 0 auto; display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-5); }
 .rw-hero .rw-row { justify-content: center; margin-top: var(--space-2); }
 .rw-hero-media { position: relative; margin-top: var(--space-12); width: 100%; perspective: var(--hero-perspective); }
 .rw-hero-frame { border-radius: var(--radius-lg); overflow: hidden; background: var(--color-surface); box-shadow: var(--shadow-2xl), 0 0 0 1px var(--color-border), inset 0 1px 0 var(--color-glass-highlight); transform: rotateX(var(--hero-tilt)); transform-origin: 50% 0; }
-.rw-pattern-dots { background-image: radial-gradient(var(--color-pattern) var(--pattern-dot-size), transparent calc(var(--pattern-dot-size) * 1.2)); background-size: var(--pattern-dots-spacing) var(--pattern-dots-spacing); }
+.rw-pattern-dots { background-image: radial-gradient(var(--color-pattern-dot) var(--pattern-dot-size), transparent calc(var(--pattern-dot-size) * 1.2)); background-size: var(--pattern-dots-spacing) var(--pattern-dots-spacing); }
 .rw-pattern-grid { background-image: linear-gradient(var(--color-pattern) 1px, transparent 1px), linear-gradient(90deg, var(--color-pattern) 1px, transparent 1px); background-size: var(--pattern-grid-spacing) var(--pattern-grid-spacing); }
 .rw-fade-mask { -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 30%, transparent 75%); mask-image: radial-gradient(ellipse at 50% 0%, #000 30%, transparent 75%); }
 .rw-glow { position: absolute; inset: -20% -10% auto; height: var(--glow-height); background: radial-gradient(closest-side, var(--color-glow-brand), transparent); pointer-events: none; }

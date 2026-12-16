@@ -209,8 +209,11 @@ describe("generated files", () => {
   });
 
   it("only name variables that exist", () => {
+    // Tokens, and the few a utility declares for itself (hero-settle).
     const declared = new Set(
-      [...out.tokensCss.matchAll(/^\s+(--rw-[a-z0-9-]+):/gm)].map((x) => x[1]),
+      [out.tokensCss, out.themeCss].flatMap((css) =>
+        [...css.matchAll(/^\s+(--rw-[a-z0-9-]+):/gm)].map((x) => x[1]),
+      ),
     );
     for (const css of [out.tokensCss, out.themeCss])
       for (const [, name] of css.matchAll(/var\((--rw-[a-z0-9-]+)\)/g))
@@ -228,6 +231,11 @@ describe("generated files", () => {
     // Our utility, and the rule in bundle.css it is copied from.
     const RECIPES = {
       "hero-backdrop": ".rw-hero-backdrop",
+      "hero-glow-brand": ".rw-hero-glow--brand",
+      "hero-glow-teal": ".rw-hero-glow--teal",
+      "hero-glow-sun": ".rw-hero-glow--sun",
+      "hero-settle": ".rw-hero-backdrop--settle",
+      "hero-pattern": ".rw-hero-pattern",
       "band-glow": ".rw-section--inverse::before",
       "cta-glow": ".rw-cta-band::before",
       "auth-glow": ".rw-auth-glow",
@@ -241,7 +249,18 @@ describe("generated files", () => {
       sheen: ".rw-btn--primary",
       "sheen-hover": ".rw-btn--primary:hover",
     };
-    const PROPERTIES = ["background-image", "background-size", "mask-image"];
+    const PROPERTIES = [
+      "background-image",
+      "background-size",
+      "mask-image",
+      "mask-composite",
+      "left",
+      "top",
+      "width",
+      "height",
+      "--hero-settle",
+      "--hero-pattern-clear",
+    ];
     const bundleCss = readFileSync(
       join(REFERENCE, "components/bundle.css"),
       "utf8",
@@ -252,7 +271,10 @@ describe("generated files", () => {
           .split(";")
           .map((d) => /^\s*([a-z-]+)\s*:\s*([\s\S]+?)\s*$/.exec(d))
           .filter((d) => d !== null)
-          .map(([, p = "", v = ""]) => [p, v.replace(/\s+/g, " ")]),
+          .map(([, p = "", v = ""]) => [
+            p.replace(/^--rw-/, "--"),
+            v.replace(/\s+/g, " "),
+          ]),
       );
     const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     for (const [utility, selector] of Object.entries(RECIPES)) {
@@ -275,6 +297,36 @@ describe("generated files", () => {
             (property === "background-image" ? b.get("background") : undefined),
         );
     }
+  });
+
+  it("settle the hero's glows as the design system's bundle.css does", () => {
+    const bundleCss = readFileSync(
+      join(REFERENCE, "components/bundle.css"),
+      "utf8",
+    );
+    const ours = out.themeCss.replaceAll("var(--rw-", "var(--");
+    for (const glow of ["brand", "teal", "sun"]) {
+      // The same starting offset.
+      const keyframes = (css: string) =>
+        new RegExp(
+          `@keyframes rw-hero-settle-${glow} \\{ from \\{ ([^}]*) \\} \\}`,
+        ).exec(css)?.[1];
+      expect(keyframes(ours), glow).toBeDefined();
+      expect(keyframes(ours), glow).toBe(keyframes(bundleCss));
+      // The same share of the settle time, easing, once, held at both ends.
+      const theirs = new RegExp(
+        `\\.rw-hero-backdrop--settle \\.rw-hero-glow--${glow} \\{[^}]*?animation-duration: ([^;]+);`,
+      ).exec(bundleCss)?.[1];
+      const animation = new RegExp(
+        `--animate-hero-settle-${glow}: rw-hero-settle-${glow} ([^;]+);`,
+      ).exec(ours)?.[1];
+      expect(animation, glow).toBe(
+        `${theirs ?? "var(--hero-settle)"} var(--ease-drift) 1 both`,
+      );
+    }
+    expect(bundleCss).toContain(
+      ".rw-hero-backdrop--settle .rw-hero-glow { animation: var(--hero-settle) var(--ease-drift) 1 both; }",
+    );
   });
 
   it("do not turn the colour ramps into utilities", () => {
