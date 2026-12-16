@@ -105,10 +105,10 @@ jobs:
           npx --yes "$VERCEL_CLI" whoami --token "$VERCEL_TOKEN" ||
             echo "::warning::vercel whoami failed: the token is invalid or revoked."
           echo "── Teams this token can see (looking for $VERCEL_ORG_ID)"
-          npx --yes "$VERCEL_CLI" teams ls --token "$VERCEL_TOKEN" ||
+          npx --yes "$VERCEL_CLI" teams ls --scope "$VERCEL_ORG_ID" --token "$VERCEL_TOKEN" ||
             echo "::warning::vercel teams ls failed: the token may be scoped to a personal account."
           echo "── Projects in that scope (looking for $VERCEL_PROJECT_ID)"
-          npx --yes "$VERCEL_CLI" project ls --token "$VERCEL_TOKEN" ||
+          npx --yes "$VERCEL_CLI" project ls --scope "$VERCEL_ORG_ID" --token "$VERCEL_TOKEN" ||
             echo "::warning::vercel project ls failed: the token cannot list projects in this scope."
 
       # Prove Storybook builds before asking Vercel to publish it. Turborepo
