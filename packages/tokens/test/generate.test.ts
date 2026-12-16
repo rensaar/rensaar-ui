@@ -224,6 +224,59 @@ describe("generated files", () => {
       expect(existsSync(join(PACKAGE_ROOT, "src", file)), file).toBe(true);
   });
 
+  it("draw the gradients and patterns as the design system's bundle.css does", () => {
+    // Our utility, and the rule in bundle.css it is copied from.
+    const RECIPES = {
+      "hero-backdrop": ".rw-hero-backdrop",
+      "band-glow": ".rw-section--inverse::before",
+      "cta-glow": ".rw-cta-band::before",
+      "auth-glow": ".rw-auth-glow",
+      "plan-glow": ".rw-price-card.is-featured",
+      "pattern-dots": ".rw-pattern-dots",
+      "pattern-grid": ".rw-pattern-grid",
+      "band-pattern-grid": ".rw-band-pattern--grid",
+      "band-pattern-dots": ".rw-band-pattern--dots",
+      "fade-mask": ".rw-fade-mask",
+      "canvas-dots": ".rw-canvas",
+      sheen: ".rw-btn--primary",
+      "sheen-hover": ".rw-btn--primary:hover",
+    };
+    const PROPERTIES = ["background-image", "background-size", "mask-image"];
+    const bundleCss = readFileSync(
+      join(REFERENCE, "components/bundle.css"),
+      "utf8",
+    );
+    const declarations = (body: string) =>
+      new Map(
+        body
+          .split(";")
+          .map((d) => /^\s*([a-z-]+)\s*:\s*([\s\S]+?)\s*$/.exec(d))
+          .filter((d) => d !== null)
+          .map(([, p = "", v = ""]) => [p, v.replace(/\s+/g, " ")]),
+      );
+    const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    for (const [utility, selector] of Object.entries(RECIPES)) {
+      const ours = new RegExp(`@utility ${utility} \\{([^}]*)\\n\\}`).exec(
+        out.themeCss,
+      )?.[1];
+      const theirs = new RegExp(
+        `(?:^|\\n)${escape(selector)} \\{([^}]*)\\}`,
+      ).exec(bundleCss)?.[1];
+      expect(ours, utility).toBeDefined();
+      expect(theirs, selector).toBeDefined();
+      const a = declarations(ours ?? "");
+      const b = declarations(theirs ?? "");
+      for (const property of PROPERTIES.filter((p) => a.has(p)))
+        expect(
+          a.get(property)?.replaceAll("var(--rw-", "var(--"),
+          `${utility} ${property}`,
+        ).toBe(
+          b.get(property) ??
+            (property === "background-image" ? b.get("background") : undefined),
+        );
+    }
+  });
+
   it("do not turn the colour ramps into utilities", () => {
     expect(out.themeCss).not.toMatch(/-color-(brand|neutral|success)-\d/);
     expect(out.themeCss).not.toMatch(/--color-(brand|neutral|success)-\d/);
