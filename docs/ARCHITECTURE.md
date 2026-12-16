@@ -234,13 +234,13 @@ The fonts are self-hosted and load with the theme, in any framework.
 
 ### 6.5 Guards
 
-| Guard                              | What it catches                                         |
-| ---------------------------------- | ------------------------------------------------------- |
-| `rensaar/no-literals` (ADR 0013)   | A colour, size, duration or layer written by hand       |
-| `packages/ui/test/classes.test.ts` | A class the theme doesn't have, such as a misspelt name |
-| `packages/ui/test/theme.test.ts`   | Tailwind defaults creeping back                         |
-| `pnpm tokens:check`                | A generated file out of date                            |
-| `pnpm check:contrast`              | A colour pair below its ratio, in either theme          |
+| Guard                              | What it catches                                                |
+| ---------------------------------- | -------------------------------------------------------------- |
+| `rensaar/no-literals` (ADR 0013)   | A colour, size, duration or layer written by hand              |
+| `packages/ui/test/classes.test.ts` | A class the theme doesn't have, such as a misspelt name        |
+| `packages/ui/test/theme.test.ts`   | Tailwind defaults creeping back, or a utility losing its token |
+| `pnpm tokens:check`                | A generated file out of date                                   |
+| `pnpm check:contrast`              | A colour pair below its ratio, in either theme                 |
 
 Tailwind v4 sets the browser support: Safari 16.4+, Chrome 111+, Firefox 128+.
 
