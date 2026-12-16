@@ -1,12 +1,12 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { cn } from "../lib/cn.ts";
-import type { BandPattern } from "./BandPattern.tsx";
+import type { BandPattern } from "./band-pattern.tsx";
 import {
   SectionHead,
   type SectionHeadingProps,
   type SectionProps,
 } from "./Section.tsx";
-import { SectionBase } from "./SectionBase.tsx";
+import { SectionBase } from "./section-base.tsx";
 
 export interface StatsBandProps
   extends Omit<SectionProps, "title" | "tone">, SectionHeadingProps {

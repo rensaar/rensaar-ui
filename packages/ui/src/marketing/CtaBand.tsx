@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { type BandPattern, BandPatternLayer } from "./BandPattern.tsx";
+import { type BandPattern, BandPatternLayer } from "./band-pattern.tsx";
 import { Section, type SectionProps } from "./Section.tsx";
 
 export type { BandPattern };

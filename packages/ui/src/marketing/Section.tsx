@@ -1,6 +1,6 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { cn } from "../lib/cn.ts";
-import { SectionBase, type SectionTone } from "./SectionBase.tsx";
+import { SectionBase, type SectionTone } from "./section-base.tsx";
 
 export type { SectionTone };
 

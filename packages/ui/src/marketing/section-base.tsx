@@ -1,7 +1,7 @@
 // Internal: not exported from the package entry. `Section` is the public form.
 import type { ComponentPropsWithRef } from "react";
 import { cn } from "../lib/cn.ts";
-import { type BandPattern, BandPatternLayer } from "./BandPattern.tsx";
+import { type BandPattern, BandPatternLayer } from "./band-pattern.tsx";
 
 export type SectionTone = "default" | "subtle" | "inverse";
 
