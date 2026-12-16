@@ -141,7 +141,7 @@ export function Toast({
             // Beside one line, the button doesn't make the toast taller.
             !description && "-my-1",
             inverse &&
-              "text-on-inverse-muted hover:bg-inverse-hover hover:text-on-inverse active:bg-inverse-hover",
+              "text-on-inverse hover:bg-inverse-hover active:bg-inverse-hover",
           )}
         />
       </Primitive.Close>

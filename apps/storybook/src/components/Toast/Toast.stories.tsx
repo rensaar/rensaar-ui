@@ -182,6 +182,10 @@ export const WithUndo = meta.story({
     await expect(getComputedStyle(undo).color).toBe(
       rgb("color-brand-text-on-inverse"),
     );
+    const dismiss = within(toast).getByRole("button", { name: "Dismiss" });
+    await expect(getComputedStyle(dismiss).color).toBe(
+      rgb("color-text-on-inverse"),
+    );
     // Inside the inverse surface the ring changes; the toast's own ring is drawn
     // on the page, so it doesn't.
     await userEvent.tab();

@@ -1,11 +1,12 @@
-import { Button, Icon, Tooltip, TooltipProvider } from "@rensaar/ui";
+import { Button, Icon, Shortcut, Tooltip, TooltipProvider } from "@rensaar/ui";
 import { CircleQuestionMark, Copy } from "lucide-react";
+import type { ReactNode } from "react";
 import { expect, screen, waitFor } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { rgb, token } from "../checks";
+import { rgb, token, transparent } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
-const Example = ({ content }: { content: string }) => (
+const Example = ({ content }: { content: ReactNode }) => (
   <TooltipProvider>
     <div className="pt-12">
       <Tooltip content={content}>
@@ -83,6 +84,30 @@ export const Default = meta.story({
     await expect(px(s.fontSize)).toBe(12);
     await expect(px(s.borderTopLeftRadius)).toBe(token("space-1"));
     await expect(px(s.maxWidth)).toBe(token("tooltip-max-width"));
+  },
+});
+
+/** A key cap in the hint takes the inverse surface's colours, with no shadow. */
+export const WithShortcut = meta.story({
+  args: {
+    content: (
+      <>
+        Copy project ID <Shortcut keys="⌘C" />
+      </>
+    ),
+  },
+  play: async ({ userEvent }) => {
+    await userEvent.tab();
+    const sheet = await sheetOf();
+    for (const cap of sheet.querySelectorAll("kbd")) {
+      const s = getComputedStyle(cap);
+      await expect(s.backgroundColor).toBe(rgb("color-inverse-hover"));
+      await expect(s.color).toBe(rgb("color-text-on-inverse-muted"));
+      // No shadow drawn: none, or only transparent layers.
+      for (const layer of s.boxShadow.match(/rgba?\([^)]*\)/g) ?? [])
+        await expect(layer).toBe(transparent());
+    }
+    await expect(sheet.querySelectorAll("kbd").length).toBeGreaterThan(0);
   },
 });
 
