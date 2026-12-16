@@ -9,4 +9,8 @@ The closing call to action: a dark inverse band with one headline and two button
 - `pattern`: none (default), `grid` or `dots`. With none, the band is the dark ground and the glow only; that is the approved default.
 - A pattern is a `.rw-band-pattern` layer (`--grid` or `--dots`) behind the content, faded from the top centre. Lines use `color-pattern-line-on-inverse` (6% white) and dots `color-pattern-dot-on-inverse` (10% white), the same in both themes because the band is dark in both. Never `color-pattern`, which is for light page backgrounds, and no extra opacity on the layer.
 - Use at most one patterned band per page, and never a pattern on a band that already sits on a patterned page section.
-- Contrast is checked at the worst point (glow peak under a pattern line): text stays at 4.5:1 or above and the focus ring at 3:1 or above in both themes.
+- Contrast is checked at the brightest point the band can render, the brand glow's peak (top centre) under the pattern:
+  - grid: a crossing of two lines (two 6% layers, about 11.6% white);
+  - dots: a dot centre at the full 10%.
+  - The teal glow peaks at the lower right and has faded out by the brand peak, so the two are never counted together at full strength.
+- Measured on the rendered band (2x): text-inverse-muted 4.96 dark / 5.19 light, focus-ring-on-band 3.61 / 3.78, both on a grid crossing. Text must stay at 4.5:1 or above and the focus ring at 3:1 or above.

@@ -149,30 +149,40 @@ export const PAIRS: readonly Pair[] = [
     3,
     "focus ring on the inverse band",
   ),
-  // A band's worst point: its optional pattern over the glow's peak.
-  ...["color-pattern-line-on-inverse", "color-pattern-dot-on-inverse"].flatMap(
-    (pattern) =>
-      [
-        ...on(
-          [pattern],
-          [
-            "color-text-inverse",
-            "color-text-inverse-muted",
-            "color-brand-text-inverse",
-          ],
-          4.5,
-          "text on the inverse band, over its glow and pattern",
-        ),
-        ...on(
-          [pattern],
-          ["color-focus-ring-on-band"],
-          3,
-          "focus ring on the inverse band, over its glow and pattern",
-        ),
-      ].map((p) => ({
-        ...p,
-        over: ["color-bg-inverse", "color-glow-brand-on-inverse"],
-      })),
+  // A band's brightest point (CtaBand card): the brand glow's peak, under a
+  // crossing of two grid lines or the centre of a dot. The teal glow has faded
+  // out there, so it isn't counted.
+  ...(
+    [
+      ["grid crossing", "color-pattern-line-on-inverse", 2],
+      ["dot", "color-pattern-dot-on-inverse", 1],
+    ] as const
+  ).flatMap(([where, pattern, layers]) =>
+    [
+      ...on(
+        [pattern],
+        [
+          "color-text-inverse",
+          "color-text-inverse-muted",
+          "color-brand-text-inverse",
+        ],
+        4.5,
+        `text on the inverse band, at the glow's peak on a ${where}`,
+      ),
+      ...on(
+        [pattern],
+        ["color-focus-ring-on-band"],
+        3,
+        `focus ring on the inverse band, at the glow's peak on a ${where}`,
+      ),
+    ].map((p) => ({
+      ...p,
+      over: [
+        "color-bg-inverse",
+        "color-glow-brand-on-inverse",
+        ...Array<string>(layers - 1).fill(pattern),
+      ],
+    })),
   ),
   ...on(
     [...GROUNDS, "color-canvas"],

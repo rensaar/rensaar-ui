@@ -3,7 +3,7 @@
 /** The design system, and the version these values come from. */
 export const designSystem = {
   "name": "Rensaar Web Design System",
-  "version": "3.24"
+  "version": "3.25"
 } as const;
 
 /** Semantic colours per theme, for charts, canvas and email. In CSS use the theme utilities. */
@@ -3950,32 +3950,32 @@ export const contrast = [
     "fg": "color-text-inverse",
     "bg": "color-pattern-line-on-inverse",
     "min": 4.5,
-    "ratio": 9.7,
-    "what": "text on the inverse band, over its glow and pattern"
+    "ratio": 8.16,
+    "what": "text on the inverse band, at the glow's peak on a grid crossing"
   },
   {
     "theme": "light",
     "fg": "color-text-inverse-muted",
     "bg": "color-pattern-line-on-inverse",
     "min": 4.5,
-    "ratio": 5.71,
-    "what": "text on the inverse band, over its glow and pattern"
+    "ratio": 4.81,
+    "what": "text on the inverse band, at the glow's peak on a grid crossing"
   },
   {
     "theme": "light",
     "fg": "color-brand-text-inverse",
     "bg": "color-pattern-line-on-inverse",
     "min": 4.5,
-    "ratio": 5.74,
-    "what": "text on the inverse band, over its glow and pattern"
+    "ratio": 4.83,
+    "what": "text on the inverse band, at the glow's peak on a grid crossing"
   },
   {
     "theme": "light",
     "fg": "color-focus-ring-on-band",
     "bg": "color-pattern-line-on-inverse",
     "min": 3,
-    "ratio": 4.16,
-    "what": "focus ring on the inverse band, over its glow and pattern"
+    "ratio": 3.5,
+    "what": "focus ring on the inverse band, at the glow's peak on a grid crossing"
   },
   {
     "theme": "light",
@@ -3983,7 +3983,7 @@ export const contrast = [
     "bg": "color-pattern-dot-on-inverse",
     "min": 4.5,
     "ratio": 8.56,
-    "what": "text on the inverse band, over its glow and pattern"
+    "what": "text on the inverse band, at the glow's peak on a dot"
   },
   {
     "theme": "light",
@@ -3991,7 +3991,7 @@ export const contrast = [
     "bg": "color-pattern-dot-on-inverse",
     "min": 4.5,
     "ratio": 5.04,
-    "what": "text on the inverse band, over its glow and pattern"
+    "what": "text on the inverse band, at the glow's peak on a dot"
   },
   {
     "theme": "light",
@@ -3999,7 +3999,7 @@ export const contrast = [
     "bg": "color-pattern-dot-on-inverse",
     "min": 4.5,
     "ratio": 5.07,
-    "what": "text on the inverse band, over its glow and pattern"
+    "what": "text on the inverse band, at the glow's peak on a dot"
   },
   {
     "theme": "light",
@@ -4007,7 +4007,7 @@ export const contrast = [
     "bg": "color-pattern-dot-on-inverse",
     "min": 3,
     "ratio": 3.66,
-    "what": "focus ring on the inverse band, over its glow and pattern"
+    "what": "focus ring on the inverse band, at the glow's peak on a dot"
   },
   {
     "theme": "light",
@@ -5182,32 +5182,32 @@ export const contrast = [
     "fg": "color-text-inverse",
     "bg": "color-pattern-line-on-inverse",
     "min": 4.5,
-    "ratio": 9.31,
-    "what": "text on the inverse band, over its glow and pattern"
+    "ratio": 7.85,
+    "what": "text on the inverse band, at the glow's peak on a grid crossing"
   },
   {
     "theme": "dark",
     "fg": "color-text-inverse-muted",
     "bg": "color-pattern-line-on-inverse",
     "min": 4.5,
-    "ratio": 5.48,
-    "what": "text on the inverse band, over its glow and pattern"
+    "ratio": 4.62,
+    "what": "text on the inverse band, at the glow's peak on a grid crossing"
   },
   {
     "theme": "dark",
     "fg": "color-brand-text-inverse",
     "bg": "color-pattern-line-on-inverse",
     "min": 4.5,
-    "ratio": 5.51,
-    "what": "text on the inverse band, over its glow and pattern"
+    "ratio": 4.65,
+    "what": "text on the inverse band, at the glow's peak on a grid crossing"
   },
   {
     "theme": "dark",
     "fg": "color-focus-ring-on-band",
     "bg": "color-pattern-line-on-inverse",
     "min": 3,
-    "ratio": 3.99,
-    "what": "focus ring on the inverse band, over its glow and pattern"
+    "ratio": 3.36,
+    "what": "focus ring on the inverse band, at the glow's peak on a grid crossing"
   },
   {
     "theme": "dark",
@@ -5215,7 +5215,7 @@ export const contrast = [
     "bg": "color-pattern-dot-on-inverse",
     "min": 4.5,
     "ratio": 8.31,
-    "what": "text on the inverse band, over its glow and pattern"
+    "what": "text on the inverse band, at the glow's peak on a dot"
   },
   {
     "theme": "dark",
@@ -5223,7 +5223,7 @@ export const contrast = [
     "bg": "color-pattern-dot-on-inverse",
     "min": 4.5,
     "ratio": 4.89,
-    "what": "text on the inverse band, over its glow and pattern"
+    "what": "text on the inverse band, at the glow's peak on a dot"
   },
   {
     "theme": "dark",
@@ -5231,7 +5231,7 @@ export const contrast = [
     "bg": "color-pattern-dot-on-inverse",
     "min": 4.5,
     "ratio": 4.92,
-    "what": "text on the inverse band, over its glow and pattern"
+    "what": "text on the inverse band, at the glow's peak on a dot"
   },
   {
     "theme": "dark",
@@ -5239,7 +5239,7 @@ export const contrast = [
     "bg": "color-pattern-dot-on-inverse",
     "min": 3,
     "ratio": 3.56,
-    "what": "focus ring on the inverse band, over its glow and pattern"
+    "what": "focus ring on the inverse band, at the glow's peak on a dot"
   },
   {
     "theme": "dark",

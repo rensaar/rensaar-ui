@@ -64,8 +64,8 @@
   },
   "lastChange": {
     "by": "Arun Patra",
-    "at": "2026-12-16T10:05:00Z",
+    "at": "2026-12-16T11:05:00Z",
     "via": "Claude",
-    "note": "v3.24: drawer edge elevated; sidebar as sheet gets .rw-sidebar--sheet; flat card keeps color-border in both themes."
+    "note": "v3.25: band contrast notes corrected to the measured worst point (glow peak under a grid crossing). No visual change."
   }
 }
