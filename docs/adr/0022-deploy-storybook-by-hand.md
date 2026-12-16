@@ -36,6 +36,11 @@ first.
   `main`, and keeps the build as an artifact for 14 days. It no longer
   deploys.
 - The Vercel CLI version is pinned in the workflow, like every other tool.
+- `VERCEL_TOKEN` is a secret of the `Production` environment, which allows
+  `main` only, so a run from another branch cannot read it. `vercel build`,
+  which runs the repository's own code, gets no token.
+- After deploying, the workflow checks that the deployment answers 401 to a
+  visitor who isn't signed in.
 
 ## Consequences
 
@@ -43,5 +48,6 @@ first.
   Deploy. The README's Deployment section says how.
 - No pull request previews. A reviewer who wants to see a branch's Storybook
   downloads the `storybook-static` artifact or runs `pnpm dev`.
-- The workflow needs the secret `VERCEL_TOKEN`, the variables `VERCEL_ORG_ID`
-  and `VERCEL_PROJECT_ID`, and the GitHub environment `Production`.
+- The workflow needs the GitHub environment `Production` with the secret
+  `VERCEL_TOKEN`, and the repository variables `VERCEL_ORG_ID` and
+  `VERCEL_PROJECT_ID`.

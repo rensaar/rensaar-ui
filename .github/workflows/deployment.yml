@@ -7,9 +7,9 @@ run-name: Deploy Storybook → ${{ inputs.environment }}
 # environment, Production.
 #
 # Required repository configuration (README ▸ Deployment):
-#   Secrets      VERCEL_TOKEN
+#   Environments Production, deployment branches: main only
+#   Secrets      VERCEL_TOKEN, in the Production environment
 #   Variables    VERCEL_ORG_ID, VERCEL_PROJECT_ID
-#   Environments Production
 #
 # `type: environment` lists the repository's own environments, so the dropdown
 # cannot drift from what exists.
@@ -122,10 +122,10 @@ jobs:
             exit 1
           fi
 
+      # No token here: `vercel build` runs the repository's own build, and works
+      # from the settings `vercel pull` saved.
       - name: Build for Vercel
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: npx --yes "$VERCEL_CLI" build --target="$VERCEL_TARGET" --token "$VERCEL_TOKEN"
+        run: npx --yes "$VERCEL_CLI" build --target="$VERCEL_TARGET"
 
       - name: Deploy
         id: deploy
@@ -135,6 +135,20 @@ jobs:
           url=$(npx --yes "$VERCEL_CLI" deploy --prebuilt --target="$VERCEL_TARGET" --token "$VERCEL_TOKEN")
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "Deployed to $url"
+
+      # Storybook is for the team only. Vercel Authentication answers a
+      # request without a session with 401; anything else means the project's
+      # Deployment Protection is off.
+      - name: Check it is private
+        env:
+          DEPLOY_URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$DEPLOY_URL")
+          if [ "$code" != "401" ]; then
+            echo "::error::$DEPLOY_URL answered $code without signing in, not 401. Turn on Vercel Authentication under the project's Settings > Deployment Protection."
+            exit 1
+          fi
+          echo "OK: $DEPLOY_URL needs a Vercel sign-in"
 
       # Through env, not interpolated into the script: the URL is command
       # output.
