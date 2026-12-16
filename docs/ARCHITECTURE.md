@@ -441,7 +441,7 @@ In the repo:
 | `docs/archive/`                               | Superseded documents                         |
 
 Storybook is built for `main` and for every pull request. It is deployed to
-Vercel, behind deployment protection, only by hand, with the Deploy workflow
+Vercel at `storybook.rensaar.com`, behind deployment protection, only by hand, with the Deploy workflow
 ([ADR 0022](adr/0022-deploy-storybook-by-hand.md); README ▸ Deployment).
 
 ---

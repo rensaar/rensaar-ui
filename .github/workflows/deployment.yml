@@ -41,6 +41,9 @@ jobs:
     env:
       VERCEL_CLI: vercel@69.2.0
       VERCEL_TARGET: production
+      # Where Storybook is published: the domain, and Vercel's own address.
+      STORYBOOK_URL: https://storybook.rensaar.com/
+      VERCEL_URL: https://rensaar-ui-storybook.vercel.app/
       VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
 
@@ -143,12 +146,21 @@ jobs:
         env:
           DEPLOY_URL: ${{ steps.deploy.outputs.url }}
         run: |
-          code=$(curl -s -o /dev/null -w '%{http_code}' "$DEPLOY_URL")
-          if [ "$code" != "401" ]; then
-            echo "::error::$DEPLOY_URL answered $code without signing in, not 401. Turn on Vercel Authentication under the project's Settings > Deployment Protection."
-            exit 1
-          fi
-          echo "OK: $DEPLOY_URL needs a Vercel sign-in"
+          # The new deployment's own address and the production addresses.
+          # Without a session, a protected address redirects to Vercel's
+          # sign-in (or answers 401); anything else is open to the world.
+          failed=0
+          for url in "$DEPLOY_URL" "$STORYBOOK_URL" "$VERCEL_URL"; do
+            read -r code to < <(curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' "$url")
+            case "$code $to" in
+              "401 "* | "30"[1278]" https://vercel.com/sso-api"*)
+                echo "OK: $url needs a Vercel sign-in" ;;
+              *)
+                echo "::error::$url answered $code ${to:-} to a visitor who isn't signed in. Set Vercel Authentication to All Deployments under the project's Settings > Deployment Protection."
+                failed=1 ;;
+            esac
+          done
+          exit "$failed"
 
       # Through env, not interpolated into the script: the URL is command
       # output.

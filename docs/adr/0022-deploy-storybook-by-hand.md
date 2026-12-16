@@ -39,8 +39,12 @@ first.
 - `VERCEL_TOKEN` is a secret of the `Production` environment, which allows
   `main` only, so a run from another branch cannot read it. `vercel build`,
   which runs the repository's own code, gets no token.
-- After deploying, the workflow checks that the deployment answers 401 to a
-  visitor who isn't signed in.
+- Storybook is published at `storybook.rensaar.com`. Vercel Authentication
+  covers All Deployments: Standard Protection, the default, protects each
+  deployment's own address but leaves the production addresses open.
+- After deploying, the workflow checks that the new deployment and both
+  production addresses send a visitor who isn't signed in to Vercel's
+  sign-in, and fails otherwise.
 
 ## Consequences
 
