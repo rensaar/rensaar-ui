@@ -10,3 +10,5 @@ Background textures for marketing heroes, empty states and auth pages. They sit 
 
 ## Rules
 One pattern per section, always faded, never behind body text or tables, never in the app's working screens. In dark they use the border colour so they stay faint.
+
+These classes are for page backgrounds (`color-pattern`). On an inverse band use `.rw-band-pattern--grid` or `--dots` instead (see CtaBand), which draw in `color-pattern-line-on-inverse` / `color-pattern-dot-on-inverse`.

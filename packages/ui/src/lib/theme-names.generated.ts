@@ -87,6 +87,11 @@ export const themeNames = {
     "chart-3",
     "chart-4",
     "chart-5",
+    "glow-brand-on-inverse",
+    "glow-teal-on-inverse",
+    "glow-sun-on-inverse",
+    "pattern-line-on-inverse",
+    "pattern-dot-on-inverse",
     "default",
     "subtle",
     "muted",
@@ -105,6 +110,8 @@ export const themeNames = {
     "field",
     "control",
     "glass",
+    "elevated",
+    "elevated-strong",
     "control-hover"
   ],
   "text": [

@@ -108,7 +108,6 @@ export const componentTokens = [
   "grid-filter-row",
   "opacity-disabled",
   "opacity-logo-strip",
-  "opacity-band-pattern",
   "opacity-illo-dash",
   "opacity-chart-area",
   "motion-enter-offset",

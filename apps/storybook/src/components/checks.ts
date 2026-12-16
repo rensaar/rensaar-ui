@@ -1,4 +1,5 @@
 import { color, component, layout, size, space } from "@rensaar/tokens";
+import { expect } from "storybook/test";
 
 const measures = { ...component, ...layout, ...size, ...space };
 
@@ -31,6 +32,39 @@ export function rgb(name: ColourName): string {
     document.documentElement.dataset.theme === "dark" ? "dark" : "light";
   return computedColour(color[theme][name]);
 }
+
+/**
+ * The decorative layers inside `root` drawn in a dark band's pattern colours:
+ * the grid's lines or the dots. (A button's sheen can share a colour, but it
+ * isn't a hidden layer.)
+ */
+export function bandPatterns(root: HTMLElement): HTMLElement[] {
+  const colours = [
+    rgb("color-pattern-line-on-inverse"),
+    rgb("color-pattern-dot-on-inverse"),
+  ];
+  const layers = root.querySelectorAll<HTMLElement>('[aria-hidden="true"]');
+  return [...layers].filter((el) => {
+    const image = getComputedStyle(el).backgroundImage;
+    return colours.some((c) => image.includes(c));
+  });
+}
+
+/**
+ * A story's `play`: the band has one pattern layer, drawn in `colour`, with
+ * no opacity of its own to fade it.
+ */
+export const drawsBandPattern =
+  (colour: "color-pattern-line-on-inverse" | "color-pattern-dot-on-inverse") =>
+  async ({ canvasElement }: { canvasElement: HTMLElement }): Promise<void> => {
+    const layers = bandPatterns(canvasElement);
+    await expect(layers).toHaveLength(1);
+    for (const layer of layers) {
+      const style = getComputedStyle(layer);
+      await expect(style.backgroundImage).toContain(rgb(colour));
+      await expect(style.opacity).toBe("1");
+    }
+  };
 
 /** No fill at all, as the browser reports it. */
 export const transparent = (): string => computedColour("transparent");

@@ -3,7 +3,7 @@
 /** The design system, and the version these values come from. */
 export const designSystem = {
   "name": "Rensaar Web Design System",
-  "version": "3.17"
+  "version": "3.23"
 } as const;
 
 /** Semantic colours per theme, for charts, canvas and email. In CSS use the theme utilities. */
@@ -112,7 +112,14 @@ export const color = {
     "color-chart-2": "#0f9293",
     "color-chart-3": "#c8800d",
     "color-chart-4": "#7457a3",
-    "color-chart-5": "#78818c"
+    "color-chart-5": "#78818c",
+    "color-border-elevated": "#dbdee3",
+    "color-border-elevated-strong": "#c3c7cc",
+    "color-glow-brand-on-inverse": "rgba(79, 144, 209, 0.24)",
+    "color-glow-teal-on-inverse": "rgba(29, 153, 153, 0.12)",
+    "color-glow-sun-on-inverse": "rgba(244, 183, 64, 0.08)",
+    "color-pattern-line-on-inverse": "rgba(255, 255, 255, 0.06)",
+    "color-pattern-dot-on-inverse": "rgba(255, 255, 255, 0.1)"
   },
   "dark": {
     "color-bg": "#0e1217",
@@ -218,7 +225,14 @@ export const color = {
     "color-chart-2": "#49b8b8",
     "color-chart-3": "#eca851",
     "color-chart-4": "#a98ed9",
-    "color-chart-5": "#888d93"
+    "color-chart-5": "#888d93",
+    "color-border-elevated": "rgba(0, 0, 0, 0)",
+    "color-border-elevated-strong": "rgba(0, 0, 0, 0)",
+    "color-glow-brand-on-inverse": "rgba(79, 144, 209, 0.24)",
+    "color-glow-teal-on-inverse": "rgba(29, 153, 153, 0.12)",
+    "color-glow-sun-on-inverse": "rgba(244, 183, 64, 0.08)",
+    "color-pattern-line-on-inverse": "rgba(255, 255, 255, 0.06)",
+    "color-pattern-dot-on-inverse": "rgba(255, 255, 255, 0.1)"
   }
 } as const;
 
@@ -248,19 +262,19 @@ export const shadow = {
     "shadow-glass-float": "inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 0 0 1px rgba(25, 31, 38, 0.06), 0 8px 24px -8px rgba(30, 52, 88, 0.18)"
   },
   "dark": {
-    "shadow-xs": "inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 0 0 1px rgba(255, 255, 255, 0.05), 0 1px 1px rgba(0, 0, 0, 0.3)",
-    "shadow-sm": "inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 0 0 1px rgba(255, 255, 255, 0.06), 0 1px 3px rgba(0, 0, 0, 0.5)",
-    "shadow-md": "inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.08), 0 6px 14px -4px rgba(0, 0, 0, 0.6)",
-    "shadow-lg": "inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 0 0 1px rgba(255, 255, 255, 0.1), 0 16px 32px -8px rgba(0, 0, 0, 0.65)",
-    "shadow-xl": "inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.12), 0 32px 64px -12px rgba(0, 0, 0, 0.75)",
+    "shadow-xs": "0 -1px 0 rgba(255, 255, 255, 0.04), 0 0 0 1px rgba(255, 255, 255, 0.08), 0 1px 1px rgba(0, 0, 0, 0.3)",
+    "shadow-sm": "0 -1px 0 rgba(255, 255, 255, 0.04), 0 0 0 1px rgba(255, 255, 255, 0.06), 0 1px 3px rgba(0, 0, 0, 0.5)",
+    "shadow-md": "0 -1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.08), 0 6px 14px -4px rgba(0, 0, 0, 0.6)",
+    "shadow-lg": "0 -1px 0 rgba(255, 255, 255, 0.07), 0 0 0 1px rgba(255, 255, 255, 0.1), 0 16px 32px -8px rgba(0, 0, 0, 0.65)",
+    "shadow-xl": "0 -1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.12), 0 32px 64px -12px rgba(0, 0, 0, 0.75)",
     "shadow-2xl": "0 0 0 1px rgba(255, 255, 255, 0.08), 0 50px 100px -20px rgba(0, 0, 0, 0.8)",
     "shadow-button-primary": "inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 0 0 1px rgba(123, 174, 226, 0.35), 0 1px 2px rgba(0, 0, 0, 0.5), 0 4px 12px -2px rgba(31, 109, 185, 0.4)",
     "shadow-button-primary-hover": "inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 0 0 1px rgba(123, 174, 226, 0.45), 0 1px 2px rgba(0, 0, 0, 0.5), 0 6px 16px -2px rgba(31, 109, 185, 0.5)",
-    "shadow-button-pressed": "inset 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(123, 174, 226, 0.3)",
+    "shadow-button-pressed": "inset 0 1px 3px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(123, 174, 226, 0.3)",
     "shadow-button-danger": "inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 0 1px rgba(234, 139, 132, 0.35), 0 1px 2px rgba(0, 0, 0, 0.5), 0 4px 12px -2px rgba(187, 64, 62, 0.35)",
     "shadow-button-secondary": "inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.5)",
     "shadow-button-secondary-hover": "inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.16), 0 1px 2px rgba(0, 0, 0, 0.5)",
-    "shadow-button-secondary-pressed": "inset 0 1px 2px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.1)",
+    "shadow-button-secondary-pressed": "inset 0 1px 3px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(255, 255, 255, 0.1)",
     "shadow-thumb": "inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.06), 0 1px 3px rgba(0, 0, 0, 0.5)",
     "shadow-field": "inset 0 1px 2px rgba(0, 0, 0, 0.3)",
     "shadow-field-rest": "0 1px 2px rgba(0, 0, 0, 0.4)",
@@ -514,7 +528,6 @@ export const component = {
   "grid-filter-row": "60px minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.2fr) 28px",
   "opacity-disabled": "0.5",
   "opacity-logo-strip": "0.7",
-  "opacity-band-pattern": "0.25",
   "opacity-illo-dash": "0.6",
   "opacity-chart-area": "0.12",
   "motion-enter-offset": "8px",
@@ -1722,12 +1735,12 @@ export const tokenInfo = {
   "color-text-inverse": {
     "tier": "semantic",
     "family": "color",
-    "usage": "Text on color-bg-inverse and color-surface-inverse."
+    "usage": "Text on color-bg-inverse (marketing bands, the auth panel). Not on color-surface-inverse, which turns light in dark: use color-text-on-inverse there."
   },
   "color-text-inverse-muted": {
     "tier": "semantic",
     "family": "color",
-    "usage": "Secondary text on inverse grounds."
+    "usage": "Secondary text on color-bg-inverse. On color-surface-inverse use color-text-on-inverse-muted."
   },
   "color-border": {
     "tier": "semantic",
@@ -2017,17 +2030,17 @@ export const tokenInfo = {
   "color-glow-brand": {
     "tier": "semantic",
     "family": "color",
-    "usage": "Hero and CTA glow: the main stop, brand blue."
+    "usage": "Glow on page backgrounds (the Hero): the main stop, brand blue. On color-bg-inverse use color-glow-brand-on-inverse."
   },
   "color-glow-teal": {
     "tier": "semantic",
     "family": "color",
-    "usage": "Hero glow: the cool secondary stop."
+    "usage": "Glow on page backgrounds (the Hero): the cool secondary stop. On color-bg-inverse use color-glow-teal-on-inverse."
   },
   "color-glow-sun": {
     "tier": "semantic",
     "family": "color",
-    "usage": "Hero glow: the warm \"dawn\" stop that echoes the sun."
+    "usage": "Glow on page backgrounds (the Hero): the warm dawn stop. On color-bg-inverse use color-glow-sun-on-inverse."
   },
   "color-chart-area": {
     "tier": "semantic",
@@ -2138,6 +2151,41 @@ export const tokenInfo = {
     "tier": "semantic",
     "family": "color",
     "usage": "Forecasts, targets, \"other\": slate. Draw forecasts outlined or hatched, not solid."
+  },
+  "color-border-elevated": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Border of a surface that also has an elevation shadow (cards, tables, menus, popovers, dialogs, toasts). In light it is color-border; in dark it is transparent because the shadow-* ring is the edge there, so the edge is never doubled."
+  },
+  "color-border-elevated-strong": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "The hover border of an interactive elevated surface (interactive card, feature card). Transparent in dark for the same reason as color-border-elevated."
+  },
+  "color-glow-brand-on-inverse": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Main glow stop on color-bg-inverse (CtaBand, inverse sections, the auth panel). The same in both themes, because the band is dark in both."
+  },
+  "color-glow-teal-on-inverse": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Cool secondary glow stop on color-bg-inverse."
+  },
+  "color-glow-sun-on-inverse": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Warm glow stop on color-bg-inverse."
+  },
+  "color-pattern-line-on-inverse": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Grid lines of a pattern on an inverse band (CtaBand). The same strength in both themes, because the band is dark in both."
+  },
+  "color-pattern-dot-on-inverse": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Dots of a pattern on an inverse band. Stronger than lines because a dot covers less area, so both read equally faint."
   },
   "shadow-xs": {
     "tier": "semantic",
@@ -3018,11 +3066,6 @@ export const tokenInfo = {
     "tier": "component",
     "family": "effect",
     "usage": "Customer logos at rest in a logo strip; full on hover."
-  },
-  "opacity-band-pattern": {
-    "tier": "component",
-    "family": "effect",
-    "usage": "The grid pattern on inverse marketing bands."
   },
   "opacity-illo-dash": {
     "tier": "component",
