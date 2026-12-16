@@ -64,8 +64,8 @@
   },
   "lastChange": {
     "by": "Arun Patra",
-    "at": "2026-12-16T09:45:00Z",
+    "at": "2026-12-16T10:05:00Z",
     "via": "Claude",
-    "note": "v3.23: opacity-band-pattern removed (unused since v3.18; neither app uses it)."
+    "note": "v3.24: drawer edge elevated; sidebar as sheet gets .rw-sidebar--sheet; flat card keeps color-border in both themes."
   }
 }
