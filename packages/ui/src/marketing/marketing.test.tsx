@@ -9,6 +9,7 @@ import {
   FeatureGrid,
   Hero,
   HeroAnnouncement,
+  heroSettleStyle,
   PricePlan,
   Reveal,
   SiteFooterLink,
@@ -173,4 +174,14 @@ it("reveals content once, and leaves alone what starts on screen", () => {
     report(true);
   });
   expect(block()).toHaveAttribute("data-state", "shown");
+});
+
+it("keeps the hero's settle time between none and the design system's ceiling", () => {
+  const share = (ms: number) =>
+    /\* ([\d.]+)\)$/.exec(Object.values(heroSettleStyle(ms)).join())?.[1];
+  expect(share(3000)).toBe("0.6");
+  expect(share(0)).toBe("0");
+  expect(share(-200)).toBe("0");
+  expect(share(9000)).toBe("1");
+  expect(share(Number.NaN)).toBe("1");
 });

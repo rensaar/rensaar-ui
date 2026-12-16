@@ -786,6 +786,10 @@
 @utility focus-on-band {
   --rw-color-focus-ring: var(--rw-color-focus-ring-on-band);
 }
+/* Inside a hero, the ring is drawn over the glows. */
+@utility focus-on-glow {
+  --rw-color-focus-ring: var(--rw-color-focus-ring-on-glow);
+}
 /* Room to hit round a smaller control, without changing how it looks: 24px, and 44px on touch. */
 @utility touch-area {
   position: relative;
