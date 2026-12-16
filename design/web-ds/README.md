@@ -175,7 +175,7 @@ Drawn in v3.12, for parts the library already had: AccountMenu, ThemeSwitch, Num
 
 v3.13 restores the marketing glows, patterns and button sheen that v3.11–v3.12 lost on this page: gradients are written in `components/bundle.css` again (built from colour tokens), and fine-grained values moved from `component` to a new `effect` family so each family stays within this page's 60-token limit.
 
-v3.25 corrects the band contrast notes: the worst point is the brand glow's peak under a crossing of two grid lines; measured on the rendered band, text-inverse-muted is 4.96 (dark) and focus-ring-on-band 3.61. No visual change.
+v3.25–v3.26 correct the band contrast notes: the worst point is the brand glow's peak at the band's top edge under a crossing of two grid lines; measured on the rendered band in Chromium at 2x, text-inverse-muted is 4.66 (dark) and focus-ring-on-band 3.39. No visual change.
 
 v3.24 settles the last three surfaces under "One edge per surface": the drawer's left border becomes `color-border-elevated`; the sidebar used as a navigation sheet takes `.rw-sidebar--sheet` (shadow plus elevated border) while the docked sidebar keeps `color-border`; a flat card, with no shadow, keeps `color-border` in both themes.
 

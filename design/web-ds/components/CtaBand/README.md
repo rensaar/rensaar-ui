@@ -13,4 +13,7 @@ The closing call to action: a dark inverse band with one headline and two button
   - grid: a crossing of two lines (two 6% layers, about 11.6% white);
   - dots: a dot centre at the full 10%.
   - The teal glow peaks at the lower right and has faded out by the brand peak, so the two are never counted together at full strength.
-- Measured on the rendered band (2x): text-inverse-muted 4.96 dark / 5.19 light, focus-ring-on-band 3.61 / 3.78, both on a grid crossing. Text must stay at 4.5:1 or above and the focus ring at 3:1 or above.
+- Measured on the rendered band in Chromium at 2x, over the whole band including its top edge (the brand glow peaks at y = 0). Dark / light, text-inverse-muted and focus-ring-on-band:
+  - grid crossing: 4.66 / 4.87 and 3.39 / 3.54;
+  - dot centre: 4.85 / 5.10 and 3.53 / 3.71.
+- These are the figures the library's contrast check asserts. Text must stay at 4.5:1 or above and the focus ring at 3:1 or above. Text never sits in the band's top padding, so the real margin is larger.

@@ -64,8 +64,8 @@
   },
   "lastChange": {
     "by": "Arun Patra",
-    "at": "2026-12-16T11:05:00Z",
+    "at": "2026-12-16T11:15:00Z",
     "via": "Claude",
-    "note": "v3.25: band contrast notes corrected to the measured worst point (glow peak under a grid crossing). No visual change."
+    "note": "v3.26: band contrast figures replaced by the library's whole-band Chromium measurements (4.66 / 3.39 worst, dark). No visual change."
   }
 }

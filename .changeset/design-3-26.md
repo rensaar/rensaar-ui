@@ -2,7 +2,7 @@
 "@rensaar/tokens": minor
 ---
 
-Design system 3.25.
+Design system 3.26.
 
 - Seven new colours. `color-pattern-line-on-inverse` and
   `color-pattern-dot-on-inverse` draw a pattern on a dark band.
