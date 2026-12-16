@@ -197,6 +197,9 @@ pnpm storybook        # the workshop and docs on http://localhost:6006
 pnpm build-storybook  # static site in apps/storybook/storybook-static
 ```
 
+The published Storybook, for the team: <https://storybook.rensaar.com>
+(Vercel sign-in; see [Deployment](#deployment)).
+
 The first time, install the test browser:
 `pnpm --filter @rensaar/storybook exec playwright install chromium`.
 
@@ -219,14 +222,17 @@ Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before adding a component.
 
 ## Deployment
 
-Storybook is hosted on **Vercel**, in the SolarLayout team, behind Vercel's
-deployment protection: only signed-in team members can open it.
+Storybook is published at <https://storybook.rensaar.com>, hosted on
+**Vercel** in the SolarLayout team, behind Vercel's deployment protection:
+only signed-in members of the team can open it.
 `apps/storybook/vercel.json` sets `git.deploymentEnabled: false`, so pushing
 does **not** deploy. Deployment is always the **Deploy** workflow
 (`.github/workflows/deployment.yml`), run by hand from the Actions tab on
 `main`, choosing `Production`, the only environment
 ([ADR 0022](docs/adr/0022-deploy-storybook-by-hand.md)). After deploying, it
-checks that the site refuses a visitor who isn't signed in.
+checks that the new deployment, `storybook.rensaar.com` and
+`rensaar-ui-storybook.vercel.app` all send a visitor who isn't signed in to
+Vercel's sign-in.
 
 ### What the deployment needs
 
@@ -258,7 +264,9 @@ Production ▸ Environment secrets), not the repository, so only a run from
   `apps/storybook`.
 - **Framework preset, build, install and output settings:** leave as they
   are. `vercel.json` sets them, and the workflow's `vercel build` reads it.
-- **Deployment Protection:** Vercel Authentication on. After the first
-  deploy, open the production address in a private window: it must ask you to
-  sign in.
+- **Deployment Protection:** Vercel Authentication, **All Deployments**.
+  Standard Protection leaves the production addresses open to anyone.
+- **Domains:** `storybook.rensaar.com`, as well as Vercel's
+  `rensaar-ui-storybook.vercel.app`. If either changes, change the workflow's
+  `STORYBOOK_URL` or `VERCEL_URL` too.
 - **Environment variables:** none.
