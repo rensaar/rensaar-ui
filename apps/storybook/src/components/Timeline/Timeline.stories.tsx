@@ -64,6 +64,13 @@ export const Default = meta.story({
     if (!dot || !last) throw new Error("no dot");
     await expect(px(getComputedStyle(dot).width)).toBe(token("timeline-dot"));
     await expect(getComputedStyle(dot).color).toBe(rgb("color-success"));
+    await expect(getComputedStyle(dot).backgroundColor).toBe(
+      rgb("color-success-subtle"),
+    );
+    await expect(getComputedStyle(last).color).toBe(rgb("color-text-muted"));
+    await expect(getComputedStyle(last).backgroundColor).toBe(
+      rgb("color-surface-raised"),
+    );
     // The line joins events, so the last has none.
     await expect(dot.nextElementSibling).toBeVisible();
     await expect(last.nextElementSibling).not.toBeVisible();

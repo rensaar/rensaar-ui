@@ -83,6 +83,7 @@ export const Default = meta.story({
     const toast = toastOf(/Layout exported/);
     const s = getComputedStyle(toast);
     await expect(s.backgroundColor).toBe(rgb("color-surface-overlay"));
+    await expect(s.color).toBe(rgb("color-text"));
     await expect(s.boxShadow).not.toBe("none");
     await expect(px(s.borderTopLeftRadius)).toBe(token("space-2"));
     const icon = toast.querySelector("svg");

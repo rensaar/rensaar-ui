@@ -111,7 +111,13 @@ export const Devanagari = meta.story({
 export const NoName = meta.story({
   args: { name: undefined },
   play: async ({ canvasElement }) => {
-    await expect(avatarIn(canvasElement).querySelector("svg")).not.toBeNull();
+    const icon = avatarIn(canvasElement).querySelector("svg");
+    if (!icon) throw new Error("no icon");
+    // As big as initials would be: 40% of the avatar.
+    await expect(px(getComputedStyle(icon).width)).toBeCloseTo(
+      token("avatar-md") * 0.4,
+      1,
+    );
   },
 });
 
@@ -132,6 +138,8 @@ export const Picture = meta.story({
     const el = avatarIn(canvasElement);
     await waitFor(() => expect(el).toHaveAttribute("data-status", "loaded"));
     await expect(el.querySelector("img")).not.toBeNull();
+    // The skeleton's shimmer stops once the picture is in.
+    await expect(getComputedStyle(el, "::after").animationName).toBe("none");
     await expect(el).not.toHaveTextContent("AR");
   },
 });

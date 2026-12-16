@@ -24,9 +24,14 @@ const margin = (el: HTMLElement) => getComputedStyle(el).paddingLeft;
 export const Default = meta.story({
   render: Demo,
   play: async ({ canvas }) => {
-    await expect(
-      getComputedStyle(canvas.getByTestId("container")).maxWidth,
-    ).toBe(layout["container-app"]);
+    const container = canvas.getByTestId("container");
+    await expect(getComputedStyle(container).maxWidth).toBe(
+      layout["container-app"],
+    );
+    // Its own element, round the content.
+    await expect(canvas.getByText(/^Page content/).parentElement).not.toBe(
+      container,
+    );
   },
 });
 

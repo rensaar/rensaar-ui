@@ -59,6 +59,9 @@ export const Mobile = meta.story({
     await expect(columns(grid)).toBe(4);
     // Every cell spans the full row on mobile.
     await expect(new Set(spans(grid))).toEqual(new Set([4]));
+    // A cell is its own element, round its content.
+    const [cell] = canvas.getAllByText("span 4");
+    await expect(cell?.parentElement?.parentElement).toBe(grid);
   },
 });
 

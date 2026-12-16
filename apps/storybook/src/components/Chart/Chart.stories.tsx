@@ -62,11 +62,19 @@ export const Card = meta.story({
         ]}
         comparison={{ direction: "up", label: "6.7% above forecast" }}
       />
+      <ChartHint
+        {...args}
+        title="May 2026"
+        comparison={{ direction: "down", label: "3.1% below forecast" }}
+      />
     </div>
   ),
   play: async ({ canvas }) => {
     const delta = canvas.getByText(/6\.7% above/);
     await expect(getComputedStyle(delta).color).toBe(rgb("color-success-text"));
+    await expect(getComputedStyle(canvas.getByText(/3\.1% below/)).color).toBe(
+      rgb("color-danger-text"),
+    );
   },
 });
 

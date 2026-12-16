@@ -186,6 +186,7 @@ export const Mobile = meta.story({
   play: async ({ canvas }) => {
     const list = canvas.getByRole("list", { name: "Projects" });
     const l = getComputedStyle(list);
+    await expect(px(l.borderTopWidth)).toBe(1);
     await expect(l.borderTopColor).toBe(rgb("color-border"));
     await expect(px(l.borderTopLeftRadius)).toBe(8);
     const rows = within(list).getAllByRole("listitem");
@@ -196,6 +197,7 @@ export const Mobile = meta.story({
       rows.map((r) => px(getComputedStyle(r).borderBottomWidth)),
     ).toEqual([1, 1, 1, 0]);
     await expect(getComputedStyle(row).backgroundColor).toBe(transparent());
+    await expect(px(getComputedStyle(row).paddingTop)).toBe(token("space-3"));
     // Taller than a touch target, so the whole row is easy to tap.
     await expect(row.getBoundingClientRect().height).toBeGreaterThanOrEqual(
       token("target-touch"),
@@ -204,6 +206,9 @@ export const Mobile = meta.story({
     await expect(list.scrollWidth).toBeLessThanOrEqual(list.clientWidth);
     const meta = within(row).getByText("Tumakuru");
     await expect(getComputedStyle(meta).color).toBe(rgb("color-text-muted"));
+    await expect(getComputedStyle(meta).fontVariantNumeric).toBe(
+      "tabular-nums",
+    );
     // The link covers the row: a tap on the second line opens the record.
     const link = within(row).getByRole("link", { name: "Pavagada Phase 2" });
     const r = meta.getBoundingClientRect();

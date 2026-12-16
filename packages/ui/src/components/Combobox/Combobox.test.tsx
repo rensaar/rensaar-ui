@@ -149,7 +149,10 @@ describe("Combobox", () => {
     );
     await user.click(screen.getByRole("combobox"));
     expect(screen.getByRole("option").querySelector("svg")).not.toBeNull();
-    expect(screen.getByText("Esc")).toBeInTheDocument();
+    // Seen, not read out: a screen reader says which keys to use itself.
+    expect(
+      screen.getByText("Esc").closest("[aria-hidden=true]"),
+    ).not.toBeNull();
     await user.keyboard("x");
     expect(screen.queryByText("Esc")).toBeNull();
   });

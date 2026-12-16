@@ -1,3 +1,4 @@
+import { textStyle } from "@rensaar/tokens";
 import {
   Button,
   Card,
@@ -12,7 +13,7 @@ import {
 import { ArrowUpRight, Ellipsis, Sun } from "lucide-react";
 import { expect } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { rgb } from "../checks";
+import { rgb, styleWhen } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const meta = preview.meta({
@@ -108,6 +109,9 @@ export const Default = meta.story({
       name: "Plant summary",
     });
     await expect(getComputedStyle(title).color).toBe(rgb("color-text-strong"));
+    await expect(getComputedStyle(title).fontSize).toBe(
+      textStyle["heading-4"].fontSize,
+    );
     await expect(
       getComputedStyle(canvas.getByText("Pavagada Phase 2")).color,
     ).toBe(rgb("color-text-muted"));
@@ -139,6 +143,10 @@ export const Interactive = meta.story({
     await userEvent.tab();
     const link = canvas.getByRole("link");
     await expect(link).toHaveFocus();
+    // It lifts off the page under the pointer.
+    const lifted = styleWhen(link, ":hover", "box-shadow");
+    await expect(lifted).toBeDefined();
+    await expect(lifted).not.toBe(getComputedStyle(link).boxShadow);
     await expect(getComputedStyle(link).outlineColor).toBe(
       rgb("color-focus-ring"),
     );

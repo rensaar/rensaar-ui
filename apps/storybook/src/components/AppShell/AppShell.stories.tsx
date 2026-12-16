@@ -1,3 +1,4 @@
+import { textStyle } from "@rensaar/tokens";
 import {
   AccountMenu,
   AppShell,
@@ -39,7 +40,7 @@ import {
 } from "lucide-react";
 import { expect, screen, waitFor, within } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { hasCoarseRule, rgb, token } from "../checks";
+import { rgb, styleWhen, token } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const AppSidebar = () => (
@@ -210,7 +211,13 @@ export const Desktop = meta.story({
     await expect(s.backgroundColor).toBe(rgb("color-bg-subtle"));
     await expect(s.borderRightColor).toBe(rgb("color-border"));
     await expect(px(s.borderRightWidth)).toBe(1);
+    // It stays, top to bottom, while the page scrolls.
     await expect(s.position).toBe("sticky");
+    await expect(px(s.top)).toBe(0);
+    await expect(nav.getBoundingClientRect().height).toBe(window.innerHeight);
+    const label = getComputedStyle(within(nav).getByText("Products"));
+    await expect(label.color).toBe(rgb("color-text-muted"));
+    await expect(label.fontSize).toBe(textStyle["section-label"].fontSize);
     // The current section is a raised chip.
     const current = within(nav).getByRole("link", { name: "Projects" });
     await expect(current).toHaveAttribute("aria-current", "page");
@@ -223,9 +230,12 @@ export const Desktop = meta.story({
     await expect(other.getBoundingClientRect().height).toBe(
       token("menu-item-height"),
     );
+    await expect(styleWhen(other, ":hover", "background-color")).toBe(
+      rgb("color-state-hover"),
+    );
     await expect(
-      hasCoarseRule("pointer-coarse:min-h-touch", "min-height"),
-    ).toBe(true);
+      px(styleWhen(other, "pointer: coarse", "min-height") ?? ""),
+    ).toBe(token("target-touch"));
     // The foot sits at the bottom of the sidebar.
     const foot = within(nav).getByRole("link", { name: "Arun Patra" });
     await expect(
@@ -268,6 +278,7 @@ export const WithTitle = meta.story({
     <AppShell account={account} sidebar={<AppSidebar />}>
       <AppShellHeader>
         <AppShellTitle>Projects</AppShellTitle>
+        <Button size="sm">Share</Button>
       </AppShellHeader>
       <AppShellBody>
         <Text>128 projects across 3 products.</Text>
@@ -275,9 +286,18 @@ export const WithTitle = meta.story({
     </AppShell>
   ),
   play: async ({ canvas }) => {
+    const title = canvas.getByRole("heading", { level: 1, name: "Projects" });
+    await expect(getComputedStyle(title).fontSize).toBe(
+      textStyle["heading-4"].fontSize,
+    );
+    // It takes the room, so what follows is at the far end.
+    const bar = canvas.getByRole("banner");
+    const share = within(bar).getByRole("button", { name: "Share" });
+    const control = within(bar).getByRole("button", { name: "AP, Account" });
     await expect(
-      canvas.getByRole("heading", { level: 1, name: "Projects" }),
-    ).toBeVisible();
+      control.getBoundingClientRect().left -
+        share.getBoundingClientRect().right,
+    ).toBeLessThanOrEqual(token("space-4"));
   },
 });
 

@@ -19,6 +19,8 @@ export const Default = meta.story({
     await expect(s.fontSize).toBe(textStyle["text-md"].fontSize);
     await expect(s.fontFamily).toContain("Inter");
     await expect(s.fontVariantNumeric).toBe("tabular-nums");
+    // The symbol never parts from its number at the end of a line.
+    await expect(s.whiteSpace).toBe("nowrap");
   },
 });
 

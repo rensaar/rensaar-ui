@@ -97,6 +97,72 @@ export function hasMediaRule(
   });
 }
 
+/**
+ * The computed value of `property` on `el` while `condition` holds: `":hover"`,
+ * or a media feature such as `"pointer: coarse"`. A play function can't hover
+ * for real or switch to a touch screen, so this finds the rules that would
+ * apply to this element and tries them on. Undefined if there are none. A
+ * `pseudo` element can't be tried on, so it gives the value as written.
+ */
+export function styleWhen(
+  el: HTMLElement,
+  condition: string,
+  property: string,
+  pseudo?: "::before" | "::after",
+): string | undefined {
+  // The state itself, not the same letters in a class name, which are escaped
+  // (`\:hover\:`). The same goes for `&` below.
+  const state = condition.startsWith(":")
+    ? new RegExp(`(?<!\\\\)${condition}(?![\\w-])`, "g")
+    : undefined;
+  const rules: { style: CSSStyleDeclaration; weight: number }[] = [];
+  const add = (style: CSSStyleDeclaration, selector: string) => {
+    const own = pseudo ? selector.replaceAll(pseudo, "") : selector;
+    if (pseudo && own === selector) return;
+    if (!own.includes("::") && el.matches(own)) {
+      // Near enough to specificity: its classes, attributes and states.
+      const weight = own.match(/(?<!\\)(?:[.[]|:(?!is|where|:))/g)?.length ?? 0;
+      rules.push({ style, weight });
+    }
+  };
+  const walk = (list: CSSRuleList, parent: string, holds: boolean) => {
+    for (const rule of list) {
+      if (rule instanceof CSSStyleRule) {
+        const own = rule.selectorText.replace(/(?<!\\)&/g, `:is(${parent})`);
+        // As if the state held: `:is(*)` is true of every element.
+        const selector = state ? own.replace(state, ":is(*)") : own;
+        const met = holds || selector !== own;
+        if (met) add(rule.style, selector);
+        walk(rule.cssRules, selector, met);
+      } else if (rule instanceof CSSNestedDeclarations) {
+        if (holds) add(rule.style, parent);
+      } else if (rule instanceof CSSMediaRule) {
+        const met = !state && rule.conditionText.includes(condition);
+        walk(rule.cssRules, parent, holds || met);
+      } else if (rule instanceof CSSGroupingRule) {
+        walk(rule.cssRules, parent, holds);
+      }
+    }
+  };
+  for (const sheet of document.styleSheets) walk(sheet.cssRules, "*", false);
+  const found = rules.sort((a, b) => a.weight - b.weight).map((r) => r.style);
+  const written = found
+    .map((style) => style.getPropertyValue(property))
+    .findLast((value) => value !== "");
+  if (pseudo || written === undefined) return written;
+  const before = el.style.cssText;
+  el.style.transition = "none";
+  for (const style of found)
+    for (const name of style)
+      el.style.setProperty(name, style.getPropertyValue(name));
+  const value = getComputedStyle(el).getPropertyValue(property);
+  // Put it back at once: a colour left to fade would be read halfway.
+  el.style.cssText = `${before};transition:none`;
+  void getComputedStyle(el).getPropertyValue(property);
+  el.style.cssText = before;
+  return value;
+}
+
 /** Whether `className` sets `property` under `@media (pointer: coarse)`. */
 export const hasCoarseRule = (className: string, property: string): boolean =>
   hasMediaRule(className, "pointer: coarse", property);

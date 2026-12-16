@@ -86,6 +86,7 @@ export const Default = meta.story({
     const zone = zoneOf(button);
     const s = getComputedStyle(zone);
     await expect(s.borderTopStyle).toBe("dashed");
+    await expect(s.textAlign).toBe("center");
     await expect(s.borderTopColor).toBe(rgb("color-border-control"));
     await expect(s.backgroundColor).toBe(rgb("color-bg-subtle"));
     await expect(px(s.borderTopLeftRadius)).toBe(token("space-2"));
@@ -254,9 +255,11 @@ export const WithFiles = meta.story({
     const done = rows[2]?.querySelector("svg");
     if (!done) throw new Error("no check");
     await expect(getComputedStyle(done).color).toBe(rgb("color-success"));
-    await expect(getComputedStyle(canvas.getByText(/over 25 MB/)).color).toBe(
-      rgb("color-danger"),
-    );
+    const problem = canvas.getByText(/over 25 MB/);
+    await expect(getComputedStyle(problem).color).toBe(rgb("color-danger"));
+    const failed = problem.closest("li")?.querySelector("svg");
+    if (!failed) throw new Error("no error icon");
+    await expect(getComputedStyle(failed).color).toBe(rgb("color-danger"));
     await userEvent.click(
       canvas.getByRole("button", { name: "Remove pavagada-roads.dxf" }),
     );

@@ -19,7 +19,7 @@ import {
   NumberInput,
   Switch,
 } from "@rensaar/ui";
-import { expect, screen, userEvent, waitFor } from "storybook/test";
+import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 import preview from "../../../.storybook/preview";
 import { rgb, token } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
@@ -92,6 +92,16 @@ export const Default = meta.story({
     await expect(window.innerWidth - box.right).toBeLessThan(1);
     await expect(box.top).toBeLessThan(1);
     await expect(window.innerHeight - box.bottom).toBeLessThan(1);
+    // The buttons sit at the end of a ruled-off row.
+    const apply = within(drawer).getByRole("button", { name: "Apply" });
+    const actions = apply.parentElement;
+    if (!actions) throw new Error("no actions");
+    const row = getComputedStyle(actions);
+    await expect(px(row.borderTopWidth)).toBe(1);
+    await expect(
+      actions.getBoundingClientRect().right -
+        apply.getBoundingClientRect().right,
+    ).toBeCloseTo(px(row.paddingRight), 0);
   },
 });
 

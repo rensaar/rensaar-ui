@@ -166,6 +166,9 @@ export const WithSteppers = meta.story({
   play: async ({ canvas }) => {
     const more = canvas.getByRole("button", { name: "More inverters" });
     await expect(more.getBoundingClientRect().width).toBe(token("control-md"));
+    await expect(getComputedStyle(more).backgroundColor).toBe(
+      rgb("color-bg-muted"),
+    );
     await expect(hasCoarseRule("pointer-coarse:w-control-lg", "width")).toBe(
       true,
     );

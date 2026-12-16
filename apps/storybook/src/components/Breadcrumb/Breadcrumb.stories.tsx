@@ -2,7 +2,7 @@ import { textStyle } from "@rensaar/tokens";
 import { Breadcrumb, BreadcrumbLink, BreadcrumbPage } from "@rensaar/ui";
 import { expect, screen } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { hasCoarseRule, rgb, token } from "../checks";
+import { hasCoarseRule, rgb, styleWhen, token } from "../checks";
 import { atDesktop, atMobile, atTablet } from "../viewports";
 
 const meta = preview.meta({
@@ -26,10 +26,14 @@ export const Default = meta.story({
     await expect(getComputedStyle(nav).fontSize).toBe(
       textStyle["text-sm"].fontSize,
     );
+    await expect(getComputedStyle(nav).color).toBe(rgb("color-text-muted"));
     await expect(canvas.getAllByRole("listitem")).toHaveLength(3);
     const link = canvas.getByRole("link", { name: "Projects" });
     await expect(getComputedStyle(link).color).toBe(rgb("color-text-muted"));
     await expect(getComputedStyle(link).textDecorationLine).toBe("none");
+    await expect(styleWhen(link, ":hover", "color")).toBe(
+      rgb("color-text-strong"),
+    );
     const sep = nav.querySelector('[aria-hidden="true"]');
     if (!sep) throw new Error("no separator");
     await expect(getComputedStyle(sep).color).toBe(rgb("color-text-disabled"));

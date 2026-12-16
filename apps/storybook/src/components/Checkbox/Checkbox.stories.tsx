@@ -226,6 +226,9 @@ export const Disabled = meta.story({
   play: async ({ canvas }) => {
     const input = canvas.getByRole("checkbox");
     await expect(input).toBeDisabled();
+    await expect(getComputedStyle(canvas.getByText(/PVsyst/)).cursor).toBe(
+      "not-allowed",
+    );
     await expect(getComputedStyle(input).backgroundColor).toBe(
       rgb("color-bg-muted"),
     );

@@ -50,10 +50,15 @@ export const Default = meta.story({
     await expect(getComputedStyle(line).backgroundColor).toBe(
       rgb("color-brand"),
     );
-    // To come: muted.
-    await expect(getComputedStyle(marker(items[3])).color).toBe(
-      rgb("color-text-muted"),
+    const next = items[2]?.querySelector(".h-px");
+    if (!next) throw new Error("no line");
+    await expect(getComputedStyle(next).backgroundColor).toBe(
+      rgb("color-border-strong"),
     );
+    // To come: muted.
+    const upcoming = getComputedStyle(marker(items[3]));
+    await expect(upcoming.color).toBe(rgb("color-text-muted"));
+    await expect(upcoming.backgroundColor).toBe(rgb("color-surface-raised"));
     await expect(getComputedStyle(canvas.getByText("Review")).color).toBe(
       rgb("color-text-muted"),
     );
@@ -61,9 +66,9 @@ export const Default = meta.story({
     await expect(
       canvas.getByText("Modules").getBoundingClientRect().width,
     ).toBeGreaterThan(1);
-    await expect(getComputedStyle(canvas.getByText("Strings")).color).toBe(
-      rgb("color-text-strong"),
-    );
+    const label = getComputedStyle(canvas.getByText("Strings"));
+    await expect(label.color).toBe(rgb("color-text-strong"));
+    await expect(label.fontWeight).toBe("500");
   },
 });
 
@@ -81,6 +86,11 @@ export const WithHints = meta.story({
     current: 1,
   },
   globals: atDesktop,
+  play: async ({ canvas }) => {
+    const hint = getComputedStyle(canvas.getByText("Optional"));
+    const label = getComputedStyle(canvas.getByText("Review"));
+    await expect(px(hint.fontSize)).toBeLessThan(px(label.fontSize));
+  },
 });
 
 function GoBack() {

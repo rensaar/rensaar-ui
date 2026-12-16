@@ -37,6 +37,7 @@ export const Default = meta.story({
     await expect(rect.height).toBe(rect.width);
     await expect(getComputedStyle(disc).fill).toBe(rgb("color-brand-mark"));
     await expect(px(getComputedStyle(lockup).columnGap)).toBe(token("space-2"));
+    await expect(getComputedStyle(lockup).color).toBe(rgb("color-text-strong"));
   },
 });
 
@@ -62,6 +63,7 @@ export const Inverse = meta.story({
     const s = getComputedStyle(lockup);
     await expect(s.backgroundColor).toBe(rgb("color-bg-inverse"));
     await expect(s.color).toBe(rgb("color-text-inverse"));
+    await expect(px(s.columnGap)).toBeGreaterThan(token("space-2"));
     await expect(getComputedStyle(discOf(lockup)).fill).toBe(
       rgb("color-brand-mark-inverse"),
     );

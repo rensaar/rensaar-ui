@@ -165,9 +165,9 @@ export const Acting = meta.story({
     ).toBeVisible();
     await userEvent.click(body.getByRole("tab", { name: "Mentions" }));
     await expect(body.getAllByRole("listitem")).toHaveLength(1);
-    await userEvent.click(
-      body.getByRole("button", { name: "Mark all as read" }),
-    );
+    const readAll = body.getByRole("button", { name: "Mark all as read" });
+    await userEvent.click(readAll);
+    await expect(readAll).toBeDisabled();
     await expect(
       context.canvas.getByRole("button", { name: "Notifications" }),
     ).toBeVisible();
