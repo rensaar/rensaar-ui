@@ -1,0 +1,150 @@
+name: Deploy
+run-name: Deploy Storybook → ${{ inputs.environment }}
+
+# Manual only. apps/storybook/vercel.json sets `git.deploymentEnabled: false`,
+# so a push never deploys: this workflow is the one way Storybook reaches
+# Vercel. The same shape as solarlayout_desktop_docs' deployment.yml, with one
+# environment, Production.
+#
+# Required repository configuration (README ▸ Deployment):
+#   Secrets      VERCEL_TOKEN
+#   Variables    VERCEL_ORG_ID, VERCEL_PROJECT_ID
+#   Environments Production
+#
+# `type: environment` lists the repository's own environments, so the dropdown
+# cannot drift from what exists.
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment
+        required: true
+        type: environment
+
+permissions:
+  contents: read
+
+concurrency:
+  # Never cancel a deployment in flight: a half-applied deploy is worse than a
+  # queued one.
+  group: deployment-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ inputs.environment }}
+
+    env:
+      VERCEL_CLI: vercel@69.2.0
+      VERCEL_TARGET: production
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+
+    steps:
+      # Abort before touching Vercel if anything is missing or the run would
+      # deploy something other than main to Production.
+      - name: Validate inputs
+        env:
+          ENVIRONMENT: ${{ inputs.environment }}
+          REF: ${{ github.ref }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          # An empty secret is the failure worth catching first: `gh secret set`
+          # with nothing on stdin stores an empty string without complaint.
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "::error::VERCEL_TOKEN is empty. Set it under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          if [ "$ENVIRONMENT" != "Production" ]; then
+            echo "::error::Storybook has one environment, Production, not '$ENVIRONMENT'."
+            exit 1
+          fi
+          if [ "$REF" != "refs/heads/main" ]; then
+            echo "::error::Deploy from main, not $REF."
+            exit 1
+          fi
+          if [ -z "$VERCEL_ORG_ID" ]; then
+            echo "::error::VERCEL_ORG_ID is not set. Add it under Settings > Secrets and variables > Actions > Variables."
+            exit 1
+          fi
+          if [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "::error::VERCEL_PROJECT_ID is not set. Add it under Settings > Secrets and variables > Actions > Variables."
+            exit 1
+          fi
+          echo "OK: main to $VERCEL_TARGET"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      # `vercel pull` fails with one generic line whether the token belongs to
+      # the wrong account, the project ID to another team, or the project does
+      # not exist. These read-only calls tell those cases apart. They cannot
+      # fail the job; `vercel pull` below is the gate.
+      - name: Diagnose Vercel access
+        continue-on-error: true
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          echo "── Token scope"
+          npx --yes "$VERCEL_CLI" whoami --token "$VERCEL_TOKEN" ||
+            echo "::warning::vercel whoami failed: the token is invalid or revoked."
+          echo "── Teams this token can see (looking for $VERCEL_ORG_ID)"
+          npx --yes "$VERCEL_CLI" teams ls --token "$VERCEL_TOKEN" ||
+            echo "::warning::vercel teams ls failed: the token may be scoped to a personal account."
+          echo "── Projects in that scope (looking for $VERCEL_PROJECT_ID)"
+          npx --yes "$VERCEL_CLI" project ls --token "$VERCEL_TOKEN" ||
+            echo "::warning::vercel project ls failed: the token cannot list projects in this scope."
+
+      # Prove Storybook builds before asking Vercel to publish it. Turborepo
+      # replays this build when `vercel build` runs it again below.
+      - name: Build locally as a gate
+        run: pnpm turbo run build --filter=@rensaar/storybook
+
+      - name: Pull Vercel settings
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          if ! npx --yes "$VERCEL_CLI" pull --yes --environment="$VERCEL_TARGET" --token "$VERCEL_TOKEN"; then
+            echo "::error::vercel pull failed. See 'Diagnose Vercel access' above: the token's team, the team ID or the project ID is wrong."
+            exit 1
+          fi
+
+      - name: Build for Vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: npx --yes "$VERCEL_CLI" build --target="$VERCEL_TARGET" --token "$VERCEL_TOKEN"
+
+      - name: Deploy
+        id: deploy
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          url=$(npx --yes "$VERCEL_CLI" deploy --prebuilt --target="$VERCEL_TARGET" --token "$VERCEL_TOKEN")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Deployed to $url"
+
+      # Through env, not interpolated into the script: the URL is command
+      # output.
+      - name: Summary
+        env:
+          DEPLOY_URL: ${{ steps.deploy.outputs.url }}
+          TARGET_ENV: ${{ inputs.environment }}
+        run: |
+          {
+            echo "### Storybook deployed to $TARGET_ENV"
+            echo ""
+            echo "$DEPLOY_URL"
+          } >> "$GITHUB_STEP_SUMMARY"

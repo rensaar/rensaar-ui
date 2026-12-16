@@ -440,8 +440,9 @@ In the repo:
 | `docs/adr/`                                   | Why things are as they are                   |
 | `docs/archive/`                               | Superseded documents                         |
 
-Storybook is built for `main` and for every pull request. Deploying it to
-Vercel, behind deployment protection, waits for a linked project.
+Storybook is built for `main` and for every pull request. It is deployed to
+Vercel, behind deployment protection, only by hand, with the Deploy workflow
+([ADR 0022](adr/0022-deploy-storybook-by-hand.md); README ▸ Deployment).
 
 ---
 
@@ -485,25 +486,27 @@ Vercel, behind deployment protection, waits for a linked project.
 
 ## 15. Decisions log
 
-| ADR                                                       | Decision                                                        | Status             |
-| --------------------------------------------------------- | --------------------------------------------------------------- | ------------------ |
-| [0001](adr/0001-architecture.md)                          | Monorepo, React, Tailwind v4, Radix, Storybook, GitHub Packages | Amended by 0010    |
-| [0002](adr/0002-typescript-6.md)                          | TypeScript 6                                                    | Accepted           |
-| [0003](adr/0003-tokens-and-theme-build.md)                | How version 1 built its tokens                                  | Superseded by 0011 |
-| [0004](adr/0004-storybook-11.md)                          | Storybook 11                                                    | Accepted           |
-| [0005](adr/0005-component-layout-and-build.md)            | Stories in the app, unbundled build with `tsc`                  | Amended by 0018    |
-| [0006](adr/0006-combobox-and-date-libraries.md)           | downshift, DayPicker and date-fns                               | Accepted           |
-| [0007](adr/0007-packaging-and-release.md)                 | Package checks and the release workflow                         | Amended by 0012    |
-| [0008](adr/0008-registry-token-in-user-npmrc.md)          | The registry token stays in the user's `~/.npmrc`               | Accepted           |
-| [0009](adr/0009-release-app-token.md)                     | Releases act as a GitHub App                                    | Accepted           |
-| [0010](adr/0010-build-from-the-web-design-system.md)      | Build from a pinned copy of the Web Design System               | Accepted           |
-| [0011](adr/0011-token-source-and-generation.md)           | Tokens generated from the pinned copy                           | Accepted           |
-| [0012](adr/0012-versions-follow-the-web-design-system.md) | Version 2 in one release, no aliases                            | Accepted           |
-| [0013](adr/0013-no-design-literals.md)                    | A lint rule against handwritten values                          | Accepted           |
-| [0014](adr/0014-compare-components-with-their-cards.md)   | Compare with the design cards by eye                            | Accepted           |
-| [0015](adr/0015-soft-edges-for-text-fields.md)            | Softer edges for text fields at rest                            | Accepted           |
-| [0016](adr/0016-accepted-accessibility-exceptions.md)     | The accessibility exceptions the owner accepted                 | Accepted           |
-| [0017](adr/0017-recharts-for-charts.md)                   | Recharts for charts                                             | Accepted           |
-| [0018](adr/0018-marketing-subpath.md)                     | Marketing blocks in their own subpath                           | Accepted           |
-| [0019](adr/0019-sign-in-with-clerk.md)                    | Clerk's forms, with our look and no Clerk dependency            | Accepted           |
-| [0020](adr/0020-test-each-behaviour-once.md)              | Each behaviour tested once, in the layer that can see it        | Accepted           |
+| ADR                                                       | Decision                                                        | Status                |
+| --------------------------------------------------------- | --------------------------------------------------------------- | --------------------- |
+| [0001](adr/0001-architecture.md)                          | Monorepo, React, Tailwind v4, Radix, Storybook, GitHub Packages | Amended by 0010       |
+| [0002](adr/0002-typescript-6.md)                          | TypeScript 6                                                    | Accepted              |
+| [0003](adr/0003-tokens-and-theme-build.md)                | How version 1 built its tokens                                  | Superseded by 0011    |
+| [0004](adr/0004-storybook-11.md)                          | Storybook 11                                                    | Accepted              |
+| [0005](adr/0005-component-layout-and-build.md)            | Stories in the app, unbundled build with `tsc`                  | Amended by 0018       |
+| [0006](adr/0006-combobox-and-date-libraries.md)           | downshift, DayPicker and date-fns                               | Accepted              |
+| [0007](adr/0007-packaging-and-release.md)                 | Package checks and the release workflow                         | Amended by 0012, 0022 |
+| [0008](adr/0008-registry-token-in-user-npmrc.md)          | The registry token stays in the user's `~/.npmrc`               | Accepted              |
+| [0009](adr/0009-release-app-token.md)                     | Releases act as a GitHub App                                    | Accepted              |
+| [0010](adr/0010-build-from-the-web-design-system.md)      | Build from a pinned copy of the Web Design System               | Accepted              |
+| [0011](adr/0011-token-source-and-generation.md)           | Tokens generated from the pinned copy                           | Accepted              |
+| [0012](adr/0012-versions-follow-the-web-design-system.md) | Version 2 in one release, no aliases                            | Accepted              |
+| [0013](adr/0013-no-design-literals.md)                    | A lint rule against handwritten values                          | Accepted              |
+| [0014](adr/0014-compare-components-with-their-cards.md)   | Compare with the design cards by eye                            | Accepted              |
+| [0015](adr/0015-soft-edges-for-text-fields.md)            | Softer edges for text fields at rest                            | Accepted              |
+| [0016](adr/0016-accepted-accessibility-exceptions.md)     | The accessibility exceptions the owner accepted                 | Accepted              |
+| [0017](adr/0017-recharts-for-charts.md)                   | Recharts for charts                                             | Accepted              |
+| [0018](adr/0018-marketing-subpath.md)                     | Marketing blocks in their own subpath                           | Accepted              |
+| [0019](adr/0019-sign-in-with-clerk.md)                    | Clerk's forms, with our look and no Clerk dependency            | Accepted              |
+| [0020](adr/0020-test-each-behaviour-once.md)              | Each behaviour tested once, in the layer that can see it        | Accepted              |
+| [0021](adr/0021-token-aliases.md)                         | A token may point at its own tier or a lower one                | Accepted              |
+| [0022](adr/0022-deploy-storybook-by-hand.md)              | Storybook deploys by hand, like the team's other sites          | Accepted              |
