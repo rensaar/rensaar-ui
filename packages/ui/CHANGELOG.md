@@ -1,5 +1,66 @@
 # @rensaar/ui
 
+## 2.2.0
+
+### Minor Changes
+
+- bc3aba5: `CtaBand` and `StatsBand` take `pattern`: `"none"`, `"grid"` or `"dots"`, a
+  faint pattern behind the content, faded from the top centre. The type is
+  `BandPattern`. Give at most one band on a page a pattern.
+
+  **The default is now `"none"`.** `CtaBand` drew a grid before, strong in light
+  and almost invisible in dark. An app that wants it back sets `pattern="grid"`,
+  which now looks the same in both themes.
+
+  The glow on a dark band (`CtaBand`, `StatsBand`, a `Section` with
+  `tone="inverse"`) and behind the sign-in panel (`AuthShell`) uses the colours
+  for a dark band, so it is the same in both themes.
+
+- a6a7fee: `Hero` follows design system 3.28.
+
+  - `motion`: `"settle"` (default) glides the dawn glows once into place when
+    the hero first renders, then holds; `"still"` starts them at rest. Nothing
+    moves under reduced motion.
+  - `heroSettleStyle(ms)` sets the settle time for every hero inside an element,
+    from 0 (no motion) to 5000 ms, the default and the ceiling; outside that it
+    is clamped. `HERO_SETTLE_MAX_MS` is 5000.
+  - `pattern`: `"none"` (default), `"dots"` or `"grid"`, at the sides, keeping
+    the headline's column clear. **The hero no longer draws dots by default.**
+    Pass `pattern="dots"` to keep them.
+  - The focus ring inside the hero is `color-focus-ring-on-glow`.
+  - New types `HeroPattern` and `HeroMotion`.
+
+### Patch Changes
+
+- 3baed1d: Inside the dark surfaces, page colours no longer show through:
+
+  - A key cap in any `Tooltip` (a `Kbd` or `Shortcut` in its `content`) takes the
+    tooltip's colours, with no shadow. Tool hints did this already; now every
+    tooltip does.
+  - The dismiss button of an inverse `Toast` is drawn in the toast's text colour,
+    not the muted one.
+
+- e3d1bbb: In dark, a surface with a shadow has one edge, not two: its border is
+  `color-border-elevated`, transparent in dark, so the shadow's ring is the edge.
+  In light nothing changes.
+
+  - `Card` (raised), `Toast`, `Popover`, `Menu`, `HoverCard`, the lists of
+    `Combobox`, `MultiSelect`, `DatePicker` and `FilterBuilder`,
+    `NotificationCentre`, `TableWrap`, `RecordList`, `Dialog`, `CommandPalette`,
+    `Drawer`, `JobProgress`, `OnboardingChecklist`, `FileUpload`'s file row,
+    `ChartHint`, and the marketing `FeatureGrid` and `Pricing` cards.
+  - An interactive `Card` and a feature card take `color-border-elevated-strong` on
+    hover.
+  - The navigation sheets (`AppShell` on a phone or tablet, the `SiteNav` menu)
+    have the ring as their edge in dark. The docked sidebar keeps its border.
+  - A `flat` card has no shadow, so it keeps `color-border` in both themes.
+
+- f2b1a88: The links in a `SidebarGroup` sit `space-1` (4px) apart, not 1px (design system
+  3.29), so the current link's ring and, in dark, its shadow never merge with a
+  hovered neighbour.
+- Updated dependencies [bc3aba5]
+  - @rensaar/tokens@2.2.0
+
 ## 2.1.0
 
 ### Minor Changes

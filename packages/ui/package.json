@@ -1,6 +1,6 @@
 {
   "name": "@rensaar/ui",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "React components implementing the Rensaar Web Design System.",
   "license": "UNLICENSED",
   "type": "module",
