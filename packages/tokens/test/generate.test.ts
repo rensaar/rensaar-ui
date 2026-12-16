@@ -19,13 +19,14 @@ import {
 const m = loadModel();
 const out = generateAll();
 
-/** Formatting only: 0.10 and 0.1, 0px and 0. */
+/** Formatting only: 0.10 and 0.1, 0px and 0, a shadow's spread of 0 or none. */
 const norm = (s: string): string =>
   s
     .replace(/\s+/g, " ")
     .replace(/(\.\d*?)0+(?=\D|$)/g, "$1")
     .replace(/\.(?=\D|$)/g, "")
     .replace(/(^|[\s(])0(px|em)\b/g, "$10")
+    .replace(/((?:^|, )(?:inset )?(?:-?[\d.]+(?:px)? ){3})0 (?=rgba|#)/g, "$1")
     .trim();
 
 describe("the pinned design system", () => {
@@ -49,6 +50,16 @@ describe("the pinned design system", () => {
         /--([a-z0-9-]+):\s*([^;]+);/g,
       ))
         theirs.set(`${theme} ${name}`, norm(value));
+    }
+    // It writes an alias as var(--other); compare the value it points to.
+    for (const [key, value] of theirs) {
+      const [theme = ""] = key.split(" ");
+      const to = /^var\(--([a-z0-9-]+)\)$/.exec(value)?.[1];
+      const target =
+        to === undefined
+          ? undefined
+          : (theirs.get(`${theme} ${to}`) ?? theirs.get(`light ${to}`));
+      if (target !== undefined) theirs.set(key, target);
     }
     const ours = new Map(
       m.tokens.flatMap((t) =>
@@ -126,6 +137,25 @@ describe("the conversion", () => {
     });
   });
 
+  it("turns the design system's {token} into an alias of that token", () => {
+    const border = { name: "color-border", value: "#dbdee3" };
+    const elevated = {
+      name: "color-border-elevated",
+      value: { light: "{color-border}", dark: "rgba(0, 0, 0, 0)" },
+    };
+    const model = loadModel(toDtcg(bundle([border, elevated])));
+    expect(model.byName.get("color-border-elevated")).toMatchObject({
+      value: { light: "#dbdee3", dark: "rgba(0, 0, 0, 0)" },
+      alias: { light: "color-border", dark: undefined },
+    });
+    const to = (value: string) =>
+      toDtcg(bundle([border, { name: "color-x", value }]));
+    expect(() => to("{color-nope}")).toThrow("is not a token");
+    expect(() =>
+      toDtcg(bundle([{ name: "color-x", value: "{color-x}" }])),
+    ).toThrow("a loop of aliases");
+  });
+
   it("refuses a link whose values differ, and a value or list it can't read", () => {
     const brand = (value: string): BundleToken => ({
       name: "color-brand",
@@ -143,21 +173,35 @@ describe("the conversion", () => {
 });
 
 describe("the token file", () => {
-  it("only points down a tier", () => {
-    const bad = (value: string) => ({
+  it("points at its own tier or a lower one, never up and never in a loop", () => {
+    const black = { colorSpace: "srgb", components: [0, 0, 0], hex: "#000000" };
+    const file = (a: unknown, c: unknown) => ({
       $extensions: { "com.rensaar.design-system": {} },
       primitive: {
-        color: { a: { $type: "color", $value: value } },
+        color: { a: { $type: "color", $value: a } },
         fontFamily: { $extensions: { "com.rensaar.faces": [] } },
       },
       semantic: {
-        color: { b: { $type: "color", $value: "{primitive.color.a}" } },
+        color: {
+          b: { $type: "color", $value: "{primitive.color.a}" },
+          c: { $type: "color", $value: c },
+        },
         text: {},
       },
       component: {},
     });
-    expect(() => loadModel(bad("{semantic.color.b}"))).toThrow("may not point");
-    expect(() => loadModel(bad("{primitive.color.x}"))).toThrow("not a token");
+    const c = loadModel(file(black, "{semantic.color.b}")).byName.get("c");
+    expect(c?.value.light).toBe("#000000");
+    expect(c?.alias.light).toBe("b");
+    expect(() => loadModel(file("{semantic.color.b}", black))).toThrow(
+      "may not point up",
+    );
+    expect(() => loadModel(file(black, "{semantic.color.c}"))).toThrow(
+      "a loop of aliases: c → c",
+    );
+    expect(() => loadModel(file("{primitive.color.x}", black))).toThrow(
+      "not a token",
+    );
   });
 });
 
@@ -215,7 +259,11 @@ describe("the brand book", () => {
     // CSS and HTML features, and the classes of the artifact's own stylesheet.
     const other =
       /^(?:rw-|aria-|prefers-|backdrop-|scrollbar-(?:width|color)$|color-scheme$|data-theme$)/;
-    const book = readFileSync(join(REFERENCE, "README.md"), "utf8");
+    // The rules, not the Roadmap: its version history names removed tokens.
+    const [book = ""] = readFileSync(
+      join(REFERENCE, "README.md"),
+      "utf8",
+    ).split(/^## Roadmap$/m);
     const named = [...book.matchAll(/`([a-z][a-z0-9]*(?:-[a-z0-9]+)+)`/g)]
       .map((x) => x[1] ?? "")
       .filter((n) => !other.test(n));

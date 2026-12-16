@@ -39,6 +39,10 @@ if a file in the copy changes in any other way.
 - `$extensions["com.rensaar.mode"].dark` is the dark value, when it differs.
 - `{primitive.color.brand-600}` points to a ramp step, where the design system
   says a colour equals one.
+- `{semantic.color.color-border}` points to another token, where the design
+  system writes `{color-border}`. A token may point at its own tier or a lower
+  one, never up and never round a loop
+  ([ADR 0021](adr/0021-token-aliases.md)).
 
 ## Names and rules that live here
 
