@@ -99,6 +99,9 @@ export const Figures = meta.story({
     await expect(getComputedStyle(small).fontSize).toBe(
       textStyle.figure.fontSize,
     );
+    await expect(getComputedStyle(small).fontWeight).toBe(
+      String(textStyle.figure.fontWeight),
+    );
     await expect(getComputedStyle(small).fontVariantNumeric).toBe(
       "tabular-nums",
     );
