@@ -27,9 +27,12 @@ would then need the design system to change both.
 - It may never point at a higher tier: a semantic token never depends on a
   component token, and a primitive never depends on anything.
 - Aliases may not form a loop. The generator fails and names the loop.
-- The design system's `{other-token}` becomes a full reference,
-  `{tier.family.name}`, of the same family, in `packages/tokens/src/tokens.json`.
+- The design system's format allows `{other-token}` for colours only. It
+  becomes a full reference, `{semantic.color.other-token}` or
+  `{primitive.color.other-token}`, in `packages/tokens/src/tokens.json`, and
   `tokens.css` writes it as `var(--rw-other-token)`, as the design system does.
+- One place follows aliases and checks these rules: the model
+  (`packages/tokens/build/model.ts`).
 
 ## Consequences
 

@@ -148,12 +148,9 @@ describe("the conversion", () => {
       value: { light: "#dbdee3", dark: "rgba(0, 0, 0, 0)" },
       alias: { light: "color-border", dark: undefined },
     });
-    const to = (value: string) =>
-      toDtcg(bundle([border, { name: "color-x", value }]));
-    expect(() => to("{color-nope}")).toThrow("is not a token");
     expect(() =>
-      toDtcg(bundle([{ name: "color-x", value: "{color-x}" }])),
-    ).toThrow("a loop of aliases");
+      toDtcg(bundle([border, { name: "color-x", value: "{color-nope}" }])),
+    ).toThrow("is not a colour token");
   });
 
   it("refuses a link whose values differ, and a value or list it can't read", () => {

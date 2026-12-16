@@ -109,64 +109,22 @@ export function toDtcg(bundle: Bundle): Json {
       .map((t) => [t.name, t]),
   );
 
-  // Where each token lives in the token file, for the design system's
-  // "{other-token}" aliases.
-  const lists: [string, BundleToken[]][] = [
-    ["color", bundle.color.tokens],
-    ...Object.entries(bundle)
-      .filter(([family]) => !OTHER.has(family) && family in TIER_OF)
-      .map(([family, v]): [string, BundleToken[]] => [
-        family,
-        (v as BundleList).tokens,
-      ]),
-  ];
-  const where = new Map(
-    lists.flatMap(([family, tokens]) =>
-      tokens.map((t) => {
-        const tier = ramps.has(t.name)
-          ? "primitive"
-          : family === "color"
-            ? "semantic"
-            : TIER_OF[family as keyof typeof TIER_OF];
-        return [t.name, { path: `${tier}.${family}.${t.name}`, family, t }];
-      }),
-    ),
-  );
-  const valueOf = (t: BundleToken, theme: "light" | "dark"): string =>
-    typeof t.value === "string" ? t.value : t.value[theme];
+  // The design system's format allows "{other-token}" for a colour only. The
+  // model follows it to a value and refuses a loop (ADR 0021).
+  const colours = new Set(bundle.color.tokens.map((t) => t.name));
   const ALIAS = /^\{([^{}]+)\}$/;
-
-  /** The type of an alias: its target's, followed to a value. */
-  const aliasType = (
-    family: string,
-    name: string,
-    theme: "light" | "dark",
-    seen: string[],
-  ): string => {
-    const target = where.get(name);
-    if (!target) throw new Error(`{${name}} is not a token`);
-    if (target.family !== family)
-      throw new Error(`{${name}} is not a ${family} token`);
-    if (seen.includes(name))
-      throw new Error(`a loop of aliases: ${[...seen, name].join(" → ")}`);
-    const value = valueOf(target.t, theme);
-    const next = ALIAS.exec(value)?.[1];
-    return next === undefined
-      ? typed(family, name, value).$type
-      : aliasType(family, next, theme, [...seen, name]);
-  };
 
   const token = (family: string, t: BundleToken): Json => {
     const side = (theme: "light" | "dark") => {
-      const value = valueOf(t, theme);
+      const value = typeof t.value === "string" ? t.value : t.value[theme];
       const alias = ALIAS.exec(value)?.[1];
       if (alias !== undefined) {
+        if (family !== "color" || !colours.has(alias))
+          throw new Error(`${t.name}: {${alias}} is not a colour token`);
         if (t.ref?.[theme] !== undefined)
           throw new Error(`${t.name} is both an alias and a ramp step`);
-        return {
-          $type: aliasType(family, alias, theme, [t.name]),
-          $value: `{${where.get(alias)?.path ?? ""}}`,
-        };
+        const tier = ramps.has(alias) ? "primitive" : "semantic";
+        return { $type: "color", $value: `{${tier}.color.${alias}}` };
       }
       const result = typed(family, t.name, value);
       const step = t.ref?.[theme];
