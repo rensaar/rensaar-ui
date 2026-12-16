@@ -26,6 +26,11 @@ implements it and never defines it ([ADR 0010](docs/adr/0010-build-from-the-web-
   disagree on something new, stop and ask.
 - **Missing from the design system** (a value, a look, a variant or a
   component)? Stop and ask for a design change. Don't add it here.
+- **A decision that belongs to the design system** (how something looks, a
+  default, which variants exist, a token's name or value, whether a token
+  stays) is not made here, even when the code could make it. Stop, flag it to
+  Arun, and draft the message for Claude Design: the problem and the evidence,
+  as questions, without proposing the answer.
 - Never edit `design/web-ds/` or a generated file. A new version comes in with
   `pnpm design:import`, then `pnpm tokens` ([`TOKENS.md`](docs/TOKENS.md)).
 - Rensaar's print design system (decks, documents, letterheads) does not apply
