@@ -249,7 +249,7 @@ export function SidebarGroup({
   useShell("SidebarGroup");
   return (
     <div
-      className={cn("flex flex-col gap-px not-first:mt-3", className)}
+      className={cn("flex flex-col gap-1 not-first:mt-3", className)}
       {...props}
     >
       {label ? (
