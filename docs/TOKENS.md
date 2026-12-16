@@ -1,18 +1,24 @@
 # Design values
 
-Every colour, size, shadow and timing comes from the Rensaar Web Design System.
-This repo keeps a pinned copy of it in [`design/web-ds/`](../design/web-ds/) and
+Every colour, size, shadow and timing comes from the Rensaar Web Design System,
+an artifact on claude.ai: <https://claude.ai/artifact/ApMiN8r1YYvGEfjHJNvBpE>. This repo keeps a pinned copy of it in [`design/web-ds/`](../design/web-ds/) and
 generates everything else from that: the W3C token file, the CSS, the Tailwind
 theme, the TypeScript constants, the lint rule and Storybook's Foundations
 pages. Nobody edits a value here ([ADR 0010](adr/0010-build-from-the-web-design-system.md)).
 
 ## A value is missing or wrong
 
-Stop and ask the design system's owner. The answer comes back as a new version.
+Stop and ask the design system's owner, Arun Patra, who takes the question to
+Claude Design, which edits the artifact; the answer comes back as a new
+version. Write the question as the problem and its evidence (values,
+screenshots, which apps use it), not as a proposed answer.
 
 ## Bring in a new version
 
-You need the approved version's folder.
+You need the approved version's folder: the artifact's bundle, downloaded to
+your machine (for example `~/Downloads/rensaar-web-design-system-v3.1/`). Check
+that its `tokens.json` names the version you expect before you import it; the
+import refuses any other.
 
 1. Put its number in [`design/web-ds.json`](../design/web-ds.json).
 2. Import it. This replaces `design/web-ds/` and records its checksum:
