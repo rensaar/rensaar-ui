@@ -293,6 +293,14 @@ describe("contrast", () => {
     expect(ratio("#777777", "#ffffff")).toBeCloseTo(4.48, 2);
     // 50% black over white paints #808080.
     expect(ratio("rgba(0, 0, 0, 0.5)", "#ffffff")).toBeCloseTo(3.95, 2);
+    // A stack is painted from the bottom up: 50% black, then 50% black again,
+    // over white paints #404040, the same as one 75% layer.
+    expect(
+      ratio("#ffffff", "rgba(0, 0, 0, 0.5)", ["#ffffff", "rgba(0, 0, 0, 0.5)"]),
+    ).toBeCloseTo(ratio("#ffffff", "rgba(0, 0, 0, 0.75)"), 2);
+    expect(() => ratio("#000000", "#ffffff", ["rgba(0, 0, 0, 0.5)"])).toThrow(
+      "not opaque",
+    );
   });
 });
 

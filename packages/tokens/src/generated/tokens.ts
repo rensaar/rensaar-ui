@@ -3947,6 +3947,70 @@ export const contrast = [
   },
   {
     "theme": "light",
+    "fg": "color-text-inverse",
+    "bg": "color-pattern-line-on-inverse",
+    "min": 4.5,
+    "ratio": 9.7,
+    "what": "text on the inverse band, over its glow and pattern"
+  },
+  {
+    "theme": "light",
+    "fg": "color-text-inverse-muted",
+    "bg": "color-pattern-line-on-inverse",
+    "min": 4.5,
+    "ratio": 5.71,
+    "what": "text on the inverse band, over its glow and pattern"
+  },
+  {
+    "theme": "light",
+    "fg": "color-brand-text-inverse",
+    "bg": "color-pattern-line-on-inverse",
+    "min": 4.5,
+    "ratio": 5.74,
+    "what": "text on the inverse band, over its glow and pattern"
+  },
+  {
+    "theme": "light",
+    "fg": "color-focus-ring-on-band",
+    "bg": "color-pattern-line-on-inverse",
+    "min": 3,
+    "ratio": 4.16,
+    "what": "focus ring on the inverse band, over its glow and pattern"
+  },
+  {
+    "theme": "light",
+    "fg": "color-text-inverse",
+    "bg": "color-pattern-dot-on-inverse",
+    "min": 4.5,
+    "ratio": 8.56,
+    "what": "text on the inverse band, over its glow and pattern"
+  },
+  {
+    "theme": "light",
+    "fg": "color-text-inverse-muted",
+    "bg": "color-pattern-dot-on-inverse",
+    "min": 4.5,
+    "ratio": 5.04,
+    "what": "text on the inverse band, over its glow and pattern"
+  },
+  {
+    "theme": "light",
+    "fg": "color-brand-text-inverse",
+    "bg": "color-pattern-dot-on-inverse",
+    "min": 4.5,
+    "ratio": 5.07,
+    "what": "text on the inverse band, over its glow and pattern"
+  },
+  {
+    "theme": "light",
+    "fg": "color-focus-ring-on-band",
+    "bg": "color-pattern-dot-on-inverse",
+    "min": 3,
+    "ratio": 3.66,
+    "what": "focus ring on the inverse band, over its glow and pattern"
+  },
+  {
+    "theme": "light",
     "fg": "color-selection",
     "bg": "color-bg",
     "min": 3,
@@ -5112,6 +5176,70 @@ export const contrast = [
     "min": 3,
     "ratio": 6.82,
     "what": "focus ring on the inverse band"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-text-inverse",
+    "bg": "color-pattern-line-on-inverse",
+    "min": 4.5,
+    "ratio": 9.31,
+    "what": "text on the inverse band, over its glow and pattern"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-text-inverse-muted",
+    "bg": "color-pattern-line-on-inverse",
+    "min": 4.5,
+    "ratio": 5.48,
+    "what": "text on the inverse band, over its glow and pattern"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-brand-text-inverse",
+    "bg": "color-pattern-line-on-inverse",
+    "min": 4.5,
+    "ratio": 5.51,
+    "what": "text on the inverse band, over its glow and pattern"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-focus-ring-on-band",
+    "bg": "color-pattern-line-on-inverse",
+    "min": 3,
+    "ratio": 3.99,
+    "what": "focus ring on the inverse band, over its glow and pattern"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-text-inverse",
+    "bg": "color-pattern-dot-on-inverse",
+    "min": 4.5,
+    "ratio": 8.31,
+    "what": "text on the inverse band, over its glow and pattern"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-text-inverse-muted",
+    "bg": "color-pattern-dot-on-inverse",
+    "min": 4.5,
+    "ratio": 4.89,
+    "what": "text on the inverse band, over its glow and pattern"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-brand-text-inverse",
+    "bg": "color-pattern-dot-on-inverse",
+    "min": 4.5,
+    "ratio": 4.92,
+    "what": "text on the inverse band, over its glow and pattern"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-focus-ring-on-band",
+    "bg": "color-pattern-dot-on-inverse",
+    "min": 3,
+    "ratio": 3.56,
+    "what": "focus ring on the inverse band, over its glow and pattern"
   },
   {
     "theme": "dark",
