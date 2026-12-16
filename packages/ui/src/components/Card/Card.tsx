@@ -5,17 +5,20 @@ import { cn } from "../../lib/cn.ts";
 import type { HeadingLevel } from "../Heading/Heading.tsx";
 
 export const cardVariants = cva(
-  "flex min-w-0 flex-col rounded-md border border-default bg-surface font-sans text-md text-default",
+  "flex min-w-0 flex-col rounded-md border bg-surface font-sans text-md text-default",
   {
     variants: {
-      /** `flat` drops the shadow, for a card on another surface. */
+      /**
+       * `flat` drops the shadow, for a card on another surface. A raised card's
+       * edge in dark is its shadow's ring; a flat card keeps its border.
+       */
       variant: {
-        raised: "shadow-xs",
-        flat: "",
+        raised: "border-elevated shadow-xs",
+        flat: "border-default",
       },
       /** The whole card is a link or button: it lifts on hover. Use with `asChild`. */
       interactive: {
-        true: "cursor-pointer no-underline transition-lift hover:-translate-y-card-hover-lift hover:border-strong hover:shadow-md motion-reduce:hover:translate-y-0",
+        true: "cursor-pointer no-underline transition-lift hover:-translate-y-card-hover-lift hover:border-elevated-strong hover:shadow-md motion-reduce:hover:translate-y-0",
         false: "",
       },
     },

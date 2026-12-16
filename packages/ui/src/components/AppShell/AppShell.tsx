@@ -162,7 +162,7 @@ export function Sidebar({ className, children, ...props }: SidebarProps) {
             }}
             className={cn(
               sidebarClasses,
-              "fixed inset-y-0 left-0 flex w-sheet-nav-width max-w-5/6 shadow-xl outline-hidden",
+              "fixed inset-y-0 left-0 flex w-sheet-nav-width max-w-5/6 border-elevated shadow-xl outline-hidden",
               "animate-nav-sheet data-[state=closed]:animate-exit motion-reduce:animate-fade",
             )}
           >

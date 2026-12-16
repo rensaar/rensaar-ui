@@ -21,7 +21,7 @@ import {
 } from "@rensaar/ui";
 import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { rgb, token } from "../checks";
+import { expectElevatedEdge, rgb, token } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const meta = preview.meta({
@@ -80,7 +80,8 @@ export const Default = meta.story({
     const s = getComputedStyle(drawer);
     await expect(s.backgroundColor).toBe(rgb("color-surface-overlay"));
     await expect(px(s.borderLeftWidth)).toBe(1);
-    await expect(s.boxShadow).not.toBe("none");
+    // One edge: the border in light, the shadow's ring in dark.
+    await expectElevatedEdge(drawer, ["Left"], "shadow-xl");
     const scrim = drawer.parentElement;
     if (!scrim) throw new Error("no scrim");
     await expect(getComputedStyle(scrim).backgroundColor).toBe(

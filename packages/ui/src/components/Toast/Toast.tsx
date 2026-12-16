@@ -107,7 +107,7 @@ export function Toast({
         inverse
           ? // Its own ring is drawn on the page, so only what is inside changes.
             "border-transparent bg-surface-inverse text-on-inverse *:focus-on-inverse"
-          : "border-default bg-surface-overlay text-default",
+          : "border-elevated bg-surface-overlay text-default",
         className,
       )}
     >

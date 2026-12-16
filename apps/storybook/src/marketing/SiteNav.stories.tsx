@@ -2,6 +2,7 @@ import { Button } from "@rensaar/ui";
 import { Section, SiteLogo, SiteNav, SiteNavLink } from "@rensaar/ui/marketing";
 import { expect, screen, waitFor, within } from "storybook/test";
 import preview from "../../.storybook/preview";
+import { expectElevatedEdge } from "../components/checks";
 import { atDesktop, atMobile, atTablet } from "../components/viewports";
 import { DemoNav } from "./demo";
 
@@ -56,7 +57,9 @@ export const MenuOpen = meta.story({
     await expect(canvas.queryByRole("link", { name: "Sign in" })).toBeNull();
     const menu = canvas.getByRole("button", { name: "Open menu" });
     await userEvent.click(menu);
-    await screen.findByRole("dialog", { name: "Main" });
+    const sheet = await screen.findByRole("dialog", { name: "Main" });
+    // One edge: the border in light, the shadow's ring in dark.
+    await expectElevatedEdge(sheet, ["Right"], "shadow-xl");
     const link = screen.getByRole("link", { name: "Pricing" });
     // Following it would change the story frame's address.
     link.addEventListener("click", (event) => {

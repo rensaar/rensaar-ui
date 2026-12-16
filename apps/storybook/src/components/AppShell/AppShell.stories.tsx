@@ -40,7 +40,7 @@ import {
 } from "lucide-react";
 import { expect, screen, waitFor, within } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { rgb, styleWhen, token } from "../checks";
+import { expectElevatedEdge, rgb, styleWhen, token } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const AppSidebar = () => (
@@ -372,7 +372,8 @@ async function sheetOpensAndCloses(
   await user.click(menu);
   const sheet = await screen.findByRole("dialog", { name: "Main" });
   const s = getComputedStyle(sheet);
-  await expect(s.boxShadow).not.toBe("none");
+  // One edge: the border in light, the shadow's ring in dark.
+  await expectElevatedEdge(sheet, ["Right"], "shadow-xl");
   await expect(s.backgroundColor).toBe(rgb("color-bg-subtle"));
   await expect(px(s.width)).toBe(token("sheet-nav-width"));
   const overlay = sheet.parentElement;

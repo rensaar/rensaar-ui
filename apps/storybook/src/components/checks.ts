@@ -1,4 +1,4 @@
-import { color, component, layout, size, space } from "@rensaar/tokens";
+import { color, component, layout, shadow, size, space } from "@rensaar/tokens";
 import { expect } from "storybook/test";
 
 const measures = { ...component, ...layout, ...size, ...space };
@@ -65,6 +65,44 @@ export const drawsBandPattern =
       await expect(style.opacity).toBe("1");
     }
   };
+
+type ShadowName = keyof (typeof shadow)["light"];
+type Side = "Top" | "Right" | "Bottom" | "Left";
+
+/** A shadow token as the browser reports it, for the theme the story runs in. */
+function computedShadow(name: ShadowName): string {
+  const theme =
+    document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+  const probe = document.createElement("div");
+  probe.style.boxShadow = shadow[theme][name];
+  document.body.append(probe);
+  const computed = getComputedStyle(probe).boxShadow;
+  probe.remove();
+  return computed;
+}
+
+/**
+ * One edge for a surface with a shadow: its border is `color-border-elevated`
+ * (the border in light, none in dark) on `sides`, and its shadow is `name`,
+ * whose ring is the edge in dark.
+ */
+export async function expectElevatedEdge(
+  el: HTMLElement,
+  sides: readonly Side[],
+  name: ShadowName,
+): Promise<void> {
+  const s = getComputedStyle(el);
+  for (const side of sides)
+    await expect(s.getPropertyValue(`border-${side.toLowerCase()}-color`)).toBe(
+      rgb("color-border-elevated"),
+    );
+  // Tailwind puts empty layers in front for its rings; they draw nothing.
+  const drawn = s.boxShadow
+    .split(/,\s*(?![^(]*\))/)
+    .filter((layer) => !layer.startsWith(transparent()))
+    .join(", ");
+  await expect(drawn).toBe(computedShadow(name));
+}
 
 /** No fill at all, as the browser reports it. */
 export const transparent = (): string => computedColour("transparent");

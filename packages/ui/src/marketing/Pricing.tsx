@@ -75,7 +75,7 @@ export function PricePlan({
         "flex min-w-0 flex-col gap-4 rounded-xl border bg-surface px-6 py-8",
         featured
           ? "border-brand plan-glow shadow-plan-featured"
-          : "border-default shadow-xs",
+          : "border-elevated shadow-xs",
         className,
       )}
       {...props}

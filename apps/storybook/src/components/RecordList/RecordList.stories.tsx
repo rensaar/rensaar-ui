@@ -187,7 +187,8 @@ export const Mobile = meta.story({
     const list = canvas.getByRole("list", { name: "Projects" });
     const l = getComputedStyle(list);
     await expect(px(l.borderTopWidth)).toBe(1);
-    await expect(l.borderTopColor).toBe(rgb("color-border"));
+    // Inside the table wrap's edge: the border in light, its shadow's ring in dark.
+    await expect(l.borderTopColor).toBe(rgb("color-border-elevated"));
     await expect(px(l.borderTopLeftRadius)).toBe(8);
     const rows = within(list).getAllByRole("listitem");
     const [row] = rows;

@@ -10,7 +10,7 @@ export const floatingOffset = Number.parseFloat(space["space-1"]);
  * opened from: it shares the dialog's layer and, rendered later, sits on top.
  */
 export const sheetClasses =
-  "z-modal rounded-md border border-default bg-surface-overlay font-sans text-md text-default shadow-lg";
+  "z-modal rounded-md border border-elevated bg-surface-overlay font-sans text-md text-default shadow-lg";
 
 /** It grows from its trigger and fades out; only fades under reduced motion. */
 export const floatingMotion =

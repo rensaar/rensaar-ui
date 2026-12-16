@@ -84,7 +84,7 @@ export function JobProgress({
   return (
     <div
       className={cn(
-        "grid w-full max-w-toast-width gap-3 rounded-lg border border-default bg-surface-overlay p-4 font-sans text-md text-default shadow-lg",
+        "grid w-full max-w-toast-width gap-3 rounded-lg border border-elevated bg-surface-overlay p-4 font-sans text-md text-default shadow-lg",
         className,
       )}
       {...props}

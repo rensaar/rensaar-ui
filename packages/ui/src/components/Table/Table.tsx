@@ -105,7 +105,7 @@ export function TableWrap({
     <div
       className={cn(
         "flex w-full min-w-0 flex-col font-sans",
-        !plain && "rounded-md border border-default bg-surface shadow-xs",
+        !plain && "rounded-md border border-elevated bg-surface shadow-xs",
         className,
       )}
       {...props}
