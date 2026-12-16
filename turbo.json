@@ -1,5 +1,8 @@
 {
   "$schema": "https://turborepo.com/schema.json",
+  // Files that tasks read outside their own package. One that is missing here
+  // or in a task's "inputs" lets an old pass be replayed after it changes.
+  "globalDependencies": [".nvmrc", "tsconfig.base.json"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
@@ -10,6 +13,27 @@
     },
     "test": {
       "dependsOn": ["^build"],
+      "outputs": []
+    },
+    "@rensaar/tokens#test": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/design/**",
+        "$TURBO_ROOT$/packages/eslint-config/src/tokens.generated.js",
+        "$TURBO_ROOT$/packages/ui/theme.css",
+        "$TURBO_ROOT$/packages/ui/src/lib/theme-names.generated.ts"
+      ],
+      "outputs": []
+    },
+    "@rensaar/ui#test": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/eslint.config.js",
+        "$TURBO_ROOT$/scripts/eslint-test-rules.js",
+        "$TURBO_ROOT$/packages/eslint-config/src/**"
+      ],
       "outputs": []
     },
     "dev": {
