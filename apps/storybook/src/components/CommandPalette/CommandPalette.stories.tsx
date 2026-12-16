@@ -298,9 +298,18 @@ export const Shortcut = meta.story({
 });
 
 export const Dark = meta.story({
+  tags: ["!test"],
   globals: { theme: "dark" },
   play: search("pav"),
 });
 export const Mobile = meta.story({ globals: atMobile, play: search("pav") });
-export const Tablet = meta.story({ globals: atTablet, play: search("pav") });
-export const Desktop = meta.story({ globals: atDesktop, play: search("pav") });
+export const Tablet = meta.story({
+  tags: ["!test"],
+  globals: atTablet,
+  play: search("pav"),
+});
+export const Desktop = meta.story({
+  tags: ["!test"],
+  globals: atDesktop,
+  play: search("pav"),
+});

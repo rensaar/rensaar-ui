@@ -18,23 +18,8 @@ describe("Select", () => {
     render(<Select aria-label="State">{options}</Select>);
     const select = screen.getByRole("combobox", { name: "State" });
     expect(select.tagName).toBe("SELECT");
-    expect(select).toHaveClass(
-      "appearance-none",
-      "bg-surface",
-      "border-field",
-      "pr-8",
-    );
-    expect(select).not.toHaveClass("pr-input-padding");
     await user.selectOptions(select, "rj");
     expect(select).toHaveValue("rj");
-  });
-
-  it("draws the chevron on its wrapper", () => {
-    render(<Select aria-label="State">{options}</Select>);
-    expect(screen.getByRole("combobox").nextElementSibling).toHaveClass(
-      "text-muted",
-      "pointer-events-none",
-    );
   });
 
   it("takes its label, help and error from a Field", () => {

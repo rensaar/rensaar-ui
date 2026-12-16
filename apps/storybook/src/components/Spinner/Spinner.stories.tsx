@@ -2,7 +2,7 @@ import { duration } from "@rensaar/tokens";
 import { Spinner, Text } from "@rensaar/ui";
 import { expect } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { hasMediaRule, rgb, token } from "../checks";
+import { rgb, styleWhen, token } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const meta = preview.meta({
@@ -20,9 +20,8 @@ const seconds = (value: string) =>
 
 export const Default = meta.story({
   play: async ({ canvas }) => {
-    const s = getComputedStyle(
-      canvas.getByRole("status", { name: "Loading layouts" }),
-    );
+    const ring = canvas.getByRole("status", { name: "Loading layouts" });
+    const s = getComputedStyle(ring);
     await expect(px(s.width)).toBe(token("icon-md"));
     await expect(px(s.height)).toBe(token("icon-md"));
     // A quiet ring with a brand arc, one full turn a cycle.
@@ -32,13 +31,15 @@ export const Default = meta.story({
     await expect(seconds(s.animationDuration)).toBe(
       seconds(duration["duration-spinner"]),
     );
-    await expect(
-      hasMediaRule(
-        "motion-reduce:animation-reduced",
-        "prefers-reduced-motion",
-        "animation-duration",
-      ),
-    ).toBe(true);
+    // Slower for people who ask for less motion.
+    const slow = styleWhen(
+      ring,
+      "prefers-reduced-motion",
+      "animation-duration",
+    );
+    await expect(seconds(slow ?? "0s")).toBeGreaterThan(
+      seconds(s.animationDuration),
+    );
   },
 });
 
@@ -69,6 +70,18 @@ export const Centred = meta.story({
   ),
 });
 
-export const Mobile = meta.story({ render: Line, globals: atMobile });
-export const Tablet = meta.story({ render: Line, globals: atTablet });
-export const Desktop = meta.story({ render: Line, globals: atDesktop });
+export const Mobile = meta.story({
+  tags: ["!test"],
+  render: Line,
+  globals: atMobile,
+});
+export const Tablet = meta.story({
+  tags: ["!test"],
+  render: Line,
+  globals: atTablet,
+});
+export const Desktop = meta.story({
+  tags: ["!test"],
+  render: Line,
+  globals: atDesktop,
+});

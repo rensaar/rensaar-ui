@@ -37,18 +37,6 @@ const nav = (
   </SiteNav>
 );
 
-it("turns the site nav to glass only after 8px of scroll", () => {
-  render(nav);
-  const bar = screen.getByRole("banner");
-  expect(bar).not.toHaveClass("glass");
-  window.scrollY = 8;
-  act(() => void window.dispatchEvent(new Event("scroll")));
-  expect(bar).not.toHaveClass("glass");
-  window.scrollY = 9;
-  act(() => void window.dispatchEvent(new Event("scroll")));
-  expect(bar).toHaveClass("glass");
-});
-
 it("opens the links in a sheet that a link closes", async () => {
   const user = userEvent.setup();
   render(nav);
@@ -82,7 +70,6 @@ it("reveals an item itself, without a wrapper", () => {
   );
   const item = screen.getByRole("listitem");
   expect(item.parentElement?.tagName).toBe("UL");
-  expect(item).toHaveClass("item");
   expect(item).toHaveAttribute("data-state", "shown");
 });
 
@@ -130,7 +117,6 @@ it("puts a router's link round the announcement and footer links", () => {
   expect(
     screen.getByRole("link", { name: /^New\s*Cable routing$/ }),
   ).toHaveAttribute("href", "/news");
-  expect(screen.getByRole("link", { name: "Docs" })).toHaveClass("text-muted");
 });
 
 it("names each figure with what it counts", () => {

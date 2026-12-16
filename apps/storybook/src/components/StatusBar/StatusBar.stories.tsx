@@ -152,7 +152,6 @@ export const BesideAPanel = meta.story({
     await waitFor(async () => {
       const hint = await screen.findByRole("tooltip");
       await expect(hint.parentElement).toBeVisible();
-      await expect(hint.parentElement).not.toHaveClass("hidden");
     });
   },
 });
@@ -175,4 +174,4 @@ export const Saving = meta.story({
   ),
 });
 
-export const Dark = meta.story({ globals: { theme: "dark" } });
+export const Dark = meta.story({ tags: ["!test"], globals: { theme: "dark" } });

@@ -19,6 +19,8 @@ export const Default = meta.story({
     await expect(s.fontSize).toBe(textStyle["text-md"].fontSize);
     await expect(s.fontFamily).toContain("Inter");
     await expect(s.fontVariantNumeric).toBe("tabular-nums");
+    // The symbol never parts from its number at the end of a line.
+    await expect(s.whiteSpace).toBe("nowrap");
   },
 });
 
@@ -65,6 +67,6 @@ export const InSentence = meta.story({
   ),
 });
 
-export const Mobile = meta.story({ globals: atMobile });
-export const Tablet = meta.story({ globals: atTablet });
-export const Desktop = meta.story({ globals: atDesktop });
+export const Mobile = meta.story({ tags: ["!test"], globals: atMobile });
+export const Tablet = meta.story({ tags: ["!test"], globals: atTablet });
+export const Desktop = meta.story({ tags: ["!test"], globals: atDesktop });

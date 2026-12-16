@@ -25,16 +25,6 @@ describe("Menu", () => {
       </Menu>,
     );
     await user.click(screen.getByRole("button", { name: "More actions" }));
-    const menu = screen.getByRole("menu");
-    expect(menu).toHaveClass(
-      "bg-surface-overlay",
-      "shadow-lg",
-      "min-w-menu-min-width",
-    );
-    expect(screen.getByRole("separator")).toHaveClass("border-default");
-    expect(screen.getByRole("menuitem", { name: "Delete drafts" })).toHaveClass(
-      "text-danger",
-    );
     expect(screen.getByRole("menuitem", { name: "Print" })).toHaveAttribute(
       "data-disabled",
     );

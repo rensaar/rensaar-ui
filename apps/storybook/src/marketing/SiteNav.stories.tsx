@@ -112,8 +112,8 @@ export const Minimal = meta.story({
 
 export const MinimalMobile = Minimal.extend({ globals: atMobile });
 
-export const Mobile = meta.story({ globals: atMobile });
-export const Tablet = meta.story({ globals: atTablet });
+export const Mobile = meta.story({ tags: ["!test"], globals: atMobile });
+export const Tablet = meta.story({ tags: ["!test"], globals: atTablet });
 /** The bar's content lines up with the page's sections. */
 export const Desktop = meta.story({
   globals: atDesktop,
@@ -140,4 +140,4 @@ export const Desktop = meta.story({
     ).toBe(section.right);
   },
 });
-export const Dark = meta.story({ globals: { theme: "dark" } });
+export const Dark = meta.story({ tags: ["!test"], globals: { theme: "dark" } });

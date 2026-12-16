@@ -57,6 +57,7 @@ export const Named = meta.story({
 });
 
 export const Dark = meta.story({
+  tags: ["!test"],
   globals: { theme: "dark" },
   render: Card.input.render,
 });

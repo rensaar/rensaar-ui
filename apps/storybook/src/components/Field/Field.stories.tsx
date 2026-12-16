@@ -94,6 +94,9 @@ export const WithError = meta.story({
     const input = canvas.getByLabelText("GST number");
     await expect(input).toBeInvalid();
     await expect(input).toHaveAccessibleDescription("Enter all 15 characters.");
+    await expect(
+      getComputedStyle(canvas.getByText("Enter all 15 characters.")).color,
+    ).toBe(rgb("color-danger"));
     await expect(getComputedStyle(input).borderTopColor).toBe(
       rgb("color-danger"),
     );
@@ -152,6 +155,13 @@ export const Search = meta.story({
     const search = canvas.getByRole("searchbox", { name: "Search projects" });
     await userEvent.type(search, "Pavagada");
     await expect(search).toHaveValue("Pavagada");
+    // What you type starts after the magnifying glass, not under it.
+    const icon = search.parentElement?.querySelector("svg");
+    if (!icon) throw new Error("no icon");
+    await expect(
+      search.getBoundingClientRect().left +
+        px(getComputedStyle(search).paddingLeft),
+    ).toBeGreaterThan(icon.getBoundingClientRect().right);
   },
 });
 
@@ -165,6 +175,11 @@ export const Multiline = meta.story({
     const ta = canvas.getByRole("textbox", { name: /Notes/ });
     await expect(px(getComputedStyle(ta).minHeight)).toBe(
       token("textarea-min-height"),
+    );
+    // Taller, never wider than its field.
+    await expect(getComputedStyle(ta).resize).toBe("vertical");
+    await expect(getComputedStyle(canvas.getByText(/optional/i)).color).toBe(
+      rgb("color-text-muted"),
     );
   },
 });
@@ -190,5 +205,13 @@ const Page = () => (
   </form>
 );
 export const Mobile = meta.story({ render: Page, globals: atMobile });
-export const Tablet = meta.story({ render: Page, globals: atTablet });
-export const Desktop = meta.story({ render: Page, globals: atDesktop });
+export const Tablet = meta.story({
+  tags: ["!test"],
+  render: Page,
+  globals: atTablet,
+});
+export const Desktop = meta.story({
+  tags: ["!test"],
+  render: Page,
+  globals: atDesktop,
+});

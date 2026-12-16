@@ -53,7 +53,7 @@ const meta = preview.meta({
 });
 
 /** The approved Timeline card, rebuilt from the components. */
-export const Card = meta.story({});
+export const Card = meta.story({ tags: ["!test"] });
 
 export const Default = meta.story({
   play: async ({ canvas }) => {
@@ -64,6 +64,13 @@ export const Default = meta.story({
     if (!dot || !last) throw new Error("no dot");
     await expect(px(getComputedStyle(dot).width)).toBe(token("timeline-dot"));
     await expect(getComputedStyle(dot).color).toBe(rgb("color-success"));
+    await expect(getComputedStyle(dot).backgroundColor).toBe(
+      rgb("color-success-subtle"),
+    );
+    await expect(getComputedStyle(last).color).toBe(rgb("color-text-muted"));
+    await expect(getComputedStyle(last).backgroundColor).toBe(
+      rgb("color-surface-raised"),
+    );
     // The line joins events, so the last has none.
     await expect(dot.nextElementSibling).toBeVisible();
     await expect(last.nextElementSibling).not.toBeVisible();
@@ -173,6 +180,6 @@ export const GroupedScrolling = meta.story({
   },
 });
 
-export const Mobile = meta.story({ globals: atMobile });
-export const Tablet = meta.story({ globals: atTablet });
-export const Desktop = meta.story({ globals: atDesktop });
+export const Mobile = meta.story({ tags: ["!test"], globals: atMobile });
+export const Tablet = meta.story({ tags: ["!test"], globals: atTablet });
+export const Desktop = meta.story({ tags: ["!test"], globals: atDesktop });

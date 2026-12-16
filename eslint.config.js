@@ -7,6 +7,7 @@ import prettier from "eslint-config-prettier";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 import { css, library } from "./packages/eslint-config/src/index.js";
+import { testing } from "./scripts/eslint-test-rules.js";
 
 export default tseslint.config(
   {
@@ -50,5 +51,22 @@ export default tseslint.config(
     "apps/storybook/src/**/*.{ts,tsx}",
   ]),
   css(["apps/storybook/**/*.css"]),
+  {
+    // docs/TESTING.md: tests check what people get, not class names.
+    files: [
+      "packages/ui/src/**/*.test.{ts,tsx}",
+      "apps/storybook/src/**/*.tsx",
+    ],
+    // cn's output is class names.
+    ignores: ["packages/ui/src/lib/cn.test.ts"],
+    plugins: { testing },
+    rules: { "testing/no-class-checks": "error" },
+  },
+  {
+    // docs/TESTING.md: each story is tested once.
+    files: ["apps/storybook/src/**/*.stories.tsx"],
+    plugins: { testing },
+    rules: { "testing/no-story-copies": "error" },
+  },
   { ...prettier, files: ["**/*.{js,mjs,cjs,ts,tsx,mts,cts}"] },
 );

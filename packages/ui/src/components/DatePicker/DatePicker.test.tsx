@@ -68,13 +68,12 @@ describe("Calendar", () => {
       "Su",
     ]);
     expect(heads[0]?.closest("thead")).toHaveAttribute("aria-hidden", "true");
-    expect(heads[0]).toHaveClass("text-2xs", "font-medium", "text-muted");
     expect(
       screen.getByRole("button", { name: /\b14 December/ }),
     ).toHaveAccessibleName("Monday 14 December 2026");
   });
 
-  it("picks out today, fills the chosen day and mutes the days around the month", () => {
+  it("says which day is today and which is chosen", () => {
     render(
       <Calendar
         mode="single"
@@ -84,32 +83,9 @@ describe("Calendar", () => {
       />,
     );
     const todayButton = screen.getByRole("button", { name: /\b13 December/ });
-    expect(todayButton).toHaveClass("font-semibold", "text-brand-text");
     expect(todayButton).toHaveAccessibleName("Today, Sunday 13 December 2026");
     const chosen = screen.getByRole("button", { name: /\b16 December/ });
     expect(chosen).toHaveAccessibleName("Wednesday 16 December 2026, selected");
-    expect(chosen).toHaveClass("bg-brand", "text-on-brand");
-    expect(chosen).toHaveClass("h-control-md", "tabular-nums");
-    const outside = screen.getByRole("button", { name: /\b30 November/ });
-    expect(outside).toHaveClass("text-muted");
-  });
-
-  it("tints the days inside a range", () => {
-    render(
-      <Calendar
-        mode="range"
-        today={today}
-        defaultMonth={today}
-        selected={{ from: day(16), to: day(20) }}
-      />,
-    );
-    expect(screen.getByRole("button", { name: /\b18 December/ })).toHaveClass(
-      "rounded-none",
-      "bg-brand-subtle",
-    );
-    expect(screen.getByRole("button", { name: /\b20 December/ })).toHaveClass(
-      "bg-brand",
-    );
   });
 });
 

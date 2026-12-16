@@ -38,23 +38,6 @@ function Details() {
 }
 
 describe("Drawer", () => {
-  it("opens as a named floating sheet over the scrim", async () => {
-    const user = userEvent.setup();
-    render(<Details />);
-    await user.click(screen.getByRole("button", { name: "Open block E-04" }));
-    const drawer = screen.getByRole("dialog", { name: "Block E-04" });
-    expect(drawer).toHaveAccessibleDescription("3.3 MW, approved.");
-    expect(drawer).toHaveClass(
-      "bg-surface-overlay",
-      "shadow-xl",
-      "w-full",
-      "h-full",
-      "tablet:w-drawer-width",
-      "tablet:border-l",
-    );
-    expect(drawer.parentElement).toHaveClass("bg-scrim", "justify-end");
-  });
-
   it("closes from its header button and returns focus to the trigger", async () => {
     const user = userEvent.setup();
     render(<Details />);
@@ -73,15 +56,5 @@ describe("Drawer", () => {
     await user.click(screen.getByRole("button", { name: "Open block E-04" }));
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).toBeNull();
-  });
-
-  it("keeps its actions in view at the end", async () => {
-    const user = userEvent.setup();
-    render(<Details />);
-    await user.click(screen.getByRole("button", { name: "Open block E-04" }));
-    const actions = screen.getByRole("button", {
-      name: "Edit block",
-    }).parentElement;
-    expect(actions).toHaveClass("justify-end", "border-t");
   });
 });

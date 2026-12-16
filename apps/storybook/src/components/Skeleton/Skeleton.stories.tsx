@@ -12,7 +12,7 @@ import {
 } from "@rensaar/ui";
 import { expect } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { hasMediaRule, rgb, token } from "../checks";
+import { rgb, styleWhen, token } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const meta = preview.meta({
@@ -59,7 +59,7 @@ export const Card = meta.story({ render: Loading });
 export const Block = meta.story({
   args: { className: "h-24" },
   play: async ({ canvasElement }) => {
-    const block = canvasElement.querySelector(".bg-skeleton");
+    const block = canvasElement.querySelector<HTMLElement>(".bg-skeleton");
     if (!block) throw new Error("no block");
     await expect(block).toHaveAttribute("aria-hidden", "true");
     const s = getComputedStyle(block);
@@ -71,13 +71,15 @@ export const Block = meta.story({
       seconds(duration["duration-skeleton"]),
     );
     await expect(light.animationIterationCount).toBe("infinite");
+    // Slower for people who ask for less motion.
     await expect(
-      hasMediaRule(
-        "motion-reduce:after:animation-reduced",
+      styleWhen(
+        block,
         "prefers-reduced-motion",
         "animation-duration",
+        "::after",
       ),
-    ).toBe(true);
+    ).toBeDefined();
   },
 });
 
@@ -142,6 +144,18 @@ export const TableRows = meta.story({
   ),
 });
 
-export const Mobile = meta.story({ render: Loading, globals: atMobile });
-export const Tablet = meta.story({ render: Loading, globals: atTablet });
-export const Desktop = meta.story({ render: Loading, globals: atDesktop });
+export const Mobile = meta.story({
+  tags: ["!test"],
+  render: Loading,
+  globals: atMobile,
+});
+export const Tablet = meta.story({
+  tags: ["!test"],
+  render: Loading,
+  globals: atTablet,
+});
+export const Desktop = meta.story({
+  tags: ["!test"],
+  render: Loading,
+  globals: atDesktop,
+});

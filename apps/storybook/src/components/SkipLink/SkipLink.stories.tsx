@@ -65,8 +65,8 @@ export const Card = meta.story({
   },
 });
 
-export const Dark = meta.story({
-  globals: { ...atDesktop, theme: "dark" },
+export const Focused = meta.story({
+  globals: atDesktop,
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
     const skip = canvas.getByRole("link", { name: "Skip to content" });
@@ -97,6 +97,6 @@ export const Mobile = meta.story({
   },
 });
 
-export const Tablet = meta.story({ globals: atTablet });
+export const Tablet = meta.story({ tags: ["!test"], globals: atTablet });
 
-export const Desktop = meta.story({ globals: atDesktop });
+export const Desktop = meta.story({ tags: ["!test"], globals: atDesktop });

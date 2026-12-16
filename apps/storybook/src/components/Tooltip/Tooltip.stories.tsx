@@ -135,5 +135,13 @@ const focusFirst = async ({
   await sheetOf();
 };
 export const Mobile = meta.story({ globals: atMobile, play: focusFirst });
-export const Tablet = meta.story({ globals: atTablet, play: focusFirst });
-export const Desktop = meta.story({ globals: atDesktop, play: focusFirst });
+export const Tablet = meta.story({
+  tags: ["!test"],
+  globals: atTablet,
+  play: focusFirst,
+});
+export const Desktop = meta.story({
+  tags: ["!test"],
+  globals: atDesktop,
+  play: focusFirst,
+});

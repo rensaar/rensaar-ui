@@ -37,6 +37,7 @@ export const Default = meta.story({
     await expect(rect.height).toBe(rect.width);
     await expect(getComputedStyle(disc).fill).toBe(rgb("color-brand-mark"));
     await expect(px(getComputedStyle(lockup).columnGap)).toBe(token("space-2"));
+    await expect(getComputedStyle(lockup).color).toBe(rgb("color-text-strong"));
   },
 });
 
@@ -54,7 +55,20 @@ export const Large = meta.story({
   },
 });
 
-export const Inverse = meta.story({ args: { size: "lg", inverse: true } });
+/** On its own dark panel, with the light mark. */
+export const Inverse = meta.story({
+  args: { size: "lg", inverse: true },
+  play: async ({ canvas }) => {
+    const lockup = canvas.getByText("Rensaar");
+    const s = getComputedStyle(lockup);
+    await expect(s.backgroundColor).toBe(rgb("color-bg-inverse"));
+    await expect(s.color).toBe(rgb("color-text-inverse"));
+    await expect(px(s.columnGap)).toBeGreaterThan(token("space-2"));
+    await expect(getComputedStyle(discOf(lockup)).fill).toBe(
+      rgb("color-brand-mark-inverse"),
+    );
+  },
+});
 
 export const HomeLink = meta.story({
   render: () => (
@@ -69,6 +83,6 @@ export const HomeLink = meta.story({
 
 export const MarkAlone = meta.story({ render: () => <BrandMark /> });
 
-export const Mobile = meta.story({ globals: atMobile });
-export const Tablet = meta.story({ globals: atTablet });
-export const Desktop = meta.story({ globals: atDesktop });
+export const Mobile = meta.story({ tags: ["!test"], globals: atMobile });
+export const Tablet = meta.story({ tags: ["!test"], globals: atTablet });
+export const Desktop = meta.story({ tags: ["!test"], globals: atDesktop });

@@ -26,11 +26,12 @@ import {
   type SortDirection,
   SearchInput,
 } from "@rensaar/ui";
+import { textStyle } from "@rensaar/tokens";
 import { Copy, Download, Ellipsis, ListFilter } from "lucide-react";
 import { useState } from "react";
 import { expect, screen, waitFor, within } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { hasCoarseRule, rgb, token } from "../checks";
+import { rgb, styleWhen, token } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const meta = preview.meta({
@@ -283,7 +284,20 @@ export const Default = meta.story({
     await expect(h.color).toBe(rgb("color-text-muted"));
     await expect(h.backgroundColor).toBe(rgb("color-bg-subtle"));
     await expect(h.textTransform).toBe("none");
+    await expect(h.fontSize).toBe(textStyle["table-head"].fontSize);
+    // Over its figures, at the right.
+    await expect(
+      getComputedStyle(canvas.getByRole("columnheader", { name: "Capacity" }))
+        .textAlign,
+    ).toBe("right");
     await expect(h.borderBottomColor).toBe(rgb("color-border"));
+    const table = canvas.getByRole("table");
+    await expect(table.getBoundingClientRect().width).toBeCloseTo(
+      table.parentElement?.clientWidth ?? 0,
+      0,
+    );
+    // Collapsed borders would scroll away from a head that stays in view.
+    await expect(getComputedStyle(table).borderCollapse).toBe("separate");
     const figure = canvas.getByRole("cell", { name: "50.04 MWp" });
     const f = getComputedStyle(figure);
     await expect(f.textAlign).toBe("right");
@@ -375,11 +389,19 @@ export const Sorting = meta.story({
     const arrow = sortedButton.querySelector("svg");
     if (!arrow) throw new Error("no arrow");
     await expect(arrow.getBoundingClientRect().width).toBe(token("icon-xs"));
+    // Over its figures, at the right.
+    await expect(
+      capacity.getBoundingClientRect().right -
+        arrow.getBoundingClientRect().right,
+    ).toBeCloseTo(px(getComputedStyle(sortedButton).paddingRight), 0);
     const name = canvas.getByRole("button", { name: "Project" });
     await expect(getComputedStyle(name).color).toBe(rgb("color-text-muted"));
+    await expect(styleWhen(name, ":hover", "color")).toBe(
+      rgb("color-text-strong"),
+    );
     await expect(
-      hasCoarseRule("pointer-coarse:min-h-touch", "min-height"),
-    ).toBe(true);
+      px(styleWhen(name, "pointer: coarse", "min-height") ?? ""),
+    ).toBe(token("target-touch"));
     await userEvent.click(name);
     await expect(
       canvas.getByRole("columnheader", { name: "Project" }),
@@ -405,8 +427,24 @@ export const Selection = meta.story({
     await expect(getComputedStyle(row).backgroundColor).toBe(
       rgb("color-brand-subtle"),
     );
+    await expect(styleWhen(row, ":hover", "background-color")).toBe(
+      rgb("color-brand-subtle"),
+    );
+    // The place sits on its own line under the name, muted.
+    const place = canvas.getByText("Jodhpur, Rajasthan");
+    const cell = place.parentElement;
+    if (!cell) throw new Error("no cell");
+    await expect(place.getBoundingClientRect().width).toBeCloseTo(
+      cell.clientWidth -
+        px(getComputedStyle(cell).paddingLeft) -
+        px(getComputedStyle(cell).paddingRight),
+      0,
+    );
+    await expect(getComputedStyle(place).color).toBe(rgb("color-text-muted"));
     const bar = canvas.getByRole("region", { name: "Bulk actions" });
     const b = getComputedStyle(bar);
+    // In reach at the foot of a long table.
+    await expect(b.position).toBe("sticky");
     await expect(b.backgroundColor).toBe(rgb("color-surface-inverse"));
     await expect(b.color).toBe(rgb("color-text-on-inverse"));
     await expect(px(b.borderTopLeftRadius)).toBe(8);
@@ -414,11 +452,18 @@ export const Selection = meta.story({
     await expect(getComputedStyle(exportButton).color).toBe(
       rgb("color-text-on-inverse"),
     );
+    await expect(styleWhen(exportButton, ":hover", "background-color")).toBe(
+      rgb("color-inverse-hover"),
+    );
     const count = within(bar).getByText("selected");
     await expect(count).toHaveTextContent("1 selected");
     await expect(count).toHaveAttribute("aria-live", "polite");
+    await expect(getComputedStyle(count).fontVariantNumeric).toBe(
+      "tabular-nums",
+    );
     const all = canvas.getByRole("checkbox", { name: "Select all projects" });
     await expect(all).toBePartiallyChecked();
+    await expect(all.closest("th")).toHaveAttribute("scope", "col");
     await userEvent.click(all);
     await expect(count).toHaveTextContent("4 selected");
     // The focus ring is the one that shows on the inverse surface.
@@ -793,10 +838,12 @@ export const Mobile = meta.story({
   },
 });
 export const Tablet = meta.story({
+  tags: ["!test"],
   render: () => <ProjectTable start={[]} />,
   globals: atTablet,
 });
 export const Desktop = meta.story({
+  tags: ["!test"],
   render: () => <ProjectTable start={[]} />,
   globals: atDesktop,
 });

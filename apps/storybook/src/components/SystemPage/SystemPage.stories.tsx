@@ -63,9 +63,9 @@ const meta = preview.meta({
 /** The approved NotFoundPage card, rebuilt from the component. */
 export const Card = meta.story({
   play: async ({ canvas, canvasElement }) => {
-    await expect(getComputedStyle(canvas.getByText("404")).color).toBe(
-      rgb("color-brand-text"),
-    );
+    const code = getComputedStyle(canvas.getByText("404"));
+    await expect(code.color).toBe(rgb("color-brand-text"));
+    await expect(code.fontFamily).toContain("JetBrains Mono");
     await expect(
       canvasElement.ownerDocument.documentElement.scrollWidth,
     ).toBeLessThanOrEqual(window.innerWidth);
@@ -175,7 +175,7 @@ export const Offline = meta.story({
   },
 });
 
-export const Dark = meta.story({ globals: { theme: "dark" } });
-export const Mobile = meta.story({ globals: atMobile });
-export const Tablet = meta.story({ globals: atTablet });
-export const Desktop = meta.story({ globals: atDesktop });
+export const Dark = meta.story({ tags: ["!test"], globals: { theme: "dark" } });
+export const Mobile = meta.story({ tags: ["!test"], globals: atMobile });
+export const Tablet = meta.story({ tags: ["!test"], globals: atTablet });
+export const Desktop = meta.story({ tags: ["!test"], globals: atDesktop });

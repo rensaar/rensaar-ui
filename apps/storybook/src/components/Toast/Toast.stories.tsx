@@ -83,6 +83,7 @@ export const Default = meta.story({
     const toast = toastOf(/Layout exported/);
     const s = getComputedStyle(toast);
     await expect(s.backgroundColor).toBe(rgb("color-surface-overlay"));
+    await expect(s.color).toBe(rgb("color-text"));
     await expect(s.boxShadow).not.toBe("none");
     await expect(px(s.borderTopLeftRadius)).toBe(token("space-2"));
     const icon = toast.querySelector("svg");
@@ -252,4 +253,4 @@ export const Tablet = meta.story({
     await expect(window.innerWidth - r.right).toBeCloseTo(token("space-4"));
   },
 });
-export const Desktop = meta.story({ globals: atDesktop });
+export const Desktop = meta.story({ tags: ["!test"], globals: atDesktop });

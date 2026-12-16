@@ -2,7 +2,7 @@ import { textStyle } from "@rensaar/tokens";
 import { Breadcrumb, BreadcrumbLink, BreadcrumbPage } from "@rensaar/ui";
 import { expect, screen } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { hasCoarseRule, rgb, token } from "../checks";
+import { hasCoarseRule, rgb, styleWhen, token } from "../checks";
 import { atDesktop, atMobile, atTablet } from "../viewports";
 
 const meta = preview.meta({
@@ -18,7 +18,7 @@ const meta = preview.meta({
 });
 
 /** The approved Breadcrumb card, rebuilt from the components. */
-export const Card = meta.story({});
+export const Card = meta.story({ tags: ["!test"] });
 
 export const Default = meta.story({
   play: async ({ canvas }) => {
@@ -26,10 +26,14 @@ export const Default = meta.story({
     await expect(getComputedStyle(nav).fontSize).toBe(
       textStyle["text-sm"].fontSize,
     );
+    await expect(getComputedStyle(nav).color).toBe(rgb("color-text-muted"));
     await expect(canvas.getAllByRole("listitem")).toHaveLength(3);
     const link = canvas.getByRole("link", { name: "Projects" });
     await expect(getComputedStyle(link).color).toBe(rgb("color-text-muted"));
     await expect(getComputedStyle(link).textDecorationLine).toBe("none");
+    await expect(styleWhen(link, ":hover", "color")).toBe(
+      rgb("color-text-strong"),
+    );
     const sep = nav.querySelector('[aria-hidden="true"]');
     if (!sep) throw new Error("no separator");
     await expect(getComputedStyle(sep).color).toBe(rgb("color-text-disabled"));
@@ -88,5 +92,13 @@ export const Mobile = meta.story({
     await expect(page.scrollWidth).toBeGreaterThan(page.clientWidth);
   },
 });
-export const Tablet = meta.story({ render: Deep, globals: atTablet });
-export const Desktop = meta.story({ render: Deep, globals: atDesktop });
+export const Tablet = meta.story({
+  tags: ["!test"],
+  render: Deep,
+  globals: atTablet,
+});
+export const Desktop = meta.story({
+  tags: ["!test"],
+  render: Deep,
+  globals: atDesktop,
+});

@@ -7,11 +7,6 @@ The aim is a small, fast suite that fails when something breaks for a person
 using the library, and only then. A test that can't fail, or that fails when
 nothing broke, costs time on every run and hides the tests that matter.
 
-Many of today's tests were written before this document and break its rules. The
-list, and the plan to clean them up, is in
-[rensaar/rensaar-ui#53](https://github.com/rensaar/rensaar-ui/issues/53). Don't
-copy them: follow the rules here.
-
 ## Before you add a test
 
 Answer these in order. Stop at the first "no".
@@ -103,6 +98,16 @@ is rendered and checked with axe in both themes.
 
   Never use `!test` to get past a failure. It is only for a story whose content
   and checks are already tested by another one.
+
+## What `pnpm lint` checks for you
+
+- `testing/no-class-checks` fails a component test or story that checks a class
+  name.
+- `testing/no-story-copies` fails a tested story that repeats another one or pins
+  a theme, and a `!test` story that no other tested story covers. A story at one
+  width never stands in for the story at the normal width.
+
+Neither can tell whether a test is worth having. That is still your job.
 
 ## Speed
 

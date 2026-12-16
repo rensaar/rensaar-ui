@@ -131,17 +131,6 @@ describe("ChartHint", () => {
     expect(items).toHaveLength(6);
     expect(items.at(-1)).toHaveTextContent("+3 more");
   });
-
-  it("colours a comparison by whether it is good", () => {
-    render(
-      <ChartHint
-        title="Oct"
-        rows={rows(1)}
-        comparison={{ direction: "up", label: "4% over budget", good: false }}
-      />,
-    );
-    expect(screen.getByText(/4% over budget/)).toHaveClass("text-danger-text");
-  });
 });
 
 describe("DonutChart", () => {

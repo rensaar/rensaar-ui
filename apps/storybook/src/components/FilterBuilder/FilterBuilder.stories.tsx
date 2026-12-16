@@ -170,7 +170,7 @@ export const None = meta.story({
   render: () => <Demo filters={[]} savedFilters={[]} />,
 });
 
-export const Dark = meta.story({ globals: { theme: "dark" }, play: edit });
+export const Editing = meta.story({ play: edit });
 export const Mobile = meta.story({
   globals: atMobile,
   play: async (context) => {
@@ -181,5 +181,13 @@ export const Mobile = meta.story({
     await expect(sheet.getBoundingClientRect().width).toBe(window.innerWidth);
   },
 });
-export const Tablet = meta.story({ globals: atTablet, play: edit });
-export const Desktop = meta.story({ globals: atDesktop, play: edit });
+export const Tablet = meta.story({
+  tags: ["!test"],
+  globals: atTablet,
+  play: edit,
+});
+export const Desktop = meta.story({
+  tags: ["!test"],
+  globals: atDesktop,
+  play: edit,
+});

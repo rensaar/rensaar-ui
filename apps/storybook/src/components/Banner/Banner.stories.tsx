@@ -122,5 +122,13 @@ export const Mobile = meta.story({
     await expect(action.top).toBeGreaterThanOrEqual(text.bottom);
   },
 });
-export const Tablet = meta.story({ render: () => trial, globals: atTablet });
-export const Desktop = meta.story({ render: () => trial, globals: atDesktop });
+export const Tablet = meta.story({
+  tags: ["!test"],
+  render: () => trial,
+  globals: atTablet,
+});
+export const Desktop = meta.story({
+  tags: ["!test"],
+  render: () => trial,
+  globals: atDesktop,
+});

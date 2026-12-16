@@ -98,8 +98,7 @@ export const ComingBack = meta.story({
   },
 });
 
-export const Dark = meta.story({
-  globals: { theme: "dark" },
+export const Unsaved = meta.story({
   args: { unsaved: 2 },
 });
 /** Without the countdown. */

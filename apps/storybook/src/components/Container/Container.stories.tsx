@@ -24,9 +24,14 @@ const margin = (el: HTMLElement) => getComputedStyle(el).paddingLeft;
 export const Default = meta.story({
   render: Demo,
   play: async ({ canvas }) => {
-    await expect(
-      getComputedStyle(canvas.getByTestId("container")).maxWidth,
-    ).toBe(layout["container-app"]);
+    const container = canvas.getByTestId("container");
+    await expect(getComputedStyle(container).maxWidth).toBe(
+      layout["container-app"],
+    );
+    // Its own element, round the content.
+    await expect(canvas.getByText(/^Page content/).parentElement).not.toBe(
+      container,
+    );
   },
 });
 
@@ -72,6 +77,13 @@ export const Desktop = meta.story({
   play: async ({ canvas }) => {
     await expect(margin(canvas.getByTestId("container"))).toBe(
       layout["page-margin-desktop"],
+    );
+    // Narrower than the page, so it sits in the middle.
+    const box = canvas.getByTestId("container").getBoundingClientRect();
+    await expect(box.left).toBeGreaterThan(0);
+    await expect(box.left).toBeCloseTo(
+      document.documentElement.clientWidth - box.right,
+      0,
     );
   },
 });

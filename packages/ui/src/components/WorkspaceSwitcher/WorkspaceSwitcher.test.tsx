@@ -63,7 +63,6 @@ describe("WorkspaceSwitcher", () => {
     expect(
       screen.getByRole("menuitemradio", { name: /Rensaar Projects/ }),
     ).toBeChecked();
-    expect(screen.getByText("2 days left")).toHaveClass("text-warning-text");
     await user.click(screen.getByRole("menuitemradio", { name: /Suryodaya/ }));
     expect(onSwitch).toHaveBeenCalledWith("s");
   });

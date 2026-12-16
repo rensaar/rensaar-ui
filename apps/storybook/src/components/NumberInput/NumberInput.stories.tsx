@@ -166,6 +166,9 @@ export const WithSteppers = meta.story({
   play: async ({ canvas }) => {
     const more = canvas.getByRole("button", { name: "More inverters" });
     await expect(more.getBoundingClientRect().width).toBe(token("control-md"));
+    await expect(getComputedStyle(more).backgroundColor).toBe(
+      rgb("color-bg-muted"),
+    );
     await expect(hasCoarseRule("pointer-coarse:w-control-lg", "width")).toBe(
       true,
     );
@@ -212,5 +215,13 @@ export const Disabled = meta.story({
 });
 
 export const Mobile = meta.story({ render: Table, globals: atMobile });
-export const Tablet = meta.story({ render: Table, globals: atTablet });
-export const Desktop = meta.story({ render: Table, globals: atDesktop });
+export const Tablet = meta.story({
+  tags: ["!test"],
+  render: Table,
+  globals: atTablet,
+});
+export const Desktop = meta.story({
+  tags: ["!test"],
+  render: Table,
+  globals: atDesktop,
+});

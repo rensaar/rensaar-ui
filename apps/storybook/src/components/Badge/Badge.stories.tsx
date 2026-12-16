@@ -75,6 +75,10 @@ export const Tones = meta.story({
       await expect(s.backgroundColor).toBe(rgb(`color-${tone}-subtle`));
       await expect(s.color).toBe(rgb(`color-${tone}-text`));
     }
+    // The outline is all there is of this one.
+    await expect(getComputedStyle(canvas.getByText("v2.4")).boxShadow).not.toBe(
+      "none",
+    );
   },
 });
 
@@ -97,6 +101,12 @@ export const WithIcon = meta.story({
 
 export const Pill = meta.story({
   args: { pill: true, tone: "brand", children: "Beta" },
+  play: async ({ canvas }) => {
+    const s = getComputedStyle(canvas.getByText("Beta"));
+    await expect(px(s.borderTopLeftRadius)).toBeGreaterThanOrEqual(
+      px(s.height) / 2,
+    );
+  },
 });
 
 /** A number beside a tab or a navigation item. */
@@ -112,6 +122,9 @@ export const Counts = meta.story({
     await expect(px(s.height)).toBe(token("count-height"));
     await expect(s.backgroundColor).toBe(rgb("color-brand"));
     await expect(s.color).toBe(rgb("color-text-on-brand"));
+    const quiet = getComputedStyle(canvas.getByText("12"));
+    await expect(quiet.backgroundColor).toBe(rgb("color-bg-muted"));
+    await expect(quiet.fontVariantNumeric).toBe("tabular-nums");
   },
 });
 
@@ -133,9 +146,26 @@ export const StatusDots = meta.story({
     const s = getComputedStyle(dot);
     await expect(px(s.width)).toBe(token("status-dot"));
     await expect(s.backgroundColor).toBe(rgb("color-danger"));
+    const warning = canvas.getByText("Exporting").firstElementChild;
+    if (!warning) throw new Error("no dot");
+    await expect(getComputedStyle(warning).backgroundColor).toBe(
+      rgb("color-warning-solid"),
+    );
   },
 });
 
-export const Mobile = meta.story({ render: All, globals: atMobile });
-export const Tablet = meta.story({ render: All, globals: atTablet });
-export const Desktop = meta.story({ render: All, globals: atDesktop });
+export const Mobile = meta.story({
+  tags: ["!test"],
+  render: All,
+  globals: atMobile,
+});
+export const Tablet = meta.story({
+  tags: ["!test"],
+  render: All,
+  globals: atTablet,
+});
+export const Desktop = meta.story({
+  tags: ["!test"],
+  render: All,
+  globals: atDesktop,
+});

@@ -70,6 +70,8 @@ export const Variants = meta.story({
   play: async ({ canvas }) => {
     const code = getComputedStyle(canvas.getByText("block-07.dxf"));
     await expect(code.fontFamily).toContain("JetBrains Mono");
+    const caption = getComputedStyle(canvas.getByText(/^Extra small/));
+    await expect(caption.fontSize).toBe(textStyle["text-xs"].fontSize);
   },
 });
 
@@ -92,13 +94,27 @@ export const Figures = meta.story({
     const s = getComputedStyle(canvas.getByText("50.04 MWp"));
     await expect(s.fontSize).toBe(textStyle["figure-xl"].fontSize);
     await expect(s.fontVariantNumeric).toBe("tabular-nums");
+    const small = canvas.getByText("₹ 4,82,500").parentElement;
+    if (!small) throw new Error("no figure");
+    await expect(getComputedStyle(small).fontSize).toBe(
+      textStyle.figure.fontSize,
+    );
+    await expect(getComputedStyle(small).fontWeight).toBe(
+      String(textStyle.figure.fontWeight),
+    );
+    await expect(getComputedStyle(small).fontVariantNumeric).toBe(
+      "tabular-nums",
+    );
   },
 });
 
 export const Tones = meta.story({
   render: () => (
     <div className="flex flex-col gap-2">
-      <Text>Default text.</Text>
+      {/* In another font, size and colour, it keeps its own. */}
+      <div className="font-mono text-xs text-muted">
+        <Text>Default text.</Text>
+      </div>
       <Text tone="strong">Strong, for names and figures.</Text>
       <Text tone="muted">Muted, for meta and help.</Text>
       <Text tone="brand">Brand, for an eyebrow.</Text>
@@ -106,6 +122,10 @@ export const Tones = meta.story({
     </div>
   ),
   play: async ({ canvas }) => {
+    const s = getComputedStyle(canvas.getByText("Default text."));
+    await expect(s.fontFamily).toContain("Inter");
+    await expect(s.fontSize).toBe(textStyle["text-md"].fontSize);
+    await expect(s.color).toBe(rgb("color-text"));
     for (const [text, name] of [
       [/^Strong/, "color-text-strong"],
       [/^Muted/, "color-text-muted"],
@@ -118,6 +138,6 @@ export const Tones = meta.story({
   },
 });
 
-export const Mobile = meta.story({ globals: atMobile });
-export const Tablet = meta.story({ globals: atTablet });
-export const Desktop = meta.story({ globals: atDesktop });
+export const Mobile = meta.story({ tags: ["!test"], globals: atMobile });
+export const Tablet = meta.story({ tags: ["!test"], globals: atTablet });
+export const Desktop = meta.story({ tags: ["!test"], globals: atDesktop });

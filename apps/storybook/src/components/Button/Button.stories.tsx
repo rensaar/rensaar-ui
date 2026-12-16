@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { expect, fn } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { hasCoarseRule, rgb, token } from "../checks";
+import { hasCoarseRule, rgb, styleWhen, token } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const meta = preview.meta({
@@ -104,12 +104,21 @@ export const Card = meta.story({
       </div>
     </div>
   ),
+  play: async ({ canvas }) => {
+    const xs = canvas.getByRole("button", { name: "XS" });
+    await expect(px(getComputedStyle(xs).height)).toBe(token("control-xs"));
+    // On a touch screen it grows, and takes taps from further out.
+    await expect(px(styleWhen(xs, "pointer: coarse", "height") ?? "")).toBe(
+      token("control-md"),
+    );
+    await expect(
+      styleWhen(xs, "pointer: coarse", "height", "::before"),
+    ).toBeDefined();
+  },
 });
 
 export const Primary = meta.story({
   args: { variant: "primary" },
-  // A play function's events don't set :hover, so hover and pressed colours
-  // are checked as classes in the unit tests.
   play: async ({ canvas, userEvent, args }) => {
     const b = canvas.getByRole("button", { name: "Export layout" });
     const s = getComputedStyle(b);
@@ -117,6 +126,13 @@ export const Primary = meta.story({
     await expect(s.color).toBe(rgb("color-text-on-brand"));
     await expect(px(s.height)).toBe(token("control-md"));
     await expect(px(s.paddingLeft)).toBe(token("button-padding-md"));
+    await expect(styleWhen(b, ":hover", "background-color")).toBe(
+      rgb("color-brand-hover"),
+    );
+    await expect(styleWhen(b, ":hover", "background-image")).toBeDefined();
+    await expect(styleWhen(b, ":active", "background-color")).toBe(
+      rgb("color-brand-active"),
+    );
     await userEvent.click(b);
     await expect(args.onClick).toHaveBeenCalledOnce();
   },
@@ -124,15 +140,31 @@ export const Primary = meta.story({
 
 export const Secondary = meta.story({
   play: async ({ canvas }) => {
-    const s = getComputedStyle(canvas.getByRole("button"));
+    const b = canvas.getByRole("button");
+    const s = getComputedStyle(b);
     await expect(s.backgroundColor).toBe(rgb("color-surface-raised"));
     await expect(px(s.borderTopWidth)).toBe(0);
     await expect(s.boxShadow).not.toBe("none");
+    await expect(styleWhen(b, ":hover", "background-color")).toBe(
+      rgb("color-bg-subtle"),
+    );
+    await expect(styleWhen(b, ":active", "background-color")).toBe(
+      rgb("color-bg-muted"),
+    );
   },
 });
 
 export const Soft = meta.story({
   args: { variant: "soft", children: "Preview change" },
+  play: async ({ canvas }) => {
+    const b = canvas.getByRole("button");
+    await expect(getComputedStyle(b).backgroundColor).toBe(
+      rgb("color-brand-subtle"),
+    );
+    await expect(styleWhen(b, ":hover", "background-color")).toBe(
+      rgb("color-brand-subtle-hover"),
+    );
+  },
 });
 
 /** Only on a dark band, beside a primary button. */
@@ -147,6 +179,15 @@ export const InverseOutline = meta.story({
 });
 export const Ghost = meta.story({
   args: { variant: "ghost", children: "Cancel" },
+  play: async ({ canvas }) => {
+    const b = canvas.getByRole("button");
+    await expect(styleWhen(b, ":hover", "background-color")).toBe(
+      rgb("color-state-hover"),
+    );
+    await expect(styleWhen(b, ":active", "background-color")).toBe(
+      rgb("color-state-pressed"),
+    );
+  },
 });
 export const Danger = meta.story({
   args: { variant: "danger", children: "Delete project" },
@@ -154,13 +195,35 @@ export const Danger = meta.story({
     await expect(
       getComputedStyle(canvas.getByRole("button")).backgroundColor,
     ).toBe(rgb("color-danger-solid"));
+    const b = canvas.getByRole("button");
+    await expect(styleWhen(b, ":hover", "background-color")).toBe(
+      rgb("color-danger-solid-hover"),
+    );
   },
 });
 export const DangerSecondary = meta.story({
   args: { variant: "danger-secondary", children: "Delete workspace" },
+  play: async ({ canvas }) => {
+    const b = canvas.getByRole("button");
+    await expect(getComputedStyle(b).color).toBe(rgb("color-danger"));
+    await expect(styleWhen(b, ":hover", "background-color")).toBe(
+      rgb("color-danger-subtle"),
+    );
+  },
 });
 export const Link = meta.story({
   args: { variant: "link", children: "View all layouts" },
+  play: async ({ canvas }) => {
+    const b = canvas.getByRole("button");
+    await expect(getComputedStyle(b).color).toBe(rgb("color-brand-text"));
+    // As tall as its text, so it sits in a sentence.
+    await expect(px(getComputedStyle(b).height)).toBeLessThan(
+      token("control-xs"),
+    );
+    await expect(styleWhen(b, ":hover", "text-decoration-line")).toBe(
+      "underline",
+    );
+  },
 });
 
 export const IconOnly = meta.story({
@@ -209,9 +272,13 @@ export const Block = meta.story({
   args: { variant: "primary", size: "lg", block: true, children: "Sign in" },
 });
 
+/** Whether an element draws a ring or shadow; Tailwind leaves empty ones. */
+const ringOf = (el: HTMLElement) =>
+  /\d*[1-9]\d*px/.test(getComputedStyle(el).boxShadow);
+
 export const Group = meta.story({
   render: () => (
-    <ButtonGroup aria-label="Period">
+    <ButtonGroup aria-label="Period" size="sm">
       <Button aria-pressed={false}>Day</Button>
       <Button aria-pressed>Week</Button>
       <Button aria-pressed={false}>Month</Button>
@@ -219,8 +286,13 @@ export const Group = meta.story({
   ),
   play: async ({ canvas }) => {
     const week = canvas.getByRole("button", { name: "Week", pressed: true });
-    await expect(getComputedStyle(week).backgroundColor).toBe(
-      rgb("color-state-pressed"),
+    const s = getComputedStyle(week);
+    await expect(s.backgroundColor).toBe(rgb("color-state-pressed"));
+    // The group sets the size and draws one ring round all of them.
+    await expect(px(s.height)).toBe(token("control-sm"));
+    await expect(ringOf(week)).toBe(false);
+    await expect(ringOf(canvas.getByRole("group", { name: "Period" }))).toBe(
+      true,
     );
   },
 });
@@ -257,5 +329,13 @@ const Row = () => (
   </div>
 );
 export const Mobile = meta.story({ render: Row, globals: atMobile });
-export const Tablet = meta.story({ render: Row, globals: atTablet });
-export const Desktop = meta.story({ render: Row, globals: atDesktop });
+export const Tablet = meta.story({
+  tags: ["!test"],
+  render: Row,
+  globals: atTablet,
+});
+export const Desktop = meta.story({
+  tags: ["!test"],
+  render: Row,
+  globals: atDesktop,
+});

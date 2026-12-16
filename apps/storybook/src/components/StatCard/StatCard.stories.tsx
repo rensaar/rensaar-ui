@@ -138,6 +138,31 @@ export const Tablet = meta.story({
 export const Desktop = meta.story({
   render: () => <Four />,
   globals: atDesktop,
+  play: async ({ canvasElement }) => {
+    await expect(columnsOf(canvasElement.querySelector(".grid"))).toBe(4);
+  },
+});
+
+const Three = () => (
+  <StatGrid columns={3}>
+    <Revenue />
+    <Exported />
+    <Seats />
+  </StatGrid>
+);
+export const ThreeOnMobile = meta.story({
+  render: () => <Three />,
+  globals: atMobile,
+  play: async ({ canvasElement }) => {
+    await expect(columnsOf(canvasElement.querySelector(".grid"))).toBe(1);
+  },
+});
+export const ThreeOnTablet = meta.story({
+  render: () => <Three />,
+  globals: atTablet,
+  play: async ({ canvasElement }) => {
+    await expect(columnsOf(canvasElement.querySelector(".grid"))).toBe(3);
+  },
 });
 
 /** The approved Sparkline card: the last 12 months under each number. */

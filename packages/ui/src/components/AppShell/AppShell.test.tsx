@@ -77,52 +77,28 @@ function App(props: Partial<AppShellProps>) {
 describe("AppShell", () => {
   it("lays out a navigation landmark beside a header and the main landmark", () => {
     render(<App />);
-    const nav = screen.getByRole("navigation", { name: "Main" });
-    expect(nav).toHaveClass(
-      "sticky",
-      "top-0",
-      "h-dvh",
-      "w-sidebar-width",
-      "border-r",
-      "bg-subtle",
-      "hidden",
-      "desktop:flex",
-    );
+    expect(
+      screen.getByRole("navigation", { name: "Main" }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("main")).toHaveTextContent("Rows");
     expect(
       screen.getByRole("heading", { level: 1, name: "Invoices" }),
-    ).toHaveClass("mr-auto", "text-heading-4");
+    ).toBeInTheDocument();
   });
 
-  it("marks the current page as a raised chip", () => {
+  it("marks the current page", () => {
     render(<App />);
     const nav = screen.getByRole("navigation", { name: "Main" });
     const current = within(nav).getByRole("link", { name: "Invoices" });
     expect(current).toHaveAttribute("aria-current", "page");
-    expect(current).toHaveClass(
-      "bg-surface-raised",
-      "shadow-button-secondary",
-      "text-strong",
-      "pointer-coarse:min-h-touch",
-    );
-    expect(within(nav).getByRole("link", { name: "Overview" })).toHaveClass(
-      "text-default",
-      "hover:bg-state-hover",
-    );
-    expect(within(nav).getByText("Work")).toHaveClass(
-      "text-section-label",
-      "text-muted",
-    );
   });
 
   it("opens the sidebar as a sheet from the menu button and closes it on a link", async () => {
     render(<App />);
     const menu = screen.getByRole("button", { name: "Open navigation" });
-    expect(menu).toHaveClass("desktop:hidden");
     expect(menu).toHaveAttribute("aria-expanded", "false");
     await userEvent.click(menu);
     const sheet = await screen.findByRole("dialog", { name: "Main" });
-    expect(sheet).toHaveClass("shadow-xl", "w-sheet-nav-width", "bg-subtle");
     // Focus starts on the page you are on.
     expect(within(sheet).getByRole("link", { name: "Invoices" })).toHaveFocus();
     await userEvent.click(
@@ -202,7 +178,6 @@ describe("AppShell", () => {
     );
     const brand = screen.getByRole("button", { name: "Rensaar" });
     expect(brand.querySelector(".lucide-chevron-down")).not.toBeNull();
-    expect(screen.getByText("3")).toHaveClass("bg-brand");
     const person = screen.getByRole("link", { name: "Asha Rao" });
     expect(within(person).getByTestId("avatar")).toBeInTheDocument();
     expect(person.querySelector("svg")).toBeNull();
@@ -224,24 +199,6 @@ describe("AppShell", () => {
     const link = within(nav).getByRole("link", { name: "Reports" });
     expect(link).toHaveAttribute("href", "/reports");
     expect(link.querySelector("svg")).not.toBeNull();
-  });
-
-  it("starts with a skip link to the main landmark, hidden until focused", async () => {
-    render(<App />);
-    const skip = screen.getByRole("link", { name: "Skip to content" });
-    expect(skip).toHaveAttribute("href", "#main");
-    expect(skip).toHaveClass(
-      "not-focus:sr-only",
-      "shadow-lg",
-      "bg-surface-raised",
-    );
-    const main = screen.getByRole("main");
-    expect(main).toHaveAttribute("id", "main");
-    expect(main).toHaveAttribute("tabindex", "-1");
-    expect(main).toHaveClass("outline-none");
-    // It is the first thing a keyboard reaches.
-    await userEvent.tab();
-    expect(skip).toHaveFocus();
   });
 
   it("takes the skip link's words and the main id", () => {

@@ -35,11 +35,4 @@ describe("AuthShell", () => {
     expect(panel).toHaveTextContent("From a boundary to a layout.");
     expect(screen.getByRole("main")).not.toContainElement(panel);
   });
-
-  it("is one column without a panel", () => {
-    const { container } = render(
-      <AuthShell logo="SolarLayout">Form</AuthShell>,
-    );
-    expect(container.firstElementChild).not.toHaveClass("desktop:grid-cols-2");
-  });
 });

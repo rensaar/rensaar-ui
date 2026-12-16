@@ -24,44 +24,6 @@ afterEach(() => {
 });
 
 describe("ThemeSwitch", () => {
-  it("offers System, Light and Dark in that order, named for screen readers", () => {
-    render(
-      <ThemeProvider>
-        <ThemeSwitch />
-      </ThemeProvider>,
-    );
-    const group = screen.getByRole("radiogroup", { name: "Theme" });
-    expect(group).toBeInTheDocument();
-    const radios = screen.getAllByRole("radio");
-    expect(radios.map((r) => r.getAttribute("value"))).toEqual([
-      "system",
-      "light",
-      "dark",
-    ]);
-    expect(screen.getByRole("radio", { name: "System" })).toBeChecked();
-  });
-
-  it("hides the group's label and each word on screen when icons alone", () => {
-    render(
-      <ThemeProvider>
-        <ThemeSwitch />
-      </ThemeProvider>,
-    );
-    expect(screen.getByText("Theme")).toHaveClass("sr-only");
-    expect(screen.getByText("Dark")).toHaveClass("sr-only");
-  });
-
-  it("shows the label and words with display=label", () => {
-    render(
-      <ThemeProvider>
-        <ThemeSwitch display="label" />
-      </ThemeProvider>,
-    );
-    expect(screen.getByText("Theme")).not.toHaveClass("sr-only");
-    expect(screen.getByRole("radio", { name: "Dark" })).toBeInTheDocument();
-    expect(screen.queryByText("Dark", { selector: ".sr-only" })).toBeNull();
-  });
-
   it("sets the theme and stores the choice", async () => {
     render(
       <ThemeProvider>

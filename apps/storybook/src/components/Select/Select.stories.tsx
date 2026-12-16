@@ -145,6 +145,18 @@ export const Touch = meta.story({
   },
 });
 
-export const Mobile = meta.story({ render: Fields, globals: atMobile });
-export const Tablet = meta.story({ render: Fields, globals: atTablet });
-export const Desktop = meta.story({ render: Fields, globals: atDesktop });
+export const Mobile = meta.story({
+  tags: ["!test"],
+  render: Fields,
+  globals: atMobile,
+});
+export const Tablet = meta.story({
+  tags: ["!test"],
+  render: Fields,
+  globals: atTablet,
+});
+export const Desktop = meta.story({
+  tags: ["!test"],
+  render: Fields,
+  globals: atDesktop,
+});

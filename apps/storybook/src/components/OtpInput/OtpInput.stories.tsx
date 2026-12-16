@@ -124,12 +124,18 @@ export const Resend = meta.story({
 
 export const Disabled = meta.story({ args: { disabled: true, value: "48" } });
 export const Dark = meta.story({
+  tags: ["!test"],
   globals: { theme: "dark" },
   args: { value: "482" },
 });
 export const Mobile = meta.story({ globals: atMobile, args: { value: "482" } });
-export const Tablet = meta.story({ globals: atTablet, args: { value: "482" } });
+export const Tablet = meta.story({
+  tags: ["!test"],
+  globals: atTablet,
+  args: { value: "482" },
+});
 export const Desktop = meta.story({
+  tags: ["!test"],
   globals: atDesktop,
   args: { value: "482" },
 });

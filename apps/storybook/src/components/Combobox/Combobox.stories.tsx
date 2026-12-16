@@ -2,7 +2,7 @@ import { Combobox, type ComboboxOption, Field } from "@rensaar/ui";
 import { MapPin } from "lucide-react";
 import { expect, userEvent, within } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { hasCoarseRule, rgb, token } from "../checks";
+import { hasCoarseRule, rgb, styleWhen, token } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const places: ComboboxOption[] = [
@@ -79,6 +79,11 @@ export const Default = meta.story({
     await expect(list.getBoundingClientRect().height).toBeLessThanOrEqual(
       token("listbox-max-height"),
     );
+    await expect(getComputedStyle(list).overflowY).toBe("auto");
+    // The keys are for people with a keyboard.
+    const keys = canvas.getByText("Esc").closest<HTMLElement>("[aria-hidden]");
+    if (!keys) throw new Error("the keys are read out");
+    await expect(styleWhen(keys, "pointer: coarse", "display")).toBe("none");
     // Typing highlights the first match, and Enter chooses it.
     await userEvent.type(input, "sg3");
     const options = within(list).getAllByRole("option");
@@ -268,5 +273,13 @@ const open = async ({
   await userEvent.click(canvas.getByRole("combobox"));
 };
 export const Mobile = meta.story({ globals: atMobile, play: open });
-export const Tablet = meta.story({ globals: atTablet, play: open });
-export const Desktop = meta.story({ globals: atDesktop, play: open });
+export const Tablet = meta.story({
+  tags: ["!test"],
+  globals: atTablet,
+  play: open,
+});
+export const Desktop = meta.story({
+  tags: ["!test"],
+  globals: atDesktop,
+  play: open,
+});

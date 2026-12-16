@@ -165,9 +165,9 @@ export const Acting = meta.story({
     ).toBeVisible();
     await userEvent.click(body.getByRole("tab", { name: "Mentions" }));
     await expect(body.getAllByRole("listitem")).toHaveLength(1);
-    await userEvent.click(
-      body.getByRole("button", { name: "Mark all as read" }),
-    );
+    const readAll = body.getByRole("button", { name: "Mark all as read" });
+    await userEvent.click(readAll);
+    await expect(readAll).toBeDisabled();
     await expect(
       context.canvas.getByRole("button", { name: "Notifications" }),
     ).toBeVisible();
@@ -205,7 +205,7 @@ export const ManyUnread = meta.story({
   },
 });
 
-export const Dark = meta.story({ globals: { theme: "dark" }, play: open });
+export const Opened = meta.story({ play: open });
 export const Mobile = meta.story({
   globals: atMobile,
   play: async (context) => {
@@ -217,5 +217,13 @@ export const Mobile = meta.story({
     ).toBeVisible();
   },
 });
-export const Tablet = meta.story({ globals: atTablet, play: open });
-export const Desktop = meta.story({ globals: atDesktop, play: open });
+export const Tablet = meta.story({
+  tags: ["!test"],
+  globals: atTablet,
+  play: open,
+});
+export const Desktop = meta.story({
+  tags: ["!test"],
+  globals: atDesktop,
+  play: open,
+});

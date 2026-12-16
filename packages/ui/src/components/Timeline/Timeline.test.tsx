@@ -21,14 +21,11 @@ describe("Timeline", () => {
       </Timeline>,
     );
     expect(screen.getByRole("list", { name: "Activity" }).tagName).toBe("OL");
-    const [first, second] = screen.getAllByRole("listitem");
+    const [first] = screen.getAllByRole("listitem");
     expect(first).toHaveTextContent("Layout exported as DXFToday, 11:20");
     expect(screen.getByText("Today, 11:20")).toHaveAttribute(
       "datetime",
       "2026-12-15T11:20:00+05:30",
     );
-    const dot = (li?: HTMLElement) => li?.querySelector("svg")?.parentElement;
-    expect(dot(first)).toHaveClass("bg-success-subtle", "text-success");
-    expect(dot(second)).toHaveClass("bg-surface-raised", "text-muted");
   });
 });

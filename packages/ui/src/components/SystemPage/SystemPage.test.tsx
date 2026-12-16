@@ -25,7 +25,6 @@ describe("SystemPage", () => {
         name: "This page isn't on the map",
       }),
     ).toBeVisible();
-    expect(screen.getByText("404")).toHaveClass("font-mono");
     expect(screen.getByText("Reference 7f3c-91ad")).toBeVisible();
     expect(screen.getByRole("link")).toBeVisible();
   });

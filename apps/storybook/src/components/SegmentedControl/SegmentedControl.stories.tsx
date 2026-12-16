@@ -143,7 +143,9 @@ export const IconsOnly = meta.story({
     await expect(
       canvas.getByRole("radiogroup", { name: "View" }),
     ).toBeVisible();
-    await expect(canvas.getByText("View")).toHaveClass("sr-only");
+    await expect(
+      canvas.getByText("View").getBoundingClientRect().width,
+    ).toBeLessThanOrEqual(1);
     const box = option(
       canvas.getByRole("radio", { name: "Layout" }),
     ).getBoundingClientRect();
@@ -239,5 +241,13 @@ export const Mobile = meta.story({
     );
   },
 });
-export const Tablet = meta.story({ render: Both, globals: atTablet });
-export const Desktop = meta.story({ render: Both, globals: atDesktop });
+export const Tablet = meta.story({
+  tags: ["!test"],
+  render: Both,
+  globals: atTablet,
+});
+export const Desktop = meta.story({
+  tags: ["!test"],
+  render: Both,
+  globals: atDesktop,
+});

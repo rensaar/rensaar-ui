@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { expect, screen, waitFor, within } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { hasCoarseRule, rgb, token } from "../checks";
+import { hasCoarseRule, rgb, styleWhen, token } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 // Stands in for the sign-in provider's picture.
@@ -203,6 +203,13 @@ export const Loading = meta.story({
     const s = getComputedStyle(status);
     await expect(px(s.width)).toBe(token("control-md"));
     await expect(px(s.height)).toBe(token("control-md"));
+    await expect(px(styleWhen(status, "pointer: coarse", "width") ?? "")).toBe(
+      token("target-touch"),
+    );
+    // The picture's own circle inside it.
+    await expect(status.firstElementChild?.getBoundingClientRect().width).toBe(
+      token("avatar-sm"),
+    );
     await expect(canvas.queryByRole("button")).toBeNull();
   },
 });
@@ -213,4 +220,4 @@ export const Tablet = meta.story({
     await opens(canvasElement, (el) => userEvent.click(el));
   },
 });
-export const Desktop = meta.story({ globals: atDesktop });
+export const Desktop = meta.story({ tags: ["!test"], globals: atDesktop });

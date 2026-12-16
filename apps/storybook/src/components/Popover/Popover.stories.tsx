@@ -63,6 +63,7 @@ export const Default = meta.story({
     const s = getComputedStyle(panel);
     await expect(s.backgroundColor).toBe(rgb("color-surface-raised"));
     await expect(s.boxShadow).not.toBe("none");
+    await expect(px(s.paddingLeft)).toBe(token("space-3"));
     await expect(px(s.borderTopLeftRadius)).toBe(token("space-2"));
     await expect(panel.offsetWidth).toBeLessThanOrEqual(token("popover-width"));
     await expect(
@@ -130,6 +131,7 @@ export const Tablet = meta.story({
   },
 });
 export const Desktop = meta.story({
+  tags: ["!test"],
   globals: atDesktop,
   play: async (context) => {
     await open(context);

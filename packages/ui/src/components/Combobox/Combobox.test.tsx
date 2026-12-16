@@ -37,13 +37,6 @@ describe("Combobox", () => {
     expect(input).toHaveAttribute("aria-expanded", "true");
     const list = screen.getByRole("listbox", { name: "Inverter model" });
     expect(within(list).getAllByRole("option")).toHaveLength(5);
-    // The list scrolls itself, inside its floating sheet.
-    expect(list).toHaveClass("max-h-listbox-max-height", "overflow-y-auto");
-    expect(list.parentElement).toHaveClass(
-      "shadow-lg",
-      "border-default",
-      "bg-surface-raised",
-    );
   });
 
   it("filters as you type and chooses with the arrows and Enter", async () => {
@@ -68,7 +61,6 @@ describe("Combobox", () => {
       "SG3600UD-MV (discontinued)",
     ]);
     await user.keyboard("{ArrowDown}");
-    expect(screen.getAllByRole("option")[1]).toHaveClass("bg-state-hover");
     await user.keyboard("{Enter}");
     expect(onValueChange).toHaveBeenCalledWith("sg3300");
     expect(input).toHaveValue("SG3300UD-MV");
@@ -91,7 +83,6 @@ describe("Combobox", () => {
     await user.click(input);
     const chosen = screen.getByRole("option", { name: "SG3400HV-MV" });
     expect(chosen).toHaveAttribute("aria-selected", "true");
-    expect(chosen.querySelector("svg")).toHaveClass("text-brand-text");
     const retired = screen.getByRole("option", {
       name: "SG3600UD-MV (discontinued)",
     });
@@ -158,33 +149,12 @@ describe("Combobox", () => {
     );
     await user.click(screen.getByRole("combobox"));
     expect(screen.getByRole("option").querySelector("svg")).not.toBeNull();
-    const hints = screen.getByText("Esc").closest("[aria-hidden]");
-    expect(hints).toHaveClass("pointer-coarse:hidden");
+    // Seen, not read out: a screen reader says which keys to use itself.
+    expect(
+      screen.getByText("Esc").closest("[aria-hidden=true]"),
+    ).not.toBeNull();
     await user.keyboard("x");
     expect(screen.queryByText("Esc")).toBeNull();
-  });
-
-  it("says when nothing matches", async () => {
-    const user = userEvent.setup();
-    render(
-      <Combobox
-        aria-label="Inverter model"
-        options={inverters}
-        emptyText="No inverter matches."
-      />,
-    );
-    await user.type(screen.getByRole("combobox"), "topcon");
-    expect(screen.queryAllByRole("option")).toHaveLength(0);
-    expect(screen.getByText("No inverter matches.")).toHaveClass("text-muted");
-  });
-
-  it("closes on Escape", async () => {
-    const user = userEvent.setup();
-    render(<Combobox aria-label="Inverter model" options={inverters} />);
-    const input = screen.getByRole("combobox");
-    await user.click(input);
-    await user.keyboard("{Escape}");
-    expect(input).toHaveAttribute("aria-expanded", "false");
   });
 });
 

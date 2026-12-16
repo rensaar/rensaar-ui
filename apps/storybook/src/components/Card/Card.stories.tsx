@@ -1,3 +1,4 @@
+import { textStyle } from "@rensaar/tokens";
 import {
   Button,
   Card,
@@ -12,8 +13,8 @@ import {
 import { ArrowUpRight, Ellipsis, Sun } from "lucide-react";
 import { expect } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { rgb } from "../checks";
-import { atDesktop, atMobile, atTablet } from "../viewports";
+import { rgb, styleWhen } from "../checks";
+import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const meta = preview.meta({
   title: "Components/Card",
@@ -102,9 +103,25 @@ export const Default = meta.story({
     await expect(s.backgroundColor).toBe(rgb("color-surface"));
     await expect(s.borderTopColor).toBe(rgb("color-border"));
     await expect(s.boxShadow).not.toBe("none");
+    await expect(px(s.borderTopLeftRadius)).toBe(8);
+    const title = canvas.getByRole("heading", {
+      level: 3,
+      name: "Plant summary",
+    });
+    await expect(getComputedStyle(title).color).toBe(rgb("color-text-strong"));
+    await expect(getComputedStyle(title).fontSize).toBe(
+      textStyle["heading-4"].fontSize,
+    );
     await expect(
-      canvas.getByRole("heading", { level: 3, name: "Plant summary" }),
-    ).toBeVisible();
+      getComputedStyle(canvas.getByText("Pavagada Phase 2")).color,
+    ).toBe(rgb("color-text-muted"));
+    const footer = canvas.getByRole("button", {
+      name: "Open layout",
+    }).parentElement;
+    if (!footer) throw new Error("no footer");
+    await expect(getComputedStyle(footer).backgroundColor).toBe(
+      rgb("color-bg-subtle"),
+    );
   },
 });
 
@@ -126,12 +143,28 @@ export const Interactive = meta.story({
     await userEvent.tab();
     const link = canvas.getByRole("link");
     await expect(link).toHaveFocus();
+    // It lifts off the page under the pointer.
+    const lifted = styleWhen(link, ":hover", "box-shadow");
+    await expect(lifted).toBeDefined();
+    await expect(lifted).not.toBe(getComputedStyle(link).boxShadow);
     await expect(getComputedStyle(link).outlineColor).toBe(
       rgb("color-focus-ring"),
     );
   },
 });
 
-export const Mobile = meta.story({ render: Pair, globals: atMobile });
-export const Tablet = meta.story({ render: Pair, globals: atTablet });
-export const Desktop = meta.story({ render: Pair, globals: atDesktop });
+export const Mobile = meta.story({
+  tags: ["!test"],
+  render: Pair,
+  globals: atMobile,
+});
+export const Tablet = meta.story({
+  tags: ["!test"],
+  render: Pair,
+  globals: atTablet,
+});
+export const Desktop = meta.story({
+  tags: ["!test"],
+  render: Pair,
+  globals: atDesktop,
+});

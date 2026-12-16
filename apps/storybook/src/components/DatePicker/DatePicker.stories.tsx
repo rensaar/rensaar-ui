@@ -1,3 +1,4 @@
+import { textStyle } from "@rensaar/tokens";
 import { Calendar, DatePicker, DateRangePicker, Field } from "@rensaar/ui";
 import { expect, screen, userEvent, waitFor } from "storybook/test";
 import preview from "../../../.storybook/preview";
@@ -75,9 +76,10 @@ export const Default = meta.story({
     const todayButton = screen.getByRole("button", { name: /\b13 December/ });
     await expect(todayButton).toHaveFocus();
     await expect(todayButton).toHaveAccessibleName(/^Today/);
-    await expect(getComputedStyle(todayButton).color).toBe(
-      rgb("color-brand-text"),
-    );
+    const t = getComputedStyle(todayButton);
+    await expect(t.color).toBe(rgb("color-brand-text"));
+    await expect(t.fontWeight).toBe("600");
+    await expect(t.fontVariantNumeric).toBe("tabular-nums");
     // Arrows move by day; Enter chooses, closes and returns focus.
     await userEvent.keyboard("{ArrowRight}{ArrowRight}{ArrowRight}{Enter}");
     await waitFor(() => expect(screen.queryByRole("grid")).toBeNull());
@@ -191,6 +193,8 @@ export const Range = meta.story({
     await expect(getComputedStyle(middle).backgroundColor).toBe(
       rgb("color-brand-subtle"),
     );
+    // One band, with no gaps at the corners.
+    await expect(px(getComputedStyle(middle).borderTopLeftRadius)).toBe(0);
     for (const name of [/\b16 December/, /\b20 December/]) {
       const end = screen.getByRole("button", { name });
       await expect(getComputedStyle(end).backgroundColor).toBe(
@@ -244,7 +248,13 @@ export const InlineCalendar = meta.story({
   ),
   play: async ({ canvas }) => {
     const heads = canvas.getAllByRole("columnheader", { hidden: true });
-    await expect(heads[0]).toHaveTextContent("Mo");
+    const [monday] = heads;
+    if (!monday) throw new Error("no weekdays");
+    await expect(monday).toHaveTextContent("Mo");
+    const m = getComputedStyle(monday);
+    await expect(m.fontSize).toBe(textStyle["text-2xs"].fontSize);
+    await expect(m.fontWeight).toBe("500");
+    await expect(m.color).toBe(rgb("color-text-muted"));
     await userEvent.click(canvas.getByRole("button", { name: /next month/i }));
     await expect(
       canvas.getByRole("grid", { name: "January 2027" }),
@@ -288,6 +298,7 @@ export const Tablet = meta.story({
   play: openPicker,
 });
 export const Desktop = meta.story({
+  tags: ["!test"],
   render: OpenOn,
   globals: atDesktop,
   play: openPicker,

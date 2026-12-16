@@ -1,7 +1,7 @@
 import { Count, Tab, TabList, TabPanel, Tabs } from "@rensaar/ui";
 import { expect, fn } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { hasCoarseRule, rgb, token } from "../checks";
+import { rgb, styleWhen, token } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const sections = [
@@ -36,7 +36,7 @@ const meta = preview.meta({
 });
 
 /** The approved Tabs card, rebuilt from the component, with its panel. */
-export const Card = meta.story();
+export const Card = meta.story({ tags: ["!test"] });
 
 export const Default = meta.story({
   play: async ({ canvas, userEvent, args }) => {
@@ -98,10 +98,12 @@ export const Keyboard = meta.story({
 });
 
 export const Touch = meta.story({
-  play: async () => {
+  play: async ({ canvas }) => {
+    const [tab] = canvas.getAllByRole("tab");
+    if (!tab) throw new Error("no tab");
     await expect(
-      hasCoarseRule("pointer-coarse:min-h-touch", "min-height"),
-    ).toBe(true);
+      px(styleWhen(tab, "pointer: coarse", "min-height") ?? ""),
+    ).toBe(token("target-touch"));
   },
 });
 
@@ -111,8 +113,9 @@ export const Mobile = meta.story({
     // Wider than a phone: the row scrolls sideways with no scrollbar.
     const list = canvas.getByRole("tablist");
     await expect(list.scrollWidth).toBeGreaterThan(list.clientWidth);
+    await expect(getComputedStyle(list).overflowX).toBe("auto");
     await expect(getComputedStyle(list).scrollbarWidth).toBe("none");
   },
 });
-export const Tablet = meta.story({ globals: atTablet });
-export const Desktop = meta.story({ globals: atDesktop });
+export const Tablet = meta.story({ tags: ["!test"], globals: atTablet });
+export const Desktop = meta.story({ tags: ["!test"], globals: atDesktop });

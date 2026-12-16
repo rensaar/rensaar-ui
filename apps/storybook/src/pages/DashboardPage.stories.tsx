@@ -428,8 +428,8 @@ const meta = preview.meta({
 });
 
 /** The approved DashboardPage card, rebuilt from the components. */
-export const Card = meta.story({ globals: atDesktop });
-export const Tablet = meta.story({ globals: atTablet });
+export const Card = meta.story({ tags: ["!test"], globals: atDesktop });
+export const Tablet = meta.story({ tags: ["!test"], globals: atTablet });
 export const Mobile = meta.story({
   globals: atMobile,
   play: async ({ canvas }) => {
@@ -437,7 +437,10 @@ export const Mobile = meta.story({
     await expect(canvas.getByRole("list", { name: "Projects" })).toBeVisible();
   },
 });
-export const Dark = meta.story({ globals: { ...atDesktop, theme: "dark" } });
+export const Dark = meta.story({
+  tags: ["!test"],
+  globals: { ...atDesktop, theme: "dark" },
+});
 
 /** A status filters the table. */
 export const Filtered = meta.story({

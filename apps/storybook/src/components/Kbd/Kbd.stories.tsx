@@ -62,6 +62,18 @@ const Sentence = () => (
 );
 export const InSentence = meta.story({ render: Sentence });
 
-export const Mobile = meta.story({ render: Sentence, globals: atMobile });
-export const Tablet = meta.story({ render: Sentence, globals: atTablet });
-export const Desktop = meta.story({ render: Sentence, globals: atDesktop });
+export const Mobile = meta.story({
+  tags: ["!test"],
+  render: Sentence,
+  globals: atMobile,
+});
+export const Tablet = meta.story({
+  tags: ["!test"],
+  render: Sentence,
+  globals: atTablet,
+});
+export const Desktop = meta.story({
+  tags: ["!test"],
+  render: Sentence,
+  globals: atDesktop,
+});

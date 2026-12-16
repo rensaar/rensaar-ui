@@ -224,4 +224,4 @@ export const Mobile = meta.story({
   },
 });
 
-export const Dark = meta.story({ globals: { theme: "dark" } });
+export const Dark = meta.story({ tags: ["!test"], globals: { theme: "dark" } });

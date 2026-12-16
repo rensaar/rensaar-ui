@@ -281,6 +281,10 @@ export const Mobile = meta.story({
     // A bottom sheet: full width, at the foot of the screen …
     await expect(box.width).toBe(window.innerWidth);
     await expect(Math.abs(window.innerHeight - box.bottom)).toBeLessThan(1);
+    // … only as tall as what is in it …
+    await expect(box.height).toBeLessThan(
+      window.innerHeight - token("space-6"),
+    );
     await expect(px(getComputedStyle(dialog).borderBottomLeftRadius)).toBe(0);
     // … with its actions stacked full width, the main one on top.
     const main = screen
@@ -295,6 +299,7 @@ export const Mobile = meta.story({
 });
 
 export const Tablet = meta.story({
+  tags: ["!test"],
   render: () => <Confirm open />,
   globals: atTablet,
 });

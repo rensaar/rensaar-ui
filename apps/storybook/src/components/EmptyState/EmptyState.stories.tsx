@@ -72,11 +72,13 @@ export const Default = meta.story({
     const t = getComputedStyle(title);
     await expect(px(t.fontSize)).toBe(16);
     await expect(t.color).toBe(rgb("color-text-strong"));
+    await expect(t.fontWeight).toBe("600");
     const text = canvas.getByText(/Upload a site boundary/);
     const d = getComputedStyle(text);
     await expect(d.color).toBe(rgb("color-text-muted"));
     await expect(px(d.fontSize)).toBe(14);
     await expect(d.textAlign).toBe("center");
+    await expect(d.maxWidth).not.toBe("none");
     const icon = canvasElement.querySelector("svg");
     const tile = icon?.parentElement;
     if (!icon || !tile) throw new Error("no icon tile");
@@ -88,13 +90,17 @@ export const Default = meta.story({
     // Centred in its region.
     const region = title.parentElement;
     if (!region) throw new Error("no region");
-    const r = region.getBoundingClientRect();
-    const b = canvas
-      .getByRole("button", { name: "Upload boundary" })
-      .getBoundingClientRect();
-    await expect(Math.abs(b.left - r.left - (r.right - b.right))).toBeLessThan(
-      2,
+    await expect(px(getComputedStyle(region).paddingTop)).toBe(
+      token("space-12"),
     );
+    const r = region.getBoundingClientRect();
+    const button = canvas.getByRole("button", { name: "Upload boundary" });
+    for (const el of [tile, button]) {
+      const b = el.getBoundingClientRect();
+      await expect(
+        Math.abs(b.left - r.left - (r.right - b.right)),
+      ).toBeLessThan(2);
+    }
   },
 });
 
@@ -142,6 +148,18 @@ export const WholePage = meta.story({
   },
 });
 
-export const Mobile = meta.story({ render: Both, globals: atMobile });
-export const Tablet = meta.story({ render: Both, globals: atTablet });
-export const Desktop = meta.story({ render: Both, globals: atDesktop });
+export const Mobile = meta.story({
+  tags: ["!test"],
+  render: Both,
+  globals: atMobile,
+});
+export const Tablet = meta.story({
+  tags: ["!test"],
+  render: Both,
+  globals: atTablet,
+});
+export const Desktop = meta.story({
+  tags: ["!test"],
+  render: Both,
+  globals: atDesktop,
+});

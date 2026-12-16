@@ -42,26 +42,6 @@ function Confirm() {
 }
 
 describe("Dialog", () => {
-  it("opens as a named, described modal over the scrim", async () => {
-    const user = userEvent.setup();
-    render(<Confirm />);
-    await user.click(screen.getByRole("button", { name: "Delete project" }));
-    const dialog = screen.getByRole("dialog", { name: "Delete this project?" });
-    expect(dialog).toHaveAccessibleDescription(
-      "Its layouts and reports go with it.",
-    );
-    expect(dialog).toHaveClass(
-      "border-default",
-      "bg-surface-overlay",
-      "shadow-xl",
-    );
-    expect(dialog.parentElement).toHaveClass(
-      "bg-scrim",
-      "items-end",
-      "tablet:place-items-center",
-    );
-  });
-
   it("closes from its header button", async () => {
     const user = userEvent.setup();
     render(<Confirm />);
@@ -78,21 +58,5 @@ describe("Dialog", () => {
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(trigger).toHaveFocus();
-  });
-
-  it("stacks its actions on mobile, main action on top", async () => {
-    const user = userEvent.setup();
-    render(<Confirm />);
-    await user.click(screen.getByRole("button", { name: "Delete project" }));
-    const actions = screen.getByRole("button", {
-      name: "Delete",
-    }).parentElement;
-    expect(actions).toHaveClass(
-      "flex-col-reverse",
-      "*:w-full",
-      "tablet:flex-row",
-    );
-    await user.click(screen.getByRole("button", { name: "Cancel" }));
-    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });

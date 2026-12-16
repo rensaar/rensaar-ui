@@ -192,7 +192,19 @@ const editing = async ({
 }) => {
   await userEvent.click(canvas.getByRole("button"));
 };
-export const Dark = meta.story({ globals: { theme: "dark" }, play: editing });
+export const Dark = meta.story({
+  tags: ["!test"],
+  globals: { theme: "dark" },
+  play: editing,
+});
 export const Mobile = meta.story({ globals: atMobile, play: editing });
-export const Tablet = meta.story({ globals: atTablet, play: editing });
-export const Desktop = meta.story({ globals: atDesktop, play: editing });
+export const Tablet = meta.story({
+  tags: ["!test"],
+  globals: atTablet,
+  play: editing,
+});
+export const Desktop = meta.story({
+  tags: ["!test"],
+  globals: atDesktop,
+  play: editing,
+});
