@@ -1,37 +1,14 @@
-import { useState } from "react";
 import { expect, fn, spyOn, userEvent, waitFor, within } from "storybook/test";
-import {
-  MapSwatch,
-  type MapView,
-  SiteMap,
-  type SiteMapProps,
-} from "@rensaar/ui";
+import { MapSwatch, SiteMap } from "@rensaar/ui";
 import preview from "../../../.storybook/preview";
 import { atMobile } from "../viewports";
 import { drag, LOADING, readMap, voices } from "./map-play";
-import { manyShapes, STATES } from "./map-states";
+import { Example } from "./map-example";
+import { manyShapes } from "./map-states";
 import { area, SITE } from "./site-demo";
 
 const TILES = (import.meta.env as Record<string, string | undefined>)
   .STORYBOOK_MAP_TILES;
-
-const Example = ({
-  selectedIds: start,
-  view: shown,
-  ...props
-}: SiteMapProps) => {
-  const [selectedIds, setSelectedIds] = useState<readonly string[]>(start);
-  const [view, setView] = useState<MapView>(shown ?? "use");
-  return (
-    <SiteMap
-      onViewChange={setView}
-      {...props}
-      view={view}
-      selectedIds={selectedIds}
-      onSelectedIdsChange={setSelectedIds}
-    />
-  );
-};
 
 const meta = preview.meta({
   title: "Components/Map",
@@ -54,30 +31,6 @@ const meta = preview.meta({
 
 /** The approved Map card, on the plain ground. */
 export const Card = meta.story({ args: { selectedIds: ["plot-2"] } });
-
-// One story for each row of the MapStates card.
-
-export const Plot = meta.story({ args: STATES.plot });
-/** Each plot keeps its own edge, and an overlap shows as a darker tint. */
-export const PlotsOverlapping = meta.story({ args: STATES.plotsOverlapping });
-export const ObstacleArea = meta.story({ args: STATES.obstacleArea });
-export const ObstacleLine = meta.story({ args: STATES.obstacleLine });
-export const ObstaclePoint = meta.story({ args: STATES.obstaclePoint });
-export const NotMarked = meta.story({ args: STATES.notMarked });
-export const LeftOut = meta.story({ args: STATES.leftOut });
-export const Selected = meta.story({ args: STATES.selected });
-export const OpenDefect = meta.story({ args: STATES.openDefect });
-export const Repair = meta.story({ args: STATES.repair });
-export const VoltageNotKnown = meta.story({ args: STATES.voltageNotKnown });
-export const JoinedPlot = meta.story({ args: STATES.joinedPlot });
-export const Added = meta.story({ args: STATES.added });
-export const Removed = meta.story({ args: STATES.removed });
-export const Corrected = meta.story({ args: STATES.corrected });
-export const ProposedMatch = meta.story({ args: STATES.proposedMatch });
-export const ObstacleWithAProblem = meta.story({
-  args: STATES.obstacleWithAProblem,
-});
-export const BuildableArea = meta.story({ args: STATES.buildableArea });
 
 const MANY = manyShapes();
 /** 15,672 shapes: far out, the ones not marked yet are a quiet texture. */
@@ -349,6 +302,8 @@ export const Picking = meta.story({
 
 /** Imagery that can't be read: the plain ground, a word about it, and a way to try again. */
 export const ImageryNotLoaded = meta.story({
+  // The map story with the most controls on show, so it also runs in dark.
+  tags: ["in-dark"],
   // An empty file in place of a tile: it fails by itself, without a network.
   args: { imagery: { tiles: "data:,{z}{y}{x}" } },
   play: async ({ canvasElement }) => {
