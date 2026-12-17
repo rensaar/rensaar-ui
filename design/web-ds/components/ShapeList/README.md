@@ -3,7 +3,7 @@
 The list of every shape in the draft: the review's way in by keyboard and screen reader, and the folder selection. It docks left of the map at `canvas-panel-width`.
 
 ## Anatomy
-1. **Header:** "Shapes" and **Select area** (S).
+1. **Header:** "Shapes". Select area lives in the map tools, not here.
 2. **Import summary** (ImportSummary).
 3. **Find** a shape by name.
 4. **Filters:** All, Not marked, Plots, Obstacles, Left out, Problems, each with its count.

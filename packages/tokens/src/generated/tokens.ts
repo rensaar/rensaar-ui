@@ -3,7 +3,7 @@
 /** The design system, and the version these values come from. */
 export const designSystem = {
   "name": "Rensaar Web Design System",
-  "version": "3.31"
+  "version": "3.32"
 } as const;
 
 /** Semantic colours per theme, for charts, canvas and email. In CSS use the theme utilities. */
@@ -140,6 +140,7 @@ export const color = {
     "color-map-marker-warning": "#efa831",
     "color-map-marker-success": "#218450",
     "color-map-marker-glyph-on-warning": "#3b2604",
+    "color-map-overview-plain": "#6b7177",
     "color-focus-ring-on-glow": "#1f6db9",
     "color-pattern-dot": "rgba(25, 31, 38, 0.15)",
     "color-pattern-dot-on-inverse": "rgba(255, 255, 255, 0.1)"
@@ -276,6 +277,7 @@ export const color = {
     "color-map-marker-warning": "#efa831",
     "color-map-marker-success": "#218450",
     "color-map-marker-glyph-on-warning": "#3b2604",
+    "color-map-overview-plain": "#a5aaaf",
     "color-focus-ring-on-glow": "#7baee2",
     "color-pattern-dot": "rgba(255, 255, 255, 0.1)",
     "color-pattern-dot-on-inverse": "rgba(255, 255, 255, 0.1)"
@@ -444,6 +446,9 @@ export const size = {
   "slider-thumb": "20px",
   "otp-cell-width": "44px",
   "otp-cell-height": "52px",
+  "map-symbol-spacing": "200px",
+  "map-label-padding": "4px",
+  "map-overview-dot-radius": "1px",
   "map-line-width": "2px",
   "map-line-width-thin": "1.5px",
   "map-line-width-hair": "1px",
@@ -489,7 +494,8 @@ export const layout = {
   "section-head-measure": "720px",
   "auth-form-width": "400px",
   "chart-hint-min-width": "176px",
-  "checklist-width": "440px"
+  "checklist-width": "440px",
+  "sheet-peek-height": "120px"
 } as const;
 
 /** Component measurements and effects: each belongs to the component it names. */
@@ -2364,6 +2370,11 @@ export const tokenInfo = {
     "family": "color",
     "usage": "Glyph on a warning marker."
   },
+  "color-map-overview-plain": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Unmarked edges at overview zoom (below map-detail-zoom) on the plain ground: 4.36:1 on light, 8.26:1 on dark. Over imagery the overview edge stays color-map-unmarked."
+  },
   "color-focus-ring-on-glow": {
     "tier": "semantic",
     "family": "color",
@@ -2649,6 +2660,21 @@ export const tokenInfo = {
     "family": "size",
     "usage": "Height of a one-time code input."
   },
+  "map-symbol-spacing": {
+    "tier": "semantic",
+    "family": "size",
+    "usage": "Distance between type markers along an obstacle line (MapLibre symbol-spacing)."
+  },
+  "map-label-padding": {
+    "tier": "semantic",
+    "family": "size",
+    "usage": "Clear space around each map label and marker for collision (MapLibre text-padding and icon-padding)."
+  },
+  "map-overview-dot-radius": {
+    "tier": "semantic",
+    "family": "size",
+    "usage": "An unmarked point at overview zoom: a 2 px dot, no casing."
+  },
   "map-line-width": {
     "tier": "semantic",
     "family": "size",
@@ -2858,6 +2884,11 @@ export const tokenInfo = {
     "tier": "semantic",
     "family": "layout",
     "usage": "The onboarding checklist card."
+  },
+  "sheet-peek-height": {
+    "tier": "semantic",
+    "family": "layout",
+    "usage": "A bottom sheet at its lowest stop on phones: the grabber, the tabs and one line. The review and site sheets stop here, at half the body, and at three quarters of it."
   },
   "button-padding-xs": {
     "tier": "component",

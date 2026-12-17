@@ -22,10 +22,13 @@ A map of a site over satellite imagery. MapLibre GL JS draws it; this card shows
 
 ## Chrome
 The canvas chrome, unchanged, on `.rw-chrome` glass in the same slots:
-- top left: the **Use / Changes** switch;
-- top right: **Map layers** and **Fit the site** (F);
+- top left: map tools (Pan, Select area), then the Use / Changes switch;
+- top right: **Map layers**;
 - bottom left: legend, north and scale;
-- bottom right: zoom.
+- bottom right: zoom, with Fit the site (F).
+
+## Focus
+The map is one tab stop. Its focus ring is drawn inside its edge in the map's own colours: see MapChrome. A shape reached with [ and ] takes the hover look and shows its name tag.
 
 MapLibre's own controls are off (`attributionControl: false`, no navigation or scale control). The attribution is ours: see MapChrome.
 

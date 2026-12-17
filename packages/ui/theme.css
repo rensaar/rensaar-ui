@@ -159,6 +159,7 @@
   --color-map-marker-warning: var(--rw-color-map-marker-warning);
   --color-map-marker-success: var(--rw-color-map-marker-success);
   --color-map-marker-glyph-on-warning: var(--rw-color-map-marker-glyph-on-warning);
+  --color-map-overview-plain: var(--rw-color-map-overview-plain);
   --color-focus-ring-on-glow: var(--rw-color-focus-ring-on-glow);
   --color-pattern-dot: var(--rw-color-pattern-dot);
   --color-pattern-dot-on-inverse: var(--rw-color-pattern-dot-on-inverse);
@@ -390,6 +391,9 @@
   --spacing-slider-thumb: var(--rw-slider-thumb);
   --spacing-otp-cell-width: var(--rw-otp-cell-width);
   --spacing-otp-cell-height: var(--rw-otp-cell-height);
+  --spacing-map-symbol-spacing: var(--rw-map-symbol-spacing);
+  --spacing-map-label-padding: var(--rw-map-label-padding);
+  --spacing-map-overview-dot-radius: var(--rw-map-overview-dot-radius);
   --spacing-map-line-width: var(--rw-map-line-width);
   --spacing-map-line-width-thin: var(--rw-map-line-width-thin);
   --spacing-map-line-width-hair: var(--rw-map-line-width-hair);

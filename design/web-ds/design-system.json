@@ -64,8 +64,8 @@
   },
   "lastChange": {
     "by": "Arun Patra",
-    "at": "2026-12-17T16:10:00Z",
+    "at": "2026-12-17T16:20:00Z",
     "via": "Claude",
-    "note": "v3.31: JoinPoints, ResolveOnMap, SiteSummary, SitePage, SitePageSizes; ShapeDetails and ImportSummary extended (rensaar-ui#68 review)."
+    "note": "v3.32: answers to the #69 build questions: opaque map chrome and inset focus, map focus ring, overview on plain ground, legend fold by map width, scale zoom menu, map tools, status-marker placement, phone More and sheet stops."
   }
 }

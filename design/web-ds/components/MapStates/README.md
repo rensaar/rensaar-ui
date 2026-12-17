@@ -28,9 +28,25 @@ A marker is a `map-marker-size` disc in its colour, a 1.5 px `color-map-label` r
 | `color-map-marker-success` | 4.69 | 9.52 ring | 4.50 ring | 8.54 rim | 14.65 rim | 19.34 ring |
 
 ## Which state wins
-A shape has one **use** look (plot, obstacle, not marked, left out). Problems and changes add **markers**; they never replace the use look. Selection draws over everything.
+A shape has one **use** look (plot, obstacle, not marked, left out). Problems and changes add markers; they never replace the use look. Selection draws over everything.
 
-Marker order where several apply: open defect, then to check (warning), then repair, then change. One marker per shape on the map; the list and the details show all of them.
+### Two kinds of marker
+- **Type markers** belong to obstacles only: they say what the obstacle is.
+- **Status markers** say what needs attention, or what changed. A shape shows **at most one status marker** on the map, by this order: open defect, then to check, then repair. In Changes, the change marker replaces them. The list and the details show every status.
+- An obstacle keeps its type markers **and** shows its status marker. The status marker never takes a type marker's place.
+
+### Where the status marker goes
+- **Area** (plot or obstacle): on the vertex that is highest, then rightmost. The type marker stays at the label point.
+- **Line:** at the middle of the line (`symbol-placement: line-center`). Type markers repeat every `map-symbol-spacing` along it, and collision keeps them clear of the status marker.
+- **Point obstacle:** beside its type marker, up and to the right by half `map-marker-size` (`icon-offset`), drawn above it.
+- **Defect:** at the defect itself (the gap or the crossing), not at a vertex.
+
+### To check
+Shown with `triangle-alert` on warning:
+- a line whose voltage is not known, or above the table;
+- a joined plot not accepted yet;
+- an obstacle with no type or no height.
+A missing height blocks the confirmation, so it is marked on the map as well as in the list.
 
 ## Markers and their glyphs
 - **Open defect:** `octagon-alert` on danger.

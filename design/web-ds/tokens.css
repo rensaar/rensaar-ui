@@ -187,6 +187,7 @@
   --color-map-marker-warning: var(--color-warning-solid);
   --color-map-marker-success: var(--success-600);
   --color-map-marker-glyph-on-warning: var(--color-text-on-warning);
+  --color-map-overview-plain: var(--neutral-600);
   --color-focus-ring-on-glow: var(--color-brand);
   --color-pattern-dot: rgba(25, 31, 38, 0.15);
   --color-pattern-dot-on-inverse: rgba(255, 255, 255, 0.10);
@@ -305,6 +306,7 @@
   --color-border-elevated: rgba(0, 0, 0, 0);
   --color-border-elevated-strong: rgba(0, 0, 0, 0);
   --color-map-ground: #0b0e12;
+  --color-map-overview-plain: var(--neutral-400);
   --color-focus-ring-on-glow: var(--color-focus-ring);
   --color-pattern-dot: rgba(255, 255, 255, 0.10);
   --shadow-xs: 0 -1px 0 0 rgba(255, 255, 255, 0.04), 0 0 0 1px rgba(255, 255, 255, 0.08), 0 1px 1px rgba(0, 0, 0, 0.3);
@@ -428,6 +430,9 @@
   --slider-thumb: 20px;
   --otp-cell-width: 44px;
   --otp-cell-height: 52px;
+  --map-symbol-spacing: 200px;
+  --map-label-padding: 4px;
+  --map-overview-dot-radius: 1px;
   --map-line-width: 2px;
   --map-line-width-thin: 1.5px;
   --map-line-width-hair: 1px;
@@ -470,6 +475,7 @@
   --auth-form-width: 400px;
   --chart-hint-min-width: 176px;
   --checklist-width: 440px;
+  --sheet-peek-height: 120px;
   --button-padding-xs: 8px;
   --button-padding-sm: 10px;
   --button-padding-md: 14px;

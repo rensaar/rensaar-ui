@@ -3,7 +3,7 @@
 Selecting many shapes at once, by map area, by folder and on a touch screen. Selecting only selects; marking is a separate step in the bulk bar.
 
 ## By map area
-- **Select area** (key S) in the map toolbar, or Shift-drag with any tool, draws a marquee: `.rw-map-marquee`, a `color-map-selection` dashed edge over its casing, with `color-map-selection-fill`.
+- **Select area** (key S) in the map tools at the top left, at every width, or Shift-drag with Pan, draws a marquee: `.rw-map-marquee`, a `color-map-selection` dashed edge over its casing, with `color-map-selection-fill`.
 - On release, every shape the marquee touches is selected. Shift adds to the selection; Alt removes from it.
 - The marquee is a DOM overlay: the shapes inside are found with `queryRenderedFeatures` on its box.
 - Selected shapes take the selected look (MapStates) through feature-state, so 1,000 selected shapes cost no more than 1.
@@ -15,7 +15,7 @@ Selecting many shapes at once, by map area, by folder and on a touch screen. Sel
 - The filters (All, Not marked, Plots, Obstacles, Left out, Problems) narrow the list, and **Select all shown** selects what the filter shows.
 
 ## On a touch screen
-- A long press on a shape, or ticking a row's checkbox in the shapes sheet, enters Select mode. The bulk bar shows at the top of the map with the count, **Mark as…** and **Done**.
+- **Select area** in the map tools, a long press on a shape, or ticking a row's checkbox in the shapes sheet, enters Select mode. The bulk bar shows at the top of the map with the count, **Mark as…** and **Done**.
 - In Select mode:
   - a tap adds or removes one shape;
   - a one-finger drag sweeps a marquee;

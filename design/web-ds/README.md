@@ -136,7 +136,8 @@ SolarLayout ground-mount shows a site on satellite imagery: the Map cards, SiteI
 - **Imagery is optional.** Shapes draw first on the plain ground. A failure says so and offers Try again. Plain is always a choice.
 - **The attribution is always visible** while imagery is on, word for word: "Powered by Esri · Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community". On phones it runs full width.
 - **The map is one tab stop;** the shapes list is the full way in by keyboard and screen reader (SiteImportPage).
-- **MapLibre's own controls are off.** Zoom, north, scale, legend and attribution are the canvas chrome.
+- **MapLibre's own controls are off.** Zoom, north, scale, legend and attribution are the canvas chrome, made **opaque** on a map (`color-surface-overlay`, no glass), with focus rings drawn inset on the chrome. The map's own focus is drawn inside its edge in the map's colours, a selection ring over a casing ring.
+- **The plain ground stands on its own:** at overview zoom its unmarked edges use `color-map-overview-plain`, which follows the theme and passes 3:1.
 - **Fixes happen on the map and in the details together.** Closing a gap previews the line; keeping part of a loop shows both parts; choosing another match uses a pick mode with a status chip. Each fix is a repair that can be undone (ResolveOnMap, JoinPoints).
 
 ## Marketing surfaces
@@ -203,6 +204,18 @@ Drawn in v3.10: NoAccessPage, OfflinePage, ConnectionBanner, UpgradePrompt and K
 Drawn in v3.12, for parts the library already had: AccountMenu, ThemeSwitch, NumberInput, Banner, SkipLink, GroupError and ChartStates; the error toast, the shortened breadcrumb, cursor pagination (First / Next), the file drop state and SiteNav's minimal variant. Removed: numbered pagination, and `Nav` (use SiteNav, minimal variant).
 
 v3.13 restores the marketing glows, patterns and button sheen that v3.11–v3.12 lost on this page: gradients are written in `components/bundle.css` again (built from colour tokens), and fine-grained values moved from `component` to a new `effect` family so each family stays within this page's 60-token limit.
+
+v3.32 answers the library's questions on rensaar-ui#69.
+
+- Map chrome is opaque, and its focus rings are inset.
+- The map's focus is drawn inside its edge in the map's colours.
+- Overview edges on the plain ground use `color-map-overview-plain`.
+- The legend folds by the map's own width.
+- One Fit the site control (F), and a zoom menu of scales.
+- Map tools (Pan, Select area) sit top left at every width.
+- Status-marker placement for obstacles; a missing height is marked To check.
+- Phone: a More menu with Discard, and three sheet stops.
+- New tokens: `map-symbol-spacing`, `map-label-padding`, `map-overview-dot-radius`, `sheet-peek-height`.
 
 v3.31 completes the site import review and adds the site page (rensaar-ui#68, review comment).
 

@@ -14,8 +14,12 @@ The breakpoints are container queries on `.rw-root`, so the same markup serves e
 - **Phone (below 600 px):**
   - the map on top;
   - a sheet below, with Shapes and Details tabs, starting at half height. Drag or tap the grabber to resize it;
-  - "Confirm" stays in the bar; Discard moves to the back button's menu.
+  - the bar keeps Back, the title, **More** (⋯) and **Confirm**. More opens a menu with **Discard import…**, which asks to confirm;
+  - the sheet has three stops: peek (`sheet-peek-height`: grabber, tabs and one line), half (the default), and three quarters. Drag the grabber, or tap it to step up, and press Escape to go down a stop. The map keeps the rest, so it never disappears.
   The attribution runs full width at the bottom of the map, above the sheet.
+
+## Leaving
+**Back** never discards. The import is a draft until it is confirmed or discarded, so Back leaves it as it is: its accessible name says "The draft is kept", and the project page shows "Import in review" to come back to. Discard (desktop and tablet in the bar, phones in More) asks to confirm, then deletes the draft.
 
 ## Flow
 1. The map fits the draft; the summary says what to resolve.
@@ -24,14 +28,14 @@ The breakpoints are container queries on `.rw-root`, so the same markup serves e
 
 ## Keyboard and screen reader
 - **Every shape is reachable without the map.** The shapes tree lists all of them, with use and problems in words. Selecting a row selects the shape on the map and flies to it.
-- **Tab order:** bar, shapes panel, map, details. The map is one stop, `role="application"`, labelled "Site map, 1,284 shapes, Plot 2 selected".
+- **Tab order:** bar, shapes panel, map, details. The map is one stop, `role="application"`, labelled "Site map, 1,284 shapes, Plot 2 selected". Its focus ring is drawn inside its edge in the map's own colours (MapChrome).
 - **Map keys while it has focus:**
   - arrows pan, + and − zoom, F fits the site;
   - [ and ] step through the shapes in view, nearest the centre first, and Enter selects;
   - P, O and L mark the selection; Escape clears it.
   - The keys are listed in KeyboardShortcuts.
 - **A polite live region announces:** selection ("Plot 2, plot, 18.6 ha, 1 match to answer"), marking ("Polygon 0412 marked as obstacle. 1,179 not marked") and imagery state.
-- Focus is visible on the map as the selection outline, plus the focus ring on the map's edge.
+- The shape reached with [ and ] takes the hover look and its name tag; Enter selects it.
 
 Placeholders — **do not ship**: the imagery is a stand-in built from the brief's example grounds.
 
