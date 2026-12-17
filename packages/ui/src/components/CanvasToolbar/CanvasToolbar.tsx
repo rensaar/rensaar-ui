@@ -75,6 +75,8 @@ export interface CanvasToolbarProps extends Omit<
   actions?: CanvasToolbarAction[];
   /** The phone form: a row, with folded groups. Follows the `Canvas` around it: narrow or short. */
   compact?: boolean;
+  /** Always a row, for the few tools at the top of a map. */
+  row?: boolean;
 }
 
 /** How long a press opens a tool's variants, like a system long press. */
@@ -154,6 +156,7 @@ export function CanvasToolbar({
   onValueChange,
   actions = [],
   compact: compactProp,
+  row: rowProp = false,
   className,
   onKeyDown,
   "aria-label": label = "Tools",
@@ -162,6 +165,7 @@ export function CanvasToolbar({
   const narrow = useCanvasCompact();
   const short = useCanvasShort();
   const compact = compactProp ?? (narrow || short);
+  const across = rowProp || compact;
   // Newest first, so a button shows the variant last used, however it was picked.
   const [recent, setRecent] = useState([value]);
   if (recent[0] !== value)
@@ -194,8 +198,8 @@ export function CanvasToolbar({
     if (at < 0) return;
     const last = buttons.length - 1;
     const to = {
-      [compact ? "ArrowRight" : "ArrowDown"]: at === last ? 0 : at + 1,
-      [compact ? "ArrowLeft" : "ArrowUp"]: at === 0 ? last : at - 1,
+      [across ? "ArrowRight" : "ArrowDown"]: at === last ? 0 : at + 1,
+      [across ? "ArrowLeft" : "ArrowUp"]: at === 0 ? last : at - 1,
       Home: 0,
       End: last,
     }[event.key];
@@ -209,7 +213,11 @@ export function CanvasToolbar({
     compact ? (
       el
     ) : (
-      <ToolHint label={text} shortcut={shortcut} side="right">
+      <ToolHint
+        label={text}
+        shortcut={shortcut}
+        side={across ? "bottom" : "right"}
+      >
         {el}
       </ToolHint>
     );
@@ -226,18 +234,18 @@ export function CanvasToolbar({
       <div
         role="toolbar"
         aria-label={label}
-        aria-orientation={compact ? "horizontal" : "vertical"}
+        aria-orientation={across ? "horizontal" : "vertical"}
         onKeyDown={move}
         className={cn(
           "inline-flex gap-0.5 rounded-md p-1 font-sans glass-chrome",
-          !compact && "flex-col",
+          !across && "flex-col",
           className,
         )}
         {...props}
       >
         {rows.map((row, i) => (
           <Fragment key={row.label}>
-            {i > 0 ? <Divider compact={compact} /> : null}
+            {i > 0 ? <Divider across={across} /> : null}
             {row.entries.map((entry) => {
               const button = {
                 ...shared(entry.key),
@@ -254,7 +262,7 @@ export function CanvasToolbar({
                   key={entry.key}
                   entry={entry}
                   value={value}
-                  compact={compact}
+                  across={across}
                   onPick={pick}
                   onValueChange={onValueChange}
                   button={button}
@@ -272,7 +280,7 @@ export function CanvasToolbar({
             })}
           </Fragment>
         ))}
-        {actions.length > 0 ? <Divider compact={compact} /> : null}
+        {actions.length > 0 ? <Divider across={across} /> : null}
         {actions.map((action) => (
           <Fragment key={action.label}>
             {hint(
@@ -297,14 +305,14 @@ export function CanvasToolbar({
   );
 }
 
-function Divider({ compact }: { compact: boolean }) {
+function Divider({ across }: { across: boolean }) {
   return (
     <span
       role="separator"
-      aria-orientation={compact ? "vertical" : "horizontal"}
+      aria-orientation={across ? "vertical" : "horizontal"}
       className={cn(
         "shrink-0 bg-rule",
-        compact ? "mx-1 my-1.5 w-px" : "mx-1.5 my-1 h-px",
+        across ? "mx-1 my-1.5 w-px" : "mx-1.5 my-1 h-px",
       )}
     />
   );
@@ -313,7 +321,7 @@ function Divider({ compact }: { compact: boolean }) {
 interface FlyoutToolProps {
   entry: Entry;
   value: string;
-  compact: boolean;
+  across: boolean;
   onPick: () => void;
   onValueChange: (value: string) => void;
   button: ComponentPropsWithRef<typeof ToolButton>;
@@ -328,7 +336,7 @@ interface FlyoutToolProps {
 function FlyoutTool({
   entry,
   value,
-  compact,
+  across,
   onPick,
   onValueChange,
   button,
@@ -388,7 +396,7 @@ function FlyoutTool({
                 onPick();
               }
               // Away from the toolbar, where the menu appears.
-              if (event.key === (compact ? "ArrowUp" : "ArrowRight")) {
+              if (event.key === (across ? "ArrowUp" : "ArrowRight")) {
                 event.preventDefault();
                 setOpen(true);
               }
@@ -397,8 +405,8 @@ function FlyoutTool({
         </MenuTrigger>,
       )}
       <MenuContent
-        side={compact ? "top" : "right"}
-        align={compact ? "center" : "start"}
+        side={across ? "top" : "right"}
+        align={across ? "center" : "start"}
         sideOffset={toolOffset}
         aria-label={entry.menuLabel}
       >

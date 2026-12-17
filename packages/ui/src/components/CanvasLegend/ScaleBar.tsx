@@ -65,7 +65,7 @@ export function ScaleBar({
           <span key={i} className={cn("flex-1", i % 2 === 0 && "bg-current")} />
         ))}
       </div>
-      <div className="flex justify-between">
+      <div className="flex justify-between gap-2">
         <span>0</span>
         <span>{figure.format(full / 2)}</span>
         <span>

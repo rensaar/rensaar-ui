@@ -2,11 +2,13 @@
 
 import {
   type ComponentPropsWithRef,
+  isValidElement,
+  type ReactElement,
   type ReactNode,
   useId,
   useState,
 } from "react";
-import { Layers } from "lucide-react";
+import { Layers, type LucideIcon } from "lucide-react";
 import { cn } from "../../lib/cn.ts";
 import { Button } from "../Button/Button.tsx";
 import { useCanvasCompact } from "../Canvas/canvas-context.ts";
@@ -16,7 +18,8 @@ import { LayerSwatch, type LayerSwatchStyle } from "./LayerSwatch.tsx";
 export interface CanvasLegendItem {
   id: string;
   name: string;
-  swatch: LayerSwatchStyle;
+  /** How it is drawn, or your own small picture of it, such as a `MapSwatch`. */
+  swatch: LayerSwatchStyle | ReactElement;
   /** How many, or how long: "1,248", "2.4 km". */
   value?: ReactNode;
 }
@@ -31,6 +34,8 @@ export interface CanvasLegendProps extends Omit<
   title?: string;
   /** The phone form: a button that opens the legend. Follows the `Canvas` around it. */
   compact?: boolean;
+  /** The folded button's icon. Default the layers. */
+  icon?: LucideIcon;
 }
 
 /**
@@ -41,6 +46,7 @@ export function CanvasLegend({
   items,
   title = "Legend",
   compact: compactProp,
+  icon = Layers,
   className,
   ...props
 }: CanvasLegendProps) {
@@ -66,7 +72,11 @@ export function CanvasLegend({
           <ul className="grid gap-1.5">
             {items.map((item) => (
               <li key={item.id} className="flex items-center gap-2">
-                <LayerSwatch {...item.swatch} />
+                {isValidElement(item.swatch) ? (
+                  item.swatch
+                ) : (
+                  <LayerSwatch {...item.swatch} />
+                )}
                 {item.name}
                 {item.value === undefined ? null : (
                   <span className="ml-auto pl-3 text-muted tabular-nums">
@@ -89,7 +99,7 @@ export function CanvasLegend({
             setOpen(!open);
           }}
         >
-          <Icon icon={Layers} />
+          <Icon icon={icon} />
           {title}
         </Button>
       ) : null}

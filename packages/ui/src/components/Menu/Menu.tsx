@@ -179,6 +179,44 @@ export function MenuRadioItem({
   );
 }
 
+export interface MenuCheckboxItemProps extends ComponentPropsWithRef<
+  typeof Primitive.CheckboxItem
+> {
+  /** A shortcut that does the same, shown at the end. */
+  shortcut?: string;
+}
+
+/**
+ * Something a menu turns on and off, such as a layer: a check marks it while
+ * it is on. The menu stays open, so people can change several.
+ */
+export function MenuCheckboxItem({
+  shortcut,
+  className,
+  children,
+  onSelect,
+  ...props
+}: MenuCheckboxItemProps) {
+  return (
+    <Primitive.CheckboxItem
+      onSelect={(event) => {
+        onSelect?.(event);
+        event.preventDefault();
+      }}
+      {...props}
+      className={cn(itemClasses, plainItem, className)}
+    >
+      {children}
+      {shortcut ? <Shortcut keys={shortcut} className="ml-auto" /> : null}
+      <Primitive.ItemIndicator asChild>
+        <span className="ml-auto flex">
+          <Icon icon={Check} className="text-brand-text!" />
+        </span>
+      </Primitive.ItemIndicator>
+    </Primitive.CheckboxItem>
+  );
+}
+
 /** A hairline between groups. */
 export function MenuSeparator({
   className,
