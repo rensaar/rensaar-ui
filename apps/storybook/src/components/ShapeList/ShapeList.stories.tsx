@@ -92,6 +92,11 @@ export const Default = meta.story({
     await expect(getComputedStyle(plot2()).backgroundColor).toBe(
       rgb("color-brand-subtle"),
     );
+    // A point's picture has the colour the map gives it.
+    const dots = row("BP-01, Not marked").querySelectorAll("circle");
+    await expect([...dots].map((dot) => getComputedStyle(dot).fill)).toContain(
+      rgb("color-map-unmarked"),
+    );
 
     // Keys move, fold, tick, select and mark.
     plot2().focus();

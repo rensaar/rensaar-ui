@@ -46,26 +46,31 @@ export const GLYPH_STROKE =
 const LINE = {
   plot: {
     color: "stroke-map-plot",
+    dot: "fill-map-plot",
     width: px(size["map-line-width"]),
     dash: undefined,
   },
   obstacle: {
     color: "stroke-map-obstacle",
+    dot: "fill-map-obstacle",
     width: px(size["map-line-width"]),
     dash: undefined,
   },
   unmarked: {
     color: "stroke-map-unmarked",
+    dot: "fill-map-unmarked",
     width: px(size["map-line-width-thin"]),
     dash: "var(--rw-map-dash-unmarked)",
   },
   "left-out": {
     color: "stroke-map-left-out",
+    dot: "fill-map-left-out",
     width: px(size["map-line-width-thin"]),
     dash: "var(--rw-map-dash-left-out)",
   },
   buildable: {
     color: "stroke-map-plot",
+    dot: "fill-map-plot",
     width: px(size["map-line-width-thin"]),
     dash: "var(--rw-map-dash-buildable)",
   },
@@ -149,7 +154,7 @@ function ShapePicture({ of }: { of: MapSwatchOf }) {
   if ("marker" in of || "obstacle" in of) return null;
   const look = "buildable" in of ? "buildable" : of.use;
   const form = "buildable" in of ? "Polygon" : (of.form ?? "Polygon");
-  const { color, width, dash } = LINE[look];
+  const { color, dot: solid, width, dash } = LINE[look];
   const right = WIDTH - EDGE;
   const bottom = HEIGHT - EDGE;
   const ground = (
@@ -166,7 +171,7 @@ function ShapePicture({ of }: { of: MapSwatchOf }) {
         {ground}
         <g transform={`translate(${String(WIDTH / 2)} ${String(HEIGHT / 2)})`}>
           <circle r={dot + CASING} className="fill-map-casing" />
-          <circle r={dot} className={color.replace("stroke-", "fill-")} />
+          <circle r={dot} className={solid} />
           <circle r={ring} className="fill-map-casing" />
         </g>
       </>
