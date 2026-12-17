@@ -3,7 +3,7 @@
 /** The design system, and the version these values come from. */
 export const designSystem = {
   "name": "Rensaar Web Design System",
-  "version": "3.29"
+  "version": "3.35"
 } as const;
 
 /** Semantic colours per theme, for charts, canvas and email. In CSS use the theme utilities. */
@@ -119,6 +119,28 @@ export const color = {
     "color-glow-teal-on-inverse": "rgba(29, 153, 153, 0.12)",
     "color-glow-sun-on-inverse": "rgba(244, 183, 64, 0.08)",
     "color-pattern-line-on-inverse": "rgba(255, 255, 255, 0.06)",
+    "color-map-ground": "#eef1f5",
+    "color-map-casing": "#191f26",
+    "color-map-label": "#ffffff",
+    "color-map-plot": "#a6d4b5",
+    "color-map-plot-fill": "rgba(166, 212, 181, 0.18)",
+    "color-map-buildable": "rgba(166, 212, 181, 0.45)",
+    "color-map-obstacle": "#dbdee3",
+    "color-map-obstacle-hatch": "rgba(219, 222, 227, 0.55)",
+    "color-map-unmarked": "#ffffff",
+    "color-map-left-out": "#a5aaaf",
+    "color-map-selection": "#c8e1fc",
+    "color-map-selection-fill": "rgba(200, 225, 252, 0.24)",
+    "color-map-defect": "#f8b2ac",
+    "color-map-removed": "#f8b2ac",
+    "color-map-previous": "#c3c7cc",
+    "color-map-link": "#ffffff",
+    "color-map-marker": "#2c323a",
+    "color-map-marker-danger": "#bb403e",
+    "color-map-marker-warning": "#efa831",
+    "color-map-marker-success": "#218450",
+    "color-map-marker-glyph-on-warning": "#3b2604",
+    "color-map-overview-plain": "#6b7177",
     "color-focus-ring-on-glow": "#1f6db9",
     "color-pattern-dot": "rgba(25, 31, 38, 0.15)",
     "color-pattern-dot-on-inverse": "rgba(255, 255, 255, 0.1)"
@@ -234,6 +256,28 @@ export const color = {
     "color-glow-teal-on-inverse": "rgba(29, 153, 153, 0.12)",
     "color-glow-sun-on-inverse": "rgba(244, 183, 64, 0.08)",
     "color-pattern-line-on-inverse": "rgba(255, 255, 255, 0.06)",
+    "color-map-ground": "#0b0e12",
+    "color-map-casing": "#191f26",
+    "color-map-label": "#ffffff",
+    "color-map-plot": "#a6d4b5",
+    "color-map-plot-fill": "rgba(166, 212, 181, 0.18)",
+    "color-map-buildable": "rgba(166, 212, 181, 0.45)",
+    "color-map-obstacle": "#dbdee3",
+    "color-map-obstacle-hatch": "rgba(219, 222, 227, 0.55)",
+    "color-map-unmarked": "#ffffff",
+    "color-map-left-out": "#a5aaaf",
+    "color-map-selection": "#c8e1fc",
+    "color-map-selection-fill": "rgba(200, 225, 252, 0.24)",
+    "color-map-defect": "#f8b2ac",
+    "color-map-removed": "#f8b2ac",
+    "color-map-previous": "#c3c7cc",
+    "color-map-link": "#ffffff",
+    "color-map-marker": "#2c323a",
+    "color-map-marker-danger": "#bb403e",
+    "color-map-marker-warning": "#efa831",
+    "color-map-marker-success": "#218450",
+    "color-map-marker-glyph-on-warning": "#3b2604",
+    "color-map-overview-plain": "#a5aaaf",
     "color-focus-ring-on-glow": "#7baee2",
     "color-pattern-dot": "rgba(255, 255, 255, 0.1)",
     "color-pattern-dot-on-inverse": "rgba(255, 255, 255, 0.1)"
@@ -401,7 +445,19 @@ export const size = {
   "slider-track": "4px",
   "slider-thumb": "20px",
   "otp-cell-width": "44px",
-  "otp-cell-height": "52px"
+  "otp-cell-height": "52px",
+  "map-marker-glyph-stroke": "1.3px",
+  "map-symbol-spacing": "200px",
+  "map-label-padding": "4px",
+  "map-overview-dot-radius": "1px",
+  "map-line-width": "2px",
+  "map-line-width-thin": "1.5px",
+  "map-line-width-hair": "1px",
+  "map-line-width-selected": "3px",
+  "map-casing-width": "1.5px",
+  "map-point-radius": "4px",
+  "map-marker-size": "22px",
+  "map-hatch-spacing": "6px"
 } as const;
 
 /** Grid, page margins, containers and the app frame. */
@@ -439,7 +495,8 @@ export const layout = {
   "section-head-measure": "720px",
   "auth-form-width": "400px",
   "chart-hint-min-width": "176px",
-  "checklist-width": "440px"
+  "checklist-width": "440px",
+  "sheet-peek-height": "120px"
 } as const;
 
 /** Component measurements and effects: each belongs to the component it names. */
@@ -542,6 +599,14 @@ export const component = {
   "card-hover-lift": "1px",
   "illo-stroke": "1.5px",
   "icon-stroke": "1.75",
+  "map-dash-unmarked": "3 2",
+  "map-dash-left-out": "0 2.5",
+  "map-dash-previous": "4 1.5 1 1.5",
+  "map-dash-defect": "2 1.5",
+  "map-dash-buildable": "1 1.5",
+  "map-dash-link": "2 2",
+  "map-imagery-saturation": "-0.25",
+  "map-detail-zoom": "15",
   "hero-drift-x": "12%",
   "hero-drift-y": "10%",
   "hero-drift-scale": "1.08"
@@ -2201,6 +2266,116 @@ export const tokenInfo = {
     "family": "color",
     "usage": "Grid lines of a pattern on an inverse band (CtaBand). The same strength in both themes, because the band is dark in both."
   },
+  "color-map-ground": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "The map’s plain ground: shown while imagery loads, when it fails, and when there is none. It follows the theme and matches color-canvas."
+  },
+  "color-map-casing": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "The dark edge under every map line, point, marker and label (MapLibre line casing, circle stroke, text halo). Same in both themes. It carries the contrast on pale ground (soil 3.69, sand 8.54, plain light 14.65), where the light map colours cannot."
+  },
+  "color-map-label": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Map labels, drawn with a color-map-casing halo (16.6:1 against it). Also the ring and glyph of map markers."
+  },
+  "color-map-plot": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Plot edge: solid, map-line-width, over the casing. 5.76:1 on trees and 10.04:1 against its casing; the casing carries soil and sand."
+  },
+  "color-map-plot-fill": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Plot fill. Decoration: the edge carries the shape."
+  },
+  "color-map-buildable": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Buildable-area preview fill, with a color-map-plot edge in map-dash-buildable. When the preview is on, plot fills are off."
+  },
+  "color-map-obstacle": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Obstacle edge and line: solid, map-line-width, over the casing, with a type marker. 7.06:1 on trees, 12.31:1 against its casing."
+  },
+  "color-map-obstacle-hatch": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "The 45° hatch inside an obstacle area (a fill-pattern image drawn at run time)."
+  },
+  "color-map-unmarked": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Edge of a shape not marked yet: map-dash-unmarked at map-line-width-thin, over the casing. 9.5:1 on trees, 16.6:1 against its casing."
+  },
+  "color-map-left-out": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Edge of a shape left out: dotted (map-dash-left-out), map-line-width-thin, no fill. Recedes on purpose; 4.06:1 on trees and 7.09:1 against its casing."
+  },
+  "color-map-selection": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Selected shape: edge at map-line-width-selected over the casing, plus color-map-selection-fill. Hover is the same colour at map-line-width-thin. 7.1:1 on trees, 12.35:1 against its casing."
+  },
+  "color-map-selection-fill": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Fill of selected shapes and of the area marquee."
+  },
+  "color-map-defect": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "The faulty part of an open defect (a gap or a crossing), dashed (map-dash-defect) at map-line-width, over the casing, with a danger marker."
+  },
+  "color-map-removed": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Outline of a plot or obstacle that the new file removes: dash-dot (map-dash-previous), no fill, with a removed marker."
+  },
+  "color-map-previous": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Outline of a shape as it is in the current revision, behind its correction or proposed match: dash-dot (map-dash-previous), no fill."
+  },
+  "color-map-link": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "The dashed line from a shape in the current revision to its proposed match (map-dash-link, map-line-width-thin, over the casing)."
+  },
+  "color-map-marker": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Map marker disc: obstacle types, repairs, corrected shapes. Glyph color-map-label (12.9:1)."
+  },
+  "color-map-marker-danger": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Marker disc for an open defect and for a removed shape. Glyph color-map-label (5.36:1)."
+  },
+  "color-map-marker-warning": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Marker disc for something to check: a proposed match, a voltage not known, a joined plot. Glyph color-map-marker-glyph-on-warning (7.04:1)."
+  },
+  "color-map-marker-success": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Marker disc for an added shape. Glyph color-map-label (4.69:1)."
+  },
+  "color-map-marker-glyph-on-warning": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Glyph on a warning marker."
+  },
+  "color-map-overview-plain": {
+    "tier": "semantic",
+    "family": "color",
+    "usage": "Unmarked edges at overview zoom (below map-detail-zoom) on the plain ground: 4.36:1 on light, 8.26:1 on dark. Over imagery the overview edge stays color-map-unmarked."
+  },
   "color-focus-ring-on-glow": {
     "tier": "semantic",
     "family": "color",
@@ -2486,6 +2661,66 @@ export const tokenInfo = {
     "family": "size",
     "usage": "Height of a one-time code input."
   },
+  "map-marker-glyph-stroke": {
+    "tier": "semantic",
+    "family": "size",
+    "usage": "Stroke of the 12 px Lucide glyph in a map marker, as drawn (2.6 in Lucide’s 24-unit box, scaled by a half). Heavier than icon strokes elsewhere, so the glyph holds at 12 px."
+  },
+  "map-symbol-spacing": {
+    "tier": "semantic",
+    "family": "size",
+    "usage": "Distance between type markers along an obstacle line (MapLibre symbol-spacing)."
+  },
+  "map-label-padding": {
+    "tier": "semantic",
+    "family": "size",
+    "usage": "Clear space around each map label and marker for collision (MapLibre text-padding and icon-padding)."
+  },
+  "map-overview-dot-radius": {
+    "tier": "semantic",
+    "family": "size",
+    "usage": "An unmarked point at overview zoom: a 2 px dot, no casing."
+  },
+  "map-line-width": {
+    "tier": "semantic",
+    "family": "size",
+    "usage": "Map lines and edges of plots, obstacles and defects (MapLibre line-width, in px)."
+  },
+  "map-line-width-thin": {
+    "tier": "semantic",
+    "family": "size",
+    "usage": "Edges of shapes not marked yet and left out, hover, match links, the buildable-area edge."
+  },
+  "map-line-width-hair": {
+    "tier": "semantic",
+    "family": "size",
+    "usage": "Every edge at overview zoom (below map-detail-zoom), with no casing."
+  },
+  "map-line-width-selected": {
+    "tier": "semantic",
+    "family": "size",
+    "usage": "Edge of a selected shape."
+  },
+  "map-casing-width": {
+    "tier": "semantic",
+    "family": "size",
+    "usage": "How far the casing shows on each side of a map line, and the width of a label halo. A casing line is the line width plus twice this."
+  },
+  "map-point-radius": {
+    "tier": "semantic",
+    "family": "size",
+    "usage": "A point shape (MapLibre circle-radius), with a map-casing-width stroke. A point obstacle shows as a marker instead."
+  },
+  "map-marker-size": {
+    "tier": "semantic",
+    "family": "size",
+    "usage": "A map marker image: a disc with a 1.5 px color-map-label ring and a 1 px color-map-casing rim, holding a 12 px Lucide glyph. Drawn at run time from the tokens, at the device pixel ratio."
+  },
+  "map-hatch-spacing": {
+    "tier": "semantic",
+    "family": "size",
+    "usage": "Spacing of the obstacle hatch, a fill-pattern image drawn at run time."
+  },
   "grid-columns-mobile": {
     "tier": "semantic",
     "family": "layout",
@@ -2655,6 +2890,11 @@ export const tokenInfo = {
     "tier": "semantic",
     "family": "layout",
     "usage": "The onboarding checklist card."
+  },
+  "sheet-peek-height": {
+    "tier": "semantic",
+    "family": "layout",
+    "usage": "A bottom sheet at its lowest stop on phones: the grabber, the tabs and one line. The review and site sheets stop here, at half the body, and at three quarters of it."
   },
   "button-padding-xs": {
     "tier": "component",
@@ -3145,6 +3385,46 @@ export const tokenInfo = {
     "tier": "component",
     "family": "effect",
     "usage": "Lucide stroke width in the UI."
+  },
+  "map-dash-unmarked": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "line-dasharray for shapes not marked yet. MapLibre counts dashes in line widths, not px."
+  },
+  "map-dash-left-out": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "line-dasharray for shapes left out: round-capped dots."
+  },
+  "map-dash-previous": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "line-dasharray (dash-dot) for a shape as it is in the current revision: removed, corrected or proposed."
+  },
+  "map-dash-defect": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "line-dasharray for the faulty part of an open defect."
+  },
+  "map-dash-buildable": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "line-dasharray for the edge of the buildable-area preview."
+  },
+  "map-dash-link": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "line-dasharray for a proposed match’s link line."
+  },
+  "map-imagery-saturation": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "MapLibre raster-saturation for the imagery, so the map colours stand out. Contrast is measured on the unchanged example grounds, so this only adds margin."
+  },
+  "map-detail-zoom": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "Zoom level from which shape edges get their dashes and casings and unmarked shapes get labels. Below it, every edge is a plain hairline: the overview."
   },
   "hero-drift-x": {
     "tier": "component",
@@ -4398,6 +4678,454 @@ export const contrast = [
     "what": "chart series"
   },
   {
+    "theme": "light",
+    "fg": "color-map-plot",
+    "bg": "color-map-casing",
+    "min": 3,
+    "ratio": 10.04,
+    "what": "map line, casing"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-plot",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 5.76,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-plot",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 3.69,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-plot",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-plot",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 14.65,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-obstacle",
+    "bg": "color-map-casing",
+    "min": 3,
+    "ratio": 12.31,
+    "what": "map line, casing"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-obstacle",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 7.06,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-obstacle",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 3.69,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-obstacle",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-obstacle",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 14.65,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-unmarked",
+    "bg": "color-map-casing",
+    "min": 3,
+    "ratio": 16.6,
+    "what": "map line, casing"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-unmarked",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 9.52,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-unmarked",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 4.5,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-unmarked",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-unmarked",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 14.65,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-left-out",
+    "bg": "color-map-casing",
+    "min": 3,
+    "ratio": 7.09,
+    "what": "map line, casing"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-left-out",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 4.06,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-left-out",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 3.69,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-left-out",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-left-out",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 14.65,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-selection",
+    "bg": "color-map-casing",
+    "min": 3,
+    "ratio": 12.35,
+    "what": "map line, casing"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-selection",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 7.08,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-selection",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 3.69,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-selection",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-selection",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 14.65,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-defect",
+    "bg": "color-map-casing",
+    "min": 3,
+    "ratio": 9.45,
+    "what": "map line, casing"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-defect",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 5.42,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-defect",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 3.69,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-defect",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-defect",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 14.65,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-removed",
+    "bg": "color-map-casing",
+    "min": 3,
+    "ratio": 9.45,
+    "what": "map line, casing"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-removed",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 5.42,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-removed",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 3.69,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-removed",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-removed",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 14.65,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-previous",
+    "bg": "color-map-casing",
+    "min": 3,
+    "ratio": 9.77,
+    "what": "map line, casing"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-previous",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 5.6,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-previous",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 3.69,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-previous",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-previous",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 14.65,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-link",
+    "bg": "color-map-casing",
+    "min": 3,
+    "ratio": 16.6,
+    "what": "map line, casing"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-link",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 9.52,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-link",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 4.5,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-link",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-link",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 14.65,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-label",
+    "bg": "color-map-casing",
+    "min": 4.5,
+    "ratio": 16.6,
+    "what": "map label"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-casing",
+    "bg": "color-map-selection",
+    "min": 4.5,
+    "ratio": 12.35,
+    "what": "map name tag"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-overview-plain",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 4.36,
+    "what": "map overview on the plain ground"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-label",
+    "bg": "color-map-marker",
+    "min": 3,
+    "ratio": 12.93,
+    "what": "map marker glyph"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-label",
+    "bg": "color-map-marker-danger",
+    "min": 3,
+    "ratio": 5.36,
+    "what": "map marker glyph"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-label",
+    "bg": "color-map-marker-success",
+    "min": 3,
+    "ratio": 4.69,
+    "what": "map marker glyph"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-marker-glyph-on-warning",
+    "bg": "color-map-marker-warning",
+    "min": 3,
+    "ratio": 7.04,
+    "what": "map marker glyph"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-label",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 9.52,
+    "what": "map marker edge"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-label",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 4.5,
+    "what": "map marker edge"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-label",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map marker edge"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-label",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 14.65,
+    "what": "map marker edge"
+  },
+  {
     "theme": "dark",
     "fg": "color-text",
     "bg": "color-bg",
@@ -5628,6 +6356,454 @@ export const contrast = [
     "min": 3,
     "ratio": 5.22,
     "what": "chart series"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-plot",
+    "bg": "color-map-casing",
+    "min": 3,
+    "ratio": 10.04,
+    "what": "map line, casing"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-plot",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 5.76,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-plot",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 3.69,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-plot",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-plot",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 11.7,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-obstacle",
+    "bg": "color-map-casing",
+    "min": 3,
+    "ratio": 12.31,
+    "what": "map line, casing"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-obstacle",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 7.06,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-obstacle",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 3.69,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-obstacle",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-obstacle",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 14.34,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-unmarked",
+    "bg": "color-map-casing",
+    "min": 3,
+    "ratio": 16.6,
+    "what": "map line, casing"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-unmarked",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 9.52,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-unmarked",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 4.5,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-unmarked",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-unmarked",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 19.34,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-left-out",
+    "bg": "color-map-casing",
+    "min": 3,
+    "ratio": 7.09,
+    "what": "map line, casing"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-left-out",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 4.06,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-left-out",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 3.69,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-left-out",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-left-out",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 8.26,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-selection",
+    "bg": "color-map-casing",
+    "min": 3,
+    "ratio": 12.35,
+    "what": "map line, casing"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-selection",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 7.08,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-selection",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 3.69,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-selection",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-selection",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 14.4,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-defect",
+    "bg": "color-map-casing",
+    "min": 3,
+    "ratio": 9.45,
+    "what": "map line, casing"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-defect",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 5.42,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-defect",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 3.69,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-defect",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-defect",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 11.01,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-removed",
+    "bg": "color-map-casing",
+    "min": 3,
+    "ratio": 9.45,
+    "what": "map line, casing"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-removed",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 5.42,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-removed",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 3.69,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-removed",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-removed",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 11.01,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-previous",
+    "bg": "color-map-casing",
+    "min": 3,
+    "ratio": 9.77,
+    "what": "map line, casing"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-previous",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 5.6,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-previous",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 3.69,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-previous",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-previous",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 11.39,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-link",
+    "bg": "color-map-casing",
+    "min": 3,
+    "ratio": 16.6,
+    "what": "map line, casing"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-link",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 9.52,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-link",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 4.5,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-link",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-link",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 19.34,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-label",
+    "bg": "color-map-casing",
+    "min": 4.5,
+    "ratio": 16.6,
+    "what": "map label"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-casing",
+    "bg": "color-map-selection",
+    "min": 4.5,
+    "ratio": 12.35,
+    "what": "map name tag"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-overview-plain",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 8.26,
+    "what": "map overview on the plain ground"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-label",
+    "bg": "color-map-marker",
+    "min": 3,
+    "ratio": 12.93,
+    "what": "map marker glyph"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-label",
+    "bg": "color-map-marker-danger",
+    "min": 3,
+    "ratio": 5.36,
+    "what": "map marker glyph"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-label",
+    "bg": "color-map-marker-success",
+    "min": 3,
+    "ratio": 4.69,
+    "what": "map marker glyph"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-marker-glyph-on-warning",
+    "bg": "color-map-marker-warning",
+    "min": 3,
+    "ratio": 7.04,
+    "what": "map marker glyph"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-label",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 9.52,
+    "what": "map marker edge"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-label",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 4.5,
+    "what": "map marker edge"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-label",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map marker edge"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-label",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 19.34,
+    "what": "map marker edge"
   }
 ] as const;
 

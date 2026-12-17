@@ -1,5 +1,7 @@
 export {
   Menu,
+  MenuCheckboxItem,
+  type MenuCheckboxItemProps,
   MenuContent,
   MenuGroup,
   MenuItem,

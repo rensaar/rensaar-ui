@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useEffect, useId, useState } from "react";
+import { Fragment, type ReactNode, useEffect, useId, useState } from "react";
 import {
   type KeyPlatform,
   keyText,
@@ -19,8 +19,8 @@ import { Shortcut } from "../Kbd/Shortcut.tsx";
 export interface KeyboardShortcut {
   /** What it does: "Duplicate". */
   label: string;
-  /** The keys as a Mac prints them: "⌘D", "G P". */
-  keys: string;
+  /** The keys as a Mac prints them: "⌘D", "G P". A list is any one of them. */
+  keys: string | readonly string[];
   /** After the keys: "+ drag". */
   note?: string;
 }
@@ -55,6 +55,9 @@ export interface KeyboardShortcutsProps {
   /** The close button's name. Default "Close". */
   closeLabel?: string;
 }
+
+const listOf = (keys: string | readonly string[]) =>
+  typeof keys === "string" ? [keys] : keys;
 
 const squash = (text: string) => text.toLowerCase().replace(/\s+/g, "");
 
@@ -121,7 +124,9 @@ export function KeyboardShortcuts({
         (s) =>
           q === "" ||
           s.label.toLowerCase().includes(query.trim().toLowerCase()) ||
-          squash(keyText(s.keys, platform)).includes(q),
+          listOf(s.keys).some((keys) =>
+            squash(keyText(keys, platform)).includes(q),
+          ),
       ),
     }))
     .filter((g) => g.shortcuts.length > 0);
@@ -169,7 +174,12 @@ export function KeyboardShortcuts({
                   >
                     <dt>{s.label}</dt>
                     <dd className="flex items-center gap-1 text-sm text-muted">
-                      <Shortcut keys={s.keys} platform={platform} />
+                      {listOf(s.keys).map((keys, at) => (
+                        <Fragment key={keys}>
+                          {at > 0 ? <span className="sr-only">or</span> : null}
+                          <Shortcut keys={keys} platform={platform} />
+                        </Fragment>
+                      ))}
                       {s.note}
                     </dd>
                   </div>

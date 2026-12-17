@@ -66,6 +66,7 @@ One `xs`–`3xl` scale per kind: controls 24 · 28 · **36** · 44 · 52 · 60 �
 
 ## Layout and responsive design
 
+- **Prose width:** long text and single-column forms stop at `container-prose` (680 px), as a `max-width`. Don't use `ch` units.
 - **Viewports:** mobile below `bp-tablet` (600px; 4 columns; 16px gutter and margin), tablet from 600 (8; 20 / 24), desktop from `bp-desktop` (1024; 12; 24 / 32), `bp-wide` (1280) for four stat cards across. `.rw-cols` lays out on the 4/8/12 grid. App content stops at `container-app` (1200), forms and long text at `container-prose` (680), body lines at `measure-body` (68ch).
 - **Mobile first, container-aware:** put `.rw-root` on the element that holds the app; components respond to its width with `@container rw (min-width: 600px | 1024px)` — in Tailwind, `tablet:` / `desktop:` and matching `@container` variants. No other breakpoints.
 - **What changes:** sidebar pinned from desktop, a 280px sheet below it; top bar shows the breadcrumb from tablet; titles step 24 → 26 → 28; stats 2 → 2 → 4 up; main/side columns stack until desktop; forms one column on mobile; the main table becomes a Record list on mobile; dialogs become bottom sheets (with safe-area padding); drawers go full width; the marketing nav folds into a menu button below desktop.
@@ -109,6 +110,37 @@ The layout editor is the one screen where the product's drawing, not the interfa
 - **Below desktop** the panels become sheets. On phones the tools become a bottom row with the drawing tools behind one flyout, and the inspector peeks from the bottom.
 - **Shortcuts are first-class:** every tool and zoom action has a key, shown in its tooltip and in its accessible name.
 - **Touch sizes in the canvas chrome** follow the general rule: under `pointer: coarse`, layer lock and hide buttons are `target-touch`, and the status bar grows to `target-touch` so its toggles do too. No exception.
+
+## Maps over imagery
+
+SolarLayout ground-mount shows a site on satellite imagery: the Map cards, SiteImportPage (the review of an import) and SitePage (the confirmed site). MapLibre GL JS draws the map. Every look here is a MapLibre fill, line (with dashes), circle or symbol, and every value comes from a token read with `getComputedStyle` at run time.
+
+- **One map palette, the same in both themes.** Imagery ignores the theme, so the `color-map-*` colours do too. Only the chrome and the plain ground (`color-map-ground`, which matches `color-canvas`) follow it.
+- **Casing, not luck.** Every line, edge, point and marker sits on `color-map-casing`, `map-casing-width` wider on each side. Labels are white with a casing halo.
+  - The map colours are light tints (200–400 steps of the ramps), so on dark ground the colour reaches 3:1 and on pale ground the casing does.
+  - MapStates gives the figure for every colour on trees, soil, sand and the plain ground in both themes.
+- **Never colour alone.** A shape's **use** is its line and fill:
+  - plot: solid edge, tint;
+  - obstacle: solid edge, hatch, type marker;
+  - not marked: dashed;
+  - left out: dotted.
+  Problems and changes add a **marker**: a glyph on a disc, with a white ring and a casing rim. The list and the details say every state in words.
+- **Plan colours keep their meanings.**
+  - The map uses no chart colour and no `color-border-strong`.
+  - Obstacles are neutral and hatched with a type marker, never the danger hatch of a canvas exclusion zone.
+  - Warning and danger appear on the map only as markers (discs), never as plain lines, so they can't be read as cables.
+  - When phase 7 draws tables, inverters, cables and roads over imagery, they get their own casings, and the site's shapes switch to their edge-only look underneath.
+- **Thousands of shapes:**
+  - one source, filters and feature-state, never an element per shape;
+  - below `map-detail-zoom`, unmarked edges become hairlines with no casing;
+  - labels thin out by collision, plots first.
+- **Imagery is optional.** Shapes draw first on the plain ground. A failure says so and offers Try again. Plain is always a choice.
+- **The attribution is always visible** while imagery is on, word for word: "Powered by Esri · Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community". On phones it runs full width.
+- **The map is one tab stop;** the shapes list is the full way in by keyboard and screen reader (SiteImportPage).
+- **MapLibre's own controls are off.** Zoom, north, scale, legend and attribution are the canvas chrome, made **opaque** on a map (`color-surface-overlay`, no glass), with focus rings drawn inset on the chrome. The map's own focus is drawn inside its edge in the map's colours, a selection ring over a casing ring.
+- **Areas on maps and in their panels:** hectares from 0.1 ha, with 1 decimal from 1 ha (18.6 ha) and 2 below (0.45 ha). Below 0.1 ha, square metres in whole numbers (300 m²), and 1 decimal below 1 m² (0.6 m²). Lengths in metres up to 9,999 m (1,742 m), then kilometres with 2 decimals (12.40 km). Always the number, a space, then the unit.
+- **The plain ground stands on its own:** at overview zoom its unmarked edges use `color-map-overview-plain`, which follows the theme and passes 3:1.
+- **Fixes happen on the map and in the details together.** Closing a gap previews the line; keeping part of a loop shows both parts; choosing another match uses a pick mode with a status chip. Each fix is a repair that can be undone (ResolveOnMap, JoinPoints).
 
 ## Marketing surfaces
 
@@ -174,6 +206,59 @@ Drawn in v3.10: NoAccessPage, OfflinePage, ConnectionBanner, UpgradePrompt and K
 Drawn in v3.12, for parts the library already had: AccountMenu, ThemeSwitch, NumberInput, Banner, SkipLink, GroupError and ChartStates; the error toast, the shortened breadcrumb, cursor pagination (First / Next), the file drop state and SiteNav's minimal variant. Removed: numbered pagination, and `Nav` (use SiteNav, minimal variant).
 
 v3.13 restores the marketing glows, patterns and button sheen that v3.11–v3.12 lost on this page: gradients are written in `components/bundle.css` again (built from colour tokens), and fine-grained values moved from `component` to a new `effect` family so each family stays within this page's 60-token limit.
+
+v3.35 corrects three cards: shared areas follow the map units (0.40 ha); the phone fit has no fill target; in MultiSelect, Space is text once letters are typed.
+
+v3.34 answers the third round from the library.
+
+- Fitting on narrow maps ignores the small bottom chrome, and north shows there only when the map is turned.
+- The imagery notice can be dismissed and never moves the map.
+- Map units for area and length.
+- Plot and obstacle records on the site page.
+- Words for the narrower filters.
+- The prose width is `container-prose`.
+- MultiSelect highlights the first match.
+
+v3.33 answers the second round of questions from the library (rensaar-ui#70).
+
+- Fit the site keeps shapes clear of the chrome.
+- Toasts and the bulk bar have fixed places.
+- The zoom group is a column under 600 px of map width.
+- The sheet grabber is a button.
+- New token: `map-marker-glyph-stroke`.
+- Status markers sit on the highest vertex.
+- Selected points are solid discs, and list glyphs for points follow the map.
+- Legend marker swatches are drawn whole.
+- New words: a no-map state, nothing selected, empty filters, and the scale button's name.
+- One term for closing a boundary: "Close with a straight line".
+- Obstacles on the site page can be selected.
+- KeyboardShortcuts gains a Site map group.
+- The invented "above the table" flag and the 26 m figure are removed.
+
+v3.32 answers the library's questions on rensaar-ui#69.
+
+- Map chrome is opaque, and its focus rings are inset.
+- The map's focus is drawn inside its edge in the map's colours.
+- Overview edges on the plain ground use `color-map-overview-plain`.
+- The legend folds by the map's own width.
+- One Fit the site control (F), and a zoom menu of scales.
+- Map tools (Pan, Select area) sit top left at every width.
+- Status-marker placement for obstacles; a missing height is marked To check.
+- Phone: a More menu with Discard, and three sheet stops.
+- New tokens: `map-symbol-spacing`, `map-label-padding`, `map-overview-dot-radius`, `sheet-peek-height`.
+
+v3.31 completes the site import review and adds the site page (rensaar-ui#68, review comment).
+
+- New cards: JoinPoints, ResolveOnMap, SiteSummary, SitePage and SitePageSizes.
+- ShapeDetails gains the width field, the rule that changing an obstacle's type clears facts that no longer apply, and the file's area on its own row.
+- ImportSummary gains overlapping plots (for information) and the list of what the file holds but the map doesn't show.
+
+v3.30 adds maps over satellite imagery (rensaar-ui#68).
+
+- Rules: the Maps over imagery section.
+- 21 `color-map-*` tokens, and 16 map size and effect tokens.
+- Cards: Map, MapStates, MapChrome, MapImagery, MapOverview, MapSelection, MapChanges, ShapeList, ShapeDetails and ImportSummary.
+- The review screen: SiteImportPage, and SiteImportSizes at 768 and 360 px.
 
 v3.29 sets sidebar items (`.rw-nav-section`) `space-1` apart instead of 1px, so the current item's ring and drop shadow no longer merge with a hovered neighbour. The Hero notes now say `.rw-hero-pattern` takes no `rw-fade-mask`.
 

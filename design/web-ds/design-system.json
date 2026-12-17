@@ -64,8 +64,8 @@
   },
   "lastChange": {
     "by": "Arun Patra",
-    "at": "2026-12-16T12:05:00Z",
+    "at": "2026-12-17T22:45:00Z",
     "via": "Claude",
-    "note": "v3.29: sidebar nav items space-1 apart (the current chip no longer merges with a hovered neighbour); Hero pattern note fixed (no rw-fade-mask)."
+    "note": "v3.35: card corrections (0.40 ha, no fit target, MultiSelect Space)."
   }
 }

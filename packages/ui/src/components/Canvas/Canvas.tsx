@@ -1,19 +1,10 @@
 "use client";
 
-import {
-  type ComponentPropsWithRef,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
-import { breakpoint, component } from "@rensaar/tokens";
+import { type ComponentPropsWithRef, useRef } from "react";
 import { cn } from "../../lib/cn.ts";
 import { useMergedRefs } from "../../lib/refs.ts";
 import { CompactContext, ShortContext } from "./canvas-context.ts";
-
-const TABLET = Number.parseFloat(breakpoint["bp-tablet"]);
-/** Below this, a column of tools doesn't fit: a phone on its side. */
-const SHORT = 2 * Number.parseFloat(component["chart-min-height"]);
+import { useCanvasSize } from "./use-canvas-size.ts";
 
 /**
  * The surface a plan is drawn on: a quiet ground with a dot grid. Your drawing
@@ -29,23 +20,7 @@ export function Canvas({
 }: ComponentPropsWithRef<"div">) {
   const own = useRef<HTMLDivElement>(null);
   const mergedRef = useMergedRefs(own, ref);
-  const [compact, setCompact] = useState(false);
-  const [short, setShort] = useState(false);
-  useLayoutEffect(() => {
-    const el = own.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const measure = () => {
-      const { clientWidth: width, clientHeight: height } = el;
-      setCompact(width > 0 && width < TABLET);
-      setShort(height > 0 && height < SHORT);
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => {
-      observer.disconnect();
-    };
-  }, []);
+  const { compact, short } = useCanvasSize(own);
   return (
     <div
       ref={mergedRef}

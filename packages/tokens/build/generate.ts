@@ -223,6 +223,7 @@ function colorKey(name: string): string {
 /** Component tokens that aren't lengths a part is sized or spaced by. */
 const notSpacing = (name: string): boolean =>
   /^(opacity|motion|grid|ring|pattern)-/.test(name) ||
+  name.startsWith("map-dash-") ||
   /-(dash|dash-\w+|weight|scale|stroke|stroke-\w+|tracking-\w+)$/.test(name) ||
   NOT_SPACING.has(name);
 const NOT_SPACING = new Set([
@@ -233,6 +234,8 @@ const NOT_SPACING = new Set([
   "chart-bar-group-gap",
   "hero-perspective",
   "hero-tilt",
+  "map-imagery-saturation",
+  "map-detail-zoom",
   "radius-inner-offset",
 ]);
 
@@ -398,6 +401,10 @@ export function themeCss(m: Model): string {
     "spacing-canvas-beside-inspector",
     "calc(var(--rw-space-3) * 2 + var(--rw-canvas-inspector-width))",
   );
+  // The map's bottom tools, clear of the imagery's credit: one line of it, and
+  // two where the map is narrow.
+  set("spacing-map-foot", "calc(var(--rw-space-3) + var(--rw-space-6))");
+  set("spacing-map-foot-narrow", "calc(var(--rw-space-3) + var(--rw-space-8))");
   set(
     "spacing-statusbar-toggle",
     "calc(var(--rw-canvas-statusbar-height) - var(--rw-space-1))",
@@ -415,6 +422,26 @@ export function themeCss(m: Model): string {
     "grid-template-columns-details-wide",
     "var(--rw-details-label-width) minmax(0, 1fr)",
   );
+  // The site pages: the map beside its panels, and on phones over a sheet that
+  // stops at three heights.
+  set(
+    "grid-template-columns-review",
+    "var(--rw-canvas-panel-width) minmax(0, 1fr)",
+  );
+  set(
+    "grid-template-columns-review-details",
+    "var(--rw-canvas-panel-width) minmax(0, 1fr) var(--rw-canvas-inspector-width)",
+  );
+  set(
+    "grid-template-columns-review-summary",
+    "var(--rw-canvas-inspector-width) minmax(0, 1fr)",
+  );
+  set(
+    "grid-template-rows-sheet-peek",
+    "minmax(0, 1fr) var(--rw-sheet-peek-height)",
+  );
+  set("grid-template-rows-sheet-half", "minmax(0, 52fr) minmax(0, 48fr)");
+  set("grid-template-rows-sheet-full", "minmax(0, 1fr) minmax(0, 3fr)");
   // The marketing footer: the brand, then three columns of links.
   ref("grid-template-columns-footer", "grid-footer");
   each("effect", (n) => (n.startsWith("opacity-") ? n : undefined));
@@ -654,6 +681,26 @@ export function themeCss(m: Model): string {
       "color-surface-overlay",
       "shadow-glass-float",
     ),
+    "/* On a map it is solid, so the imagery can't change its contrast, and its focus rings stay inside it. */",
+    "@utility map-surface {",
+    "  & .glass-chrome {",
+    "    background-color: var(--rw-color-surface-overlay);",
+    "    backdrop-filter: none;",
+    "  }",
+    "  & .glass-chrome:focus-visible, & .glass-chrome :focus-visible {",
+    "    outline-offset: calc(var(--rw-space-1) * -1);",
+    "  }",
+    "}",
+    "/* The map's own focus, inside its edge and over the drawing. */",
+    "@utility map-focus {",
+    "  box-shadow: inset 0 0 0 var(--rw-map-line-width-selected) var(--rw-color-map-selection), inset 0 0 0 calc(var(--rw-map-line-width-selected) + var(--rw-map-casing-width)) var(--rw-color-map-casing);",
+    "}",
+    "/* The area being dragged out on a map. */",
+    "@utility map-marquee {",
+    "  border: var(--rw-map-line-width-thin) dashed var(--rw-color-map-selection);",
+    "  background-color: var(--rw-color-map-selection-fill);",
+    "  box-shadow: 0 0 0 var(--rw-map-casing-width) var(--rw-color-map-casing);",
+    "}",
     "",
     "/* The dot grid under a drawing. */",
     "@utility canvas-dots {",

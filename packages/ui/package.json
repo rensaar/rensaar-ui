@@ -168,6 +168,10 @@
       "types": "./dist/components/Illustrations/index.d.ts",
       "import": "./dist/components/Illustrations/index.js"
     },
+    "./import-summary": {
+      "types": "./dist/components/ImportSummary/index.d.ts",
+      "import": "./dist/components/ImportSummary/index.js"
+    },
     "./inline-edit": {
       "types": "./dist/components/InlineEdit/index.d.ts",
       "import": "./dist/components/InlineEdit/index.js"
@@ -199,6 +203,10 @@
     "./line-chart": {
       "types": "./dist/components/LineChart/index.d.ts",
       "import": "./dist/components/LineChart/index.js"
+    },
+    "./map": {
+      "types": "./dist/components/Map/index.d.ts",
+      "import": "./dist/components/Map/index.js"
     },
     "./menu": {
       "types": "./dist/components/Menu/index.d.ts",
@@ -248,6 +256,10 @@
       "types": "./dist/components/RecordList/index.d.ts",
       "import": "./dist/components/RecordList/index.js"
     },
+    "./review-layout": {
+      "types": "./dist/components/ReviewLayout/index.d.ts",
+      "import": "./dist/components/ReviewLayout/index.js"
+    },
     "./segmented-control": {
       "types": "./dist/components/SegmentedControl/index.d.ts",
       "import": "./dist/components/SegmentedControl/index.js"
@@ -255,6 +267,18 @@
     "./select": {
       "types": "./dist/components/Select/index.d.ts",
       "import": "./dist/components/Select/index.js"
+    },
+    "./shape-details": {
+      "types": "./dist/components/ShapeDetails/index.d.ts",
+      "import": "./dist/components/ShapeDetails/index.js"
+    },
+    "./shape-list": {
+      "types": "./dist/components/ShapeList/index.d.ts",
+      "import": "./dist/components/ShapeList/index.js"
+    },
+    "./site-summary": {
+      "types": "./dist/components/SiteSummary/index.d.ts",
+      "import": "./dist/components/SiteSummary/index.js"
     },
     "./skeleton": {
       "types": "./dist/components/Skeleton/index.d.ts",
@@ -379,7 +403,7 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node scripts/copy-map-worker.ts",
     "check:package": "publint --strict && attw --pack . --profile esm-only --exclude-entrypoints ./theme.css && node scripts/check-directives.ts",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit"
@@ -408,6 +432,7 @@
     "date-fns": "4.4.0",
     "downshift": "9.5.3",
     "lucide-react": "1.90.0",
+    "maplibre-gl": "6.22.0",
     "radix-ui": "1.8.4",
     "react-is": "19.3.1",
     "recharts": "3.11.3",
