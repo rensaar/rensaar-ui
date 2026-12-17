@@ -131,7 +131,7 @@ const meta = preview.meta({
 });
 
 /** The approved SitePage card: one preview switch in two places, and a plot selected from its record. */
-export const Desktop = meta.story({
+export const Card = meta.story({
   globals: atDesktop,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);

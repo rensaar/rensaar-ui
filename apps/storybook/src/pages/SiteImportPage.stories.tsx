@@ -33,7 +33,7 @@ async function ready(canvasElement: HTMLElement) {
 }
 
 /** The approved SiteImportPage card, rebuilt from the components. */
-export const Desktop = meta.story({
+export const Card = meta.story({
   globals: atDesktop,
   play: async ({ canvasElement }) => {
     const { c } = await ready(canvasElement);

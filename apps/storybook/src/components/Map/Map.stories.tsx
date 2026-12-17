@@ -220,7 +220,8 @@ export const Phone = meta.story({
   play: async ({ canvasElement }) => {
     const { c, map } = await readMap(canvasElement);
     await expect(c.getByRole("button", { name: "Legend" })).toBeVisible();
-    await expect(c.queryByRole("button", { name: /north/i })).toBeNull();
+    // No room for the scale's button: the zoom stands up, and people pinch.
+    await expect(c.queryByRole("button", { name: /^Scale/ })).toBeNull();
     const box = map.getBoundingClientRect();
     const at = {
       clientX: box.x + box.width / 2,

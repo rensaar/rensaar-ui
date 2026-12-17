@@ -410,13 +410,6 @@ export function SiteMap({
     map?.easeTo({ zoom, duration: FLIGHT });
   };
 
-  // A phone has no north arrow to turn the map back with, so it doesn't turn.
-  useEffect(() => {
-    if (!map) return;
-    if (compact) map.touchZoomRotate.disableRotation();
-    else map.touchZoomRotate.enableRotation();
-  }, [map, compact]);
-
   // --- Choosing ------------------------------------------------------------
 
   const choose = (
@@ -882,14 +875,12 @@ export function SiteMap({
               />
             ) : null}
             <div className="flex flex-col items-start gap-2">
-              {compact ? null : (
-                <NorthArrow
-                  bearing={-bearing}
-                  onReset={() => {
-                    map?.easeTo({ bearing: 0, duration: FLIGHT });
-                  }}
-                />
-              )}
+              <NorthArrow
+                bearing={-bearing}
+                onReset={() => {
+                  map?.easeTo({ bearing: 0, duration: FLIGHT });
+                }}
+              />
               {scale === undefined ? null : (
                 <ScaleBar metresPerPixel={metresPerPixel(zoom, latitude)} />
               )}
