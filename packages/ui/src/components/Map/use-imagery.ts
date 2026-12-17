@@ -43,13 +43,23 @@ export function useImagery(map: MapLibre | null, wanted: boolean) {
         fail();
         return;
       }
-      if (count.loaded === 0 || !map.getSource(IMAGERY)) return;
-      if (!map.isSourceLoaded(IMAGERY)) return;
+      if (!map.getSource(IMAGERY) || !map.isSourceLoaded(IMAGERY)) return;
+      if (count.loaded === 0) {
+        fail();
+        return;
+      }
       done = true;
       setState("quiet");
     };
-    const onData = (event: { sourceId?: string; tile?: unknown }) => {
-      if (event.sourceId !== IMAGERY || !event.tile) return;
+    const onIdle = () => {
+      if (!done) settle();
+    };
+    const onData = (event: {
+      sourceId?: string;
+      tile?: { state?: string };
+    }) => {
+      // A tile the server doesn't have is "data" to MapLibre, not an error.
+      if (event.sourceId !== IMAGERY || event.tile?.state !== "loaded") return;
       count.loaded += 1;
       if (!done) settle();
     };
@@ -61,13 +71,13 @@ export function useImagery(map: MapLibre | null, wanted: boolean) {
     };
     map.on("sourcedata", onData);
     map.on("error", onError);
-    map.on("idle", settle);
+    map.on("idle", onIdle);
     return () => {
       window.clearTimeout(slow);
       window.clearTimeout(late);
       map.off("sourcedata", onData);
       map.off("error", onError);
-      map.off("idle", settle);
+      map.off("idle", onIdle);
       setState("quiet");
     };
   }, [map, wanted, attempt]);

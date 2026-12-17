@@ -183,7 +183,19 @@ describe("imagery", () => {
       },
       tile: (last = false) => {
         whole = last;
-        tell("sourcedata", { sourceId: "imagery", tile: {} });
+        tell("sourcedata", {
+          sourceId: "imagery",
+          tile: { state: "loaded" },
+        });
+      },
+      /** Every tile was missing, and the map is done. */
+      idle: () => {
+        whole = true;
+        tell("sourcedata", {
+          sourceId: "imagery",
+          tile: { state: "errored" },
+        });
+        tell("idle", {});
       },
       error: () => {
         tell("error", { sourceId: "imagery" });
@@ -211,6 +223,12 @@ describe("imagery", () => {
       state().retry();
     });
     expect(state()).toMatchObject({ state: "quiet", broken: false });
+  });
+
+  it("has failed when the map has finished and no tile came", () => {
+    const { state, idle } = start();
+    idle();
+    expect(state()).toMatchObject({ state: "failed", broken: true });
   });
 
   it("keeps the tiles it has when the rest are late", () => {

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
   MapSwatch,
   type MapView,
@@ -6,8 +7,13 @@ import {
   type SiteMapProps,
 } from "@rensaar/ui";
 import preview from "../../../.storybook/preview";
+import { atMobile } from "../viewports";
+import { drag, LOADING, readMap } from "./map-play";
 import { manyShapes, STATES } from "./map-states";
 import { area, SITE } from "./site-demo";
+
+const TILES = (import.meta.env as Record<string, string | undefined>)
+  .STORYBOOK_MAP_TILES;
 
 const Example = ({
   selectedIds: start,
@@ -39,6 +45,10 @@ const meta = preview.meta({
     className: "h-dvh",
   },
   render: (args) => <Example {...args} />,
+  // Nothing is worth checking before the map has drawn.
+  play: async ({ canvasElement }) => {
+    await readMap(canvasElement);
+  },
 });
 
 /** The approved Map card, on the plain ground. */
@@ -70,7 +80,162 @@ export const BuildableArea = meta.story({ args: STATES.buildableArea });
 
 const MANY = manyShapes();
 /** 15,672 shapes: far out, the ones not marked yet are a quiet texture. */
-export const Overview = meta.story({ args: { shapes: MANY } });
+export const Overview = meta.story({
+  args: { shapes: MANY },
+  play: async ({ canvasElement }) => {
+    const { c, isNamed } = await readMap(canvasElement);
+    await isNamed("Site map, 15,672 shapes");
+    await c.findByText(
+      "15,672 of 15,672 shapes in view · zoom in to see labels",
+    );
+  },
+});
+
+/** Every key the map has, and what it says after each. */
+export const Keyboard = meta.story({
+  args: { onMark: fn() },
+  play: async ({ canvasElement, args }) => {
+    const { c, map, scale, says, isNamed } = await readMap(canvasElement);
+    const tool = (name: string) =>
+      c.getByRole("button", { name: new RegExp(`^${name}`) });
+    const start = scale();
+    map.focus();
+
+    // Close in, every move changes what is in view.
+    const inView = () => c.getByText("Legend").parentElement?.textContent;
+    const whole = inView();
+    for (const closer of ["1 : 1,000", "1 : 500", "1 : 250"]) {
+      await userEvent.keyboard("{+}");
+      await waitFor(() => expect(scale()).toBe(closer), LOADING);
+    }
+    await waitFor(() => expect(inView()).not.toContain("Repairs"));
+    const near = inView();
+    for (const [there, back] of [
+      ["{ArrowLeft}", "{ArrowRight}"],
+      ["{ArrowDown}", "{ArrowUp}"],
+    ] as const) {
+      await userEvent.keyboard(there);
+      await waitFor(() => expect(inView()).not.toBe(near));
+      await userEvent.keyboard(back);
+      await waitFor(() => expect(inView()).toBe(near));
+    }
+    await userEvent.keyboard("{-}");
+    await waitFor(() => expect(scale()).toBe("1 : 500"));
+    await userEvent.keyboard("f");
+    await waitFor(() => expect(scale()).toBe(start));
+    await waitFor(() => expect(inView()).toBe(whole));
+
+    // From the middle outwards.
+    await userEvent.keyboard("]");
+    await says("BP-03, not marked");
+    await userEvent.keyboard("]");
+    await says("Plot 2, plot, 1.8 ha");
+    await userEvent.keyboard("{Enter}");
+    await isNamed("Site map, 18 shapes, Plot 2 selected");
+    await userEvent.keyboard("[[");
+    await says("BP-03, not marked");
+
+    await userEvent.keyboard("p");
+    await userEvent.keyboard("o");
+    await userEvent.keyboard("l");
+    await expect(args.onMark).toHaveBeenNthCalledWith(1, "plot");
+    await expect(args.onMark).toHaveBeenNthCalledWith(2, "obstacle");
+    await expect(args.onMark).toHaveBeenNthCalledWith(3, "left-out");
+
+    // Escape undoes one thing at a time: the tool, the step, the selection.
+    await userEvent.keyboard("s");
+    await waitFor(() =>
+      expect(tool("Select area")).toHaveAttribute("aria-pressed", "true"),
+    );
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() =>
+      expect(tool("Pan")).toHaveAttribute("aria-pressed", "true"),
+    );
+    await userEvent.keyboard("{Escape}");
+    await isNamed("Site map, 18 shapes, Plot 2 selected");
+    await userEvent.keyboard("{Escape}");
+    await isNamed("Site map, 18 shapes");
+    await says("Nothing selected");
+  },
+});
+
+/** Dragging with Select area chooses what it touches; Shift adds, Alt removes. */
+export const SelectArea = meta.story({
+  args: { tool: "select" },
+  play: async ({ canvasElement }) => {
+    const { map, says } = await readMap(canvasElement);
+    // The shapes are drawn a moment after the map.
+    await waitFor(async () => {
+      await drag(map, [0.64, 0.02], [0.98, 0.98]);
+      await expect(map.ariaLabel).toContain("selected");
+    }, LOADING);
+    const some = Number(/(\d+) selected/.exec(map.ariaLabel ?? "")?.[1]);
+    await expect(some).toBeLessThan(18);
+    await drag(map, [0.02, 0.02], [0.98, 0.98], { shiftKey: true });
+    await says("18 shapes selected");
+    await drag(map, [0.64, 0.02], [0.98, 0.98], { altKey: true });
+    await says(`${String(18 - some)} shapes selected`);
+  },
+});
+
+/** The Map layers menu, open. With no imagery set up, it says so. */
+export const LayersMenu = meta.story({
+  args: {
+    buildable: {
+      areas: [
+        area([
+          [500, 84],
+          [694, 100],
+          [686, 236],
+          [506, 244],
+        ]),
+      ],
+      total: "0.4 ha",
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const { c } = await readMap(canvasElement);
+    await userEvent.click(c.getByRole("button", { name: "Map layers" }));
+    const menu = within(await within(document.body).findByRole("menu"));
+    await expect(
+      menu.getByRole("menuitemradio", { name: /^Imagery/ }),
+    ).toHaveAttribute("aria-disabled", "true");
+    // The menu stays open, so several can be changed in one go.
+    await userEvent.click(
+      menu.getByRole("menuitemcheckbox", { name: "Shapes left out" }),
+    );
+    await waitFor(() => expect(c.queryByText("Left out")).toBeNull());
+    await userEvent.click(
+      menu.getByRole("menuitemcheckbox", { name: /^Buildable-area preview/ }),
+    );
+    await waitFor(() => expect(c.getByText("0.4 ha")).toBeVisible());
+  },
+});
+
+/** On a narrow map the legend folds, and a finger on a shape starts selecting. */
+export const Phone = meta.story({
+  globals: atMobile,
+  args: { bar: <span>Bulk bar</span> },
+  play: async ({ canvasElement }) => {
+    const { c, map } = await readMap(canvasElement);
+    await expect(c.getByRole("button", { name: "Legend" })).toBeVisible();
+    await expect(c.queryByRole("button", { name: /north/i })).toBeNull();
+    const box = map.getBoundingClientRect();
+    const at = {
+      clientX: box.x + box.width / 2,
+      clientY: box.y + box.height / 2,
+      pointerId: 1,
+      pointerType: "touch",
+      button: 0,
+    };
+    map.dispatchEvent(
+      new PointerEvent("pointerdown", { ...at, bubbles: true }),
+    );
+    await waitFor(() => expect(c.getByText("Bulk bar")).toBeVisible());
+    await expect(map.ariaLabel).toContain("selected");
+    map.dispatchEvent(new PointerEvent("pointerup", { ...at, bubbles: true }));
+  },
+});
 
 /** Choosing the shape that replaces another. */
 export const Picking = meta.story({
@@ -87,8 +252,65 @@ export const Picking = meta.story({
         label: "Plot 2 now",
       },
       tagOf: (shape) => `${shape.name} · 91%`,
-      onPick: () => undefined,
-      onCancel: () => undefined,
+      canPick: (shape) => shape.id !== "plot-2",
+      onPick: fn(),
+      onCancel: fn(),
     },
+  },
+  play: async ({ canvasElement, args }) => {
+    const { c, map, says } = await readMap(canvasElement);
+    map.focus();
+    await userEvent.keyboard("]");
+    await says("BP-03 · 91%");
+    await userEvent.keyboard("{Enter}");
+    await expect(args.pick?.onPick).toHaveBeenLastCalledWith("point-3");
+    // The shape being replaced can't replace itself.
+    await userEvent.keyboard("]");
+    await says("Plot 2 · 91%");
+    await userEvent.keyboard("{Enter}");
+    await expect(args.pick?.onPick).toHaveBeenCalledTimes(1);
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(c.getByRole("button", { name: "Cancel" }));
+    await expect(args.pick?.onCancel).toHaveBeenCalledTimes(2);
+  },
+});
+
+/** Imagery that can't be reached: the plain ground, a word about it, and a way to try again. */
+export const ImageryNotLoaded = meta.story({
+  args: { imagery: { tiles: "/no-such-tile/{z}/{y}/{x}" } },
+  play: async ({ canvasElement }) => {
+    const { c, map } = await readMap(canvasElement);
+    const again = await c.findByRole("button", { name: "Try again" }, LOADING);
+    await expect(
+      c.getByText(
+        "Powered by Esri · Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community",
+      ),
+    ).toBeVisible();
+    // The map still works on the plain ground.
+    map.focus();
+    await userEvent.keyboard("]{Enter}");
+    await waitFor(() => expect(map.ariaLabel).toContain("BP-03 selected"));
+    await userEvent.click(again);
+    await waitFor(() => expect(again).not.toBeInTheDocument());
+    await c.findByRole("button", { name: "Try again" }, LOADING);
+  },
+});
+
+/**
+ * Over imagery, on your own machine only: start Storybook with the address of
+ * a tile, key included, in `STORYBOOK_MAP_TILES`. Never write it in a file,
+ * and never build a Storybook that others can open with it set. Without it
+ * the map is the plain ground and there is no attribution.
+ */
+export const OverImagery = meta.story({
+  args: {
+    selectedIds: ["plot-2"],
+    imagery: TILES ? { tiles: TILES } : undefined,
+  },
+  play: async ({ canvasElement }) => {
+    const { c } = await readMap(canvasElement);
+    await expect(c.queryAllByText(/^Powered by Esri/)).toHaveLength(
+      TILES ? 1 : 0,
+    );
   },
 });
