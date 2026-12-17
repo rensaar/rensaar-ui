@@ -58,6 +58,7 @@ export * from "./components/Kbd/index.ts";
 export * from "./components/KeyboardShortcuts/index.ts";
 export * from "./components/LayerPanel/index.ts";
 export * from "./components/LineChart/index.ts";
+export * from "./components/Map/index.ts";
 export * from "./components/Menu/index.ts";
 export * from "./components/MultiSelect/index.ts";
 export * from "./components/NotificationCentre/index.ts";

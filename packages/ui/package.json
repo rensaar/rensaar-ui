@@ -200,6 +200,10 @@
       "types": "./dist/components/LineChart/index.d.ts",
       "import": "./dist/components/LineChart/index.js"
     },
+    "./map": {
+      "types": "./dist/components/Map/index.d.ts",
+      "import": "./dist/components/Map/index.js"
+    },
     "./menu": {
       "types": "./dist/components/Menu/index.d.ts",
       "import": "./dist/components/Menu/index.js"
@@ -379,7 +383,7 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node scripts/copy-map-worker.ts",
     "check:package": "publint --strict && attw --pack . --profile esm-only --exclude-entrypoints ./theme.css && node scripts/check-directives.ts",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit"
@@ -408,6 +412,7 @@
     "date-fns": "4.4.0",
     "downshift": "9.5.3",
     "lucide-react": "1.90.0",
+    "maplibre-gl": "6.22.0",
     "radix-ui": "1.8.4",
     "react-is": "19.3.1",
     "recharts": "3.11.3",

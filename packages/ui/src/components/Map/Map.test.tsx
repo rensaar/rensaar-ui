@@ -1,0 +1,222 @@
+import { act, renderHook } from "@testing-library/react";
+import type { Map as MapLibre } from "maplibre-gl";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describeShape, formatArea, formatLength } from "./describe.ts";
+import { anchorOf, areaOf, contains, cornerOf } from "./geometry.ts";
+import { featuresOf, type MapView, statusesOf } from "./map-data.ts";
+import type { MapPosition, ShapeGeometry, SiteShape } from "./types.ts";
+import { useImagery } from "./use-imagery.ts";
+
+const square = (x: number, y: number, side: number): MapPosition[] => [
+  [x, y],
+  [x + side, y],
+  [x + side, y + side],
+  [x, y + side],
+  [x, y],
+];
+const polygon = (...coordinates: MapPosition[][]): ShapeGeometry => ({
+  type: "Polygon",
+  coordinates,
+});
+const shape = (rest: Partial<SiteShape> = {}): SiteShape => ({
+  id: "a",
+  name: "Plot 2",
+  use: "plot",
+  geometry: polygon(square(0, 0, 0.001)),
+  ...rest,
+});
+const featureOf = (s: SiteShape, kind: string, view: MapView = "use") =>
+  featuresOf([s], view).find((f) => f.properties.kind === kind);
+
+describe("sizes", () => {
+  it("leaves a hole out of the area", () => {
+    const whole = areaOf(polygon(square(0, 0, 0.001)));
+    const holed = areaOf(
+      polygon(square(0, 0, 0.001), square(0.0002, 0.0002, 0.0005)),
+    );
+    // 0.001° is 111.2 m at the equator.
+    expect(whole).toBeCloseTo(111.195 ** 2, -2);
+    expect(holed / whole).toBeCloseTo(0.75, 3);
+  });
+
+  it("changes unit where the smaller one reads badly", () => {
+    expect(formatArea(640)).toBe("640 m²");
+    expect(formatArea(186_000)).toBe("18.6 ha");
+    expect(formatLength(140.2)).toBe("140 m");
+    expect(formatLength(999.7)).toBe("1.00 km");
+    expect(formatLength(1_842)).toBe("1.84 km");
+  });
+});
+
+describe("where things sit", () => {
+  it("keeps the label inside a shape whose centre is outside it", () => {
+    const horseshoe = polygon([
+      [0, 0],
+      [9, 0],
+      [9, 9],
+      [8, 9],
+      [8, 1],
+      [1, 1],
+      [1, 9],
+      [0, 9],
+      [0, 0],
+    ]);
+    expect(contains(horseshoe, anchorOf(horseshoe))).toBe(true);
+  });
+
+  it("puts an area's marker on its highest corner, then the rightmost", () => {
+    expect(cornerOf(polygon(square(2, 3, 4)))).toEqual([6, 7]);
+  });
+
+  it("puts a defect's marker at the defect, and a joined plot's in the middle", () => {
+    const gap: ShapeGeometry = {
+      type: "LineString",
+      coordinates: [
+        [0, 0],
+        [0, 2],
+      ],
+    };
+    expect(
+      featureOf(shape({ statuses: ["defect"], defect: gap }), "status")
+        ?.geometry.coordinates,
+    ).toEqual([0, 1]);
+    const joined = shape({
+      geometry: polygon(square(0, 0, 2)),
+      statuses: ["to-check"],
+      joinedFrom: ["1", "2", "3", "4"],
+    });
+    const at = featureOf(joined, "status")?.geometry.coordinates;
+    expect(at?.[0]).toBeCloseTo(1);
+    expect(at?.[1]).toBeCloseTo(1);
+  });
+});
+
+describe("markers", () => {
+  it("shows one status, the most urgent", () => {
+    const s = shape({ statuses: ["repair", "to-check", "defect"] });
+    expect(statusesOf(s)).toEqual(["defect", "to-check", "repair"]);
+    expect(
+      featuresOf([s], "use").filter((f) => f.properties.kind === "status"),
+    ).toHaveLength(1);
+    expect(featureOf(s, "status")?.properties.icon).toBe("marker-defect");
+  });
+
+  it("asks to check an obstacle with no type", () => {
+    const s = shape({ use: "obstacle" });
+    expect(featureOf(s, "status")?.properties.icon).toBe("marker-to-check");
+    expect(featureOf(s, "type")).toBeUndefined();
+  });
+
+  it("keeps an obstacle's type beside its status", () => {
+    const s = shape({
+      use: "obstacle",
+      obstacleType: "tree",
+      statuses: ["defect"],
+    });
+    expect(featureOf(s, "type")?.properties.icon).toBe("type-tree");
+    expect(featureOf(s, "status")?.properties.icon).toBe("marker-defect");
+  });
+
+  it("shows the change in place of the status in Changes", () => {
+    const s = shape({ statuses: ["defect"], change: "added" });
+    expect(featureOf(s, "status", "changes")?.properties.icon).toBe(
+      "marker-added",
+    );
+    expect(
+      featureOf({ ...s, change: "unchanged" }, "status", "changes"),
+    ).toBeUndefined();
+  });
+
+  it.each([
+    ["added", "Plot 2, new"],
+    ["removed", "Plot 2, removed"],
+    ["corrected", "Plot 2, corrected"],
+    ["match", "Plot 2?"],
+    ["unchanged", "Plot 2"],
+  ] as const)("labels a shape that is %s", (change, text) => {
+    expect(
+      featureOf(shape({ change }), "label", "changes")?.properties.text,
+    ).toBe(text);
+  });
+});
+
+it("describes a shape with its kind, its size and all that is open", () => {
+  expect(
+    describeShape(
+      shape({
+        name: "Pump house",
+        use: "obstacle",
+        obstacleType: "building",
+        statuses: ["repair", "to-check"],
+        change: "match",
+      }),
+    ),
+  ).toBe("Pump house, building, 1.2 ha, to check, repaired, 1 match to answer");
+});
+
+describe("imagery", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  /** A map with imagery that reports its tiles when told to. */
+  const start = () => {
+    const on = new Map<string, (event: object) => void>();
+    let whole = false;
+    const map = {
+      on: (name: string, run: (event: object) => void) => on.set(name, run),
+      off: (name: string) => on.delete(name),
+      getSource: () => ({}),
+      isSourceLoaded: () => whole,
+    } as unknown as MapLibre;
+    const hook = renderHook(() => useImagery(map, true));
+    const tell = (name: string, event: object) => {
+      act(() => {
+        on.get(name)?.(event);
+      });
+    };
+    return {
+      state: () => hook.result.current,
+      wait: (ms: number) => {
+        act(() => {
+          vi.advanceTimersByTime(ms);
+        });
+      },
+      tile: (last = false) => {
+        whole = last;
+        tell("sourcedata", { sourceId: "imagery", tile: {} });
+      },
+      error: () => {
+        tell("error", { sourceId: "imagery" });
+      },
+    };
+  };
+
+  it("mentions imagery only once it is slow, and not after it has come", () => {
+    const { state, wait, tile } = start();
+    wait(900);
+    expect(state().state).toBe("quiet");
+    wait(200);
+    expect(state().state).toBe("loading");
+    tile(true);
+    expect(state().state).toBe("quiet");
+    wait(20_000);
+    expect(state().state).toBe("quiet");
+  });
+
+  it("falls back to the plain ground when no tile came, until asked again", () => {
+    const { state, error } = start();
+    error();
+    expect(state()).toMatchObject({ state: "failed", broken: true });
+    act(() => {
+      state().retry();
+    });
+    expect(state()).toMatchObject({ state: "quiet", broken: false });
+  });
+
+  it("keeps the tiles it has when the rest are late", () => {
+    const { state, wait, tile } = start();
+    tile();
+    wait(10_000);
+    expect(state()).toMatchObject({ state: "failed", broken: false });
+  });
+});
