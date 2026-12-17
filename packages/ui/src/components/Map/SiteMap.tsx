@@ -291,6 +291,21 @@ export function SiteMap({
     if (map) setFeatures(map, SHAPES, features);
   }, [map, features]);
 
+  // Until the shapes are drawn there is nothing to press or to select.
+  const [ready, setReady] = useState<typeof map>(null);
+  useEffect(() => {
+    if (!map) return;
+    const onRender = () => {
+      if (!map.isSourceLoaded(SHAPES)) return;
+      map.off("render", onRender);
+      setReady(map);
+    };
+    map.on("render", onRender);
+    return () => {
+      map.off("render", onRender);
+    };
+  }, [map]);
+
   const pointed = stepped ?? hovered;
   const named = pick || stepped ? byId.get(pointed ?? "") : undefined;
   useEffect(() => {
@@ -753,6 +768,7 @@ export function SiteMap({
           ref={surface}
           role="application"
           aria-label={name}
+          aria-busy={map === null || ready !== map}
           // One tab stop, with keys of its own: a map is worked, not read.
           tabIndex={0}
           onKeyDown={onKeyDown}

@@ -1,6 +1,6 @@
 import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 import preview from "../../.storybook/preview";
-import { LOADING } from "../components/Map/map-play";
+import { LOADING, voices } from "../components/Map/map-play";
 import { atDesktop, atMobile, atTablet } from "../components/viewports";
 import { IMPORT } from "./site-data";
 import { SiteReview } from "./site-review";
@@ -18,9 +18,7 @@ async function ready(canvasElement: HTMLElement) {
   await c.findByRole("button", { name: /^Zoom in/ }, LOADING);
   const says = (text: string | RegExp) =>
     waitFor(() =>
-      expect(
-        c.getAllByRole("status").map((el) => el.textContent),
-      ).toContainEqual(expect.stringMatching(text)),
+      expect(voices(canvasElement)).toContainEqual(expect.stringMatching(text)),
     );
   return {
     c,
@@ -248,7 +246,8 @@ export const MarkingMany = meta.story({
       ask.getByRole("button", { name: "Mark as obstacles" }),
     );
     await says(/^3 shapes marked as obstacle\. 17 not marked\.$/);
-    await expect(button("4 obstacles without a height")).toBeVisible();
+    // The page is back once the dialog has closed.
+    await c.findByRole("button", { name: "4 obstacles without a height" });
     await userEvent.click(await c.findByRole("button", { name: "Undo" }));
     await expect(button("1 obstacle without a height")).toBeVisible();
   },

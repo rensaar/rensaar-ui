@@ -98,13 +98,11 @@ export const Overview = meta.story({
   },
 });
 
-/** Every key the map has, and what it says after each. */
-export const Keyboard = meta.story({
-  args: { onMark: fn() },
-  play: async ({ canvasElement, args }) => {
-    const { c, map, scale, says, isNamed } = await readMap(canvasElement);
-    const tool = (name: string) =>
-      c.getByRole("button", { name: new RegExp(`^${name}`) });
+/** The keys that move the map: the arrows, + and −, and F for the whole site. */
+export const MovingWithKeys = meta.story({
+  play: async ({ canvasElement }) => {
+    const { c, map, scale, isDrawn } = await readMap(canvasElement);
+    await isDrawn();
     const start = scale();
     map.focus();
 
@@ -131,6 +129,18 @@ export const Keyboard = meta.story({
     await userEvent.keyboard("f");
     await waitFor(() => expect(scale()).toBe(start));
     await waitFor(() => expect(inView()).toBe(whole));
+  },
+});
+
+/** The keys that choose and mark shapes, and what the map says after each. */
+export const SelectingWithKeys = meta.story({
+  args: { onMark: fn() },
+  play: async ({ canvasElement, args }) => {
+    const { c, map, says, isNamed, isDrawn } = await readMap(canvasElement);
+    await isDrawn();
+    const tool = (name: string) =>
+      c.getByRole("button", { name: new RegExp(`^${name}`) });
+    map.focus();
 
     // From the middle outwards.
     await userEvent.keyboard("]");
@@ -170,12 +180,10 @@ export const Keyboard = meta.story({
 export const SelectArea = meta.story({
   args: { tool: "select" },
   play: async ({ canvasElement }) => {
-    const { map, says } = await readMap(canvasElement);
-    // The shapes are drawn a moment after the map.
-    await waitFor(async () => {
-      await drag(map, [0.64, 0.02], [0.98, 0.98]);
-      await expect(map.ariaLabel).toContain("selected");
-    }, LOADING);
+    const { map, says, isDrawn } = await readMap(canvasElement);
+    await isDrawn();
+    await drag(map, [0.64, 0.02], [0.98, 0.98]);
+    await waitFor(() => expect(map.ariaLabel).toContain("selected"));
     const some = Number(/(\d+) selected/.exec(map.ariaLabel ?? "")?.[1]);
     await expect(some).toBeLessThan(18);
     await drag(map, [0.02, 0.02], [0.98, 0.98], { shiftKey: true });
@@ -224,10 +232,11 @@ export const Phone = meta.story({
   globals: atMobile,
   args: { bar: <span>Bulk bar</span> },
   play: async ({ canvasElement }) => {
-    const { c, map } = await readMap(canvasElement);
+    const { c, map, isDrawn } = await readMap(canvasElement);
     await expect(c.getByRole("button", { name: "Legend" })).toBeVisible();
     // No room for the scale's button: the zoom stands up, and people pinch.
     await expect(c.queryByRole("button", { name: /^Scale/ })).toBeNull();
+    await isDrawn();
     const box = map.getBoundingClientRect();
     const at = {
       clientX: box.x + box.width / 2,
@@ -287,7 +296,8 @@ export const Picking = meta.story({
 export const ImageryNotLoaded = meta.story({
   args: { imagery: { tiles: "/no-such-tile/{z}/{y}/{x}" } },
   play: async ({ canvasElement }) => {
-    const { c, map } = await readMap(canvasElement);
+    const { c, map, isDrawn } = await readMap(canvasElement);
+    await isDrawn();
     const again = await c.findByRole("button", { name: "Try again" }, LOADING);
     await expect(
       c.getByText(

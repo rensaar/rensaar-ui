@@ -114,9 +114,12 @@ Neither can tell whether a test is worth having. That is still your job.
 - If a test needs more than a second, find out why before you merge it.
 - Never raise a time limit to make a test pass. The slow part is the problem.
 - A story file that draws a `SiteMap` has `tags: ["map"]` in its meta. Those
-  stories run after the others, a few at a time, because a headless browser
+  stories run after the others, one page at a time, because a headless browser
   draws maps on the processor and slows every test beside it. A `!test` story
   can't go in such a file: the tag would run it.
+- Before a story presses or drags on a map, wait for `isDrawn()` from
+  `map-play.ts`. CI takes seconds to draw a new map, and until then there is
+  nothing to press.
 - Build expensive things, such as the stylesheet, once for each file, not once
   for each test.
 

@@ -8,8 +8,9 @@ import { defineConfig } from "vitest/config";
 const configDir = path.join(import.meta.dirname, ".storybook");
 
 // A headless browser draws maps on the processor, and every page shares it. So
-// the stories tagged "map" run after the others, a few at a time: side by side,
-// they starve whatever is waiting on a timer.
+// the stories tagged "map" run after the others, one page at a time: side by side,
+// they starve whatever is waiting on a timer. They also ask for less motion, so
+// the map jumps where it would fly: the flight is MapLibre's, and each is a wait.
 const themeProject = (theme: "light" | "dark", maps: boolean) => ({
   plugins: [
     storybookTest({
@@ -24,10 +25,12 @@ const themeProject = (theme: "light" | "dark", maps: boolean) => ({
   test: {
     name: maps ? `storybook-maps-${theme}` : `storybook-${theme}`,
     sequence: { groupOrder: maps ? 1 : 0 },
-    ...(maps ? { maxWorkers: 2 } : {}),
+    ...(maps ? { maxWorkers: 1 } : {}),
     browser: {
       enabled: true,
-      provider: playwright({}),
+      provider: playwright(
+        maps ? { contextOptions: { reducedMotion: "reduce" } } : {},
+      ),
       headless: true,
       instances: [{ browser: "chromium" as const }],
     },
