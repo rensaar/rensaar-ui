@@ -71,6 +71,8 @@ Claude Design; a new version arrives as a downloaded bundle to import.
   agent to. Test each behaviour once, in the layer that can see it; see it fail
   before you trust it; never check class names; never copy a story for another
   width or theme.
+  A hook in `.claude/settings.json` repeats the main rules whenever a test or
+  story is about to change; keep it.
 - **Never weaken a check.** Don't disable a test, lint rule or a11y rule to
   make CI pass. If a check fails and can't be fixed cleanly, stop and report.
 
