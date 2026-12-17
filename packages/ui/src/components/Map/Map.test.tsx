@@ -3,7 +3,7 @@ import type { Map as MapLibre } from "maplibre-gl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { describeShape, formatArea, formatLength } from "./describe.ts";
 import { anchorOf, areaOf, contains, cornerOf } from "./geometry.ts";
-import { featuresOf, type MapView, statusesOf } from "./map-data.ts";
+import { extentOf, featuresOf, type MapView, statusesOf } from "./map-data.ts";
 import type { MapPosition, ShapeGeometry, SiteShape } from "./types.ts";
 import { useImagery } from "./use-imagery.ts";
 
@@ -49,6 +49,13 @@ describe("sizes", () => {
 });
 
 describe("where things sit", () => {
+  it("fits a view to the shape before too, where that is drawn", () => {
+    const before = polygon(square(1, 1, 0.001));
+    const moved = shape({ change: "match", previous: before });
+    expect(extentOf(moved, "changes")).toEqual([moved.geometry, before]);
+    expect(extentOf(moved, "use")).toEqual([moved.geometry]);
+  });
+
   it("keeps the label inside a shape whose centre is outside it", () => {
     const horseshoe = polygon([
       [0, 0],

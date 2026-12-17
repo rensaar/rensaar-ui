@@ -105,6 +105,19 @@ export interface MapFeature {
   geometry: ShapeGeometry;
 }
 
+/** The shape this one is drawn against, in the Changes view. */
+const comparedWith = (shape: SiteShape, view: MapView) =>
+  view === "changes" &&
+  (shape.change === "corrected" || shape.change === "match")
+    ? shape.previous
+    : undefined;
+
+/** Everything drawn for a shape, to fit a view to. */
+export function extentOf(shape: SiteShape, view: MapView): ShapeGeometry[] {
+  const compared = comparedWith(shape, view);
+  return compared ? [shape.geometry, compared] : [shape.geometry];
+}
+
 const FORM = { Polygon: "area", LineString: "line", Point: "point" } as const;
 const RANK: Record<ShapeUse, number> = {
   plot: 0,
@@ -167,11 +180,7 @@ export function featuresOf(
         }),
       );
     if (view === "use" && shape.defect) list.push(make("defect", shape.defect));
-    const compared =
-      view === "changes" &&
-      (shape.change === "corrected" || shape.change === "match")
-        ? shape.previous
-        : undefined;
+    const compared = comparedWith(shape, view);
     if (compared) list.push(make("previous", compared));
     const link =
       compared && shape.change === "match"

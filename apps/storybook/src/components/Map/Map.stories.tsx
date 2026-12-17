@@ -82,12 +82,18 @@ export const BuildableArea = meta.story({ args: STATES.buildableArea });
 const MANY = manyShapes();
 /** 15,672 shapes: far out, the ones not marked yet are a quiet texture. */
 export const Overview = meta.story({
+  globals: atMobile,
   args: { shapes: MANY },
   play: async ({ canvasElement }) => {
     const { c, isNamed } = await readMap(canvasElement);
     await isNamed("Site map, 15,672 shapes");
-    await c.findByText(
+    const count = await c.findByText(
       "15,672 of 15,672 shapes in view · zoom in to see labels",
+    );
+    // It leaves the zoom its room, where there is least of it.
+    const zoom = c.getByRole("group", { name: "Zoom" });
+    await expect(count.getBoundingClientRect().right).toBeLessThan(
+      zoom.getBoundingClientRect().left,
     );
   },
 });

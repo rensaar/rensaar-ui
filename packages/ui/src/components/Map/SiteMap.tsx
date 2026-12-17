@@ -41,7 +41,7 @@ import {
   distance,
   touches,
 } from "./geometry.ts";
-import { featuresOf, type MapView } from "./map-data.ts";
+import { extentOf, featuresOf, type MapView } from "./map-data.ts";
 import {
   fitTo,
   metresPerPixel,
@@ -271,7 +271,7 @@ export function SiteMap({
       leftOut: layers.leftOut,
       preview: previewing,
     },
-    shapes.map((s) => s.geometry),
+    shapes.flatMap((s) => extentOf(s, view)),
     shapes.map((s) => s.label ?? s.name),
   );
   const tiles = useImagery(map, wantsImagery);
@@ -380,7 +380,7 @@ export function SiteMap({
         : [...byId.values()];
       fitTo(
         map,
-        those.map((s) => s.geometry),
+        those.flatMap((s) => extentOf(s, view)),
         {
           padding: fitPadding(readMapTokens(host.current)),
           duration: FLIGHT,
@@ -388,7 +388,7 @@ export function SiteMap({
         },
       );
     },
-    [map, byId],
+    [map, byId, view],
   );
   useImperativeHandle(
     mapRef,
@@ -854,67 +854,69 @@ export function SiteMap({
 
         <div
           className={cn(
-            "absolute left-3 z-sticky grid justify-items-start gap-2",
+            "pointer-events-none absolute inset-x-3 z-sticky flex items-end justify-between gap-3",
             below,
           )}
         >
-          {visible.length > MANY ? (
-            <div className="flex items-center gap-2 rounded-md px-3 py-1.5 text-sm text-strong glass-chrome">
-              <Icon icon={Info} className="text-muted" />
-              {formatCount(visible.length)} of {formatCount(shapes.length)}{" "}
-              shapes in view
-              {zoom < DETAIL ? " · zoom in to see labels" : null}
-            </div>
-          ) : null}
-          <div className="flex items-end gap-2">
-            {legend.items.length > 0 ? (
-              <CanvasLegend
-                title={legend.title}
-                items={legend.items}
-                icon={List}
-              />
+          <div className="pointer-events-auto grid min-w-0 justify-items-start gap-2">
+            {visible.length > MANY ? (
+              <div className="flex items-center gap-2 rounded-md px-3 py-1.5 text-sm text-strong glass-chrome">
+                <Icon icon={Info} className="text-muted" />
+                {formatCount(visible.length)} of {formatCount(shapes.length)}{" "}
+                shapes in view
+                {zoom < DETAIL ? " · zoom in to see labels" : null}
+              </div>
             ) : null}
-            <div className="flex flex-col items-start gap-2">
-              <NorthArrow
-                bearing={-bearing}
-                onReset={() => {
-                  map?.easeTo({ bearing: 0, duration: FLIGHT });
-                }}
-              />
-              {scale === undefined ? null : (
-                <ScaleBar metresPerPixel={metresPerPixel(zoom, latitude)} />
-              )}
+            <div className="flex items-end gap-2">
+              {legend.items.length > 0 ? (
+                <CanvasLegend
+                  title={legend.title}
+                  items={legend.items}
+                  icon={List}
+                />
+              ) : null}
+              <div className="flex flex-col items-start gap-2">
+                <NorthArrow
+                  bearing={-bearing}
+                  onReset={() => {
+                    map?.easeTo({ bearing: 0, duration: FLIGHT });
+                  }}
+                />
+                {scale === undefined ? null : (
+                  <ScaleBar metresPerPixel={metresPerPixel(zoom, latitude)} />
+                )}
+              </div>
             </div>
           </div>
+          {scale === undefined ? null : (
+            <div className="pointer-events-auto flex-none">
+              <MapScaleControls
+                scale={scale}
+                onScaleChange={(next) => {
+                  zoomTo(zoomForScale(next, latitude));
+                }}
+                onZoomIn={() => {
+                  zoomBy(1);
+                }}
+                onZoomOut={() => {
+                  zoomBy(-1);
+                }}
+                onFit={() => {
+                  fly();
+                }}
+                onFitSelection={
+                  selectedIds.length > 0
+                    ? () => {
+                        fly(selectedIds);
+                      }
+                    : undefined
+                }
+                atMin={map ? zoom <= map.getMinZoom() : false}
+                atMax={map ? zoom >= map.getMaxZoom() : false}
+              />
+            </div>
+          )}
         </div>
-        {scale === undefined ? null : (
-          <div className={cn("absolute right-3 z-sticky", below)}>
-            <MapScaleControls
-              scale={scale}
-              onScaleChange={(next) => {
-                zoomTo(zoomForScale(next, latitude));
-              }}
-              onZoomIn={() => {
-                zoomBy(1);
-              }}
-              onZoomOut={() => {
-                zoomBy(-1);
-              }}
-              onFit={() => {
-                fly();
-              }}
-              onFitSelection={
-                selectedIds.length > 0
-                  ? () => {
-                      fly(selectedIds);
-                    }
-                  : undefined
-              }
-              atMin={map ? zoom <= map.getMinZoom() : false}
-              atMax={map ? zoom >= map.getMaxZoom() : false}
-            />
-          </div>
-        )}
         {wantsImagery ? <MapAttribution /> : null}
         <div role="status" className="sr-only">
           {said}
