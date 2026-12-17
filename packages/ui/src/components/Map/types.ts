@@ -42,9 +42,26 @@ export interface SiteShape {
   name: string;
   geometry: ShapeGeometry;
   use: ShapeUse;
+  /** The file's folders it is in, outermost first. */
+  folder?: readonly string[];
   /** What an obstacle is. Without one, it is marked as something to check. */
   obstacleType?: ObstacleType;
-  /** Everything the person should look at. The list shows all, the map one. */
+  /** An obstacle's height in metres, 0 on the surface. Without one, it is something to check. */
+  height?: number;
+  /** In metres, for a road, stream or canal drawn as a line. */
+  width?: number;
+  /** A transmission line's, in kV. Without one it isn't known, which is something to check. */
+  voltage?: number;
+  /** A transmission line's. Default AC. */
+  current?: "AC" | "DC";
+  /** The area the file states, in square metres. For information. */
+  fileArea?: number;
+  /** The plots this one overlaps, and the land they share in square metres. */
+  overlaps?: readonly { id: string; name: string; area: number }[];
+  /**
+   * What the person should look at, besides missing facts, which are found
+   * here. The list shows all, the map one.
+   */
   statuses?: readonly ShapeStatus[];
   /** The open part: the gap to close, or where the edge crosses itself. */
   defect?: ShapeGeometry;

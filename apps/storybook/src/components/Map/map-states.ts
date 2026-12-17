@@ -68,6 +68,7 @@ export const STATES = {
     shapes: [
       shape("o", "Pump house", "obstacle", area(EDGE), {
         obstacleType: "building",
+        height: 4,
       }),
     ],
   },
@@ -75,17 +76,23 @@ export const STATES = {
     shapes: [
       shape("o", "Canal", "obstacle", line([14, 98], [140, 50], [310, 74]), {
         obstacleType: "canal",
+        height: 0,
       }),
     ],
   },
   obstaclePoint: {
     shapes: [
-      shape("t1", "Neem", "obstacle", point(90, 76), { obstacleType: "tree" }),
+      shape("t1", "Neem", "obstacle", point(90, 76), {
+        obstacleType: "tree",
+        height: 9,
+      }),
       shape("t2", "Banyan", "obstacle", point(180, 56), {
         obstacleType: "tree",
+        height: 12,
       }),
       shape("t3", "Well", "obstacle", point(250, 96), {
         obstacleType: "other",
+        height: 1,
       }),
     ],
   },
@@ -121,7 +128,7 @@ export const STATES = {
       shape("o", "132 kV line", "obstacle", line([-60, 120], [400, 20]), {
         label: "132 kV line · voltage not known",
         obstacleType: "transmission-line",
-        statuses: ["to-check"],
+        height: 28,
       }),
     ],
   },
@@ -188,14 +195,14 @@ export const STATES = {
           [122, 124],
           [24, 128],
         ]),
-        { obstacleType: "building", statuses: ["to-check"] },
+        { obstacleType: "building" },
       ),
       shape("o2", "Canal", "obstacle", line([150, 110], [250, 60]), {
         obstacleType: "canal",
-        statuses: ["to-check"],
       }),
       shape("o3", "Neem", "obstacle", point(310, 86), {
         obstacleType: "tree",
+        height: 9,
         statuses: ["defect"],
       }),
     ],

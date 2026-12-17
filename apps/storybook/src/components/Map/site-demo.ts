@@ -37,6 +37,7 @@ export const point = (x: number, y: number): ShapeGeometry => ({
 export const PLOT_1: SiteShape = {
   id: "plot-1",
   name: "Plot 1",
+  folder: ["Boundaries"],
   use: "plot",
   statuses: ["repair"],
   geometry: area(
@@ -59,6 +60,7 @@ export const PLOT_1: SiteShape = {
 export const PLOT_2: SiteShape = {
   id: "plot-2",
   name: "Plot 2",
+  folder: ["Boundaries"],
   use: "plot",
   geometry: area([
     [480, 66],
@@ -71,6 +73,7 @@ export const PLOT_2: SiteShape = {
 export const PLOT_3: SiteShape = {
   id: "plot-3",
   name: "Plot 3",
+  folder: ["Boundaries"],
   use: "plot",
   geometry: area([
     [591, 223],
@@ -83,9 +86,9 @@ export const PLOT_3: SiteShape = {
 export const PUMP_HOUSE: SiteShape = {
   id: "pump-house",
   name: "Pump house",
+  folder: ["Obstacles"],
   use: "obstacle",
   obstacleType: "building",
-  statuses: ["to-check"],
   geometry: area([
     [185, 85],
     [243, 85],
@@ -97,18 +100,21 @@ export const PUMP_HOUSE: SiteShape = {
 export const POWER_LINE: SiteShape = {
   id: "power-line",
   name: "132 kV line",
+  folder: ["Obstacles"],
   label: "132 kV line · voltage not known",
   use: "obstacle",
   obstacleType: "transmission-line",
-  statuses: ["to-check"],
+  height: 28,
   geometry: line([-20, -8], [277, 10], [924, 57], [1200, 78]),
 };
 
 export const CANAL: SiteShape = {
   id: "canal",
   name: "Canal",
+  folder: ["Obstacles"],
   use: "obstacle",
   obstacleType: "canal",
+  height: 0,
   geometry: line([18, 464], [258, 426], [480, 452], [620, 485]),
 };
 
@@ -116,6 +122,7 @@ export const CANAL: SiteShape = {
 export const OPEN_BOUNDARY: SiteShape = {
   id: "polygon-0412",
   name: "Polygon 0412",
+  folder: ["Survey 2019"],
   use: "unmarked",
   statuses: ["defect"],
   geometry: line([831, 1], [900, 10], [899, 85], [860, 94]),
@@ -126,7 +133,13 @@ const unmarked = (
   id: string,
   name: string,
   geometry: ShapeGeometry,
-): SiteShape => ({ id, name, use: "unmarked", geometry });
+): SiteShape => ({
+  id,
+  name,
+  folder: ["Survey 2019"],
+  use: "unmarked",
+  geometry,
+});
 
 export const SITE: SiteShape[] = [
   PLOT_1,
@@ -138,13 +151,16 @@ export const SITE: SiteShape[] = [
   {
     id: "neem",
     name: "Neem",
+    folder: ["Obstacles"],
     use: "obstacle",
     obstacleType: "tree",
+    height: 9,
     geometry: point(80, 400),
   },
   {
     id: "old-fence",
     name: "Old fence",
+    folder: ["Boundaries"],
     use: "left-out",
     geometry: area([
       [28, 251],
@@ -189,6 +205,7 @@ export const SITE: SiteShape[] = [
   ].map(([x = 0, y = 0], i): SiteShape => ({
     id: `stone-${String(i + 1)}`,
     name: `Stone ${String(i + 1)}`,
+    folder: ["Survey 2019"],
     use: "left-out",
     geometry: point(x, y),
   })),

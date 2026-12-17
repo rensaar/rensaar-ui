@@ -512,6 +512,8 @@ export interface BulkBarProps extends ComponentPropsWithRef<"div"> {
   onClear: () => void;
   /** The clear button's name. Default "Clear selection". */
   clearLabel?: string;
+  /** Words for the clear button in place of its cross: "Done". */
+  clearText?: string;
   /** Names the bar for screen readers. Default "Bulk actions". */
   "aria-label"?: string;
 }
@@ -529,6 +531,7 @@ export function BulkBar({
   countLabel,
   onClear,
   clearLabel = "Clear selection",
+  clearText,
   "aria-label": label = "Bulk actions",
   className,
   children,
@@ -560,9 +563,13 @@ export function BulkBar({
         className="mx-1 hidden h-icon-lg w-px bg-inverse-divider tablet:block"
       />
       {children}
-      <BulkBarAction iconOnly aria-label={clearLabel} onClick={onClear}>
-        <Icon icon={X} />
-      </BulkBarAction>
+      {clearText ? (
+        <BulkBarAction onClick={onClear}>{clearText}</BulkBarAction>
+      ) : (
+        <BulkBarAction iconOnly aria-label={clearLabel} onClick={onClear}>
+          <Icon icon={X} />
+        </BulkBarAction>
+      )}
     </div>
   );
 }

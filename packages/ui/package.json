@@ -168,6 +168,10 @@
       "types": "./dist/components/Illustrations/index.d.ts",
       "import": "./dist/components/Illustrations/index.js"
     },
+    "./import-summary": {
+      "types": "./dist/components/ImportSummary/index.d.ts",
+      "import": "./dist/components/ImportSummary/index.js"
+    },
     "./inline-edit": {
       "types": "./dist/components/InlineEdit/index.d.ts",
       "import": "./dist/components/InlineEdit/index.js"
@@ -259,6 +263,10 @@
     "./select": {
       "types": "./dist/components/Select/index.d.ts",
       "import": "./dist/components/Select/index.js"
+    },
+    "./shape-list": {
+      "types": "./dist/components/ShapeList/index.d.ts",
+      "import": "./dist/components/ShapeList/index.js"
     },
     "./skeleton": {
       "types": "./dist/components/Skeleton/index.d.ts",

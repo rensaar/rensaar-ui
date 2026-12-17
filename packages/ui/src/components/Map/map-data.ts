@@ -21,15 +21,26 @@ export type MarkerKind = ShapeStatus | Exclude<ShapeChange, "unchanged">;
 
 const ORDER: readonly ShapeStatus[] = ["defect", "to-check", "repair"];
 
+/** An obstacle without a type or a height, which the confirmation needs. */
+export const lacksFacts = (shape: SiteShape): boolean =>
+  shape.use === "obstacle" &&
+  (shape.obstacleType === undefined || shape.height === undefined);
+
+/** A line that may be at any voltage: its setback is a guess until it is given. */
+export const lacksVoltage = (shape: SiteShape): boolean =>
+  shape.use === "obstacle" &&
+  shape.obstacleType === "transmission-line" &&
+  shape.voltage === undefined;
+
 /**
- * Everything to look at on a shape, the most urgent first. An obstacle without
- * a type is always something to check.
+ * Everything to look at on a shape, the most urgent first: what the app says,
+ * and the facts an obstacle lacks.
  */
 export function statusesOf(shape: SiteShape): ShapeStatus[] {
-  const untyped = shape.use === "obstacle" && !shape.obstacleType;
+  const incomplete = lacksFacts(shape) || lacksVoltage(shape);
   return ORDER.filter(
     (s) =>
-      shape.statuses?.includes(s) === true || (s === "to-check" && untyped),
+      shape.statuses?.includes(s) === true || (s === "to-check" && incomplete),
   );
 }
 
