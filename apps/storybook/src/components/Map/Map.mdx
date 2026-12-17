@@ -47,6 +47,10 @@ const imagery: MapImagery | undefined = tileAddress
 
 Without `imagery` the map is the plain ground, which is a full way to work and not an error. The attribution is ours, word for word as Esri asks. It shows while imagery is wanted and can't be turned off.
 
+When imagery fails, a notice says so, with Try again and a Dismiss button. Put away, it stays away until a failure after another try. The map never moves because a notice came; while one shows, the next fit keeps clear of it.
+
+Fitting keeps the site clear of the controls. On a map narrower than 600 px it only keeps clear of the top controls and the attribution, so the site may pass under the zoom and the Legend button, and the compass shows only once the map is turned.
+
 ## What it can show
 
 | Prop                   | Use                                                                            |

@@ -3,7 +3,7 @@
 "@rensaar/ui": minor
 ---
 
-Design system 3.33: the map over satellite imagery, and the pages of a site.
+Design system 3.34: the map over satellite imagery, and the pages of a site.
 
 - `SiteMap` draws a site's plots, obstacles and unmarked shapes over imagery or
   a plain ground, with selection, a Changes view, pick mode and previews of a
@@ -26,3 +26,7 @@ Design system 3.33: the map over satellite imagery, and the pages of a site.
   takes `clearText`.
 - New tokens: `color-map-*`, the map's sizes, dashes and effects, and
   `sheet-peek-height`.
+- Sizes follow the brand book: areas in hectares from a tenth of a hectare
+  (18.6 ha, 0.45 ha), in square metres below (300 m², 0.6 m²); lengths in
+  metres up to 9,999 m, then kilometres (12.40 km).
+- `MultiSelect` highlights the first match as people type, and Enter toggles it.

@@ -8,6 +8,7 @@ import {
   Satellite,
   Square,
   Tag,
+  X,
 } from "lucide-react";
 import { cn } from "../../lib/cn.ts";
 import { Button } from "../Button/Button.tsx";
@@ -54,7 +55,10 @@ const ATTRIBUTION =
 
 export function MapAttribution() {
   return (
-    <p className="absolute right-0 bottom-0 z-sticky m-0 max-w-full rounded-tl-sm bg-surface-overlay px-2 py-0.5 font-sans text-2xs text-default @max-tablet/map:left-0 @max-tablet/map:rounded-none @max-tablet/map:text-center">
+    <p
+      data-chrome="attribution"
+      className="absolute right-0 bottom-0 z-sticky m-0 max-w-full rounded-tl-sm bg-surface-overlay px-2 py-0.5 font-sans text-2xs text-default @max-tablet/map:left-0 @max-tablet/map:rounded-none @max-tablet/map:text-center"
+    >
       {ATTRIBUTION}
     </p>
   );
@@ -78,7 +82,11 @@ function MapStatus({
       )}
     >
       {children ? (
-        <div className="pointer-events-auto flex items-center gap-2 rounded-md py-1.5 pr-3 pl-3 font-sans text-sm text-strong glass-chrome has-[button]:pr-1.5">
+        <div
+          // The next fit goes under it. The map never moves because it came.
+          data-chrome="top"
+          className="pointer-events-auto flex items-center gap-2 rounded-md py-1.5 pr-3 pl-3 font-sans text-sm text-strong glass-chrome has-[button]:pr-1.5"
+        >
           {children}
         </div>
       ) : null}
@@ -89,9 +97,11 @@ function MapStatus({
 export function ImageryStatus({
   state,
   onRetry,
+  onDismiss,
 }: {
   state: ImageryState;
   onRetry: () => void;
+  onDismiss: () => void;
 }) {
   return (
     <MapStatus>
@@ -106,6 +116,15 @@ export function ImageryStatus({
           Imagery didn’t load. Shapes are on a plain ground.
           <Button variant="ghost" size="sm" onClick={onRetry}>
             Try again
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            iconOnly
+            aria-label="Dismiss"
+            onClick={onDismiss}
+          >
+            <Icon icon={X} />
           </Button>
         </>
       ) : null}

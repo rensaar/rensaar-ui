@@ -8,7 +8,7 @@ import {
 } from "@rensaar/ui";
 import preview from "../../../.storybook/preview";
 import { atMobile } from "../viewports";
-import { drag, LOADING, readMap } from "./map-play";
+import { drag, LOADING, readMap, voices } from "./map-play";
 import { manyShapes, STATES } from "./map-states";
 import { area, SITE } from "./site-demo";
 
@@ -278,6 +278,8 @@ export const Phone = meta.story({
   play: async ({ canvasElement }) => {
     const { c, map, isDrawn } = await readMap(canvasElement);
     await expect(c.getByRole("button", { name: "Legend" })).toBeVisible();
+    // With north up, a narrow map has no compass.
+    await expect(c.getByLabelText("North is up")).not.toBeVisible();
     // No room for the scale's button: the zoom stands up, and people pinch.
     await expect(
       c.queryByRole("button", { name: /choose a scale$/ }),
@@ -321,15 +323,22 @@ export const Picking = meta.story({
     },
   },
   play: async ({ canvasElement, args }) => {
-    const { c, map, says } = await readMap(canvasElement);
+    const { c, map } = await readMap(canvasElement);
+    // The keys go from the middle of the map outwards, so the order follows
+    // the fit: step until the shape is reached.
+    const said = (tag: string) =>
+      voices(canvasElement).some((voice) => voice.includes(tag));
+    const stepTo = async (tag: string) => {
+      for (let i = 0; i < 5 && !said(tag); i += 1)
+        await userEvent.keyboard("]");
+      await expect(said(tag)).toBe(true);
+    };
     map.focus();
-    await userEvent.keyboard("]]");
-    await says("Plot 3 · 91%");
+    await stepTo("Plot 3 · 91%");
     await userEvent.keyboard("{Enter}");
     await expect(args.pick?.onPick).toHaveBeenLastCalledWith("plot-3");
     // The shape being replaced can't replace itself.
-    await userEvent.keyboard("]]");
-    await says("Plot 2 · 91%");
+    await stepTo("Plot 2 · 91%");
     await userEvent.keyboard("{Enter}");
     await expect(args.pick?.onPick).toHaveBeenCalledTimes(1);
     await userEvent.keyboard("{Escape}");
@@ -352,6 +361,12 @@ export const ImageryNotLoaded = meta.story({
     ).toBeVisible();
     await userEvent.click(again);
     await waitFor(() => expect(again).not.toBeInTheDocument());
+    // It fails again, and is put away. The focus stays on the map.
+    await userEvent.click(
+      await c.findByRole("button", { name: "Dismiss" }, LOADING),
+    );
+    await expect(c.queryByRole("button", { name: "Try again" })).toBeNull();
+    await expect(c.getByRole("application")).toHaveFocus();
   },
 });
 

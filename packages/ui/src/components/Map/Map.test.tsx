@@ -39,13 +39,26 @@ describe("sizes", () => {
     expect(holed / whole).toBeCloseTo(0.75, 3);
   });
 
-  it("changes unit where the smaller one reads badly", () => {
-    expect(formatArea(310)).toBe("0.03 ha");
-    expect(formatArea(64)).toBe("64 m²");
-    expect(formatArea(186_000)).toBe("18.6 ha");
-    expect(formatLength(140.2)).toBe("140 m");
-    expect(formatLength(999.7)).toBe("1.00 km");
-    expect(formatLength(1_842)).toBe("1.84 km");
+  it.each([
+    [0.64, "0.6 m²"],
+    [0.96, "1 m²"],
+    [300, "300 m²"],
+    [999.6, "0.10 ha"],
+    [4_500, "0.45 ha"],
+    [9_960, "1.0 ha"],
+    [186_000, "18.6 ha"],
+  ])("writes %d m² as %s", (area, text) => {
+    expect(formatArea(area)).toBe(text);
+  });
+
+  it.each([
+    [140.2, "140 m"],
+    [1_742, "1,742 m"],
+    [9_999.4, "9,999 m"],
+    [9_999.6, "10.00 km"],
+    [12_400, "12.40 km"],
+  ])("writes %d m as %s", (length, text) => {
+    expect(formatLength(length)).toBe(text);
   });
 });
 
@@ -231,6 +244,22 @@ describe("imagery", () => {
       state().retry();
     });
     expect(state()).toMatchObject({ state: "quiet", broken: false });
+  });
+
+  it("puts the notice away until a failure after another try", () => {
+    const { state, error, wait } = start();
+    error();
+    act(() => {
+      state().dismiss();
+    });
+    error();
+    wait(20_000);
+    expect(state()).toMatchObject({ state: "quiet", broken: true });
+    act(() => {
+      state().retry();
+    });
+    error();
+    expect(state().state).toBe("failed");
   });
 
   it("has failed when the map has finished and no tile came", () => {

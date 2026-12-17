@@ -85,5 +85,9 @@ export function useImagery(map: MapLibre | null, wanted: boolean) {
     setState("quiet");
     setAttempt((n) => n + 1);
   }, []);
-  return { state, broken, attempt, retry };
+  /** Put the notice away. The next failure, after another try, brings it back. */
+  const dismiss = useCallback(() => {
+    setState("quiet");
+  }, []);
+  return { state, broken, attempt, retry, dismiss };
 }

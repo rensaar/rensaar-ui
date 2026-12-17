@@ -10,11 +10,18 @@ export interface FitPadding {
 
 /**
  * Room for the shapes between the controls on the map, measured as they are
- * now: the legend opens and folds, and a phone's sheet moves. Where the
- * controls leave next to nothing, the shapes go under them instead.
+ * now: the legend opens and folds, a notice comes and goes, and a phone's sheet
+ * moves. On a narrow map the controls at the bottom are small and in the
+ * corners, so the shapes may go under them. Where the controls leave next to
+ * nothing, the shapes go under them all.
  */
-export function fitPadding(root: Element, t: MapTokens): FitPadding {
+export function fitPadding(
+  root: Element,
+  t: MapTokens,
+  narrow: boolean,
+): FitPadding {
   const gap = t.number("space-4");
+  const side = narrow ? t.number("space-2") : gap;
   const least = t.number("space-12");
   const box = root.getBoundingClientRect();
   const parts = (name: string) =>
@@ -22,17 +29,18 @@ export function fitPadding(root: Element, t: MapTokens): FitPadding {
       el.getBoundingClientRect(),
     );
   const top =
-    Math.max(0, ...parts("top").map((el) => el.bottom - box.top)) + gap;
+    Math.max(0, ...parts("top").map((el) => el.bottom - box.top)) + side;
+  const foot = narrow ? "attribution" : "bottom";
   const bottom =
-    Math.max(0, ...parts("bottom").map((el) => box.bottom - el.top)) + gap;
-  const legend = root.querySelector("[data-legend-list]");
-  const left = Math.max(gap, legend?.getBoundingClientRect().width ?? 0);
+    Math.max(0, ...parts(foot).map((el) => box.bottom - el.top)) + gap;
+  const legend = narrow ? null : root.querySelector("[data-legend-list]");
+  const left = Math.max(side, legend?.getBoundingClientRect().width ?? 0);
   const tall = box.height - top - bottom >= least;
-  const wide = box.width - left - gap >= least;
+  const wide = box.width - left - side >= least;
   return {
-    top: tall ? top : gap,
-    bottom: tall ? bottom : gap,
-    left: wide ? left : gap,
-    right: gap,
+    top: tall ? top : side,
+    bottom: tall ? bottom : side,
+    left: wide ? left : side,
+    right: side,
   };
 }

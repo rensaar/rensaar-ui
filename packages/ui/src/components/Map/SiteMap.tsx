@@ -421,7 +421,7 @@ export function SiteMap({
         map,
         shapes.flatMap((s) => extentOf(s, view)),
         {
-          padding: fitPadding(own.current, t),
+          padding: fitPadding(own.current, t, compact),
           duration: 0,
           maxZoom: startZoom(t),
         },
@@ -450,13 +450,13 @@ export function SiteMap({
         map,
         those.flatMap((s) => extentOf(s, view)),
         {
-          padding: fitPadding(own.current, readMapTokens(own.current)),
+          padding: fitPadding(own.current, readMapTokens(own.current), compact),
           duration: FLIGHT,
           maxZoom: CLOSE,
         },
       );
     },
-    [map, byId, view],
+    [map, byId, view, compact],
   );
   useImperativeHandle(
     mapRef,
@@ -955,6 +955,12 @@ export function SiteMap({
                 .getSource<RasterTileSource>(IMAGERY)
                 ?.setTiles([imagery.tiles]);
             tiles.retry();
+            // The notice takes its buttons with it.
+            surface.current?.focus({ preventScroll: true });
+          }}
+          onDismiss={() => {
+            tiles.dismiss();
+            surface.current?.focus({ preventScroll: true });
           }}
         />
 
@@ -987,7 +993,13 @@ export function SiteMap({
                   bearing={-bearing}
                   onReset={() => {
                     map?.easeTo({ bearing: 0, duration: FLIGHT });
+                    // On a narrow map it goes once north is up.
+                    if (compact)
+                      surface.current?.focus({ preventScroll: true });
                   }}
+                  className={
+                    bearing % 360 === 0 ? "@max-tablet/map:hidden" : undefined
+                  }
                 />
                 {scale === undefined ? null : (
                   <ScaleBar metresPerPixel={metresPerPixel(zoom, latitude)} />

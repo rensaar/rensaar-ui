@@ -16,16 +16,23 @@ const hundredths = new Intl.NumberFormat("en-IN", {
 
 export const formatCount = (n: number): string => whole.format(n);
 
-/** Land in hectares: "18.6 ha", "0.03 ha". Less than a hundredth is in "64 m²". */
+/**
+ * Land as the brand book writes it: "18.6 ha", "0.45 ha", then "300 m²" below a
+ * tenth of a hectare and "0.6 m²" below one. The unit follows the rounded size,
+ * so that 9,996 m² is "1.0 ha".
+ */
 export function formatArea(squareMetres: number): string {
+  if (Math.round(squareMetres * 10) < 10)
+    return `${tenths.format(squareMetres)} m²`;
+  if (Math.round(squareMetres) < HECTARE / 10)
+    return `${whole.format(squareMetres)} m²`;
   const hectares = squareMetres / HECTARE;
-  if (hectares < 0.01) return `${whole.format(squareMetres)} m²`;
-  return `${(hectares < 0.1 ? hundredths : tenths).format(hectares)} ha`;
+  return `${(Math.round(hectares * 100) < 100 ? hundredths : tenths).format(hectares)} ha`;
 }
 
-/** "140 m", "1.84 km". */
+/** "140 m", "1,742 m", then "12.40 km" from 10,000 m. */
 export function formatLength(metres: number): string {
-  return Math.round(metres) < 1_000
+  return Math.round(metres) < 10_000
     ? `${whole.format(metres)} m`
     : `${hundredths.format(metres / 1_000)} km`;
 }

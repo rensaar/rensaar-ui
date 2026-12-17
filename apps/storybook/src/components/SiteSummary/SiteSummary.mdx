@@ -28,7 +28,7 @@ import { SiteRevisions, SiteSummary } from "@rensaar/ui";
 
 - `area` counts shared land once and `outerEdge` leaves out shared edges, so your app works them out. When the plots add up to more, the panel says so.
 - Keep one `shown` for the preview, and give it to the map's `layers` too. The switch here and the one in Map layers are the same.
-- With one plot or obstacle in `selectedIds`, its record comes first, to read. `setbackOf` words an obstacle's setback: your app has the table.
+- With one plot or obstacle in `selectedIds`, its record comes first, to read: what it is and its folder, then its facts. A plot lists its area, perimeter, holes and overlaps; an obstacle its type, size, height, width, voltage and current, as it has them. `setbackOf` words an obstacle's setback: your app has the table.
 - A transmission line whose voltage isn't known is flagged until it is given.
 - `onDownload` should give the file exactly as it was uploaded, under its own name.
 

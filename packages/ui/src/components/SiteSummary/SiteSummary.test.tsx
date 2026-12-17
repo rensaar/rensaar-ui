@@ -85,6 +85,52 @@ describe("SiteSummary", () => {
     rerender(<SiteSummary shapes={[{ ...LINE, voltage: 132 }]} {...props} />);
     expect(screen.queryByText(/voltage not known/)).not.toBeInTheDocument();
   });
+
+  it("lists a plot's holes and overlaps under what it is and its folder", () => {
+    const props = { area: 0, outerEdge: 0, selectedIds: ["a"] };
+    const plot = square("a", "Plot 1", {
+      folder: ["Land", "Boundaries"],
+      overlaps: [{ id: "b", name: "Plot 2", area: 4_000 }],
+    });
+    render(<SiteSummary shapes={[plot]} {...props} />);
+    const record = screen.getByRole("region", { name: "Selected plot" });
+    expect(within(record).getByText("Plot · from Boundaries")).toBeVisible();
+    expect(record).toHaveTextContent("HolesNone");
+    expect(record).toHaveTextContent("OverlapsPlot 2 · 0.40 ha");
+  });
+
+  it("gives an obstacle only the facts its form and type have", () => {
+    const props = { area: 0, outerEdge: 0, selectedIds: ["line"] };
+    const terms = () =>
+      within(screen.getByRole("region", { name: "Selected obstacle" }))
+        .getAllByRole("term")
+        .map((term) => term.textContent);
+    const { rerender } = render(
+      <SiteSummary
+        shapes={[{ ...LINE, voltage: 132 }]}
+        setbackOf={() => "Default for 132 kV"}
+        {...props}
+      />,
+    );
+    expect(terms()).toEqual([
+      "Type",
+      "Length",
+      "Height",
+      "Voltage",
+      "Current",
+      "Setback",
+    ]);
+    const tree: SiteShape = {
+      id: "line",
+      name: "Tree",
+      use: "obstacle",
+      obstacleType: "tree",
+      height: 9,
+      geometry: { type: "Point", coordinates: [77, 14] },
+    };
+    rerender(<SiteSummary shapes={[tree]} {...props} />);
+    expect(terms()).toEqual(["Type", "Height"]);
+  });
 });
 
 describe("SiteRevisions", () => {

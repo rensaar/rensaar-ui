@@ -46,16 +46,22 @@ export const Card = meta.story({
   parameters: { controls: { disable: true } },
   render: (args) => (
     <div className="flex flex-wrap items-start gap-5">
-      <div className="w-canvas-inspector-width overflow-hidden rounded-lg border border-strong">
-        <SiteSummary
-          {...args}
-          buildable={{
-            area: BUILDABLE_AREA,
-            shown: true,
-            onShownChange: fn(),
-          }}
-        />
-      </div>
+      {[[], ["pump-house"], ["plot-2"]].map((selectedIds) => (
+        <div
+          key={selectedIds.join() || "none"}
+          className="w-canvas-inspector-width overflow-hidden rounded-lg border border-strong"
+        >
+          <SiteSummary
+            {...args}
+            selectedIds={selectedIds}
+            buildable={{
+              area: BUILDABLE_AREA,
+              shown: true,
+              onShownChange: fn(),
+            }}
+          />
+        </div>
+      ))}
       <div className="w-canvas-inspector-width overflow-hidden rounded-lg border border-strong">
         <SiteRevisions revisions={REVISIONS} onDownload={fn()} />
       </div>

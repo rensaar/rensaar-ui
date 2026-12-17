@@ -100,7 +100,7 @@ export function found(filter: ShapeFilter, n: number): string {
     case "match":
       return `${countOf(n, "match", "matches")} to answer`;
     case "facts":
-      return `${countOf(n, "obstacle")} without a type or height`;
+      return `${countOf(n, "obstacle")} missing a type or height`;
     case "joined":
       return `${countOf(n, "joined plot")} to check`;
     case "overlap":
@@ -118,7 +118,7 @@ export const NAMES: Record<ShapeFilter, string> = {
   problem: "shapes with a problem",
   defect: "shapes with an open defect",
   match: "matches to answer",
-  facts: "obstacles without a type or height",
+  facts: "obstacles missing a type or height",
   joined: "joined plots to check",
   overlap: "overlapping plots",
 };
@@ -133,7 +133,7 @@ export const EMPTY: Record<ShapeFilter, string> = {
   problem: "No problems left",
   defect: "No open defects",
   match: "No matches to answer",
-  facts: "Every obstacle has a type and a height",
+  facts: "No obstacles missing a type or height",
   joined: "No joined plots to check",
   overlap: "No plots overlap",
 };

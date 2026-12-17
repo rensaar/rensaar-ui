@@ -21,7 +21,13 @@ import {
 } from "../DescriptionList/DescriptionList.tsx";
 import { Icon } from "../Icon/Icon.tsx";
 import { Inspector, InspectorHeader } from "../Inspector/Inspector.tsx";
-import { formatArea, formatCount, lengthOf, sizeOf } from "../Map/describe.ts";
+import {
+  formatArea,
+  formatCount,
+  formatLength,
+  lengthOf,
+  sizeOf,
+} from "../Map/describe.ts";
 import { areaOf, rings } from "../Map/geometry.ts";
 import { lacksVoltage } from "../Map/map-data.ts";
 import { OBSTACLES } from "../Map/map-icons.ts";
@@ -204,7 +210,7 @@ export function SiteSummary({
           <DescriptionItem>
             <DescriptionTerm>Outer edge</DescriptionTerm>
             <DescriptionDetails numeric>
-              {formatCount(outerEdge)} m
+              {formatLength(outerEdge)}
             </DescriptionDetails>
           </DescriptionItem>
           <DescriptionItem>
@@ -275,7 +281,7 @@ export function SiteSummary({
                   </div>
                   <p className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted tabular-nums">
                     <span>
-                      Perimeter {formatCount(lengthOf(plot.geometry))} m
+                      Perimeter {formatLength(lengthOf(plot.geometry))}
                     </span>
                     {holes > 0 ? <span>{count(holes, "hole")}</span> : null}
                     {plot.overlaps?.map((other) => (
@@ -348,6 +354,13 @@ export function SiteSummary({
   );
 }
 
+/** A line of a record. One without a value is left out. */
+interface Fact {
+  term: string;
+  value: ReactNode;
+  numeric?: boolean;
+}
+
 /** What is selected, to read: changing it starts an import. */
 function SelectedRecord({
   ref,
@@ -364,41 +377,60 @@ function SelectedRecord({
   onShow?: (id: string) => void;
   onEditFacts?: () => void;
 }) {
-  const { geometry, obstacleType, height, overlaps = [] } = shape;
+  const { geometry, obstacleType: type, overlaps = [] } = shape;
   const plot = shape.use === "plot";
-  const type = plot
-    ? "Plot"
-    : obstacleType
-      ? OBSTACLES[obstacleType].label
-      : "Obstacle";
-  const size = sizeOf(geometry);
+  const folder = shape.folder?.at(-1);
   const holes = rings(geometry).length - 1;
-  const facts: [string, ReactNode][] = plot
+  const metres = (n: number | undefined) =>
+    n === undefined ? undefined : `${String(n)} m`;
+  const facts: Fact[] = plot
     ? [
-        ["Area", formatArea(areaOf(geometry))],
-        ["Perimeter", `${formatCount(lengthOf(geometry))} m`],
-        ...(holes > 0
-          ? [["Holes", formatCount(holes)] as [string, string]]
-          : []),
-        ...(overlaps.length > 0
-          ? [
-              [
-                "Overlaps",
-                overlaps.map((other) => (
+        { term: "Area", value: formatArea(areaOf(geometry)), numeric: true },
+        {
+          term: "Perimeter",
+          value: formatLength(lengthOf(geometry)),
+          numeric: true,
+        },
+        { term: "Holes", value: holes > 0 ? formatCount(holes) : "None" },
+        {
+          term: "Overlaps",
+          value:
+            overlaps.length > 0
+              ? overlaps.map((other) => (
                   <span key={other.id} className="block">
                     {other.name} · {formatArea(other.area)}
                   </span>
-                )),
-              ] as [string, ReactNode],
-            ]
-          : []),
+                ))
+              : undefined,
+        },
       ]
     : [
-        ["Type", type],
-        ...(height === undefined
-          ? []
-          : [["Height", `${String(height)} m`] as [string, string]]),
-        ...(setback ? [["Setback", setback] as [string, ReactNode]] : []),
+        { term: "Type", value: type && OBSTACLES[type].label },
+        {
+          term: geometry.type === "Polygon" ? "Area" : "Length",
+          value: sizeOf(geometry),
+          numeric: true,
+        },
+        { term: "Height", value: metres(shape.height), numeric: true },
+        {
+          term: "Width",
+          value:
+            geometry.type === "LineString" ? metres(shape.width) : undefined,
+          numeric: true,
+        },
+        ...(type === "transmission-line"
+          ? [
+              {
+                term: "Voltage",
+                value:
+                  shape.voltage === undefined
+                    ? "Not known"
+                    : `${String(shape.voltage)} kV`,
+              },
+              { term: "Current", value: shape.current ?? "AC" },
+            ]
+          : []),
+        { term: "Setback", value: setback },
       ];
   return (
     <Inspector
@@ -416,8 +448,8 @@ function SelectedRecord({
         }
         title={shape.name}
         description={[
-          type,
-          size && geometry.type === "Polygon" ? `area ${size}` : size,
+          plot ? "Plot" : "Obstacle",
+          folder ? `from ${folder}` : undefined,
         ]
           .filter(Boolean)
           .join(" · ")}
@@ -437,12 +469,16 @@ function SelectedRecord({
       />
       <div className="grid gap-3 px-4 pt-3 pb-4">
         <DescriptionList size="sm">
-          {facts.map(([term, value]) => (
-            <DescriptionItem key={term}>
-              <DescriptionTerm>{term}</DescriptionTerm>
-              <DescriptionDetails>{value}</DescriptionDetails>
-            </DescriptionItem>
-          ))}
+          {facts.map(({ term, value, numeric = false }) =>
+            value === undefined ? null : (
+              <DescriptionItem key={term}>
+                <DescriptionTerm>{term}</DescriptionTerm>
+                <DescriptionDetails numeric={numeric}>
+                  {value}
+                </DescriptionDetails>
+              </DescriptionItem>
+            ),
+          )}
         </DescriptionList>
         {onShow || onEditFacts ? (
           <div className="flex flex-wrap gap-2">

@@ -29,7 +29,13 @@ import {
   type InspectorProps,
   InspectorSection,
 } from "../Inspector/Inspector.tsx";
-import { formatArea, formatCount, lengthOf, sizeOf } from "../Map/describe.ts";
+import {
+  formatArea,
+  formatCount,
+  formatLength,
+  lengthOf,
+  sizeOf,
+} from "../Map/describe.ts";
 import { areaOf } from "../Map/geometry.ts";
 import { OBSTACLES, USES } from "../Map/map-icons.ts";
 import { MapSwatch } from "../Map/MapSwatch.tsx";
@@ -107,7 +113,7 @@ function describe(shape: SiteShape): string {
 }
 
 const perimeterOf = (shape: SiteShape) =>
-  `${formatCount(lengthOf(shape.geometry))} m`;
+  formatLength(lengthOf(shape.geometry));
 
 /**
  * What is selected on the map or in the list: what it is for, its facts, and

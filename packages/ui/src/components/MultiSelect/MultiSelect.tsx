@@ -397,17 +397,24 @@ function TagsField({
       ? found
       : [{ value: CREATE, label: creating }, ...found];
   }, [options, unfiltered, query, filter, creating, failed]);
-  // What Enter does for someone who only types: add the text, choose the option
-  // it names, or search again.
+  // What typing highlights, for Enter: the row that adds the text, which is
+  // only there when no option has that name; with `creatable`, the option of
+  // that name, unless it is chosen already; otherwise the first option that
+  // matches and can be chosen. While a server looks, the list is still the last
+  // search's, so nothing.
   const offered =
     creating !== undefined || failed
       ? 0
-      : own.creatable && query.trim() !== ""
-        ? shown.findIndex(
-            (o) =>
-              !o.disabled && !chosen.includes(o) && sameText(o.label, query),
-          )
-        : -1;
+      : query.trim() === "" || news.searching !== undefined
+        ? -1
+        : own.creatable
+          ? shown.findIndex(
+              (o) =>
+                !o.disabled && !chosen.includes(o) && sameText(o.label, query),
+            )
+          : shown.findIndex((o) => !o.disabled);
+  /** The highlight came from typing, not from the arrow keys. */
+  const typed = useRef(false);
 
   const choose = (option: MultiSelectOption) => {
     if (option.value === RETRY) retry();
@@ -443,8 +450,8 @@ function TagsField({
       const enter = type === useCombobox.stateChangeTypes.InputKeyDownEnter;
       if (!enter && type !== useCombobox.stateChangeTypes.ItemClick)
         return changes;
-      // Pressed before the answer came: what was typed stays.
-      if (enter && loadOptions && before.highlightedIndex < 0) return before;
+      // With nothing highlighted, Enter does nothing. (downshift would close.)
+      if (enter && before.highlightedIndex < 0) return before;
       // Stay open, on the same option, with the query cleared.
       return {
         ...changes,
@@ -535,6 +542,7 @@ function TagsField({
               // Here, not in onStateChange: that comes after the render, which
               // would put the old text back over the next letter.
               setQuery(event.currentTarget.value);
+              typed.current = true;
             },
             onBlur: (event: FocusEvent<HTMLElement>) => {
               // What was typed only searches; left behind it would look chosen.
@@ -543,13 +551,14 @@ function TagsField({
             },
             onKeyDown: (event) => {
               const active = shown[highlightedIndex];
+              if (event.key.startsWith("Arrow")) typed.current = false;
               if (
                 event.key === " " &&
                 isOpen &&
                 active &&
                 !active.disabled &&
                 // Highlighted by typing: the space is part of the text.
-                highlightedIndex !== offered
+                !(typed.current && highlightedIndex === offered)
               ) {
                 event.preventDefault();
                 choose(active);

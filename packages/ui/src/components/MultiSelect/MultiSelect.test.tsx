@@ -137,6 +137,37 @@ describe("MultiSelect with a mouse", () => {
     expect(input).toHaveValue("");
   });
 
+  it("highlights the first match that can be chosen, for Enter to toggle", async () => {
+    const user = userEvent.setup();
+    const onValuesChange = vi.fn();
+    render(
+      <MultiSelect
+        aria-label="Regions"
+        options={[
+          { value: "a", label: "Rajkot", disabled: true },
+          { value: "b", label: "Rajasthan" },
+          { value: "c", label: "Rajnandgaon" },
+        ]}
+        onValuesChange={onValuesChange}
+      />,
+    );
+    const input = screen.getByRole("combobox");
+    const highlighted = () => input.getAttribute("aria-activedescendant");
+    await user.type(input, "raj");
+    expect(highlighted()).toBe(
+      screen.getByRole("option", { name: "Rajasthan" }).id,
+    );
+    await user.type(input, "n");
+    expect(highlighted()).toBe(screen.getByRole("option").id);
+    await user.type(input, "x{Enter}");
+    expect(highlighted()).toBe("");
+    expect(onValuesChange).not.toHaveBeenCalled();
+    expect(input).toHaveValue("rajnx");
+    await user.type(input, "{Backspace}{Enter}");
+    expect(onValuesChange).toHaveBeenLastCalledWith(["c"]);
+    expect(input).toHaveAttribute("aria-expanded", "true");
+  });
+
   it("chooses everything from its first row, but nothing disabled", async () => {
     const user = userEvent.setup();
     const onValuesChange = vi.fn();
