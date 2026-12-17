@@ -256,6 +256,10 @@
       "types": "./dist/components/RecordList/index.d.ts",
       "import": "./dist/components/RecordList/index.js"
     },
+    "./review-layout": {
+      "types": "./dist/components/ReviewLayout/index.d.ts",
+      "import": "./dist/components/ReviewLayout/index.js"
+    },
     "./segmented-control": {
       "types": "./dist/components/SegmentedControl/index.d.ts",
       "import": "./dist/components/SegmentedControl/index.js"
@@ -271,6 +275,10 @@
     "./shape-list": {
       "types": "./dist/components/ShapeList/index.d.ts",
       "import": "./dist/components/ShapeList/index.js"
+    },
+    "./site-summary": {
+      "types": "./dist/components/SiteSummary/index.d.ts",
+      "import": "./dist/components/SiteSummary/index.js"
     },
     "./skeleton": {
       "types": "./dist/components/Skeleton/index.d.ts",

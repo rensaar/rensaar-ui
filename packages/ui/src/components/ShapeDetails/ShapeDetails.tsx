@@ -1,6 +1,14 @@
 "use client";
 
-import { type ReactNode, useState } from "react";
+import {
+  type FocusEvent,
+  type ReactNode,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { cn } from "../../lib/cn.ts";
+import { useMergedRefs } from "../../lib/refs.ts";
 import { LocateFixed, MousePointerClick, Undo2 } from "lucide-react";
 import { Button } from "../Button/Button.tsx";
 import { Checkbox } from "../Checkbox/Checkbox.tsx";
@@ -117,8 +125,34 @@ export function ShapeDetails({
   match,
   joined,
   setbackNotKnown,
-  ...props
+  ref,
+  onFocus,
+  onBlur,
+  className,
+  ...rest
 }: ShapeDetailsProps) {
+  // A fix takes its own button away. The focus then stays in the details,
+  // rather than going back to the top of the page.
+  const root = useRef<HTMLElement>(null);
+  const inside = useRef(false);
+  useLayoutEffect(() => {
+    if (inside.current && document.activeElement === document.body)
+      root.current?.focus();
+  });
+  const props = {
+    ...rest,
+    ref: useMergedRefs(root, ref),
+    tabIndex: -1,
+    className: cn("focus-visible:focus-inside", className),
+    onFocus: (event: FocusEvent<HTMLElement>) => {
+      inside.current = true;
+      onFocus?.(event);
+    },
+    onBlur: (event: FocusEvent<HTMLElement>) => {
+      inside.current = false;
+      onBlur?.(event);
+    },
+  };
   const [only] = shapes;
   if (!only)
     return (

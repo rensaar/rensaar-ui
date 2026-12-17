@@ -192,11 +192,14 @@ export function ShapeList({
 
   const [scrolled, setScrolled] = useState({ top: 0, height: TALL });
   const [rowHeight, setRowHeight] = useState(ROW);
+  // Behind another tab, or before its column has a width, nothing can be measured.
+  const [sized, setSized] = useState(false);
   useLayoutEffect(() => {
     const box = scroller.current;
     const list = tree.current;
     if (!box || !list) return;
     const measure = () => {
+      setSized(box.clientWidth > 0);
       // Fingers get taller rows.
       const row = list.querySelector<HTMLElement>("[role=treeitem]");
       if (row && row.offsetHeight > 0) setRowHeight(row.offsetHeight);
@@ -294,8 +297,8 @@ export function ShapeList({
     };
   });
   useEffect(() => {
-    revealLatest.current?.();
-  }, [latest]);
+    if (sized) revealLatest.current?.();
+  }, [latest, sized]);
 
   // --- Selecting -----------------------------------------------------------
 
