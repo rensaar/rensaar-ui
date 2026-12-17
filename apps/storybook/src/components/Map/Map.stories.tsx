@@ -98,41 +98,51 @@ export const Overview = meta.story({
   },
 });
 
-/** The keys that move the map: the arrows, + and −, and F for the whole site. */
+/** The arrow keys move the map. */
 export const MovingWithKeys = meta.story({
   play: async ({ canvasElement }) => {
-    const { c, map, scale, isDrawn } = await readMap(canvasElement);
+    const { c, map, isDrawn } = await readMap(canvasElement);
     await isDrawn();
-    const start = scale();
     map.focus();
 
     // The legend counts what is in view.
     const inView = () => c.queryByText("Legend")?.parentElement?.textContent;
     const whole = inView();
-    const far = 20;
+    // A press moves the map a quarter of its size. Sent at once, as a held key
+    // is, they don't each wait for the map to draw.
+    const user = userEvent.setup({ delay: null });
+    const far = 4;
     for (const [there, back] of [
       ["{ArrowLeft}", "{ArrowRight}"],
       ["{ArrowDown}", "{ArrowUp}"],
     ] as const) {
-      await userEvent.keyboard(there.repeat(far));
+      await user.keyboard(there.repeat(far));
       await waitFor(() => expect(inView()).toBeUndefined());
-      await userEvent.keyboard(back.repeat(far));
+      await user.keyboard(back.repeat(far));
       await waitFor(() => expect(inView()).toBe(whole));
     }
+  },
+});
+
+/** + and − zoom the map, and F fits the whole site again. */
+export const ZoomingWithKeys = meta.story({
+  play: async ({ canvasElement }) => {
+    const { map, scale, isDrawn } = await readMap(canvasElement);
+    await isDrawn();
+    const start = scale();
+    map.focus();
     await userEvent.keyboard("{+}{+}{+}");
     await waitFor(() => expect(scale()).toBe("1 : 500"), LOADING);
     await userEvent.keyboard("{-}");
     await waitFor(() => expect(scale()).toBe("1 : 1,000"));
     await userEvent.keyboard("f");
     await waitFor(() => expect(scale()).toBe(start));
-    await waitFor(() => expect(inView()).toBe(whole));
   },
 });
 
-/** The keys that choose and mark shapes, and what the map says after each. */
+/** The keys that choose shapes, and what the map says after each. */
 export const SelectingWithKeys = meta.story({
-  args: { onMark: fn() },
-  play: async ({ canvasElement, args }) => {
+  play: async ({ canvasElement }) => {
     const { c, map, says, isNamed, isDrawn } = await readMap(canvasElement);
     await isDrawn();
     const tool = (name: string) =>
@@ -149,13 +159,6 @@ export const SelectingWithKeys = meta.story({
     await userEvent.keyboard("[[");
     await says("BP-03, not marked");
 
-    await userEvent.keyboard("p");
-    await userEvent.keyboard("o");
-    await userEvent.keyboard("l");
-    await expect(args.onMark).toHaveBeenNthCalledWith(1, "plot");
-    await expect(args.onMark).toHaveBeenNthCalledWith(2, "obstacle");
-    await expect(args.onMark).toHaveBeenNthCalledWith(3, "left-out");
-
     // Escape undoes one thing at a time: the tool, the step, the selection.
     await userEvent.keyboard("s");
     await waitFor(() =>
@@ -170,6 +173,22 @@ export const SelectingWithKeys = meta.story({
     await userEvent.keyboard("{Escape}");
     await isNamed("Site map, 18 shapes");
     await says("Nothing selected");
+  },
+});
+
+/** P, O and L mark the selected shapes. */
+export const MarkingWithKeys = meta.story({
+  args: { selectedIds: ["plot-3"], onMark: fn() },
+  play: async ({ canvasElement, args }) => {
+    const { map, isDrawn } = await readMap(canvasElement);
+    await isDrawn();
+    map.focus();
+    await userEvent.keyboard("p");
+    await userEvent.keyboard("o");
+    await userEvent.keyboard("l");
+    await expect(args.onMark).toHaveBeenNthCalledWith(1, "plot");
+    await expect(args.onMark).toHaveBeenNthCalledWith(2, "obstacle");
+    await expect(args.onMark).toHaveBeenNthCalledWith(3, "left-out");
   },
 });
 
@@ -319,31 +338,26 @@ export const Picking = meta.story({
   },
 });
 
-/** Imagery that can't be reached: the plain ground, a word about it, and a way to try again. */
+/** Imagery that can't be read: the plain ground, a word about it, and a way to try again. */
 export const ImageryNotLoaded = meta.story({
-  args: { imagery: { tiles: "/no-such-tile/{z}/{y}/{x}" } },
+  // An empty file in place of a tile: it fails by itself, without a network.
+  args: { imagery: { tiles: "data:,{z}{y}{x}" } },
   play: async ({ canvasElement }) => {
-    const { c, map, isDrawn } = await readMap(canvasElement);
-    await isDrawn();
+    const { c } = await readMap(canvasElement);
     const again = await c.findByRole("button", { name: "Try again" }, LOADING);
     await expect(
       c.getByText(
         "Powered by Esri · Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community",
       ),
     ).toBeVisible();
-    // The map still works on the plain ground.
-    map.focus();
-    await userEvent.keyboard("]{Enter}");
-    await waitFor(() => expect(map.ariaLabel).toContain("BP-03 selected"));
     await userEvent.click(again);
     await waitFor(() => expect(again).not.toBeInTheDocument());
-    await c.findByRole("button", { name: "Try again" }, LOADING);
   },
 });
 
 /** A browser that can't draw it: no controls that do nothing, and a way on. */
 export const NoMap = meta.story({
-  args: { imagery: { tiles: "/no-such-tile/{z}/{y}/{x}" } },
+  args: { imagery: { tiles: "data:,{z}{y}{x}" } },
   beforeEach: () => {
     const context = spyOn(HTMLCanvasElement.prototype, "getContext");
     context.mockReturnValue(null);

@@ -5,6 +5,10 @@ import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
 
+// Never real imagery, whatever this machine has set: no test uses the network.
+// Storybook hands its variables to the stories, so it is cleared before that.
+process.env.STORYBOOK_MAP_TILES = "";
+
 const configDir = path.join(import.meta.dirname, ".storybook");
 
 // A headless browser draws maps on the processor, and every page shares it. So

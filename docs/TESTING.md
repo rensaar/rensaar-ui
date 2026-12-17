@@ -43,6 +43,15 @@ Chromium, which can. Tests run in no other browser.
 **One behaviour, one test.** If a story already opens the dialog, presses
 Escape and checks the focus, a unit test of the same thing is a copy.
 
+## The same result everywhere
+
+- **No test depends on speed, the clock or the machine.** It gives the same
+  result on a fast laptop and on CI's slow one, with or without your own
+  environment settings. One that can't is not a test: change it or remove it.
+- **No test uses the network,** or real map data. CI has no imagery and no key.
+  Maps in stories draw made-up shapes on the plain ground, and a person looks
+  at real imagery on their own machine.
+
 ## Unit tests
 
 - **Act and check as a person would:** find things by role and name, click,
@@ -120,6 +129,15 @@ Neither can tell whether a test is worth having. That is still your job.
 - Before a story presses or drags on a map, wait for `isDrawn()` from
   `map-play.ts`. CI takes seconds to draw a new map, and until then there is
   nothing to press.
+- A story that times out keeps running, and presses its keys in the next one. When
+  several fail together, start with the first.
+- Before you push a change to a map or its stories, run them as a slow machine
+  would. None may come near its time limit. On a Mac:
+
+  ```bash
+  taskpolicy -b pnpm --filter @rensaar/storybook exec vitest run --project "storybook-maps-*"
+  ```
+
 - Build expensive things, such as the stylesheet, once for each file, not once
   for each test.
 
