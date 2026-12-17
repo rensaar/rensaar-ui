@@ -35,10 +35,15 @@ Answer these in order. Stop at the first "no".
 | Generated files out of date                                                      | `pnpm tokens:check`                                                                      |
 | Exports, types, `"use client"`, installing the packages, the pages in a real app | `pnpm check:package` and `pnpm test:smoke`                                               |
 | Whether it looks like the design card                                            | A person, with screenshots ([ADR 0014](adr/0014-compare-components-with-their-cards.md)) |
+| What a map draws: fills, lines, hatches, markers, labels                         | A person, with screenshots                                                               |
 
 Unit tests run in jsdom, which has no layout and does not load our CSS. It
 can't see a size, a colour, a hidden element or a breakpoint. Stories run in
 Chromium, which can. Tests run in no other browser.
+
+A map draws on a canvas, where no check in a story can see it. In December
+2026 we planted four faults in what the map draws, and no test noticed any of
+them. Look at the map instead; don't add checks of its pixels.
 
 **One behaviour, one test.** If a story already opens the dialog, presses
 Escape and checks the focus, a unit test of the same thing is a copy.
@@ -92,7 +97,7 @@ is rendered and checked with axe in both themes.
   menu, the stacked buttons, nothing running off the screen. It pins the width
   with `atMobile`, `atTablet` or `atDesktop`, and measures the change in `play`.
 - **Never pin the theme to test it.** Every tested story already runs in light
-  and dark. A story that pins one runs twice and gives the same result both
+  and dark, except map stories (see Speed). A story that pins one runs twice and gives the same result both
   times.
 - **A story that only shows something another story already tests is not a
   test.** Keep it if it helps people, and mark it:
@@ -122,10 +127,21 @@ Neither can tell whether a test is worth having. That is still your job.
 
 - If a test needs more than a second, find out why before you merge it.
 - Never raise a time limit to make a test pass. The slow part is the problem.
+- **The test step has a budget of 5 minutes** on CI, for every package
+  together. When a change takes it over, make the tests faster or fewer before
+  you merge it; don't raise the budget.
 - A story file that draws a `SiteMap` has `tags: ["map"]` in its meta. Those
   stories run after the others, one page at a time, because a headless browser
   draws maps on the processor and slows every test beside it. A `!test` story
   can't go in such a file: the tag would run it.
+- Map stories run in light only. A map story's checks give the same result in
+  either theme, and `pnpm check:contrast` measures the map's colours in both.
+  Only a story tagged `in-dark` also runs in dark: `ImageryNotLoaded`, which
+  has the most of the map's controls on show. Don't tag another without a fault
+  that only it would catch.
+- A map story that only shows a state, and checks nothing, goes in a file whose
+  meta is `tags: ["!test"]` and has no `"map"` tag, as `MapStates.stories.tsx`
+  does.
 - Before a story presses or drags on a map, wait for `isDrawn()` from
   `map-play.ts`. CI takes seconds to draw a new map, and until then there is
   nothing to press.
