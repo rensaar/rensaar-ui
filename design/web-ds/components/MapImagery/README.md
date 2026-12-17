@@ -9,6 +9,8 @@ What the user sees before, without and instead of imagery. Shapes never wait for
 - **Loaded.** No chip.
 - **Failed.** After 10 s, or when tile errors outnumber loaded tiles, the chip says "Imagery didn’t load. Shapes are on a plain ground." with **Try again**. The icon is `image-off` in `color-warning`.
   - Single missing tiles show the plain ground in their place with no message.
+  - It has a **Dismiss** (✕) button. Dismissed, it stays away until the next failure after Try again or a reload.
+  - **The map never moves because a notice appears.** No refit, no pan: moving the map unasked loses the user's place. While the notice shows, it counts as top chrome for the *next* fit (Fit the site, Zoom to selection, flying to a shape); a label under it in the meantime is fine.
   - The attribution stays while any tile is shown.
 - **None.** With no imagery key, or with Plain chosen in Map layers, the map is the plain ground with no chip and no attribution.
   - Without a key, the Map layers menu shows Imagery as unavailable: "Imagery is not set up for this workspace."

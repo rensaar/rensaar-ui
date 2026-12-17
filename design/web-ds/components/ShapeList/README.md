@@ -25,6 +25,15 @@ Built on the LayerPanel row:
 - **Empty filters** say what they mean, in the filter's own words:
   - All: "No shapes in this file". Not marked: "Every shape is marked". Plots: "No plots yet". Obstacles: "No obstacles yet". Left out: "Nothing left out". Problems: "No problems left".
   - With a search: "No {filter} match “{text}”" (for example "No shapes left out match “Pump”"), "Try another name, or show all shapes.", with **Clear the search** and **Show all**.
+  - **Narrower filters** (from the summary's links), as {filter} in that sentence, and on their own when empty:
+
+    | Filter | In "No {filter} match “Pump”" | Empty, with no search |
+    |---|---|---|
+    | Open defects | shapes with an open defect | No open defects |
+    | Matches to answer | matches to answer | No matches to answer |
+    | Missing facts | obstacles missing a type or height | No obstacles missing a type or height |
+    | Joined plots | joined plots to check | No joined plots to check |
+    | Overlapping plots | overlapping plots | No plots overlap |
 
 ## Keyboard
 - ↑ ↓ move, ← → fold and unfold, Space ticks, Enter selects and flies to the shape.

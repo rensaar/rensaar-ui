@@ -66,6 +66,7 @@ One `xs`–`3xl` scale per kind: controls 24 · 28 · **36** · 44 · 52 · 60 �
 
 ## Layout and responsive design
 
+- **Prose width:** long text and single-column forms stop at `container-prose` (680 px), as a `max-width`. Don't use `ch` units.
 - **Viewports:** mobile below `bp-tablet` (600px; 4 columns; 16px gutter and margin), tablet from 600 (8; 20 / 24), desktop from `bp-desktop` (1024; 12; 24 / 32), `bp-wide` (1280) for four stat cards across. `.rw-cols` lays out on the 4/8/12 grid. App content stops at `container-app` (1200), forms and long text at `container-prose` (680), body lines at `measure-body` (68ch).
 - **Mobile first, container-aware:** put `.rw-root` on the element that holds the app; components respond to its width with `@container rw (min-width: 600px | 1024px)` — in Tailwind, `tablet:` / `desktop:` and matching `@container` variants. No other breakpoints.
 - **What changes:** sidebar pinned from desktop, a 280px sheet below it; top bar shows the breadcrumb from tablet; titles step 24 → 26 → 28; stats 2 → 2 → 4 up; main/side columns stack until desktop; forms one column on mobile; the main table becomes a Record list on mobile; dialogs become bottom sheets (with safe-area padding); drawers go full width; the marketing nav folds into a menu button below desktop.
@@ -137,6 +138,7 @@ SolarLayout ground-mount shows a site on satellite imagery: the Map cards, SiteI
 - **The attribution is always visible** while imagery is on, word for word: "Powered by Esri · Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community". On phones it runs full width.
 - **The map is one tab stop;** the shapes list is the full way in by keyboard and screen reader (SiteImportPage).
 - **MapLibre's own controls are off.** Zoom, north, scale, legend and attribution are the canvas chrome, made **opaque** on a map (`color-surface-overlay`, no glass), with focus rings drawn inset on the chrome. The map's own focus is drawn inside its edge in the map's colours, a selection ring over a casing ring.
+- **Areas on maps and in their panels:** hectares from 0.1 ha, with 1 decimal from 1 ha (18.6 ha) and 2 below (0.45 ha). Below 0.1 ha, square metres in whole numbers (300 m²), and 1 decimal below 1 m² (0.6 m²). Lengths in metres up to 9,999 m (1,742 m), then kilometres with 2 decimals (12.40 km). Always the number, a space, then the unit.
 - **The plain ground stands on its own:** at overview zoom its unmarked edges use `color-map-overview-plain`, which follows the theme and passes 3:1.
 - **Fixes happen on the map and in the details together.** Closing a gap previews the line; keeping part of a loop shows both parts; choosing another match uses a pick mode with a status chip. Each fix is a repair that can be undone (ResolveOnMap, JoinPoints).
 
@@ -204,6 +206,16 @@ Drawn in v3.10: NoAccessPage, OfflinePage, ConnectionBanner, UpgradePrompt and K
 Drawn in v3.12, for parts the library already had: AccountMenu, ThemeSwitch, NumberInput, Banner, SkipLink, GroupError and ChartStates; the error toast, the shortened breadcrumb, cursor pagination (First / Next), the file drop state and SiteNav's minimal variant. Removed: numbered pagination, and `Nav` (use SiteNav, minimal variant).
 
 v3.13 restores the marketing glows, patterns and button sheen that v3.11–v3.12 lost on this page: gradients are written in `components/bundle.css` again (built from colour tokens), and fine-grained values moved from `component` to a new `effect` family so each family stays within this page's 60-token limit.
+
+v3.34 answers the third round from the library.
+
+- Fitting on narrow maps ignores the small bottom chrome, and north shows there only when the map is turned.
+- The imagery notice can be dismissed and never moves the map.
+- Map units for area and length.
+- Plot and obstacle records on the site page.
+- Words for the narrower filters.
+- The prose width is `container-prose`.
+- MultiSelect highlights the first match.
 
 v3.33 answers the second round of questions from the library (rensaar-ui#70).
 

@@ -1592,3 +1592,4 @@ button.rw-dialog-grabber::before { content: ""; display: block; width: 36px; hei
 .rw-site-selected { background: var(--color-bg-subtle); }
 .rw-map-nomap { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--space-6); text-align: center; }
 .rw-map-nomap .rw-empty { max-width: 360px; }
+@container rw-map (max-width: 599px) { .rw-map .rw-north:not(.is-turned) { display: none; } }

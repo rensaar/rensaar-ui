@@ -23,6 +23,8 @@ The chrome of the map: the canvas chrome, reused, with three additions — the a
   - bottom: the map height less the top of the highest bottom slot (legend, scale, north, zoom), plus `space-4`;
   - left and right: `space-4`, or the legend's width when it is open beside the shapes.
   Measure again when the legend opens or folds, or the sheet moves.
+- **On maps narrower than 600 px** the bottom chrome is small and sits in the corners, so fitting ignores it: top is the top slots + `space-2`; bottom is the attribution + `space-4`; left and right `space-2`. Shapes may pass under the zoom column and the Legend button. On a 360 px phone with the sheet at half, the site fills about 85% of the map's width.
+- **North shows on narrow maps only when the map is turned.** Under 600 px of map width, `.rw-north` is hidden until the bearing isn't 0 (the library adds `is-turned`). It is always shown on wider maps.
 - **Zoom shape by map width:** under 600 px of map width (`rw-map` container), the zoom group is the column (in, out, fit) with no scale text, on phones and on tablets alike. From 600 px it is the full bar with the scale.
 - **The scale button's name starts with its text:** "1 : 2,500, choose a scale", so the name holds the label it shows.
 - **The zoom menu on a map** lists scales, not percentages: 1 : 500, 1 : 1,000, 1 : 2,500, 1 : 5,000, 1 : 10,000, 1 : 25,000. Below them come Fit the site (F) and Zoom to selection (Z). No "Actual size" and no ⇧0 or ⇧1. The level reads as the nearest round scale.

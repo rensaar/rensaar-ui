@@ -5,6 +5,7 @@ Choose several values from a list: regions, owners, statuses.
 ## With a mouse and keyboard
 The field holds the chosen values as `.rw-tag`s in the order they were chosen, with a type-to-filter input after them. The list below shows a checkbox on every option, a count, and an "All" row at the top that is indeterminate when some are chosen.
 - Each tag's remove button (`.rw-tag-remove`) is drawn at 20 px. Its hit area (`.rw-hit`) is `target-compact` (24 px) and never overlaps the next tag.
+- **Typing highlights the first match,** as the combobox does (Select, "Combobox highlight"): each keystroke moves the highlight (`.is-active`, `aria-activedescendant`) to the first option that matches and isn't disabled; no match, no highlight. Enter toggles the highlighted option and keeps the list open.
 - Space toggles the highlighted option when there is one; otherwise it types a space, so "Tamil Nadu" can be typed. The list stays open. The key hints sit under the list, not inside its scrolling area. Backspace in the empty input removes the last tag. Escape closes.
 - More tags than fit on two lines collapse to "+4 more".
 

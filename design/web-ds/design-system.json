@@ -64,8 +64,8 @@
   },
   "lastChange": {
     "by": "Arun Patra",
-    "at": "2026-12-17T20:10:00Z",
+    "at": "2026-12-17T21:20:00Z",
     "via": "Claude",
-    "note": "v3.33: answers to the rensaar-ui#70 questions (fit padding, toast and bulk bar, zoom by map width, grabber, glyph stroke token, marker placement, words, site obstacle selection, map shortcuts)."
+    "note": "v3.34: answers to the third round of library questions (narrow-map fit, imagery notice, map units, site records, filter words, prose width, MultiSelect highlight)."
   }
 }
