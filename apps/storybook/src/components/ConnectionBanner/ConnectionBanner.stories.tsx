@@ -6,10 +6,27 @@ import {
   ToastProvider,
   ToastViewport,
 } from "@rensaar/ui";
-import { expect, fn, screen, userEvent, waitFor } from "storybook/test";
+import { expect, fn, screen, spyOn, userEvent, waitFor } from "storybook/test";
 import preview from "../../../.storybook/preview";
 import { rgb } from "../checks";
 import { atDesktop, atMobile, atTablet } from "../viewports";
+
+/**
+ * The banner waits 2 seconds before it shows, so that a blip shows nothing.
+ * ConnectionBanner.test.tsx checks that wait with a fake clock, and ComingBack
+ * shows it; the other stories don't sit through it.
+ */
+const skipTheWait = () => {
+  const real = window.setTimeout.bind(window);
+  const spy = spyOn(window, "setTimeout").mockImplementation(((
+    run: TimerHandler,
+    ms?: number,
+    ...rest: unknown[]
+  ) => real(run, ms === 2000 ? 0 : ms, ...rest)) as typeof setTimeout);
+  return () => {
+    spy.mockRestore();
+  };
+};
 
 const meta = preview.meta({
   title: "Components/Feedback/Connection banner",
@@ -36,6 +53,7 @@ const shown = () =>
 
 /** The approved card, rebuilt from the component: offline, then with changes that didn't save. */
 export const Card = meta.story({
+  beforeEach: skipTheWait,
   render: (args) => (
     <ToastProvider>
       <div className="flex flex-col gap-4">
@@ -99,10 +117,12 @@ export const ComingBack = meta.story({
 });
 
 export const Unsaved = meta.story({
+  beforeEach: skipTheWait,
   args: { unsaved: 2 },
 });
 /** Without the countdown. */
 export const Mobile = meta.story({
+  beforeEach: skipTheWait,
   globals: atMobile,
   play: async () => {
     await shown();
@@ -110,6 +130,7 @@ export const Mobile = meta.story({
   },
 });
 export const Tablet = meta.story({
+  beforeEach: skipTheWait,
   globals: atTablet,
   play: async () => {
     await shown();
@@ -117,6 +138,7 @@ export const Tablet = meta.story({
   },
 });
 export const Desktop = meta.story({
+  beforeEach: skipTheWait,
   globals: atDesktop,
   play: async () => {
     await shown();

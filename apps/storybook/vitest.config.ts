@@ -15,6 +15,9 @@ const configDir = path.join(import.meta.dirname, ".storybook");
 // the stories tagged "map" run after the others, one page at a time: side by side,
 // they starve whatever is waiting on a timer. They also ask for less motion, so
 // the map jumps where it would fly: the flight is MapLibre's, and each is a wait.
+// In dark only the stories tagged "in-dark" run: the map's colours are measured
+// in both themes by check:contrast, and the rest of a map story is the same in
+// either theme.
 const themeProject = (theme: "light" | "dark", maps: boolean) => ({
   plugins: [
     storybookTest({
@@ -22,7 +25,7 @@ const themeProject = (theme: "light" | "dark", maps: boolean) => ({
       storybookScript: "pnpm storybook",
       initialGlobals: { theme },
       tags: maps
-        ? { include: ["map"] }
+        ? { include: [theme === "dark" ? "in-dark" : "map"] }
         : { include: ["test"], exclude: ["map"] },
     }),
   ],
