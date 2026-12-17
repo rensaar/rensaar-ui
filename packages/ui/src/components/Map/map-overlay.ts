@@ -1,5 +1,4 @@
 import { anchorOf, cornerOf, rings } from "./geometry.ts";
-import type { OverlayFeature } from "./map-engine.ts";
 import type { MapPosition, ShapeGeometry, SiteShape } from "./types.ts";
 
 /** What a fix would do, shown before anyone presses it. */
@@ -39,6 +38,27 @@ export interface Buildable {
   total: string;
   /** A label in one of the areas: "Buildable 31.2 ha". */
   labels?: readonly { at: MapPosition; text: string }[];
+}
+
+/** Something drawn over the site for a moment: a tag, a preview, a number. */
+export interface OverlayFeature {
+  type: "Feature";
+  properties: {
+    kind:
+      | "buildable"
+      | "closing"
+      | "kept"
+      | "dropped"
+      | "previous"
+      | "note"
+      | "tag";
+    text?: string;
+    /** Clear of the marker at the same place. */
+    below?: boolean;
+    /** Where a note sits: in an area, under a marker, or beside a point. */
+    place?: "centre" | "below" | "left" | "right";
+  };
+  geometry: SiteShape["geometry"];
 }
 
 const point = (coordinates: MapPosition): ShapeGeometry => ({

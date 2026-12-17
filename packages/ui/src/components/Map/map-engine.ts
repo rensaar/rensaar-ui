@@ -8,6 +8,7 @@ import { areaOf, boundsOf, contains } from "./geometry.ts";
 import type { MapFeature } from "./map-data.ts";
 import { hatchImage, markerImage, tagImage } from "./map-images.ts";
 import { MARKER_IMAGES } from "./map-icons.ts";
+import type { OverlayFeature } from "./map-overlay.ts";
 import { HIT } from "./map-style.ts";
 import type { MapTokens } from "./map-tokens.ts";
 import type { MapPosition, SiteShape } from "./types.ts";
@@ -118,27 +119,6 @@ export function setFeatures(
     // MapLibre's types ask for arrays it may change. It doesn't change them.
     features,
   });
-}
-
-/** Something drawn over the site for a moment: a tag, a preview, a number. */
-export interface OverlayFeature {
-  type: "Feature";
-  properties: {
-    kind:
-      | "buildable"
-      | "closing"
-      | "kept"
-      | "dropped"
-      | "previous"
-      | "note"
-      | "tag";
-    text?: string;
-    /** Clear of the marker at the same place. */
-    below?: boolean;
-    /** Where a note sits: in an area, under a marker, or beside a point. */
-    place?: "centre" | "below" | "left" | "right";
-  };
-  geometry: SiteShape["geometry"];
 }
 
 export type ScreenBox = [[number, number], [number, number]];
