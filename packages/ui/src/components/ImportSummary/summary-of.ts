@@ -20,7 +20,7 @@ export interface ImportTotals {
   /** "1,284" "shapes", then plots, obstacles and the rest, in that order. */
   counts: { count: string; label: string }[];
   blockers: ImportBlocker[];
-  /** "2 plots overlap · 0.4 ha", or nothing. */
+  /** "2 plots overlap · 0.40 ha", or nothing. */
   overlap: string | undefined;
   unmarked: number;
 }

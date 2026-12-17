@@ -3,7 +3,7 @@
 "@rensaar/ui": minor
 ---
 
-Design system 3.34: the map over satellite imagery, and the pages of a site.
+Design system 3.35: the map over satellite imagery, and the pages of a site.
 
 - `SiteMap` draws a site's plots, obstacles and unmarked shapes over imagery or
   a plain ground, with selection, a Changes view, pick mode and previews of a

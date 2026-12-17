@@ -222,7 +222,7 @@ export const STATES = {
           [74, 102],
         ]),
       ],
-      total: "0.4 ha",
+      total: "0.40 ha",
     },
   },
 } satisfies Record<string, State>;

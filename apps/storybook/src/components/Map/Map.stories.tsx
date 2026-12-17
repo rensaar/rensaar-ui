@@ -249,7 +249,7 @@ export const LayersMenu = meta.story({
           [506, 244],
         ]),
       ],
-      total: "0.4 ha",
+      total: "0.40 ha",
     },
   },
   play: async ({ canvasElement }) => {
@@ -267,7 +267,7 @@ export const LayersMenu = meta.story({
     await userEvent.click(
       menu.getByRole("menuitemcheckbox", { name: /^Buildable-area preview/ }),
     );
-    await waitFor(() => expect(c.getByText("0.4 ha")).toBeVisible());
+    await waitFor(() => expect(c.getByText("0.40 ha")).toBeVisible());
   },
 });
 
