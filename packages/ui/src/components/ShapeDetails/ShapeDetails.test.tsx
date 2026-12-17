@@ -1,0 +1,188 @@
+import { useState } from "react";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import type { SiteShape } from "../Map/types.ts";
+import type { ShapeFacts } from "./obstacle-facts.ts";
+import { CrossingBoundary, OpenBoundary } from "./shape-flows.tsx";
+import { ShapeDetails } from "./ShapeDetails.tsx";
+
+const LINE: SiteShape = {
+  id: "line",
+  name: "132 kV line",
+  use: "obstacle",
+  obstacleType: "transmission-line",
+  height: 28,
+  geometry: {
+    type: "LineString",
+    coordinates: [
+      [77.6, 15.2],
+      [77.61, 15.2],
+    ],
+  },
+};
+
+function setup(shapes: SiteShape[]) {
+  const onChange = vi.fn<(facts: ShapeFacts) => void>();
+  const onAnnounce = vi.fn<(text: string) => void>();
+  function Page() {
+    const [own, setOwn] = useState(shapes);
+    return (
+      <ShapeDetails
+        shapes={own}
+        onAnnounce={onAnnounce}
+        onChange={(facts) => {
+          setOwn(own.map((s) => ({ ...s, ...facts })));
+          onChange(facts);
+        }}
+      />
+    );
+  }
+  render(<Page />);
+  return { onChange, onAnnounce, user: userEvent.setup() };
+}
+
+describe("ShapeDetails", () => {
+  it("clears a line's facts when its type changes, says so, and gives them back", async () => {
+    const { onChange, onAnnounce, user } = setup([
+      { ...LINE, voltage: 132, current: "DC" },
+    ]);
+    const type = screen.getByRole("combobox", { name: "Type" });
+    await user.selectOptions(type, "Canal");
+    expect(onChange).toHaveBeenLastCalledWith({
+      obstacleType: "canal",
+      voltage: undefined,
+      current: undefined,
+    });
+    expect(onAnnounce).toHaveBeenLastCalledWith(
+      "132 kV line changed to canal. Its voltage (132 kV) and current (DC) cleared.",
+    );
+    // Height stays.
+    expect(screen.getByRole("textbox", { name: "Height" })).toHaveValue("28");
+
+    await user.click(screen.getByRole("button", { name: "Undo" }));
+    expect(type).toHaveValue("transmission-line");
+    expect(screen.getByRole("textbox", { name: "Voltage" })).toHaveValue("132");
+    expect(screen.getByRole("radio", { name: "DC" })).toBeChecked();
+  });
+
+  it("asks for a voltage once it is said to be known", async () => {
+    const { onChange, user } = setup([LINE]);
+    const voltage = screen.getByRole("textbox", { name: "Voltage" });
+    expect(voltage).toBeDisabled();
+    const notKnown = screen.getByRole("checkbox", {
+      name: "Voltage not known",
+    });
+    await user.click(notKnown);
+    expect(onChange).not.toHaveBeenCalled();
+    await user.type(voltage, "220{Enter}");
+    expect(onChange).toHaveBeenLastCalledWith({ voltage: 220 });
+    await user.click(notKnown);
+    expect(onChange).toHaveBeenLastCalledWith({ voltage: undefined });
+  });
+
+  it.each([
+    ["road", "LineString", true],
+    ["building", "LineString", false],
+    ["road", "Polygon", false],
+  ] as const)("a %s drawn as a %s: width %s", (obstacleType, type, has) => {
+    const ring = [
+      [77.6, 15.2],
+      [77.61, 15.2],
+      [77.61, 15.21],
+      [77.6, 15.2],
+    ] as const;
+    setup([
+      {
+        ...LINE,
+        obstacleType,
+        geometry:
+          type === "LineString" ? LINE.geometry : { type, coordinates: [ring] },
+      },
+    ]);
+    expect(screen.queryByRole("textbox", { name: /^Width/ }) !== null).toBe(
+      has,
+    );
+  });
+
+  it("marks a shape, and renames a plot once the name is finished", async () => {
+    const { onChange, user } = setup([
+      { ...LINE, use: "unmarked", name: "Polygon 0412" },
+    ]);
+    await user.click(screen.getByRole("radio", { name: "Plot" }));
+    expect(onChange).toHaveBeenLastCalledWith({ use: "plot" });
+    const name = screen.getByRole("textbox", { name: "Name" });
+    await user.clear(name);
+    await user.type(name, "North field");
+    expect(onChange).toHaveBeenCalledTimes(1);
+    await user.tab();
+    expect(onChange).toHaveBeenLastCalledWith({ name: "North field" });
+    // An empty name is no name: the old one comes back.
+    await user.clear(name);
+    await user.tab();
+    expect(name).toHaveValue("North field");
+    expect(onChange).toHaveBeenCalledTimes(2);
+  });
+
+  it("shows what several share, and changes them all at once", async () => {
+    const { onChange, user } = setup([
+      { ...LINE, id: "a", obstacleType: "tree", height: 9 },
+      { ...LINE, id: "b", obstacleType: "tree", height: 12 },
+    ]);
+    expect(screen.getByRole("combobox", { name: "Type" })).toHaveValue("tree");
+    const height = screen.getByRole("textbox", { name: "Height" });
+    expect(height).toHaveAttribute("placeholder", "Mixed");
+    await user.type(height, "10{Enter}");
+    expect(onChange).toHaveBeenLastCalledWith({ height: 10 });
+    expect(height).toHaveValue("10");
+  });
+});
+
+describe("the fixes", () => {
+  it("previews closing a gap while its button is pointed at or focused", async () => {
+    const user = userEvent.setup();
+    const onPreview = vi.fn<(on: boolean) => void>();
+    const onClose = vi.fn();
+    render(
+      <OpenBoundary
+        gap={140}
+        limit={100}
+        onPreview={onPreview}
+        onClose={onClose}
+        onLeaveOut={vi.fn()}
+      />,
+    );
+    await user.tab();
+    expect(onPreview).toHaveBeenLastCalledWith(true);
+    await user.tab();
+    expect(onPreview).toHaveBeenLastCalledWith(false);
+    await user.click(
+      screen.getByRole("button", { name: "Close with a straight line" }),
+    );
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the larger part of a crossing unless the other is chosen", async () => {
+    const user = userEvent.setup();
+    const onKeep = vi.fn<(id: string) => void>();
+    const onChoose = vi.fn<(id: string) => void>();
+    render(
+      <CrossingBoundary
+        parts={[
+          { id: "a", letter: "A", area: 16_000 },
+          { id: "b", letter: "B", area: 124_000 },
+        ]}
+        limit={1}
+        onChoose={onChoose}
+        onKeep={onKeep}
+        onLeaveOut={vi.fn()}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Keep part B" }));
+    expect(onKeep).toHaveBeenLastCalledWith("b");
+    await user.click(screen.getByRole("radio", { name: /Keep part A/ }));
+    expect(onChoose).toHaveBeenLastCalledWith("a");
+    await user.click(screen.getByRole("button", { name: "Keep part A" }));
+    expect(onKeep).toHaveBeenLastCalledWith("a");
+  });
+});

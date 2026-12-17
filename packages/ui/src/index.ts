@@ -74,6 +74,7 @@ export * from "./components/RadioGroup/index.ts";
 export * from "./components/RecordList/index.ts";
 export * from "./components/SegmentedControl/index.ts";
 export * from "./components/Select/index.ts";
+export * from "./components/ShapeDetails/index.ts";
 export * from "./components/ShapeList/index.ts";
 export * from "./components/Skeleton/index.ts";
 export * from "./components/SkipLink/index.ts";

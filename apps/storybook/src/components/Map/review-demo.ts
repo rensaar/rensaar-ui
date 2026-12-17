@@ -11,7 +11,7 @@ export const REVIEW: SiteShape[] = SITE.map((shape) => {
       return {
         ...shape,
         change: "match",
-        fileArea: 184_000,
+        fileArea: 17_400,
         overlaps: [{ id: PLOT_3.id, name: PLOT_3.name, area: 4_000 }],
       };
     case PLOT_3.id:

@@ -150,7 +150,9 @@ export interface InspectorHeaderProps extends Omit<
   "title"
 > {
   /** What kind of thing it is. */
-  icon: LucideIcon;
+  icon?: LucideIcon;
+  /** A small picture in the icon's place, such as how the map draws it. */
+  picture?: ReactNode;
   /** The colour its layer is drawn in. */
   color?: LayerColor;
   /** "Inverter B-07", or a count: "3 blocks selected". */
@@ -164,6 +166,7 @@ export interface InspectorHeaderProps extends Omit<
 /** What is selected. It names the inspector. */
 export function InspectorHeader({
   icon,
+  picture,
   color,
   title,
   description,
@@ -186,7 +189,7 @@ export function InspectorHeader({
         // The colour is data: which token this layer is drawn in.
         style={color ? { color: `var(--rw-color-${color})` } : undefined}
       >
-        <Icon icon={icon} />
+        {icon ? <Icon icon={icon} /> : picture}
       </span>
       <div className="min-w-0 flex-1">
         <h2
@@ -208,8 +211,8 @@ export interface InspectorSectionProps extends Omit<
   ComponentPropsWithRef<"div">,
   "title"
 > {
-  /** "Position", "Electrical". */
-  title: ReactNode;
+  /** "Position", "Electrical". Without one, give it an `aria-label`. */
+  title?: ReactNode;
 }
 
 /** A few properties that belong together, under a heading. */
@@ -224,7 +227,7 @@ export function InspectorSection({
   return (
     <div
       role="group"
-      aria-labelledby={id}
+      aria-labelledby={title ? id : undefined}
       className={cn(
         "flex flex-col gap-3 border-t border-default px-4 pt-3 pb-4",
         collapsed,
@@ -232,9 +235,11 @@ export function InspectorSection({
       )}
       {...props}
     >
-      <h3 id={id} className="text-sm leading-md font-semibold text-strong">
-        {title}
-      </h3>
+      {title ? (
+        <h3 id={id} className="text-sm leading-md font-semibold text-strong">
+          {title}
+        </h3>
+      ) : null}
       {children}
     </div>
   );

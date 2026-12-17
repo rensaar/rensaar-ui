@@ -264,6 +264,10 @@
       "types": "./dist/components/Select/index.d.ts",
       "import": "./dist/components/Select/index.js"
     },
+    "./shape-details": {
+      "types": "./dist/components/ShapeDetails/index.d.ts",
+      "import": "./dist/components/ShapeDetails/index.js"
+    },
     "./shape-list": {
       "types": "./dist/components/ShapeList/index.d.ts",
       "import": "./dist/components/ShapeList/index.js"
