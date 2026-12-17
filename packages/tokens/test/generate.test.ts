@@ -142,6 +142,14 @@ describe("the conversion", () => {
     });
   });
 
+  it("keeps a list of plain numbers, such as a map line's dashes", () => {
+    const dashes = { name: "map-dash-x", value: "4 1.5 1 1.5" };
+    const model = loadModel(
+      toDtcg({ ...bundle([]), effect: { tokens: [dashes] } }),
+    );
+    expect(model.byName.get("map-dash-x")?.value.light).toBe("4 1.5 1 1.5");
+  });
+
   it("turns the design system's {token} into an alias of that token", () => {
     const border = { name: "color-border", value: "#dbdee3" };
     const elevated = {
@@ -343,6 +351,32 @@ describe("generated files", () => {
 describe("contrast", () => {
   it("passes for every documented pair in both themes", () => {
     expect(checkAll(m).filter((r) => !r.pass)).toEqual([]);
+  });
+
+  // The table on the design system's MapStates card: the line against its
+  // casing, then the better of the two against trees, soil and sand, and the
+  // plain ground in light and dark.
+  it.each([
+    ["plot", 10.04, [5.76, 3.69, 8.54, 14.65, 11.7]],
+    ["obstacle", 12.31, [7.06, 3.69, 8.54, 14.65, 14.34]],
+    ["unmarked", 16.6, [9.52, 4.5, 8.54, 14.65, 19.34]],
+    ["left-out", 7.09, [4.06, 3.69, 8.54, 14.65, 8.26]],
+    ["selection", 12.35, [7.08, 3.69, 8.54, 14.65, 14.4]],
+    ["defect", 9.45, [5.42, 3.69, 8.54, 14.65, 11.01]],
+    ["previous", 9.77, [5.6, 3.69, 8.54, 14.65, 11.39]],
+    ["link", 16.6, [9.52, 4.5, 8.54, 14.65, 19.34]],
+  ])("of a map's %s is what the design system says", (use, cased, grounds) => {
+    const of = (bg: string, theme = "light") =>
+      checkAll(m).find(
+        (r) => r.fg === `color-map-${use}` && r.bg === bg && r.theme === theme,
+      )?.ratio;
+    expect(of("color-map-casing")).toBeCloseTo(cased, 1);
+    const [trees, soil, sand, light, dark] = grounds;
+    expect(of("imagery-trees")).toBeCloseTo(trees ?? 0, 1);
+    expect(of("imagery-soil")).toBeCloseTo(soil ?? 0, 1);
+    expect(of("imagery-sand")).toBeCloseTo(sand ?? 0, 1);
+    expect(of("color-map-ground")).toBeCloseTo(light ?? 0, 1);
+    expect(of("color-map-ground", "dark")).toBeCloseTo(dark ?? 0, 1);
   });
 
   it("matches known WCAG ratios", () => {

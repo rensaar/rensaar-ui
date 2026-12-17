@@ -4672,6 +4672,454 @@ export const contrast = [
     "what": "chart series"
   },
   {
+    "theme": "light",
+    "fg": "color-map-plot",
+    "bg": "color-map-casing",
+    "min": 3,
+    "ratio": 10.04,
+    "what": "map line, casing"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-plot",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 5.76,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-plot",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 3.69,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-plot",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-plot",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 14.65,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-obstacle",
+    "bg": "color-map-casing",
+    "min": 3,
+    "ratio": 12.31,
+    "what": "map line, casing"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-obstacle",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 7.06,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-obstacle",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 3.69,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-obstacle",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-obstacle",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 14.65,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-unmarked",
+    "bg": "color-map-casing",
+    "min": 3,
+    "ratio": 16.6,
+    "what": "map line, casing"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-unmarked",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 9.52,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-unmarked",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 4.5,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-unmarked",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-unmarked",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 14.65,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-left-out",
+    "bg": "color-map-casing",
+    "min": 3,
+    "ratio": 7.09,
+    "what": "map line, casing"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-left-out",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 4.06,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-left-out",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 3.69,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-left-out",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-left-out",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 14.65,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-selection",
+    "bg": "color-map-casing",
+    "min": 3,
+    "ratio": 12.35,
+    "what": "map line, casing"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-selection",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 7.08,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-selection",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 3.69,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-selection",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-selection",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 14.65,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-defect",
+    "bg": "color-map-casing",
+    "min": 3,
+    "ratio": 9.45,
+    "what": "map line, casing"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-defect",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 5.42,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-defect",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 3.69,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-defect",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-defect",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 14.65,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-removed",
+    "bg": "color-map-casing",
+    "min": 3,
+    "ratio": 9.45,
+    "what": "map line, casing"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-removed",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 5.42,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-removed",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 3.69,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-removed",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-removed",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 14.65,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-previous",
+    "bg": "color-map-casing",
+    "min": 3,
+    "ratio": 9.77,
+    "what": "map line, casing"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-previous",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 5.6,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-previous",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 3.69,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-previous",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-previous",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 14.65,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-link",
+    "bg": "color-map-casing",
+    "min": 3,
+    "ratio": 16.6,
+    "what": "map line, casing"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-link",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 9.52,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-link",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 4.5,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-link",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-link",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 14.65,
+    "what": "map line"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-label",
+    "bg": "color-map-casing",
+    "min": 4.5,
+    "ratio": 16.6,
+    "what": "map label"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-casing",
+    "bg": "color-map-selection",
+    "min": 4.5,
+    "ratio": 12.35,
+    "what": "map name tag"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-overview-plain",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 4.36,
+    "what": "map overview on the plain ground"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-label",
+    "bg": "color-map-marker",
+    "min": 3,
+    "ratio": 12.93,
+    "what": "map marker glyph"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-label",
+    "bg": "color-map-marker-danger",
+    "min": 3,
+    "ratio": 5.36,
+    "what": "map marker glyph"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-label",
+    "bg": "color-map-marker-success",
+    "min": 3,
+    "ratio": 4.69,
+    "what": "map marker glyph"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-marker-glyph-on-warning",
+    "bg": "color-map-marker-warning",
+    "min": 3,
+    "ratio": 7.04,
+    "what": "map marker glyph"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-label",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 9.52,
+    "what": "map marker edge"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-label",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 4.5,
+    "what": "map marker edge"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-label",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map marker edge"
+  },
+  {
+    "theme": "light",
+    "fg": "color-map-label",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 14.65,
+    "what": "map marker edge"
+  },
+  {
     "theme": "dark",
     "fg": "color-text",
     "bg": "color-bg",
@@ -5902,6 +6350,454 @@ export const contrast = [
     "min": 3,
     "ratio": 5.22,
     "what": "chart series"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-plot",
+    "bg": "color-map-casing",
+    "min": 3,
+    "ratio": 10.04,
+    "what": "map line, casing"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-plot",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 5.76,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-plot",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 3.69,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-plot",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-plot",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 11.7,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-obstacle",
+    "bg": "color-map-casing",
+    "min": 3,
+    "ratio": 12.31,
+    "what": "map line, casing"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-obstacle",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 7.06,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-obstacle",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 3.69,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-obstacle",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-obstacle",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 14.34,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-unmarked",
+    "bg": "color-map-casing",
+    "min": 3,
+    "ratio": 16.6,
+    "what": "map line, casing"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-unmarked",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 9.52,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-unmarked",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 4.5,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-unmarked",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-unmarked",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 19.34,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-left-out",
+    "bg": "color-map-casing",
+    "min": 3,
+    "ratio": 7.09,
+    "what": "map line, casing"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-left-out",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 4.06,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-left-out",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 3.69,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-left-out",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-left-out",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 8.26,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-selection",
+    "bg": "color-map-casing",
+    "min": 3,
+    "ratio": 12.35,
+    "what": "map line, casing"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-selection",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 7.08,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-selection",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 3.69,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-selection",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-selection",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 14.4,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-defect",
+    "bg": "color-map-casing",
+    "min": 3,
+    "ratio": 9.45,
+    "what": "map line, casing"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-defect",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 5.42,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-defect",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 3.69,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-defect",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-defect",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 11.01,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-removed",
+    "bg": "color-map-casing",
+    "min": 3,
+    "ratio": 9.45,
+    "what": "map line, casing"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-removed",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 5.42,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-removed",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 3.69,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-removed",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-removed",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 11.01,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-previous",
+    "bg": "color-map-casing",
+    "min": 3,
+    "ratio": 9.77,
+    "what": "map line, casing"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-previous",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 5.6,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-previous",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 3.69,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-previous",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-previous",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 11.39,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-link",
+    "bg": "color-map-casing",
+    "min": 3,
+    "ratio": 16.6,
+    "what": "map line, casing"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-link",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 9.52,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-link",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 4.5,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-link",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-link",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 19.34,
+    "what": "map line"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-label",
+    "bg": "color-map-casing",
+    "min": 4.5,
+    "ratio": 16.6,
+    "what": "map label"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-casing",
+    "bg": "color-map-selection",
+    "min": 4.5,
+    "ratio": 12.35,
+    "what": "map name tag"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-overview-plain",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 8.26,
+    "what": "map overview on the plain ground"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-label",
+    "bg": "color-map-marker",
+    "min": 3,
+    "ratio": 12.93,
+    "what": "map marker glyph"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-label",
+    "bg": "color-map-marker-danger",
+    "min": 3,
+    "ratio": 5.36,
+    "what": "map marker glyph"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-label",
+    "bg": "color-map-marker-success",
+    "min": 3,
+    "ratio": 4.69,
+    "what": "map marker glyph"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-marker-glyph-on-warning",
+    "bg": "color-map-marker-warning",
+    "min": 3,
+    "ratio": 7.04,
+    "what": "map marker glyph"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-label",
+    "bg": "imagery-trees",
+    "min": 3,
+    "ratio": 9.52,
+    "what": "map marker edge"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-label",
+    "bg": "imagery-soil",
+    "min": 3,
+    "ratio": 4.5,
+    "what": "map marker edge"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-label",
+    "bg": "imagery-sand",
+    "min": 3,
+    "ratio": 8.54,
+    "what": "map marker edge"
+  },
+  {
+    "theme": "dark",
+    "fg": "color-map-label",
+    "bg": "color-map-ground",
+    "min": 3,
+    "ratio": 19.34,
+    "what": "map marker edge"
   }
 ] as const;
 

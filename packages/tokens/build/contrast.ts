@@ -15,7 +15,23 @@ export interface Pair {
    * from the bottom up, the first opaque. Default color-surface.
    */
   over?: string | readonly string[];
+  /**
+   * Drawn around fg, on the map: a shape is seen if either of the two stands
+   * out from the ground, so the better ratio counts.
+   */
+  casing?: string;
 }
+
+/**
+ * Satellite imagery has no token, so the map is measured on the three grounds
+ * the design system's MapStates card names.
+ */
+export const IMAGERY: Readonly<Record<string, string>> = {
+  "imagery-trees": "#3b4a2f",
+  "imagery-soil": "#8a7355",
+  "imagery-sand": "#cbb892",
+};
+export const MAP_GROUNDS = [...Object.keys(IMAGERY), "color-map-ground"];
 
 const PAGE = [
   "color-bg",
@@ -232,6 +248,48 @@ export const PAIRS: readonly Pair[] = [
     3,
     "chart series",
   ),
+  // The map. Every line, point and label has a casing around it. The overview's
+  // hairlines have none: they are checked on the plain ground, and over imagery
+  // they are the one exception the brand book makes (Maps over imagery).
+  ...[
+    "plot",
+    "obstacle",
+    "unmarked",
+    "left-out",
+    "selection",
+    "defect",
+    "removed",
+    "previous",
+    "link",
+  ].flatMap((use) => [
+    ...on(["color-map-casing"], [`color-map-${use}`], 3, "map line, casing"),
+    ...on(MAP_GROUNDS, [`color-map-${use}`], 3, "map line").map((p) => ({
+      ...p,
+      casing: "color-map-casing",
+    })),
+  ]),
+  ...on(["color-map-casing"], ["color-map-label"], 4.5, "map label"),
+  ...on(["color-map-selection"], ["color-map-casing"], 4.5, "map name tag"),
+  ...on(
+    ["color-map-ground"],
+    ["color-map-overview-plain"],
+    3,
+    "map overview on the plain ground",
+  ),
+  ...["", "-danger", "-success"].flatMap((tone) =>
+    on([`color-map-marker${tone}`], ["color-map-label"], 3, "map marker glyph"),
+  ),
+  ...on(
+    ["color-map-marker-warning"],
+    ["color-map-marker-glyph-on-warning"],
+    3,
+    "map marker glyph",
+  ),
+  // A marker's white ring, inside its casing rim.
+  ...on(MAP_GROUNDS, ["color-map-label"], 3, "map marker edge").map((p) => ({
+    ...p,
+    casing: "color-map-casing",
+  })),
 ];
 
 type Rgb = readonly [number, number, number];
@@ -297,6 +355,8 @@ export interface Result extends Pair {
 
 export function checkAll(m: Model, pairs: readonly Pair[] = PAIRS): Result[] {
   const value = (name: string, theme: Theme): string => {
+    const imagery = IMAGERY[name];
+    if (imagery !== undefined) return imagery;
     const t = m.byName.get(name);
     if (!t) throw new Error(`contrast pair names an unknown token: ${name}`);
     return t.value[theme];
@@ -306,12 +366,13 @@ export function checkAll(m: Model, pairs: readonly Pair[] = PAIRS): Result[] {
       const fgValue = value(p.fg, theme);
       const bgValue = value(p.bg, theme);
       const under = p.over ?? "color-surface";
-      const r = ratio(
-        fgValue,
-        bgValue,
+      const ground =
         typeof under === "string"
           ? value(under, theme)
-          : under.map((name) => value(name, theme)),
+          : under.map((name) => value(name, theme));
+      const r = Math.max(
+        ratio(fgValue, bgValue, ground),
+        ...(p.casing ? [ratio(value(p.casing, theme), bgValue, ground)] : []),
       );
       return { ...p, theme, fgValue, bgValue, ratio: r, pass: r >= p.min };
     }),

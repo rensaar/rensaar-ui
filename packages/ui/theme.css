@@ -486,9 +486,6 @@
   --spacing-listbox-max-height-long: var(--rw-listbox-max-height-long);
   --spacing-filter-builder-width: var(--rw-filter-builder-width);
   --spacing-card-hover-lift: var(--rw-card-hover-lift);
-  --spacing-map-dash-left-out: var(--rw-map-dash-left-out);
-  --spacing-map-imagery-saturation: var(--rw-map-imagery-saturation);
-  --spacing-map-detail-zoom: var(--rw-map-detail-zoom);
   --spacing-hero-drift-x: var(--rw-hero-drift-x);
   --spacing-hero-drift-y: var(--rw-hero-drift-y);
   --spacing-input-icon-inset: calc(var(--rw-space-2-5) + var(--rw-icon-md) + var(--rw-space-2));
@@ -497,12 +494,20 @@
   --spacing-canvas-beside-tools: calc(var(--rw-space-3) * 2 + var(--rw-control-md));
   --spacing-canvas-above-tools: calc(var(--rw-space-3) * 2 + var(--rw-target-touch));
   --spacing-canvas-beside-inspector: calc(var(--rw-space-3) * 2 + var(--rw-canvas-inspector-width));
+  --spacing-map-foot: calc(var(--rw-space-3) + var(--rw-space-6));
+  --spacing-map-foot-narrow: calc(var(--rw-space-3) + var(--rw-space-8));
   --spacing-statusbar-toggle: calc(var(--rw-canvas-statusbar-height) - var(--rw-space-1));
   --spacing-panel-list-max-height: var(--rw-listbox-max-height-long);
   --grid-template-columns-filter: var(--rw-grid-filter-row);
   --grid-template-columns-filter-stacked: minmax(0, 1fr) var(--rw-control-md);
   --grid-template-columns-details: var(--rw-grid-details);
   --grid-template-columns-details-wide: var(--rw-details-label-width) minmax(0, 1fr);
+  --grid-template-columns-review: var(--rw-canvas-panel-width) minmax(0, 1fr);
+  --grid-template-columns-review-details: var(--rw-canvas-panel-width) minmax(0, 1fr) var(--rw-canvas-inspector-width);
+  --grid-template-columns-review-summary: var(--rw-canvas-inspector-width) minmax(0, 1fr);
+  --grid-template-rows-sheet-peek: minmax(0, 1fr) var(--rw-sheet-peek-height);
+  --grid-template-rows-sheet-half: minmax(0, 52fr) minmax(0, 48fr);
+  --grid-template-rows-sheet-full: minmax(0, 1fr) minmax(0, 3fr);
   --grid-template-columns-footer: var(--rw-grid-footer);
   --opacity-disabled: var(--rw-opacity-disabled);
   --opacity-logo-strip: var(--rw-opacity-logo-strip);
@@ -680,6 +685,26 @@
     background-color: var(--rw-color-surface-overlay);
     backdrop-filter: none;
   }
+}
+/* On a map it is solid, so the imagery can't change its contrast, and its focus rings stay inside it. */
+@utility map-surface {
+  & .glass-chrome {
+    background-color: var(--rw-color-surface-overlay);
+    backdrop-filter: none;
+  }
+  & .glass-chrome:focus-visible, & .glass-chrome :focus-visible {
+    outline-offset: calc(var(--rw-space-1) * -1);
+  }
+}
+/* The map's own focus, inside its edge and over the drawing. */
+@utility map-focus {
+  box-shadow: inset 0 0 0 var(--rw-map-line-width-selected) var(--rw-color-map-selection), inset 0 0 0 calc(var(--rw-map-line-width-selected) + var(--rw-map-casing-width)) var(--rw-color-map-casing);
+}
+/* The area being dragged out on a map. */
+@utility map-marquee {
+  border: var(--rw-map-line-width-thin) dashed var(--rw-color-map-selection);
+  background-color: var(--rw-color-map-selection-fill);
+  box-shadow: 0 0 0 var(--rw-map-casing-width) var(--rw-color-map-casing);
 }
 
 /* The dot grid under a drawing. */

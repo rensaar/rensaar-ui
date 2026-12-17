@@ -327,9 +327,6 @@ export const themeNames = {
     "listbox-max-height-long",
     "filter-builder-width",
     "card-hover-lift",
-    "map-dash-left-out",
-    "map-imagery-saturation",
-    "map-detail-zoom",
     "hero-drift-x",
     "hero-drift-y",
     "input-icon-inset",
@@ -338,6 +335,8 @@ export const themeNames = {
     "canvas-beside-tools",
     "canvas-above-tools",
     "canvas-beside-inspector",
+    "map-foot",
+    "map-foot-narrow",
     "statusbar-toggle",
     "panel-list-max-height"
   ],
