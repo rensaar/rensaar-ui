@@ -1,0 +1,55 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./ShapeList.stories";
+
+<Meta of={S} name="Docs" />
+
+# ShapeList
+
+Every shape in a draft, in the file's own folders. It is the way through a review by keyboard and screen reader, and the place to select a folder at once.
+
+```tsx
+import { ImportSummary, ShapeList } from "@rensaar/ui";
+
+<ShapeList
+  shapes={shapes}
+  selectedIds={selectedIds}
+  onSelectedIdsChange={setSelectedIds}
+  onShow={(id) => map.current?.zoomTo([id])}
+  onMark={mark}
+  onJoin={join}
+  filter={filter}
+  onFilterChange={setFilter}
+  summary={<ImportSummary shapes={shapes} onFilter={setFilter} />}
+/>;
+```
+
+- Give it a height: only the rows in view are drawn, so 15,672 shapes cost a few dozen elements.
+- A click selects one shape and calls `onShow`. The checkbox adds to the selection, and Shift with a click takes the range between.
+- A shape selected on the map comes into view here, with its folders opened.
+- Inside a folder, open defects and matches to answer come first.
+- `onMark` gets the ids and the new use. Make the change one step to undo.
+- With three or more points selected and nothing else, the bulk bar offers "Join into a plot" in place of "Mark as".
+- Pass the map's `pick` here too. The rows then say the overlap, and choosing one answers the question.
+
+| Key          | Does                               |
+| ------------ | ---------------------------------- |
+| ↑ ↓          | Move                               |
+| ← →          | Fold and unfold a folder           |
+| Space        | Tick                               |
+| Enter        | Select and fly to the shape        |
+| `P` `O` `L`  | Mark as plot, obstacle or left out |
+| ⌘A or Ctrl A | Select all the list shows          |
+
+`ShapeBulkBar` is the bar at the foot on its own. On a phone, give it to the map's `bar` with `done`.
+
+**Do** keep the file's folder names and order, so people recognise their own file.
+
+**Don't** page the list or hide shapes that need no attention. Filter instead: each filter says how many it holds.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

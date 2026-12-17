@@ -1,0 +1,90 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Map.stories";
+
+<Meta of={S} name="Docs" />
+
+# SiteMap
+
+A site over satellite imagery: its plots, its obstacles and whatever isn't marked yet. People select shapes on it by pointing, by area or with the keyboard.
+
+```tsx
+import { useRef, useState } from "react";
+import { type MapImagery, SiteMap, type SiteMapHandle } from "@rensaar/ui";
+
+const map = useRef<SiteMapHandle>(null);
+const [selectedIds, setSelectedIds] = useState<string[]>([]);
+
+<SiteMap
+  className="h-full"
+  mapRef={map}
+  shapes={shapes}
+  selectedIds={selectedIds}
+  onSelectedIdsChange={setSelectedIds}
+  onMark={(use) => mark(selectedIds, use)}
+  imagery={imagery}
+/>;
+```
+
+Give it a height. It fills the element it is in, and folds its legend and attribution by its own width, not the window's.
+
+## Shapes
+
+A `SiteShape` holds a GeoJSON geometry in longitude and latitude, and facts about it. The map works out the rest: the look from `use`, the marker from `statuses` and from facts that are missing, the casing, the hatch and the label.
+
+- `statuses` takes `defect`, `to-check` and `repair`. The map shows one of them, in that order.
+- An obstacle without a type or a height, and a transmission line without a voltage, show "To check" by themselves.
+- Keep the same `shapes` array while nothing changed. A new array is sent to the map again.
+
+## Imagery
+
+The library holds no imagery address and no key. Your app passes both, with the key from its own environment:
+
+```tsx
+const imagery: MapImagery | undefined = tileAddress
+  ? { tiles: tileAddress }
+  : undefined;
+```
+
+Without `imagery` the map is the plain ground, which is a full way to work and not an error. The attribution is ours, word for word as Esri asks. It shows while imagery is wanted and can't be turned off.
+
+## What it can show
+
+| Prop                   | Use                                                                          |
+| ---------------------- | ---------------------------------------------------------------------------- |
+| `view`, `onViewChange` | Use, or Changes against the current site. The switch needs `onViewChange`    |
+| `layers`               | Ground, labels, shapes left out and the preview, when the page keeps them    |
+| `buildable`            | The buildable-area preview, which Map layers then offers                     |
+| `pick`                 | Pick mode: the next shape chosen is the answer to a question                 |
+| `preview`              | What a fix would do: the closing line, or the part kept and the part dropped |
+| `bar`                  | The `ShapeBulkBar`, which takes the tools' place on a phone in Select mode   |
+| `announcement`         | What just happened, read out by the map's live region                        |
+| `mapRef`               | `fit()`, `zoomTo(ids)` and `focus()`                                         |
+| `tools={false}`        | Only looking: no Pan, no Select area                                         |
+
+## Keys
+
+The map is one tab stop. With the focus on it:
+
+| Key             | Does                                                      |
+| --------------- | --------------------------------------------------------- |
+| Arrows, `+` `−` | Pan and zoom                                              |
+| `F`, `Z`        | Fit the site, zoom to the selection                       |
+| `[` `]`         | Step through the shapes in view, nearest the centre first |
+| Enter           | Select the shape reached                                  |
+| `P` `O` `L`     | Mark as plot, obstacle or left out                        |
+| `H`, `S`        | Pan, Select area                                          |
+| Escape          | Cancel, or clear the selection                            |
+
+`MapSwatch` draws a shape's use, or an obstacle's marker, for a legend or a list of your own.
+
+**Do** put a `ShapeList` beside it. A canvas can't be read by a screen reader, so the list is the way in for people who can't see the map.
+
+**Don't** write colours into a map style, or add a layer per shape. 15,672 shapes are one source and a fixed set of layers.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

@@ -1,0 +1,43 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./SiteSummary.stories";
+
+<Meta of={S} name="Docs" />
+
+# SiteSummary
+
+The two panels of a confirmed site: what it holds, and how it came to be.
+
+```tsx
+import { SiteRevisions, SiteSummary } from "@rensaar/ui";
+
+<SiteSummary
+  shapes={site.shapes}
+  area={site.area}
+  outerEdge={site.outerEdge}
+  buildable={{ area: preview.area, shown, onShownChange: setShown }}
+  selectedIds={selectedIds}
+  onSelect={select}
+  onShow={flyTo}
+  onEditFacts={startEdit}
+  setbackNotKnown={26}
+/>;
+
+<SiteRevisions revisions={site.revisions} onDownload={download} />;
+```
+
+- `area` counts shared land once and `outerEdge` leaves out shared edges, so your app works them out. When the plots add up to more, the panel says so.
+- Keep one `shown` for the preview, and give it to the map's `layers` too. The switch here and the one in Map layers are the same.
+- A line whose voltage isn't known is flagged by itself. For a line above the setback table, pass a `ShapeProblem` in `flags`.
+- `onDownload` should give the file exactly as it was uploaded, under its own name.
+
+**Do** call it "a preview, not a design" wherever you show the buildable area.
+
+**Don't** offer to edit a shape here. A new file, or an edit of names and facts, makes the next revision.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

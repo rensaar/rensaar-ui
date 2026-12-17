@@ -1,0 +1,40 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./ImportSummary.stories";
+
+<Meta of={S} name="Docs" />
+
+# ImportSummary
+
+The top of the shapes panel: what a draft holds, and what is left before it can be confirmed.
+
+```tsx
+import { ImportSummary, importTotals } from "@rensaar/ui";
+
+const summary = useRef<HTMLElement>(null);
+const { blockers } = importTotals(shapes);
+
+<ImportSummary
+  ref={summary}
+  shapes={shapes}
+  hiddenItems={hiddenItems}
+  blocked={triedTooSoon}
+  onFilter={showOnly}
+/>;
+```
+
+- It counts for itself. `importTotals` gives the same counts and blockers to the rest of the page, such as the "3 to resolve" link.
+- Each blocker is a link that calls `onFilter` with its filter. Pass that to the `ShapeList`.
+- These stop a confirmation: open defects in shapes that are used, matches to answer, obstacles without a type or height, joined plots to check, and having no plot. Overlapping plots never do.
+- `hiddenItems` are the things in the file that the map doesn't draw. A link is shown as text and never followed.
+
+**Do** leave Confirm enabled. When it is pressed too soon, set `blocked` and move the focus to the summary: it says what is left.
+
+**Don't** repeat the counts elsewhere on the page in other words.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />
