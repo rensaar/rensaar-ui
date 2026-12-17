@@ -36,8 +36,7 @@ import {
   statusesOf,
 } from "./map-data.ts";
 import { MapSwatch } from "./MapSwatch.tsx";
-import type { ShapeUse, SiteShape } from "./types.ts";
-import type { ImageryState } from "./use-imagery.ts";
+import type { ImageryState, ShapeUse, SiteShape } from "./types.ts";
 
 /** What the map shows. Keep it with the project, so it is the same next time. */
 export interface MapLayers {

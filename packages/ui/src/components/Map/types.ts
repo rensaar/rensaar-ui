@@ -73,3 +73,9 @@ export interface SiteShape {
   /** The text on the map. Default the name. */
   label?: string;
 }
+
+/**
+ * How the imagery is doing. It is here, not with the code that loads it, so
+ * that our published types never lead an app to MapLibre's.
+ */
+export type ImageryState = "quiet" | "loading" | "failed";

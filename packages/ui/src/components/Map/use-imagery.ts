@@ -2,10 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Map as MapLibre } from "maplibre-gl";
+import type { ImageryState } from "./types.ts";
 import { IMAGERY } from "./map-style.ts";
-
-/** What the status chip says about the imagery. */
-export type ImageryState = "quiet" | "loading" | "failed";
 
 /** Imagery may take this long before the map mentions it. */
 const SLOW = 1_000;
