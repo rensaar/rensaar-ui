@@ -207,6 +207,8 @@ Drawn in v3.12, for parts the library already had: AccountMenu, ThemeSwitch, Num
 
 v3.13 restores the marketing glows, patterns and button sheen that v3.11–v3.12 lost on this page: gradients are written in `components/bundle.css` again (built from colour tokens), and fine-grained values moved from `component` to a new `effect` family so each family stays within this page's 60-token limit.
 
+v3.35 corrects three cards: shared areas follow the map units (0.40 ha); the phone fit has no fill target; in MultiSelect, Space is text once letters are typed.
+
 v3.34 answers the third round from the library.
 
 - Fitting on narrow maps ignores the small bottom chrome, and north shows there only when the map is turned.

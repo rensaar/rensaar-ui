@@ -10,7 +10,7 @@ The top of the shapes panel: what the draft holds, and what stops the confirmati
   - Obstacles without a type or height.
   - No plot.
   When none are left: "Nothing left to resolve".
-- **For information,** never a blocker: overlapping plots ("2 plots overlap · 0.4 ha"), which opens the list filtered to them.
+- **For information,** never a blocker: overlapping plots ("2 plots overlap · 0.40 ha"), which opens the list filtered to them.
 - **Not shown:** what the file holds that the map doesn't draw — image overlays, 3D models and links to other files — counted, then listed by name in a disclosure, open the first time. A link is shown as text and never followed. With none, the line is left out.
 - **Confirm stays enabled.** Pressed with blockers left, it moves focus here and shows the alert, which names each blocker and how many unmarked shapes will be left out.
   - Never disable Confirm without a reason the user can read.
