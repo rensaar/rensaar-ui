@@ -19,7 +19,8 @@ import { SiteRevisions, SiteSummary } from "@rensaar/ui";
   onSelect={select}
   onShow={flyTo}
   onEditFacts={startEdit}
-  setbackNotKnown={26}
+  onClear={clear}
+  setbackOf={(obstacle) => setbackInWords(obstacle)}
 />;
 
 <SiteRevisions revisions={site.revisions} onDownload={download} />;
@@ -27,7 +28,8 @@ import { SiteRevisions, SiteSummary } from "@rensaar/ui";
 
 - `area` counts shared land once and `outerEdge` leaves out shared edges, so your app works them out. When the plots add up to more, the panel says so.
 - Keep one `shown` for the preview, and give it to the map's `layers` too. The switch here and the one in Map layers are the same.
-- A line whose voltage isn't known is flagged by itself. For a line above the setback table, pass a `ShapeProblem` in `flags`.
+- With one plot or obstacle in `selectedIds`, its record comes first, to read. `setbackOf` words an obstacle's setback: your app has the table.
+- A transmission line whose voltage isn't known is flagged until it is given.
 - `onDownload` should give the file exactly as it was uploaded, under its own name.
 
 **Do** call it "a preview, not a design" wherever you show the buildable area.

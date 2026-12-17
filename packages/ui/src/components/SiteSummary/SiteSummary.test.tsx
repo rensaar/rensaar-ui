@@ -73,10 +73,10 @@ describe("SiteSummary", () => {
 
   it("flags a line until its voltage is known", async () => {
     const onShow = vi.fn();
-    const props = { area: 0, outerEdge: 0, setbackNotKnown: 26, onShow };
+    const props = { area: 0, outerEdge: 0, onShow };
     const { rerender } = render(<SiteSummary shapes={[LINE]} {...props} />);
     expect(
-      screen.getByText(/largest DC setback, 26 m, until/),
+      screen.getByText(/largest DC setback in the table until/),
     ).toBeInTheDocument();
     await userEvent.click(
       screen.getByRole("button", { name: "Show 132 kV line" }),

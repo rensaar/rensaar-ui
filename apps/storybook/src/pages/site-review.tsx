@@ -145,6 +145,8 @@ export function SiteReview({
   const select = (ids: string[], many = ids.length > 1) => {
     setSelectedIds(ids);
     setDetailsOpen(ids.length === 1 && !many);
+    // With nothing selected, a phone's sheet goes back to the list.
+    if (ids.length === 0) setPanel("shapes");
     setPart("a");
   };
   const showOnly = (next: ShapeFilter) => {
@@ -486,6 +488,7 @@ export function SiteReview({
             )}
             preview={preview}
             announcement={said}
+            toasts={<ToastViewport within="map" />}
             bar={
               <ShapeBulkBar
                 done
@@ -513,7 +516,10 @@ export function SiteReview({
                 className="flex-1"
                 shapes={shapes}
                 selectedIds={selectedIds}
-                onSelectedIdsChange={select}
+                onSelectedIdsChange={(ids, many) => {
+                  select(ids, many);
+                  if (many) map.current?.startSelecting();
+                }}
                 onShow={(id) => map.current?.zoomTo([id])}
                 onMark={mark}
                 onJoin={join}
@@ -561,7 +567,6 @@ export function SiteReview({
             problems={problems}
             match={match}
             joined={joined}
-            setbackNotKnown={26}
           />
         }
       />
@@ -682,7 +687,6 @@ export function SiteReview({
       >
         {toast}
       </Toast>
-      <ToastViewport />
     </ToastProvider>
   );
 }

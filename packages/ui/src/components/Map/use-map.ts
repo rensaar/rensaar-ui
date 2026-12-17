@@ -19,8 +19,9 @@ export interface Camera {
 
 const MAX_ZOOM = 22;
 
-/** The space kept clear round what the map flies to. */
-export const fitPadding = (t: MapTokens): number => t.number("space-12");
+/** The closest the map goes when it first shows the site. */
+export const startZoom = (t: MapTokens): number =>
+  t.number("map-detail-zoom") + 2;
 
 /**
  * MapLibre in an element, for as long as the element is there. It loads on its
@@ -76,8 +77,8 @@ export function useMap(
             ? {
                 bounds: [...bounds] as [number, number, number, number],
                 fitBoundsOptions: {
-                  padding: fitPadding(t),
-                  maxZoom: t.number("map-detail-zoom") + 2,
+                  padding: t.number("space-4"),
+                  maxZoom: startZoom(t),
                 },
               }
             : {}),

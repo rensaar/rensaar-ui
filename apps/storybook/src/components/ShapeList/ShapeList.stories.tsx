@@ -211,12 +211,19 @@ export const Thousands = meta.story({
   },
 });
 
-/** A filter that finds nothing says what that means. */
+/** A filter that finds nothing says what that means, and a search offers a way back. */
 export const NothingFound = meta.story({
   args: { shapes: REVIEW.filter((shape) => shape.use !== "left-out") },
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     await userEvent.click(c.getByRole("radio", { name: "Left out 0" }));
-    await expect(c.getByText("No shapes left out")).toBeVisible();
+    await expect(c.getByText("Nothing left out")).toBeVisible();
+    const search = c.getByRole("searchbox", { name: "Find a shape" });
+    await userEvent.type(search, "Plot");
+    await expect(c.getByText("No shapes left out match “Plot”")).toBeVisible();
+    await userEvent.click(c.getByRole("button", { name: "Show all" }));
+    await expect(c.getByRole("treeitem", { name: /^Plot 2,/ })).toBeVisible();
+    await expect(search).toHaveValue("");
+    await expect(search).toHaveFocus();
   },
 });

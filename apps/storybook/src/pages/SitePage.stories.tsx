@@ -6,6 +6,7 @@ import {
   SiteMap,
   type SiteMapHandle,
   type SiteRevision,
+  type SiteShape,
   SiteRevisions,
   SiteSummary,
 } from "@rensaar/ui";
@@ -24,6 +25,10 @@ import {
 } from "./site-data";
 
 const none = () => undefined;
+const setbackOf = ({ obstacleType = "other", voltage }: SiteShape) =>
+  obstacleType === "transmission-line" && voltage === undefined
+    ? "The largest until the voltage is known"
+    : `Default for a ${obstacleType.replace("-", " ")}`;
 
 interface SitePageProps {
   onDownload: (revision: SiteRevision) => void;
@@ -76,6 +81,7 @@ function SitePage({
           layers={layers}
           onLayersChange={setLayers}
           buildable={BUILDABLE_LAND}
+          noMapDescription="The site’s figures and revisions are in the panel."
         />
       }
       panel={panel}
@@ -105,7 +111,10 @@ function SitePage({
                 map.current?.zoomTo([id]);
               }}
               onEditFacts={none}
-              setbackNotKnown={26}
+              onClear={() => {
+                setSelectedIds([]);
+              }}
+              setbackOf={setbackOf}
             />
           ),
         },

@@ -438,7 +438,7 @@ export function mapStyle(
         all(kind, points),
         selection,
         radius + hair,
-        radius - thin,
+        0,
         shown("selected"),
       ),
       {

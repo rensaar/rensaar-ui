@@ -4,6 +4,7 @@ import type {
   Map as MapLibre,
   StyleSpecification,
 } from "maplibre-gl";
+import type { FitPadding } from "./fit-padding.ts";
 import { areaOf, boundsOf, contains } from "./geometry.ts";
 import type { MapFeature } from "./map-data.ts";
 import { hatchImage, markerImage, tagImage } from "./map-images.ts";
@@ -173,7 +174,7 @@ export function meant(
 export function fitTo(
   map: MapLibre,
   geometries: readonly SiteShape["geometry"][],
-  options: { padding: number; duration: number; maxZoom: number },
+  options: { padding: FitPadding; duration: number; maxZoom: number },
 ): void {
   const bounds = boundsOf(geometries);
   if (bounds) map.fitBounds([...bounds], options);

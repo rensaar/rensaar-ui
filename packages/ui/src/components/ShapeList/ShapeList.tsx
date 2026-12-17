@@ -13,18 +13,19 @@ import {
   useRef,
   useState,
 } from "react";
-import { ChevronDown, Folder, FolderOpen } from "lucide-react";
+import { ChevronDown, Folder, FolderOpen, Search } from "lucide-react";
 import { component } from "@rensaar/tokens";
 import { cn } from "../../lib/cn.ts";
 import { Button } from "../Button/Button.tsx";
 import { CheckboxMark } from "../Checkbox/CheckboxMark.tsx";
+import { EmptyState } from "../EmptyState/EmptyState.tsx";
 import { Icon } from "../Icon/Icon.tsx";
 import { SearchInput } from "../Input/SearchInput.tsx";
 import { formatCount } from "../Map/describe.ts";
 import { type MapView, type MarkerKind, statusesOf } from "../Map/map-data.ts";
 import { MARKERS, USES } from "../Map/map-icons.ts";
 import type { MapPick } from "../Map/map-overlay.ts";
-import { MapSwatch } from "../Map/MapSwatch.tsx";
+import { MapSwatch, type MapSwatchOf } from "../Map/MapSwatch.tsx";
 import type { ShapeUse, SiteShape } from "../Map/types.ts";
 import {
   Segment,
@@ -37,6 +38,7 @@ import {
   EMPTY,
   FILTERS,
   found,
+  NAMES,
   passes,
   type ShapeFilter,
 } from "./shape-filter.ts";
@@ -57,7 +59,7 @@ export interface ShapeListProps extends Omit<
   /** Every shape, in the file's order. Keep the same array while it is the same. */
   shapes: readonly SiteShape[];
   selectedIds: readonly string[];
-  /** `many` is true when a checkbox or a range was used: on a phone, start Select mode. */
+  /** `many` is true when a checkbox or a range was used: on a phone, call the map's `startSelecting`. */
   onSelectedIdsChange: (ids: string[], many: boolean) => void;
   /** Fly the map to a shape: a click on its row, or Enter. */
   onShow?: (id: string) => void;
@@ -101,6 +103,12 @@ function flagsOf(shape: SiteShape, view: MapView): MarkerKind[] {
   ];
 }
 
+/** As the map draws it: a point obstacle is its type's marker. */
+const swatchOf = ({ use, geometry, obstacleType }: SiteShape): MapSwatchOf =>
+  use === "obstacle" && geometry.type === "Point" && obstacleType
+    ? { obstacle: obstacleType }
+    : { use, form: geometry.type };
+
 const isBox = (event: MouseEvent) =>
   event.target instanceof Element &&
   event.target.closest("[data-part=check]") !== null;
@@ -131,6 +139,7 @@ export function ShapeList({
   const scroller = useRef<HTMLDivElement>(null);
   const tools = useRef<HTMLDivElement>(null);
   const tree = useRef<HTMLDivElement>(null);
+  const search = useRef<HTMLInputElement>(null);
 
   const [query, setQuery] = useState("");
   const [ownFilter, setOwnFilter] = useState<ShapeFilter>("all");
@@ -457,6 +466,7 @@ export function ShapeList({
         <div ref={tools} className="sticky top-0 z-1 bg-surface">
           <div className="px-3 py-2">
             <SearchInput
+              ref={search}
               size="sm"
               aria-label="Find a shape"
               placeholder="Find a shape"
@@ -516,9 +526,44 @@ export function ShapeList({
           ) : null}
         </div>
         {rows.length === 0 ? (
-          <p role="status" className="px-4 py-2 text-sm text-muted">
-            {searching ? `No shapes match “${query.trim()}”` : EMPTY[filter]}
-          </p>
+          searching ? (
+            <EmptyState
+              icon={Search}
+              title={
+                <span role="status">
+                  No {NAMES[filter]} match “{query.trim()}”
+                </span>
+              }
+              description="Try another name, or show all shapes."
+              action={
+                <>
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      setQuery("");
+                      search.current?.focus();
+                    }}
+                  >
+                    Clear the search
+                  </Button>
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      setQuery("");
+                      setFilter("all");
+                      search.current?.focus();
+                    }}
+                  >
+                    Show all
+                  </Button>
+                </>
+              }
+            />
+          ) : (
+            <p role="status" className="px-4 py-2 text-sm text-muted">
+              {EMPTY[filter]}
+            </p>
+          )
         ) : (
           <div className="px-2 pt-1 pb-2">
             <div
@@ -574,7 +619,8 @@ export function ShapeList({
         )}
       </div>
       {onMark && !pick && chosen.length > 1 ? (
-        <div className="p-2">
+        // In a phone's sheet the bar is on the map instead.
+        <div className="p-2 @max-tablet/review:hidden">
           <ShapeBulkBar
             shapes={chosen}
             onMark={(use) => {
@@ -677,10 +723,7 @@ export function ShapeList({
       <>
         <span className="size-icon-md shrink-0" />
         {pick ? null : <Tick checked={ticks && selected.has(shape.id)} />}
-        <MapSwatch
-          size="sm"
-          of={{ use: shape.use, form: shape.geometry.type }}
-        />
+        <MapSwatch size="sm" of={swatchOf(shape)} />
         <span className="min-w-0 flex-1 truncate">{shape.name}</span>{" "}
         {pick ? (
           <span className="text-xs text-muted tabular-nums">

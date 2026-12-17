@@ -1,6 +1,7 @@
 export type { MapView, MarkerKind } from "./map-data.ts";
 export type { Buildable, MapPick, MapPreview } from "./map-overlay.ts";
 export type { MapLayers } from "./MapChrome.tsx";
+export { SITE_MAP_SHORTCUTS } from "./map-shortcuts.ts";
 export {
   MapSwatch,
   type MapSwatchOf,

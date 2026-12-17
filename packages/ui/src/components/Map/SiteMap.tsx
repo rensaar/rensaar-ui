@@ -14,7 +14,13 @@ import {
   useState,
 } from "react";
 import type { RasterTileSource } from "maplibre-gl";
-import { Hand, Info, List, SquareDashedMousePointer } from "lucide-react";
+import {
+  Hand,
+  Info,
+  List,
+  MonitorX,
+  SquareDashedMousePointer,
+} from "lucide-react";
 import { component, duration, size } from "@rensaar/tokens";
 import { cn } from "../../lib/cn.ts";
 import { useMergedRefs } from "../../lib/refs.ts";
@@ -27,6 +33,7 @@ import {
   CanvasToolbar,
   type CanvasToolGroup,
 } from "../CanvasToolbar/CanvasToolbar.tsx";
+import { EmptyState } from "../EmptyState/EmptyState.tsx";
 import { Icon } from "../Icon/Icon.tsx";
 import {
   Segment,
@@ -34,6 +41,7 @@ import {
 } from "../SegmentedControl/SegmentedControl.tsx";
 import { MapScaleControls } from "../ZoomControls/ZoomControls.tsx";
 import { describeShape, formatCount } from "./describe.ts";
+import { fitPadding } from "./fit-padding.ts";
 import {
   anchorOf,
   type Bounds,
@@ -72,7 +80,7 @@ import {
 import { GLYPH_STROKE } from "./MapSwatch.tsx";
 import type { ShapeUse, SiteShape } from "./types.ts";
 import { useImagery } from "./use-imagery.ts";
-import { fitPadding, useMap } from "./use-map.ts";
+import { startZoom, useMap } from "./use-map.ts";
 
 export type MapTool = "pan" | "select";
 
@@ -93,6 +101,11 @@ export interface SiteMapHandle {
   /** Fly to these shapes. */
   zoomTo: (ids: readonly string[]) => void;
   focus: () => void;
+  /**
+   * Starts Select mode on a phone, where the bulk bar is on the map. Call it
+   * when a checkbox of the list was used. Elsewhere it does nothing.
+   */
+  startSelecting: () => void;
 }
 
 export interface SiteMapProps extends Omit<
@@ -132,6 +145,16 @@ export interface SiteMapProps extends Omit<
    * shapes are being selected.
    */
   bar?: ReactNode;
+  /**
+   * The page's `<ToastViewport within="map" />`: toasts then show at the foot
+   * of the map, clear of a phone's sheet.
+   */
+  toasts?: ReactNode;
+  /**
+   * What people can still do where the browser can't show a map. Default
+   * "Every shape is in the list. You can mark, fix and confirm from there."
+   */
+  noMapDescription?: string;
   /** Something that just happened, for screen readers: "312 shapes marked as left out." */
   announcement?: string;
   mapRef?: Ref<SiteMapHandle>;
@@ -213,6 +236,8 @@ export function SiteMap({
   pick,
   preview,
   bar,
+  toasts,
+  noMapDescription = "Every shape is in the list. You can mark, fix and confirm from there.",
   announcement,
   mapRef,
   className,
@@ -387,9 +412,37 @@ export function SiteMap({
 
   // --- Moving --------------------------------------------------------------
 
+  const start = useRef<() => void>(undefined);
+  useEffect(() => {
+    start.current = () => {
+      if (!map || !own.current) return;
+      const t = readMapTokens(own.current);
+      fitTo(
+        map,
+        shapes.flatMap((s) => extentOf(s, view)),
+        {
+          padding: fitPadding(own.current, t),
+          duration: 0,
+          maxZoom: startZoom(t),
+        },
+      );
+    };
+  });
+  // The controls come with the map, so only now is there something to clear.
+  useEffect(() => {
+    if (map) start.current?.();
+  }, [map]);
+
+  const begin = useRef<() => void>(undefined);
+  useEffect(() => {
+    begin.current = () => {
+      if (compact && tools && tool !== "select") setTool("select");
+    };
+  });
+
   const fly = useCallback(
     (ids?: readonly string[]) => {
-      if (!map || !host.current) return;
+      if (!map || !own.current) return;
       const those = ids
         ? ids.flatMap((id) => byId.get(id) ?? [])
         : [...byId.values()];
@@ -397,7 +450,7 @@ export function SiteMap({
         map,
         those.flatMap((s) => extentOf(s, view)),
         {
-          padding: fitPadding(readMapTokens(host.current)),
+          padding: fitPadding(own.current, readMapTokens(own.current)),
           duration: FLIGHT,
           maxZoom: CLOSE,
         },
@@ -415,6 +468,9 @@ export function SiteMap({
         fly(ids);
       },
       focus: () => surface.current?.focus(),
+      startSelecting: () => {
+        begin.current?.();
+      },
     }),
     [fly],
   );
@@ -753,16 +809,45 @@ export function SiteMap({
   const scale = camera ? scaleAt(zoom, latitude) : undefined;
   const barred = compact && tool === "select" && bar !== undefined && !pick;
   const below = compact ? "bottom-map-foot-narrow" : "bottom-map-foot";
+  const frame = cn(
+    "@container/map relative isolate min-h-chart-min-height overflow-hidden bg-map-ground font-sans map-surface",
+    className,
+  );
+  const bulkBar = barred ? (
+    <div data-chrome="top" className="absolute inset-x-3 top-3 z-sticky">
+      {bar}
+    </div>
+  ) : null;
+  const live = (
+    <div role="status" className="sr-only">
+      {said}
+    </div>
+  );
+
+  if (failed)
+    return (
+      <div
+        ref={mergedRef}
+        role="region"
+        aria-label={label}
+        className={frame}
+        {...props}
+      >
+        <div className="absolute inset-0 grid place-items-center overflow-y-auto">
+          <EmptyState
+            icon={MonitorX}
+            title="This browser can’t show the map"
+            description={noMapDescription}
+          />
+        </div>
+        {bulkBar}
+        {toasts}
+        {live}
+      </div>
+    );
 
   return (
-    <div
-      ref={mergedRef}
-      className={cn(
-        "@container/map relative isolate min-h-chart-min-height overflow-hidden bg-map-ground font-sans map-surface",
-        className,
-      )}
-      {...props}
-    >
+    <div ref={mergedRef} className={frame} {...props}>
       <CompactContext value={compact}>
         <div
           ref={surface}
@@ -809,56 +894,61 @@ export function SiteMap({
           className="pointer-events-none absolute inset-0 z-sticky hidden map-focus peer-focus-visible:block"
         />
 
-        {barred ? (
-          <div className="absolute inset-x-3 top-3 z-sticky">{bar}</div>
-        ) : pick ? null : (
-          <>
-            {tools || onViewChange ? (
-              <div className="absolute top-3 left-3 z-sticky flex items-start gap-2">
-                {tools ? (
-                  <CanvasToolbar
-                    row
-                    compact={false}
-                    aria-label="Map tools"
-                    groups={TOOLS}
-                    value={tool}
-                    onValueChange={(next) => {
-                      setTool(next as MapTool);
-                    }}
-                  />
-                ) : null}
-                {onViewChange ? (
-                  <SegmentedControl
-                    label="Show"
-                    hideLabel
-                    value={view}
-                    onValueChange={(next) => {
-                      onViewChange(next as MapView);
-                    }}
-                    className="rounded-sm glass-chrome [&_[role=radiogroup]]:bg-transparent [&_[role=radiogroup]]:shadow-none"
-                  >
-                    <Segment value="use">Use</Segment>
-                    <Segment value="changes">Changes</Segment>
-                  </SegmentedControl>
-                ) : null}
+        {bulkBar ??
+          (pick ? null : (
+            <>
+              {tools || onViewChange ? (
+                <div
+                  data-chrome="top"
+                  className="absolute top-3 left-3 z-sticky flex items-start gap-2"
+                >
+                  {tools ? (
+                    <CanvasToolbar
+                      row
+                      compact={false}
+                      aria-label="Map tools"
+                      groups={TOOLS}
+                      value={tool}
+                      onValueChange={(next) => {
+                        setTool(next as MapTool);
+                      }}
+                    />
+                  ) : null}
+                  {onViewChange ? (
+                    <SegmentedControl
+                      label="Show"
+                      hideLabel
+                      value={view}
+                      onValueChange={(next) => {
+                        onViewChange(next as MapView);
+                      }}
+                      className="rounded-sm glass-chrome [&_[role=radiogroup]]:bg-transparent [&_[role=radiogroup]]:shadow-none"
+                    >
+                      <Segment value="use">Use</Segment>
+                      <Segment value="changes">Changes</Segment>
+                    </SegmentedControl>
+                  ) : null}
+                </div>
+              ) : null}
+              <div
+                data-chrome="top"
+                className="absolute top-3 right-3 z-sticky"
+              >
+                <LayersMenu
+                  layers={layers}
+                  onChange={setLayers}
+                  imagery={imagery !== undefined}
+                  preview={buildable !== undefined}
+                  leftOut={shapes.some((s) => s.use === "left-out")}
+                />
               </div>
-            ) : null}
-            <div className="absolute top-3 right-3 z-sticky">
-              <LayersMenu
-                layers={layers}
-                onChange={setLayers}
-                imagery={imagery !== undefined}
-                preview={buildable !== undefined}
-                leftOut={shapes.some((s) => s.use === "left-out")}
-              />
-            </div>
-          </>
-        )}
+            </>
+          ))}
         {pick ? (
           <PickStatus onCancel={pick.onCancel}>{pick.prompt}</PickStatus>
         ) : null}
         <ImageryStatus
-          state={failed ? "no-map" : wantsImagery ? tiles.state : "quiet"}
+          state={wantsImagery ? tiles.state : "quiet"}
           onRetry={() => {
             if (map?.getSource(IMAGERY) && imagery)
               map
@@ -869,6 +959,7 @@ export function SiteMap({
         />
 
         <div
+          data-chrome="bottom"
           className={cn(
             "pointer-events-none absolute inset-x-3 z-sticky flex items-end justify-between gap-3",
             below,
@@ -934,9 +1025,8 @@ export function SiteMap({
           )}
         </div>
         {wantsImagery ? <MapAttribution /> : null}
-        <div role="status" className="sr-only">
-          {said}
-        </div>
+        {toasts}
+        {live}
         <div ref={icons} hidden>
           {MARKER_IMAGES.map(({ id, icon: Glyph }) => (
             <Glyph

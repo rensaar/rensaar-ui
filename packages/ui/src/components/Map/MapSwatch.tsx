@@ -38,10 +38,13 @@ const HEIGHT = px(space["space-4"]);
 const INSET = px(space["space-0-5"]);
 const EDGE = INSET + px(size["map-line-width-hair"]);
 const CASING = px(size["map-casing-width"]);
+/** A marker is drawn whole, at the map's own proportions. */
+const MARKER = px(size["map-marker-size"]);
+const MARKER_WIDTH = (MARKER * WIDTH) / HEIGHT;
 
 /** A marker's glyph is drawn this thick, in the 24 units Lucide draws in. */
 export const GLYPH_STROKE =
-  (px(size["map-line-width-thin"]) * 24) / px(size["icon-xs"]);
+  (px(size["map-marker-glyph-stroke"]) * 24) / px(size["icon-xs"]);
 
 const LINE = {
   plot: {
@@ -103,7 +106,7 @@ export function MapSwatch({
     <svg
       viewBox={
         marker
-          ? [-WIDTH / 2, -HEIGHT / 2, WIDTH, HEIGHT].join(" ")
+          ? [-MARKER_WIDTH / 2, -MARKER / 2, MARKER_WIDTH, MARKER].join(" ")
           : [0, 0, WIDTH, HEIGHT].join(" ")
       }
       aria-hidden="true"
@@ -126,7 +129,7 @@ function MarkerPicture({
   icon: LucideIcon;
   tone: MarkerTone;
 }) {
-  const rim = px(size["map-marker-size"]) / 2;
+  const rim = MARKER / 2;
   const ring = rim - px(size["map-line-width-hair"]);
   const glyph = px(size["icon-xs"]);
   return (

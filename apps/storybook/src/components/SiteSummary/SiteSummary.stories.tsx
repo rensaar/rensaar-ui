@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { SiteRevisions, SiteSummary } from "@rensaar/ui";
-import { fn } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import preview from "../../../.storybook/preview";
 import {
   BUILDABLE_AREA,
@@ -19,7 +19,8 @@ const meta = preview.meta({
     area: SITE_AREA,
     outerEdge: OUTER_EDGE,
     selectedIds: ["plot-2"],
-    setbackNotKnown: 26,
+    onClear: fn(),
+    setbackOf: () => "Default for a building",
     onSelect: fn(),
     onShow: fn(),
     onEditFacts: fn(),
@@ -60,6 +61,44 @@ export const Card = meta.story({
       </div>
     </div>
   ),
+});
+
+/** An obstacle selected on the map: its record first, and its row in its open group. */
+export const ObstacleSelected = meta.story({
+  args: { selectedIds: ["pump-house"] },
+  render: function Selected(args) {
+    const [selectedIds, setSelectedIds] = useState(args.selectedIds);
+    return (
+      <SiteSummary
+        {...args}
+        selectedIds={selectedIds}
+        onSelect={(id) => {
+          setSelectedIds([id]);
+        }}
+        onClear={() => {
+          setSelectedIds([]);
+        }}
+        className="w-canvas-inspector-width"
+      />
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const row = () => c.getByRole("button", { name: /^Pump house/ });
+    const record = () => c.queryByRole("region", { name: "Selected obstacle" });
+    await expect(row()).toHaveAttribute("aria-pressed", "true");
+    await expect(record()).toHaveTextContent("Default for a building");
+    // The record takes its own button with it: the focus goes to the row.
+    await userEvent.click(c.getByRole("button", { name: "Clear selection" }));
+    await waitFor(() => expect(record()).toBeNull());
+    await expect(row()).toHaveFocus();
+    await expect(row()).toHaveAttribute("aria-pressed", "false");
+    await userEvent.keyboard("{Enter}");
+    await expect(record()).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(record()).toBeNull());
+    await userEvent.click(row());
+  },
 });
 
 /** Plots that share no land, and nothing to flag. */

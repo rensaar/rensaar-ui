@@ -320,7 +320,7 @@ export function MapScaleControls({
   return (
     <ZoomGroup
       level={`1 : ${figure.format(now)}`}
-      levelLabel={`Scale 1 : ${figure.format(now)}, choose a scale`}
+      levelLabel={`1 : ${figure.format(now)}, choose a scale`}
       menuLabel="Scale"
       fitLabel="Fit the site"
       fitShortcut="F"

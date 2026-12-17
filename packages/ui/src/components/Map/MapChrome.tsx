@@ -90,7 +90,7 @@ export function ImageryStatus({
   state,
   onRetry,
 }: {
-  state: ImageryState | "no-map";
+  state: ImageryState;
   onRetry: () => void;
 }) {
   return (
@@ -107,11 +107,6 @@ export function ImageryStatus({
           <Button variant="ghost" size="sm" onClick={onRetry}>
             Try again
           </Button>
-        </>
-      ) : state === "no-map" ? (
-        <>
-          <Icon icon={ImageOff} className="text-warning" />
-          This browser can’t draw the map. The shapes are in the list.
         </>
       ) : null}
     </MapStatus>

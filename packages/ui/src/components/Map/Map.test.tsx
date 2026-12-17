@@ -40,7 +40,8 @@ describe("sizes", () => {
   });
 
   it("changes unit where the smaller one reads badly", () => {
-    expect(formatArea(640)).toBe("640 m²");
+    expect(formatArea(310)).toBe("0.03 ha");
+    expect(formatArea(64)).toBe("64 m²");
     expect(formatArea(186_000)).toBe("18.6 ha");
     expect(formatLength(140.2)).toBe("140 m");
     expect(formatLength(999.7)).toBe("1.00 km");

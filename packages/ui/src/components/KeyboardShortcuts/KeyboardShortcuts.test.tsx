@@ -18,7 +18,10 @@ const groups: KeyboardShortcutGroup[] = [
   {
     label: "Layout editor",
     elsewhere: true,
-    shortcuts: [{ label: "Measure", keys: "M" }],
+    shortcuts: [
+      { label: "Measure", keys: "M" },
+      { label: "Move the map", keys: ["←", "→"] },
+    ],
   },
 ];
 
@@ -56,6 +59,9 @@ describe("KeyboardShortcuts", () => {
     await userEvent.clear(search);
     await userEvent.type(search, "measure");
     expect(terms()).toEqual(["Measure"]);
+    await userEvent.clear(search);
+    await userEvent.type(search, "→");
+    expect(terms()).toEqual(["Move the map"]);
     await userEvent.clear(search);
     await userEvent.type(search, "nope");
     expect(screen.getByRole("status")).toHaveTextContent(

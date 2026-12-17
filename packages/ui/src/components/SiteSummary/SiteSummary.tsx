@@ -1,8 +1,17 @@
 "use client";
 
-import { type ComponentPropsWithRef, type ReactNode, useId } from "react";
-import { LocateFixed } from "lucide-react";
+import {
+  type ComponentPropsWithRef,
+  type ReactNode,
+  type Ref,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
+import { LocateFixed, X } from "lucide-react";
 import { cn } from "../../lib/cn.ts";
+import { useMergedRefs } from "../../lib/refs.ts";
 import { Button } from "../Button/Button.tsx";
 import {
   DescriptionDetails,
@@ -11,7 +20,8 @@ import {
   DescriptionTerm,
 } from "../DescriptionList/DescriptionList.tsx";
 import { Icon } from "../Icon/Icon.tsx";
-import { formatArea, formatCount, lengthOf } from "../Map/describe.ts";
+import { Inspector, InspectorHeader } from "../Inspector/Inspector.tsx";
+import { formatArea, formatCount, lengthOf, sizeOf } from "../Map/describe.ts";
 import { areaOf, rings } from "../Map/geometry.ts";
 import { lacksVoltage } from "../Map/map-data.ts";
 import { OBSTACLES } from "../Map/map-icons.ts";
@@ -38,16 +48,16 @@ export interface SiteSummaryProps extends Omit<
     onShownChange: (shown: boolean) => void;
   };
   selectedIds?: readonly string[];
-  /** A plot was chosen: select it on the map. */
+  /** A plot or an obstacle was chosen: select it on the map. */
   onSelect?: (id: string) => void;
-  /** Fly the map to a flagged line. */
+  /** Clear, or Escape: nothing is selected any more. */
+  onClear?: () => void;
+  /** An obstacle's setback in words, for its record: "Default for a building". */
+  setbackOf?: (obstacle: SiteShape) => ReactNode;
+  /** Fly the map to what is selected, or to a flagged line. */
   onShow?: (id: string) => void;
   /** Start an edit from the current revision. */
   onEditFacts?: () => void;
-  /** The setback in metres that a line takes while its voltage is not known. */
-  setbackNotKnown?: number;
-  /** Other lines to look at, each a `ShapeProblem`: one above the setback table. */
-  flags?: ReactNode;
 }
 
 const count = (n: number, one: string) =>
@@ -90,13 +100,17 @@ export function SiteSummary({
   buildable,
   selectedIds = [],
   onSelect,
+  onClear,
+  setbackOf,
   onShow,
   onEditFacts,
-  setbackNotKnown,
-  flags,
   className,
+  ref,
+  onKeyDown,
   ...props
 }: SiteSummaryProps) {
+  const root = useRef<HTMLDivElement>(null);
+  const merged = useMergedRefs(root, ref);
   const plots = shapes.filter((shape) => shape.use === "plot");
   const obstacles = shapes.filter((shape) => shape.use === "obstacle");
   const sum = formatArea(
@@ -105,15 +119,75 @@ export function SiteSummary({
   const byType = (Object.keys(OBSTACLES) as ObstacleType[])
     .map((type) => ({
       type,
-      total: obstacles.filter((o) => o.obstacleType === type).length,
+      those: obstacles.filter((o) => o.obstacleType === type),
     }))
-    .filter(({ total }) => total > 0);
+    .filter(({ those }) => those.length > 0);
   const unknown = obstacles.filter(lacksVoltage);
+
+  const only =
+    selectedIds.length === 1
+      ? shapes.find((shape) => shape.id === selectedIds[0])
+      : undefined;
+  const [open, setOpen] = useState<ReadonlySet<ObstacleType>>(new Set());
+  const toggle = (type: ObstacleType) => {
+    const next = new Set(open);
+    if (!next.delete(type)) next.add(type);
+    setOpen(next);
+  };
+  // What is selected has its group open, until someone closes it.
+  const [opened, setOpened] = useState<string>();
+  if (opened !== only?.id) {
+    setOpened(only?.id);
+    if (only?.obstacleType) setOpen(new Set([...open, only.obstacleType]));
+  }
+
+  /** The last one selected here, or already when this opened: nothing scrolls. */
+  const mine = useRef(only?.id);
+  const select = (id: string) => {
+    mine.current = id;
+    onSelect?.(id);
+  };
+  const record = useRef<HTMLElement>(null);
+  const shown = only?.id;
+  useEffect(() => {
+    if (shown !== undefined && shown !== mine.current)
+      record.current?.scrollIntoView({ block: "nearest" });
+    mine.current = undefined;
+  }, [shown]);
+
+  const clear = onClear
+    ? () => {
+        // The record takes its buttons with it, so its row gets the focus.
+        if (record.current?.contains(document.activeElement))
+          root.current
+            ?.querySelector<HTMLElement>("li [aria-pressed=true]")
+            ?.focus({ preventScroll: true });
+        onClear();
+      }
+    : undefined;
   return (
     <div
+      ref={merged}
       className={cn("bg-surface font-sans text-md text-default", className)}
+      onKeyDown={(event) => {
+        onKeyDown?.(event);
+        if (event.key !== "Escape" || event.defaultPrevented) return;
+        if (!only || !clear) return;
+        event.preventDefault();
+        clear();
+      }}
       {...props}
     >
+      {only ? (
+        <SelectedRecord
+          ref={record}
+          shape={only}
+          setback={setbackOf?.(only)}
+          onClear={clear}
+          onShow={onShow}
+          onEditFacts={onEditFacts}
+        />
+      ) : null}
       <Section title="Site">
         <DescriptionList size="sm">
           <DescriptionItem>
@@ -188,7 +262,9 @@ export function SiteSummary({
                     <button
                       type="button"
                       aria-pressed={selected}
-                      onClick={() => onSelect?.(plot.id)}
+                      onClick={() => {
+                        select(plot.id);
+                      }}
                       className="min-w-0 flex-1 cursor-pointer truncate text-left font-medium text-strong after:absolute after:inset-0 focus-visible:after:focus-inside"
                     >
                       {plot.name}
@@ -217,20 +293,21 @@ export function SiteSummary({
       {obstacles.length > 0 ? (
         <Section title="Obstacles">
           <ul>
-            {byType.map(({ type, total }) => (
-              <li
+            {byType.map(({ type, those }) => (
+              <ObstacleGroup
                 key={type}
-                className="flex min-h-target-compact items-center gap-2 text-sm"
-              >
-                <MapSwatch of={{ obstacle: type }} />
-                {OBSTACLES[type].plural}
-                <span className="ml-auto text-muted tabular-nums">
-                  {formatCount(total)}
-                </span>
-              </li>
+                type={type}
+                obstacles={those}
+                open={open.has(type)}
+                onToggle={() => {
+                  toggle(type);
+                }}
+                selectedIds={selectedIds}
+                onSelect={select}
+              />
             ))}
           </ul>
-          {unknown.length > 0 || flags ? (
+          {unknown.length > 0 ? (
             <div className="mt-3 grid gap-2">
               {unknown.map((line) => (
                 <ShapeProblem
@@ -259,18 +336,201 @@ export function SiteSummary({
                     </>
                   }
                 >
-                  It takes the largest {line.current ?? "AC"} setback
-                  {setbackNotKnown === undefined
-                    ? ""
-                    : `, ${formatCount(setbackNotKnown)} m,`}{" "}
-                  until you give the voltage.
+                  It takes the largest {line.current ?? "AC"} setback in the
+                  table until you give the voltage.
                 </ShapeProblem>
               ))}
-              {flags}
             </div>
           ) : null}
         </Section>
       ) : null}
     </div>
+  );
+}
+
+/** What is selected, to read: changing it starts an import. */
+function SelectedRecord({
+  ref,
+  shape,
+  setback,
+  onClear,
+  onShow,
+  onEditFacts,
+}: {
+  ref: Ref<HTMLElement>;
+  shape: SiteShape;
+  setback: ReactNode;
+  onClear?: () => void;
+  onShow?: (id: string) => void;
+  onEditFacts?: () => void;
+}) {
+  const { geometry, obstacleType, height, overlaps = [] } = shape;
+  const plot = shape.use === "plot";
+  const type = plot
+    ? "Plot"
+    : obstacleType
+      ? OBSTACLES[obstacleType].label
+      : "Obstacle";
+  const size = sizeOf(geometry);
+  const holes = rings(geometry).length - 1;
+  const facts: [string, ReactNode][] = plot
+    ? [
+        ["Area", formatArea(areaOf(geometry))],
+        ["Perimeter", `${formatCount(lengthOf(geometry))} m`],
+        ...(holes > 0
+          ? [["Holes", formatCount(holes)] as [string, string]]
+          : []),
+        ...(overlaps.length > 0
+          ? [
+              [
+                "Overlaps",
+                overlaps.map((other) => (
+                  <span key={other.id} className="block">
+                    {other.name} · {formatArea(other.area)}
+                  </span>
+                )),
+              ] as [string, ReactNode],
+            ]
+          : []),
+      ]
+    : [
+        ["Type", type],
+        ...(height === undefined
+          ? []
+          : [["Height", `${String(height)} m`] as [string, string]]),
+        ...(setback ? [["Setback", setback] as [string, ReactNode]] : []),
+      ];
+  return (
+    <Inspector
+      ref={ref}
+      aria-label={plot ? "Selected plot" : "Selected obstacle"}
+      aria-labelledby={undefined}
+      className="border-b border-default bg-subtle"
+    >
+      <InspectorHeader
+        className="pb-0"
+        picture={
+          <MapSwatch
+            of={{ use: plot ? "plot" : "obstacle", form: geometry.type }}
+          />
+        }
+        title={shape.name}
+        description={[
+          type,
+          size && geometry.type === "Polygon" ? `area ${size}` : size,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+        actions={
+          onClear ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              iconOnly
+              aria-label="Clear selection"
+              onClick={onClear}
+            >
+              <Icon icon={X} />
+            </Button>
+          ) : undefined
+        }
+      />
+      <div className="grid gap-3 px-4 pt-3 pb-4">
+        <DescriptionList size="sm">
+          {facts.map(([term, value]) => (
+            <DescriptionItem key={term}>
+              <DescriptionTerm>{term}</DescriptionTerm>
+              <DescriptionDetails>{value}</DescriptionDetails>
+            </DescriptionItem>
+          ))}
+        </DescriptionList>
+        {onShow || onEditFacts ? (
+          <div className="flex flex-wrap gap-2">
+            {onShow ? (
+              <Button
+                size="sm"
+                aria-label={`Show ${shape.name}`}
+                onClick={() => {
+                  onShow(shape.id);
+                }}
+              >
+                <Icon icon={LocateFixed} />
+                Show
+              </Button>
+            ) : null}
+            {onEditFacts ? (
+              <Button size="sm" onClick={onEditFacts}>
+                Edit names and facts
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+    </Inspector>
+  );
+}
+
+/** One type of obstacle, with how many there are. It opens to list them. */
+function ObstacleGroup({
+  type,
+  obstacles,
+  open,
+  onToggle,
+  selectedIds,
+  onSelect,
+}: {
+  type: ObstacleType;
+  obstacles: readonly SiteShape[];
+  open: boolean;
+  onToggle: () => void;
+  selectedIds: readonly string[];
+  onSelect: (id: string) => void;
+}) {
+  const id = useId();
+  return (
+    <li>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={open ? id : undefined}
+        onClick={onToggle}
+        className="flex min-h-target-compact w-full cursor-pointer items-center gap-2 rounded-sm text-left focus-visible:focus-inside pointer-coarse:min-h-touch"
+      >
+        <MapSwatch of={{ obstacle: type }} />
+        {OBSTACLES[type].plural}{" "}
+        <span className="ml-auto text-muted tabular-nums">
+          {formatCount(obstacles.length)}
+        </span>
+      </button>
+      {open ? (
+        <ul id={id} className="mb-2 pl-8">
+          {obstacles.map((obstacle) => {
+            const selected = selectedIds.includes(obstacle.id);
+            return (
+              <li key={obstacle.id}>
+                <button
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => {
+                    onSelect(obstacle.id);
+                  }}
+                  className={cn(
+                    "flex min-h-target-compact w-full cursor-pointer items-center justify-between gap-2 rounded-sm px-2 py-1 text-left text-strong focus-visible:focus-inside pointer-coarse:min-h-touch",
+                    selected ? "bg-brand-subtle" : "hover:bg-state-hover",
+                  )}
+                >
+                  <span className="min-w-0 truncate">{obstacle.name}</span>{" "}
+                  {obstacle.height === undefined ? null : (
+                    <span className="shrink-0 text-sm text-muted tabular-nums">
+                      Height {obstacle.height} m
+                    </span>
+                  )}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+    </li>
   );
 }

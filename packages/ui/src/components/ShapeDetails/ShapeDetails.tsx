@@ -69,8 +69,6 @@ export interface ShapeDetailsProps extends Omit<
   match?: ReactNode;
   /** For a plot joined from points and not accepted yet: a `JoinedPlot`. */
   joined?: ReactNode;
-  /** The setback in metres that the preview keeps while a line's voltage is not known. */
-  setbackNotKnown?: number;
 }
 
 /** What every one of them has, "mixed" when they differ. */
@@ -124,7 +122,6 @@ export function ShapeDetails({
   problems,
   match,
   joined,
-  setbackNotKnown,
   ref,
   onFocus,
   onBlur,
@@ -165,7 +162,7 @@ export function ShapeDetails({
           icon={MousePointerClick}
           titleLevel={2}
           title="Nothing selected"
-          description="Click a shape on the map, or a row in the list, to see it here."
+          description="Select a shape on the map or in the list to see its details."
         />
       </Inspector>
     );
@@ -256,7 +253,6 @@ export function ShapeDetails({
                 only={only}
                 onChange={onChange}
                 onAnnounce={onAnnounce}
-                setbackNotKnown={setbackNotKnown}
               />
             ) : null}
             {problems ? (
@@ -383,8 +379,7 @@ function ObstacleSection({
   only,
   onChange,
   onAnnounce,
-  setbackNotKnown,
-}: SectionProps & Pick<ShapeDetailsProps, "onAnnounce" | "setbackNotKnown">) {
+}: SectionProps & Pick<ShapeDetailsProps, "onAnnounce">) {
   const type = shared(shapes, (s) => s.obstacleType);
   const height = shared(shapes, (s) => s.height);
   const width = shared(shapes, (s) => s.width);
@@ -522,10 +517,7 @@ function ObstacleSection({
       ) : null}
       {notKnown ? (
         <ShapeProblem kind="to-check" title="Voltage not known.">
-          The preview keeps the largest {current.value} setback
-          {setbackNotKnown === undefined
-            ? ""
-            : `, ${formatCount(setbackNotKnown)} m,`}{" "}
+          The preview uses the largest {current.value} setback in the table
           until you give the voltage.
         </ShapeProblem>
       ) : null}

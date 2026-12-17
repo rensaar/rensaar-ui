@@ -88,7 +88,7 @@ export const Card = meta.story({
   render: (args) => (
     <div className="flex flex-wrap items-start gap-5">
       <Example {...args} match={match} />
-      <Example {...args} shapes={[shape("power-line")]} setbackNotKnown={26} />
+      <Example {...args} shapes={[shape("power-line")]} />
       <Example {...args} shapes={[{ ...shape("canal"), width: 6 }]} />
       <Example
         {...args}
@@ -106,7 +106,7 @@ export const Card = meta.story({
 
 /** A type change clears what no longer applies, says so, and can be undone. */
 export const ChangingTheType = meta.story({
-  args: { shapes: [shape("power-line")], setbackNotKnown: 26 },
+  args: { shapes: [shape("power-line")] },
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     await expect(c.getByRole("textbox", { name: "Voltage" })).toBeDisabled();

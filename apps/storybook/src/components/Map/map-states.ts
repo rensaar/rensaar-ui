@@ -110,7 +110,10 @@ export const STATES = {
       shape("p2", "Stone 2", "left-out", point(330, 96)),
     ],
   },
-  selected: { shapes: [plot()], selectedIds: ["plot"] },
+  selected: {
+    shapes: [plot(), ...corners],
+    selectedIds: ["plot", ...corners.map((point) => point.id)],
+  },
   openDefect: {
     shapes: [
       shape(

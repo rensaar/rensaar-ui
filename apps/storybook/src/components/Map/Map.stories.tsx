@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, spyOn, userEvent, waitFor, within } from "storybook/test";
 import {
   MapSwatch,
   type MapView,
@@ -106,26 +106,23 @@ export const MovingWithKeys = meta.story({
     const start = scale();
     map.focus();
 
-    // Close in, every move changes what is in view.
-    const inView = () => c.getByText("Legend").parentElement?.textContent;
+    // The legend counts what is in view.
+    const inView = () => c.queryByText("Legend")?.parentElement?.textContent;
     const whole = inView();
-    for (const closer of ["1 : 1,000", "1 : 500", "1 : 250"]) {
-      await userEvent.keyboard("{+}");
-      await waitFor(() => expect(scale()).toBe(closer), LOADING);
-    }
-    await waitFor(() => expect(inView()).not.toContain("Repairs"));
-    const near = inView();
+    const far = 20;
     for (const [there, back] of [
       ["{ArrowLeft}", "{ArrowRight}"],
       ["{ArrowDown}", "{ArrowUp}"],
     ] as const) {
-      await userEvent.keyboard(there);
-      await waitFor(() => expect(inView()).not.toBe(near));
-      await userEvent.keyboard(back);
-      await waitFor(() => expect(inView()).toBe(near));
+      await userEvent.keyboard(there.repeat(far));
+      await waitFor(() => expect(inView()).toBeUndefined());
+      await userEvent.keyboard(back.repeat(far));
+      await waitFor(() => expect(inView()).toBe(whole));
     }
+    await userEvent.keyboard("{+}{+}{+}");
+    await waitFor(() => expect(scale()).toBe("1 : 500"), LOADING);
     await userEvent.keyboard("{-}");
-    await waitFor(() => expect(scale()).toBe("1 : 500"));
+    await waitFor(() => expect(scale()).toBe("1 : 1,000"));
     await userEvent.keyboard("f");
     await waitFor(() => expect(scale()).toBe(start));
     await waitFor(() => expect(inView()).toBe(whole));
@@ -146,9 +143,9 @@ export const SelectingWithKeys = meta.story({
     await userEvent.keyboard("]");
     await says("BP-03, not marked");
     await userEvent.keyboard("]");
-    await says("Plot 2, plot, 1.8 ha");
+    await says("Plot 3, plot, 1.3 ha");
     await userEvent.keyboard("{Enter}");
-    await isNamed("Site map, 18 shapes, Plot 2 selected");
+    await isNamed("Site map, 18 shapes, Plot 3 selected");
     await userEvent.keyboard("[[");
     await says("BP-03, not marked");
 
@@ -169,10 +166,38 @@ export const SelectingWithKeys = meta.story({
       expect(tool("Pan")).toHaveAttribute("aria-pressed", "true"),
     );
     await userEvent.keyboard("{Escape}");
-    await isNamed("Site map, 18 shapes, Plot 2 selected");
+    await isNamed("Site map, 18 shapes, Plot 3 selected");
     await userEvent.keyboard("{Escape}");
     await isNamed("Site map, 18 shapes");
     await says("Nothing selected");
+  },
+});
+
+/** Fit keeps every shape clear of what lies above and below it. */
+export const FitClearOfTheControls = meta.story({
+  args: {
+    tool: "select",
+    // Taller than wide, so that it fills the map from top to bottom.
+    shapes: SITE.filter((shape) => /^(Polygon|BP-0[45])/.test(shape.name)),
+  },
+  play: async ({ canvasElement }) => {
+    const { c, map, isNamed, isDrawn } = await readMap(canvasElement);
+    await isDrawn();
+    const box = map.getBoundingClientRect();
+    const part = (y: number) => (y - box.top) / box.height;
+    const top = part(
+      c.getByRole("button", { name: "Map layers" }).getBoundingClientRect()
+        .bottom,
+    );
+    const bottom = part(c.getByText("Legend").getBoundingClientRect().top);
+    map.focus();
+    await userEvent.keyboard("f");
+    await drag(map, [0, 0], [1, top]);
+    await isNamed("Site map, 5 shapes");
+    await drag(map, [0, bottom], [1, 1]);
+    await isNamed("Site map, 5 shapes");
+    await drag(map, [0, top], [1, bottom]);
+    await isNamed("Site map, 5 shapes, 5 selected");
   },
 });
 
@@ -235,7 +260,9 @@ export const Phone = meta.story({
     const { c, map, isDrawn } = await readMap(canvasElement);
     await expect(c.getByRole("button", { name: "Legend" })).toBeVisible();
     // No room for the scale's button: the zoom stands up, and people pinch.
-    await expect(c.queryByRole("button", { name: /^Scale/ })).toBeNull();
+    await expect(
+      c.queryByRole("button", { name: /choose a scale$/ }),
+    ).toBeNull();
     await isDrawn();
     const box = map.getBoundingClientRect();
     const at = {
@@ -277,12 +304,12 @@ export const Picking = meta.story({
   play: async ({ canvasElement, args }) => {
     const { c, map, says } = await readMap(canvasElement);
     map.focus();
-    await userEvent.keyboard("]");
-    await says("BP-03 · 91%");
+    await userEvent.keyboard("]]");
+    await says("Plot 3 · 91%");
     await userEvent.keyboard("{Enter}");
-    await expect(args.pick?.onPick).toHaveBeenLastCalledWith("point-3");
+    await expect(args.pick?.onPick).toHaveBeenLastCalledWith("plot-3");
     // The shape being replaced can't replace itself.
-    await userEvent.keyboard("]");
+    await userEvent.keyboard("]]");
     await says("Plot 2 · 91%");
     await userEvent.keyboard("{Enter}");
     await expect(args.pick?.onPick).toHaveBeenCalledTimes(1);
@@ -311,6 +338,27 @@ export const ImageryNotLoaded = meta.story({
     await userEvent.click(again);
     await waitFor(() => expect(again).not.toBeInTheDocument());
     await c.findByRole("button", { name: "Try again" }, LOADING);
+  },
+});
+
+/** A browser that can't draw it: no controls that do nothing, and a way on. */
+export const NoMap = meta.story({
+  args: { imagery: { tiles: "/no-such-tile/{z}/{y}/{x}" } },
+  beforeEach: () => {
+    const context = spyOn(HTMLCanvasElement.prototype, "getContext");
+    context.mockReturnValue(null);
+    return () => {
+      context.mockRestore();
+    };
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(
+      await c.findByText("This browser can’t show the map", {}, LOADING),
+    ).toBeVisible();
+    await expect(c.queryByRole("application")).toBeNull();
+    await expect(c.queryByRole("button")).toBeNull();
+    await expect(c.queryByText(/^Powered by Esri/)).toBeNull();
   },
 });
 

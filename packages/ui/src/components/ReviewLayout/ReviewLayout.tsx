@@ -262,7 +262,7 @@ export function ReviewLayout({
   );
 }
 
-/** The sheet's handle: drag it to a height, or tap it for the next one up. */
+/** The sheet's handle: drag it to a height, or tap it for the next one up, and from the top back to half. */
 function Grabber({
   stop,
   onStop,
@@ -295,7 +295,7 @@ function Grabber({
   return (
     <button
       type="button"
-      aria-label={top ? "Make the panel small" : "Make the panel taller"}
+      aria-label={top ? "Make the panel shorter" : "Make the panel taller"}
       onPointerDown={(event) => {
         from.current = event.clientY;
         dragged.current = false;
@@ -309,7 +309,7 @@ function Grabber({
         const ended = dragged.current && event.detail > 0;
         dragged.current = false;
         if (ended) return;
-        onStop(STOPS[STOPS.indexOf(stop) + 1] ?? "peek");
+        onStop(STOPS[STOPS.indexOf(stop) + 1] ?? "half");
       }}
       className="relative flex shrink-0 cursor-pointer touch-none justify-center pt-2 pb-1 touch-area-y focus-visible:focus-inside @tablet/review:hidden"
     >

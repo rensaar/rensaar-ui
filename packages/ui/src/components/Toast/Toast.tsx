@@ -19,21 +19,34 @@ export function ToastProvider({
   return <Primitive.Provider duration={duration} {...props} />;
 }
 
+export interface ToastViewportProps extends ComponentPropsWithRef<
+  typeof Primitive.Viewport
+> {
+  /**
+   * "map" on a page with a `SiteMap`, given to its `toasts`: at the foot of
+   * the map, above the attribution. Default "screen".
+   */
+  within?: "screen" | "map";
+}
+
 /**
  * Where toasts stack: bottom-right, newest at the bottom, at most three in
  * view; across the bottom of the screen on mobile. Render it once, inside
  * the provider. F8 moves focus to it.
  */
 export function ToastViewport({
+  within = "screen",
   className,
   ...props
-}: ComponentPropsWithRef<typeof Primitive.Viewport>) {
+}: ToastViewportProps) {
   return (
     <Primitive.Viewport
       {...props}
       className={cn(
-        "fixed inset-x-4 bottom-4 z-toast flex flex-col gap-2 outline-hidden *:nth-last-[n+4]:hidden",
-        "tablet:inset-x-auto tablet:right-4 tablet:w-toast-width",
+        "z-toast flex flex-col gap-2 outline-hidden *:nth-last-[n+4]:hidden",
+        within === "map"
+          ? "absolute inset-x-3 bottom-map-foot mx-auto max-w-toast-width @max-tablet/map:bottom-map-foot-narrow"
+          : "fixed inset-x-4 bottom-4 tablet:inset-x-auto tablet:right-4 tablet:w-toast-width",
         className,
       )}
     />

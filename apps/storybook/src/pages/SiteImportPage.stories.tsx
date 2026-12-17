@@ -111,6 +111,16 @@ export const Phone = meta.story({
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
     );
     await userEvent.click(c.getByRole("tab", { name: /^Shapes/ }));
+
+    // Ticked rows are marked from one bar, at the top of the map.
+    row(/^Plot 1,/).focus();
+    await userEvent.keyboard(" ");
+    const bar = await c.findByRole("button", { name: "Mark as" });
+    await expect(bar.getBoundingClientRect().bottom).toBeLessThan(
+      map.getBoundingClientRect().bottom,
+    );
+    await userEvent.click(button("Done"));
+    await expect(c.queryByRole("button", { name: "Mark as" })).toBeNull();
   },
 });
 
@@ -248,7 +258,13 @@ export const MarkingMany = meta.story({
     await says(/^3 shapes marked as obstacle\. 17 not marked\.$/);
     // The page is back once the dialog has closed.
     await c.findByRole("button", { name: "4 obstacles without a height" });
-    await userEvent.click(await c.findByRole("button", { name: "Undo" }));
+    // What just happened is said on the map, clear of the panels.
+    const undo = await c.findByRole("button", { name: "Undo" });
+    const toast = undo.closest("li")?.getBoundingClientRect();
+    const map = c.getByRole("application").getBoundingClientRect();
+    await expect(toast?.left).toBeGreaterThanOrEqual(map.left);
+    await expect(toast?.right).toBeLessThanOrEqual(map.right);
+    await userEvent.click(undo);
     await expect(button("1 obstacle without a height")).toBeVisible();
   },
 });

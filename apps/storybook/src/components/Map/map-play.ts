@@ -18,7 +18,7 @@ export async function readMap(root: HTMLElement) {
   const c = within(root);
   const map = await c.findByRole("application");
   await c.findByRole("button", { name: /^Zoom in/ }, LOADING);
-  const scaleName = /^Scale 1/;
+  const scaleName = /^1 : /;
   let scaleButton: HTMLElement | undefined;
   return {
     c,

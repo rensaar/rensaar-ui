@@ -4,6 +4,7 @@ import {
   Button,
   KeyboardShortcuts,
   type KeyboardShortcutGroup,
+  SITE_MAP_SHORTCUTS,
 } from "@rensaar/ui";
 import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 import preview from "../../../.storybook/preview";
@@ -55,6 +56,7 @@ const groups: KeyboardShortcutGroup[] = [
       { label: "Pan", keys: "Space", note: "+ drag" },
     ],
   },
+  SITE_MAP_SHORTCUTS,
 ];
 
 const meta = preview.meta({
@@ -95,7 +97,7 @@ export const Card = meta.story({
     );
     await expect(
       within(box).getAllByRole("heading", { level: 3 }),
-    ).toHaveLength(4);
+    ).toHaveLength(5);
   },
 });
 
@@ -106,7 +108,7 @@ export const Searching = meta.story({
     const box = within(await dialog());
     const search = box.getByRole("searchbox");
     await userEvent.type(search, "fit");
-    await expect(box.getAllByRole("term")).toHaveLength(2);
+    await expect(box.getAllByRole("term")).toHaveLength(3);
     await userEvent.clear(search);
     await userEvent.type(search, "redoo");
     await expect(box.getByText("No shortcut for “redoo”")).toBeVisible();

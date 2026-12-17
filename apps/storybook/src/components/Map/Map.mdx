@@ -49,17 +49,19 @@ Without `imagery` the map is the plain ground, which is a full way to work and n
 
 ## What it can show
 
-| Prop                   | Use                                                                          |
-| ---------------------- | ---------------------------------------------------------------------------- |
-| `view`, `onViewChange` | Use, or Changes against the current site. The switch needs `onViewChange`    |
-| `layers`               | Ground, labels, shapes left out and the preview, when the page keeps them    |
-| `buildable`            | The buildable-area preview, which Map layers then offers                     |
-| `pick`                 | Pick mode: the next shape chosen is the answer to a question                 |
-| `preview`              | What a fix would do: the closing line, or the part kept and the part dropped |
-| `bar`                  | The `ShapeBulkBar`, which takes the tools' place on a phone in Select mode   |
-| `announcement`         | What just happened, read out by the map's live region                        |
-| `mapRef`               | `fit()`, `zoomTo(ids)` and `focus()`                                         |
-| `tools={false}`        | Only looking: no Pan, no Select area                                         |
+| Prop                   | Use                                                                            |
+| ---------------------- | ------------------------------------------------------------------------------ |
+| `view`, `onViewChange` | Use, or Changes against the current site. The switch needs `onViewChange`      |
+| `layers`               | Ground, labels, shapes left out and the preview, when the page keeps them      |
+| `buildable`            | The buildable-area preview, which Map layers then offers                       |
+| `pick`                 | Pick mode: the next shape chosen is the answer to a question                   |
+| `preview`              | What a fix would do: the closing line, or the part kept and the part dropped   |
+| `bar`                  | The `ShapeBulkBar`, which takes the tools' place on a phone in Select mode     |
+| `announcement`         | What just happened, read out by the map's live region                          |
+| `mapRef`               | `fit()`, `zoomTo(ids)`, `focus()` and, for ticks in a list, `startSelecting()` |
+| `tools={false}`        | Only looking: no Pan, no Select area                                           |
+| `toasts`               | `<ToastViewport within="map" />`, so toasts stay on the map                    |
+| `noMapDescription`     | What people can still do where the browser can't show a map                    |
 
 ## Keys
 
@@ -74,6 +76,8 @@ The map is one tab stop. With the focus on it:
 | `P` `O` `L`     | Mark as plot, obstacle or left out                        |
 | `H`, `S`        | Pan, Select area                                          |
 | Escape          | Cancel, or clear the selection                            |
+
+List them for people with `SITE_MAP_SHORTCUTS`, a group for `KeyboardShortcuts`.
 
 `MapSwatch` draws a shape's use, or an obstacle's marker, for a legend or a list of your own.
 

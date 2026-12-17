@@ -40,7 +40,7 @@ import { ImportSummary, ShapeList } from "@rensaar/ui";
 | `P` `O` `L`  | Mark as plot, obstacle or left out |
 | ⌘A or Ctrl A | Select all the list shows          |
 
-`ShapeBulkBar` is the bar at the foot on its own. On a phone, give it to the map's `bar` with `done`.
+`ShapeBulkBar` is the bar at the foot on its own. In a phone's `ReviewLayout` the list leaves it out: give it to the map's `bar` with `done`, and call the map's `startSelecting()` when `onSelectedIdsChange` says `many`.
 
 **Do** keep the file's folder names and order, so people recognise their own file.
 

@@ -7,7 +7,7 @@ export type MapPreview = {
   shape: string;
 } & (
   | {
-      /** The edge that would close the gap. */
+      /** The straight line that would close the boundary. */
       closing: ShapeGeometry;
       /** "140 m, closes as a straight line". */
       label: string;

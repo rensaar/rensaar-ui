@@ -91,7 +91,7 @@ export const InANarrowColumn = meta.story({
   },
 });
 
-/** Dragged, the sheet stops at the nearest of its three heights. */
+/** Dragged, the sheet stops at the nearest of its three heights. A press steps. */
 export const DraggingTheSheet = meta.story({
   globals: atMobile,
   play: async ({ canvasElement }) => {
@@ -120,6 +120,12 @@ export const DraggingTheSheet = meta.story({
     await expect(height()).toBeLessThan(half);
     await expect(height()).toBeGreaterThan(0);
     await dragTo(bottom / 2);
+    await expect(height()).toBe(half);
+    // Pressed, it goes up, and from the top back to half.
+    await userEvent.click(grabber);
+    await expect(height()).toBeLessThan(half);
+    await expect(grabber).toHaveAccessibleName("Make the panel shorter");
+    await userEvent.click(grabber);
     await expect(height()).toBe(half);
   },
 });

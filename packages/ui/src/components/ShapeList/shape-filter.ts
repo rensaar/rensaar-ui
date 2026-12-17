@@ -108,14 +108,29 @@ export function found(filter: ShapeFilter, n: number): string {
   }
 }
 
+/** What a search looked among: "No shapes left out match “Pump”". */
+export const NAMES: Record<ShapeFilter, string> = {
+  all: "shapes",
+  unmarked: "shapes not marked",
+  plot: "plots",
+  obstacle: "obstacles",
+  "left-out": "shapes left out",
+  problem: "shapes with a problem",
+  defect: "shapes with an open defect",
+  match: "matches to answer",
+  facts: "obstacles without a type or height",
+  joined: "joined plots to check",
+  overlap: "overlapping plots",
+};
+
 /** What an empty list means. */
 export const EMPTY: Record<ShapeFilter, string> = {
-  all: "No shapes",
+  all: "No shapes in this file",
   unmarked: "Every shape is marked",
-  plot: "No plots",
-  obstacle: "No obstacles",
-  "left-out": "No shapes left out",
-  problem: "No problems",
+  plot: "No plots yet",
+  obstacle: "No obstacles yet",
+  "left-out": "Nothing left out",
+  problem: "No problems left",
   defect: "No open defects",
   match: "No matches to answer",
   facts: "Every obstacle has a type and a height",
