@@ -7,6 +7,7 @@ import { SiteReview } from "./site-review";
 
 const meta = preview.meta({
   title: "Pages/Site import",
+  tags: ["map"],
   component: SiteReview,
   parameters: { bleed: true, controls: { disable: true } },
   args: { shapes: IMPORT, selectedIds: ["plot-2"] },

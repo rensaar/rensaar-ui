@@ -35,6 +35,7 @@ const Example = ({
 
 const meta = preview.meta({
   title: "Components/Map",
+  tags: ["map"],
   component: SiteMap,
   subcomponents: { MapSwatch },
   parameters: { bleed: true },

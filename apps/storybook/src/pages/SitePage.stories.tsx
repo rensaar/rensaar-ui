@@ -124,6 +124,7 @@ function SitePage({
 
 const meta = preview.meta({
   title: "Pages/Site",
+  tags: ["map"],
   component: SitePage,
   parameters: { bleed: true, controls: { disable: true } },
   args: { onDownload: fn() },
