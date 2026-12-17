@@ -391,6 +391,7 @@
   --spacing-slider-thumb: var(--rw-slider-thumb);
   --spacing-otp-cell-width: var(--rw-otp-cell-width);
   --spacing-otp-cell-height: var(--rw-otp-cell-height);
+  --spacing-map-marker-glyph-stroke: var(--rw-map-marker-glyph-stroke);
   --spacing-map-symbol-spacing: var(--rw-map-symbol-spacing);
   --spacing-map-label-padding: var(--rw-map-label-padding);
   --spacing-map-overview-dot-radius: var(--rw-map-overview-dot-radius);

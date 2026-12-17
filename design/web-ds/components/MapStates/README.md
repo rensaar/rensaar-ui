@@ -43,7 +43,7 @@ A shape has one **use** look (plot, obstacle, not marked, left out). Problems an
 
 ### To check
 Shown with `triangle-alert` on warning:
-- a line whose voltage is not known, or above the table;
+- a transmission line whose voltage is not known;
 - a joined plot not accepted yet;
 - an obstacle with no type or no height.
 A missing height blocks the confirmation, so it is marked on the map as well as in the list.

@@ -12,13 +12,19 @@ The details of the selected shape. It uses the Inspector, docked right at `canva
   - **Height** in m: every obstacle. 0 means on the surface; above 0 it casts a shadow. A missing height blocks the confirmation.
   - **Width** in m, optional: only for a road, stream or canal drawn as a line. It is added before the setback, half on each side.
   - **Voltage** in kV, with **Voltage not known**, and **AC or DC**: only for a transmission line. A new line starts as not known and AC.
-- **Changing the type clears the facts that no longer apply** (width, voltage, AC or DC). A note in Problems names what was cleared, with **Undo**, and the live region says it. Height always stays.
+- **Changing the type clears the facts that no longer apply** (width, voltage, AC or DC). A note names what was cleared, with **Undo**, and the live region says it. Height always stays.
+  - The note sits in the Obstacle section, under its fields, not in Problems: it is not a problem.
+  - It stays until another shape is selected or the type changes again.
 - **Area in the file:** when the file states an area, it shows on its own row next to the measured area, "for information". No rule uses it.
 - **Overlaps:** the plots this one overlaps, with the shared area. Overlaps never block the confirmation.
 - **Problems,** one block each:
   - an open defect says what and how far, with Show, the fix and Leave out;
   - a repair says what was done, with Show and **Undo repair**.
 - **Matched to the current site:** the proposal and its overlap, with Confirm match, Choose another and Mark as new.
+
+## Words
+- **Nothing selected:** "Nothing selected" and "Select a shape on the map or in the list to see its details." On the desktop this fills the details column; on smaller screens the side panel or sheet shows the list instead.
+- **An open boundary** is fixed with **Close with a straight line**, never "Close the gap".
 
 ## Rules
 - A block uses the status colour for its icon only. Its words say the problem without the colour.

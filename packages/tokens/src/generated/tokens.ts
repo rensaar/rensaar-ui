@@ -3,7 +3,7 @@
 /** The design system, and the version these values come from. */
 export const designSystem = {
   "name": "Rensaar Web Design System",
-  "version": "3.32"
+  "version": "3.33"
 } as const;
 
 /** Semantic colours per theme, for charts, canvas and email. In CSS use the theme utilities. */
@@ -446,6 +446,7 @@ export const size = {
   "slider-thumb": "20px",
   "otp-cell-width": "44px",
   "otp-cell-height": "52px",
+  "map-marker-glyph-stroke": "1.3px",
   "map-symbol-spacing": "200px",
   "map-label-padding": "4px",
   "map-overview-dot-radius": "1px",
@@ -2659,6 +2660,11 @@ export const tokenInfo = {
     "tier": "semantic",
     "family": "size",
     "usage": "Height of a one-time code input."
+  },
+  "map-marker-glyph-stroke": {
+    "tier": "semantic",
+    "family": "size",
+    "usage": "Stroke of the 12 px Lucide glyph in a map marker, as drawn (2.6 in Lucide’s 24-unit box, scaled by a half). Heavier than icon strokes elsewhere, so the glyph holds at 12 px."
   },
   "map-symbol-spacing": {
     "tier": "semantic",

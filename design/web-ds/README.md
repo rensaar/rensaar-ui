@@ -205,6 +205,22 @@ Drawn in v3.12, for parts the library already had: AccountMenu, ThemeSwitch, Num
 
 v3.13 restores the marketing glows, patterns and button sheen that v3.11–v3.12 lost on this page: gradients are written in `components/bundle.css` again (built from colour tokens), and fine-grained values moved from `component` to a new `effect` family so each family stays within this page's 60-token limit.
 
+v3.33 answers the second round of questions from the library (rensaar-ui#70).
+
+- Fit the site keeps shapes clear of the chrome.
+- Toasts and the bulk bar have fixed places.
+- The zoom group is a column under 600 px of map width.
+- The sheet grabber is a button.
+- New token: `map-marker-glyph-stroke`.
+- Status markers sit on the highest vertex.
+- Selected points are solid discs, and list glyphs for points follow the map.
+- Legend marker swatches are drawn whole.
+- New words: a no-map state, nothing selected, empty filters, and the scale button's name.
+- One term for closing a boundary: "Close with a straight line".
+- Obstacles on the site page can be selected.
+- KeyboardShortcuts gains a Site map group.
+- The invented "above the table" flag and the 26 m figure are removed.
+
 v3.32 answers the library's questions on rensaar-ui#69.
 
 - Map chrome is opaque, and its focus rings are inset.

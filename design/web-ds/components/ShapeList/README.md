@@ -22,7 +22,9 @@ Built on the LayerPanel row:
 - **Click a row** to select it alone and fly the map to it. The map's selection shows here too, scrolled into view.
 - **The checkbox** adds the row to the selection. Shift-click selects a range.
 - **Problems first:** inside a folder, shapes with an open defect or a match to answer sort to the top.
-- **Empty filters** say what they mean, for example "No shapes left out".
+- **Empty filters** say what they mean, in the filter's own words:
+  - All: "No shapes in this file". Not marked: "Every shape is marked". Plots: "No plots yet". Obstacles: "No obstacles yet". Left out: "Nothing left out". Problems: "No problems left".
+  - With a search: "No {filter} match “{text}”" (for example "No shapes left out match “Pump”"), "Try another name, or show all shapes.", with **Clear the search** and **Show all**.
 
 ## Keyboard
 - ↑ ↓ move, ← → fold and unfold, Space ticks, Enter selects and flies to the shape.

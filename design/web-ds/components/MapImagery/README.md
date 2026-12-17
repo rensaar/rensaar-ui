@@ -13,6 +13,8 @@ What the user sees before, without and instead of imagery. Shapes never wait for
 - **None.** With no imagery key, or with Plain chosen in Map layers, the map is the plain ground with no chip and no attribution.
   - Without a key, the Map layers menu shows Imagery as unavailable: "Imagery is not set up for this workspace."
 
+- **No map.** When the browser can't draw the map (no WebGL, or the map fails to start), the map area is the plain ground with an empty state: `monitor-x`, "This browser can’t show the map", "Every shape is in the list. You can mark, fix and confirm from there." No retry, no attribution and no map chrome. Everything else on the page works, because the list is the full way in. On the site page the second line reads "The site’s figures and revisions are in the panel."
+
 ## Rules
 - The plain ground follows the theme. Map colours do not, and they reach 3:1 on it through the casing (light) or the line (dark): see MapStates.
 - Every state works offline. Nothing on the map depends on imagery to be understood.

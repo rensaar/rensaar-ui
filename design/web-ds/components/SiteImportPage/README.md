@@ -15,7 +15,8 @@ The breakpoints are container queries on `.rw-root`, so the same markup serves e
   - the map on top;
   - a sheet below, with Shapes and Details tabs, starting at half height. Drag or tap the grabber to resize it;
   - the bar keeps Back, the title, **More** (⋯) and **Confirm**. More opens a menu with **Discard import…**, which asks to confirm;
-  - the sheet has three stops: peek (`sheet-peek-height`: grabber, tabs and one line), half (the default), and three quarters. Drag the grabber, or tap it to step up, and press Escape to go down a stop. The map keeps the rest, so it never disappears.
+  - the sheet has three stops: peek (`sheet-peek-height`: grabber, tabs and one line), half (the default), and three quarters. Drag the grabber, or tap it to step up; at the top stop a tap goes back to half. Escape goes down a stop. The map keeps the rest, so it never disappears.
+  - The grabber is a button named "Make the panel taller", or "Make the panel shorter" at the top stop.
   The attribution runs full width at the bottom of the map, above the sheet.
 
 ## Leaving
@@ -33,7 +34,7 @@ The breakpoints are container queries on `.rw-root`, so the same markup serves e
   - arrows pan, + and − zoom, F fits the site;
   - [ and ] step through the shapes in view, nearest the centre first, and Enter selects;
   - P, O and L mark the selection; Escape clears it.
-  - The keys are listed in KeyboardShortcuts.
+  - The keys are listed in KeyboardShortcuts, in the "Site map" group.
 - **A polite live region announces:** selection ("Plot 2, plot, 18.6 ha, 1 match to answer"), marking ("Polygon 0412 marked as obstacle. 1,179 not marked") and imagery state.
 - The shape reached with [ and ] takes the hover look and its name tag; Enter selects it.
 

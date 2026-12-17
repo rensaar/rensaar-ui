@@ -6,7 +6,7 @@ Joining survey points into a plot. A file may hold only points, or a set of corn
 - **On the map:** tap or click points, or sweep a marquee (MapSelection).
 - **In the list:** Find matches the start of a name as well as any part of it. "BP-" finds BP-01 to BP-12, and **Select all 12** selects them.
 - The bulk bar offers **Join into a plot** whenever 3 or more points are selected and nothing else is.
-- Selected points take the selected point look. Their file order shows as small labels (1, 2, 3 …) beside each point while they are selected or joined.
+- Selected points take the selected point look: a solid `color-map-selection` disc over its casing (MapStates, Selected). Their file order shows as small labels (1, 2, 3 …) beside each point while they are selected or joined.
 
 ## The joined plot
 - The points are joined **in file order**, and the last point joins the first at any distance.

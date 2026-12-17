@@ -22,6 +22,10 @@ Selecting many shapes at once, by map area, by folder and on a touch screen. Sel
   - two fingers pan and zoom.
 - Done, or Escape on a keyboard, leaves Select mode. The selection stays.
 
+## Where the bulk bar and toasts go
+- **Bulk bar:** at the bottom of the shapes panel on desktop and tablet. On phones in Select mode, at the top of the map, in place of the map tools. Never at the bottom of the map.
+- **Toasts on a page with a map:** inside the map area, at the bottom centre, above the attribution and over the bottom chrome while they show. On phones this is just above the sheet, so a toast never covers the bulk bar, the sheet or Confirm.
+
 ## Marking
 The bulk bar's **Mark as** menu offers **Plot**, **Obstacle** and **Leave out** for the whole selection (keys P, O and L). Below 600 px the bar shows only the count, Mark as and Done.
 - Marking as obstacle asks for the type once for all of them. Heights can follow.

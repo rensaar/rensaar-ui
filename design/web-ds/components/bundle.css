@@ -1573,3 +1573,22 @@ a.rw-task:not(.is-current):hover { background: var(--color-state-hover); }
 .rw-site-summary .rw-map-swatch { margin-right: var(--space-0-5); }
 .rw-revision .rw-record-meta .rw-icon { width: var(--icon-sm); height: var(--icon-sm); vertical-align: -2px; color: var(--color-text-muted); }
 .rw-revision .rw-record-title { display: flex; align-items: center; gap: var(--space-2); }
+
+/* v3.33 */
+@container rw-map (max-width: 599px) {
+  .rw-map .rw-canvas-slot--br .rw-zoom { flex-direction: column; }
+  .rw-map .rw-canvas-slot--br .rw-zoom .rw-zoom-value, .rw-map .rw-canvas-slot--br .rw-zoom .rw-toolbar-sep { display: none; }
+  .rw-map .rw-canvas-slot--br .rw-zoom .rw-zoom-in { order: -1; }
+}
+button.rw-dialog-grabber { display: block; width: 100%; height: var(--target-touch); margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; cursor: grab; }
+button.rw-dialog-grabber::before { content: ""; display: block; width: 36px; height: 4px; margin: 0 auto; border-radius: var(--radius-full); background: var(--color-border-strong); }
+.rw-site-group > summary { display: flex; align-items: center; gap: var(--space-2); min-height: var(--target-compact); cursor: pointer; list-style: none; color: var(--color-text); }
+.rw-site-group > summary::-webkit-details-marker { display: none; }
+.rw-site-group > summary .rw-num { margin-left: auto; color: var(--color-text-muted); }
+.rw-site-group ul { margin: 0 0 var(--space-2); padding: 0 0 0 var(--space-8); list-style: none; }
+.rw-site-obstacle { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); width: 100%; min-height: var(--target-compact); padding: var(--space-1) var(--space-2); border: 0; border-radius: var(--radius-sm); background: transparent; font: inherit; color: var(--color-text-strong); text-align: left; cursor: pointer; }
+.rw-site-obstacle:hover { background: var(--color-state-hover); }
+.rw-site-obstacle.is-selected { background: var(--color-brand-subtle); color: var(--color-text-strong); }
+.rw-site-selected { background: var(--color-bg-subtle); }
+.rw-map-nomap { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--space-6); text-align: center; }
+.rw-map-nomap .rw-empty { max-width: 360px; }

@@ -232,6 +232,7 @@ export const themeNames = {
     "slider-thumb",
     "otp-cell-width",
     "otp-cell-height",
+    "map-marker-glyph-stroke",
     "map-symbol-spacing",
     "map-label-padding",
     "map-overview-dot-radius",
