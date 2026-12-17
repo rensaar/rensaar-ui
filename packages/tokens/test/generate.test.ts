@@ -407,7 +407,7 @@ describe("the brand book", () => {
     ]);
     // CSS and HTML features, and the classes of the artifact's own stylesheet.
     const other =
-      /^(?:rw-|aria-|prefers-|backdrop-|scrollbar-(?:width|color)$|color-scheme$|data-theme$)/;
+      /^(?:rw-|aria-|prefers-|backdrop-|scrollbar-(?:width|color)$|max-width$|color-scheme$|data-theme$)/;
     // The rules, not the Roadmap: its version history names removed tokens.
     const [book = ""] = readFileSync(
       join(REFERENCE, "README.md"),
