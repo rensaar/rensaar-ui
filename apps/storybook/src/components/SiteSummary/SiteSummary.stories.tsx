@@ -43,31 +43,29 @@ const meta = preview.meta({
 
 /** The approved SiteSummary card: what the site holds, and how it came to be. */
 export const Card = meta.story({
+  args: { selectedIds: [] },
   parameters: { controls: { disable: true } },
   render: (args) => (
     <div className="flex flex-wrap items-start gap-5">
-      {[[], ["pump-house"], ["plot-2"]].map((selectedIds) => (
-        <div
-          key={selectedIds.join() || "none"}
-          className="w-canvas-inspector-width overflow-hidden rounded-lg border border-strong"
-        >
-          <SiteSummary
-            {...args}
-            selectedIds={selectedIds}
-            buildable={{
-              area: BUILDABLE_AREA,
-              shown: true,
-              onShownChange: fn(),
-            }}
-          />
-        </div>
-      ))}
+      <div className="w-canvas-inspector-width overflow-hidden rounded-lg border border-strong">
+        <SiteSummary
+          {...args}
+          buildable={{
+            area: BUILDABLE_AREA,
+            shown: true,
+            onShownChange: fn(),
+          }}
+        />
+      </div>
       <div className="w-canvas-inspector-width overflow-hidden rounded-lg border border-strong">
         <SiteRevisions revisions={REVISIONS} onDownload={fn()} />
       </div>
     </div>
   ),
 });
+
+/** A plot selected on the map: its record first, with its holes and overlaps. */
+export const PlotSelected = meta.story({});
 
 /** An obstacle selected on the map: its record first, and its row in its open group. */
 export const ObstacleSelected = meta.story({
