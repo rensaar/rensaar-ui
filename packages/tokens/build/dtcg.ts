@@ -65,11 +65,11 @@ function shadow(value: string): Json[] {
 }
 
 /**
- * CSS that isn't one value: a grid template or a dash pattern. The format has
+ * CSS that isn’t one value: a grid template or a dash pattern of any length. The format has
  * no type for it, so it is kept as written.
  */
 const cssText = (value: string): string | undefined =>
-  /\bminmax\(|^[\d.]+ [\d.]+$/.test(value) ? value : undefined;
+  /\bminmax\(|^[\d.]+(?: [\d.]+)+$/.test(value) ? value : undefined;
 
 /** The type, value and unit of one CSS value. */
 function typed(

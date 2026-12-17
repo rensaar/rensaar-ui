@@ -110,6 +110,35 @@ The layout editor is the one screen where the product's drawing, not the interfa
 - **Shortcuts are first-class:** every tool and zoom action has a key, shown in its tooltip and in its accessible name.
 - **Touch sizes in the canvas chrome** follow the general rule: under `pointer: coarse`, layer lock and hide buttons are `target-touch`, and the status bar grows to `target-touch` so its toggles do too. No exception.
 
+## Maps over imagery
+
+SolarLayout ground-mount shows a site on satellite imagery: the Map cards, SiteImportPage (the review of an import) and SitePage (the confirmed site). MapLibre GL JS draws the map. Every look here is a MapLibre fill, line (with dashes), circle or symbol, and every value comes from a token read with `getComputedStyle` at run time.
+
+- **One map palette, the same in both themes.** Imagery ignores the theme, so the `color-map-*` colours do too. Only the chrome and the plain ground (`color-map-ground`, which matches `color-canvas`) follow it.
+- **Casing, not luck.** Every line, edge, point and marker sits on `color-map-casing`, `map-casing-width` wider on each side. Labels are white with a casing halo.
+  - The map colours are light tints (200–400 steps of the ramps), so on dark ground the colour reaches 3:1 and on pale ground the casing does.
+  - MapStates gives the figure for every colour on trees, soil, sand and the plain ground in both themes.
+- **Never colour alone.** A shape's **use** is its line and fill:
+  - plot: solid edge, tint;
+  - obstacle: solid edge, hatch, type marker;
+  - not marked: dashed;
+  - left out: dotted.
+  Problems and changes add a **marker**: a glyph on a disc, with a white ring and a casing rim. The list and the details say every state in words.
+- **Plan colours keep their meanings.**
+  - The map uses no chart colour and no `color-border-strong`.
+  - Obstacles are neutral and hatched with a type marker, never the danger hatch of a canvas exclusion zone.
+  - Warning and danger appear on the map only as markers (discs), never as plain lines, so they can't be read as cables.
+  - When phase 7 draws tables, inverters, cables and roads over imagery, they get their own casings, and the site's shapes switch to their edge-only look underneath.
+- **Thousands of shapes:**
+  - one source, filters and feature-state, never an element per shape;
+  - below `map-detail-zoom`, unmarked edges become hairlines with no casing;
+  - labels thin out by collision, plots first.
+- **Imagery is optional.** Shapes draw first on the plain ground. A failure says so and offers Try again. Plain is always a choice.
+- **The attribution is always visible** while imagery is on, word for word: "Powered by Esri · Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community". On phones it runs full width.
+- **The map is one tab stop;** the shapes list is the full way in by keyboard and screen reader (SiteImportPage).
+- **MapLibre's own controls are off.** Zoom, north, scale, legend and attribution are the canvas chrome.
+- **Fixes happen on the map and in the details together.** Closing a gap previews the line; keeping part of a loop shows both parts; choosing another match uses a pick mode with a status chip. Each fix is a repair that can be undone (ResolveOnMap, JoinPoints).
+
 ## Marketing surfaces
 
 The same tokens at a larger scale: `SiteNav`, `Hero` (announcement pill, `display-2xl` headline, `lead`, two `rw-btn--xl` CTAs, the product), `LogoStrip` (monochrome customer logos at 70% opacity, with permission), `FeatureGrid` (3 or 6), an inverse `StatsBand` with dividers, `Pricing` (three plans, one featured), a `CtaBand` and a `SiteFooter`. Sections use `space-16` / `space-20` / `space-24` vertical padding by viewport, alternate `color-bg` and `color-bg-subtle`, and have one inverse band. See the LandingPage card. **Placeholders — do not ship:** its figures, prices, "Logo 1–6" marks and the sketched product render must be replaced with real, sourced content.
@@ -174,6 +203,19 @@ Drawn in v3.10: NoAccessPage, OfflinePage, ConnectionBanner, UpgradePrompt and K
 Drawn in v3.12, for parts the library already had: AccountMenu, ThemeSwitch, NumberInput, Banner, SkipLink, GroupError and ChartStates; the error toast, the shortened breadcrumb, cursor pagination (First / Next), the file drop state and SiteNav's minimal variant. Removed: numbered pagination, and `Nav` (use SiteNav, minimal variant).
 
 v3.13 restores the marketing glows, patterns and button sheen that v3.11–v3.12 lost on this page: gradients are written in `components/bundle.css` again (built from colour tokens), and fine-grained values moved from `component` to a new `effect` family so each family stays within this page's 60-token limit.
+
+v3.31 completes the site import review and adds the site page (rensaar-ui#68, review comment).
+
+- New cards: JoinPoints, ResolveOnMap, SiteSummary, SitePage and SitePageSizes.
+- ShapeDetails gains the width field, the rule that changing an obstacle's type clears facts that no longer apply, and the file's area on its own row.
+- ImportSummary gains overlapping plots (for information) and the list of what the file holds but the map doesn't show.
+
+v3.30 adds maps over satellite imagery (rensaar-ui#68).
+
+- Rules: the Maps over imagery section.
+- 21 `color-map-*` tokens, and 16 map size and effect tokens.
+- Cards: Map, MapStates, MapChrome, MapImagery, MapOverview, MapSelection, MapChanges, ShapeList, ShapeDetails and ImportSummary.
+- The review screen: SiteImportPage, and SiteImportSizes at 768 and 360 px.
 
 v3.29 sets sidebar items (`.rw-nav-section`) `space-1` apart instead of 1px, so the current item's ring and drop shadow no longer merge with a hovered neighbour. The Hero notes now say `.rw-hero-pattern` takes no `rw-fade-mask`.
 

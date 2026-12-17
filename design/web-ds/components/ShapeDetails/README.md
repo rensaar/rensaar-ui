@@ -1,0 +1,26 @@
+# ShapeDetails
+
+The details of the selected shape. It uses the Inspector, docked right at `canvas-inspector-width` on desktop; on smaller screens see SiteImportSizes.
+
+## Sections
+- **Head:** use glyph, name, folder and facts.
+  - **Zoom to** flies the map to the shape.
+- **Use:** Plot, Obstacle, Leave out. Not marked shows with none chosen, and "it is left out when you confirm".
+- **Plot:** name, area, perimeter, and what it overlaps.
+- **Obstacle:** the fields shown depend on the type and the shape.
+  - **Type:** tree, building, water body, stream, canal, road, transmission line or other. Every obstacle.
+  - **Height** in m: every obstacle. 0 means on the surface; above 0 it casts a shadow. A missing height blocks the confirmation.
+  - **Width** in m, optional: only for a road, stream or canal drawn as a line. It is added before the setback, half on each side.
+  - **Voltage** in kV, with **Voltage not known**, and **AC or DC**: only for a transmission line. A new line starts as not known and AC.
+- **Changing the type clears the facts that no longer apply** (width, voltage, AC or DC). A note in Problems names what was cleared, with **Undo**, and the live region says it. Height always stays.
+- **Area in the file:** when the file states an area, it shows on its own row next to the measured area, "for information". No rule uses it.
+- **Overlaps:** the plots this one overlaps, with the shared area. Overlaps never block the confirmation.
+- **Problems,** one block each:
+  - an open defect says what and how far, with Show, the fix and Leave out;
+  - a repair says what was done, with Show and **Undo repair**.
+- **Matched to the current site:** the proposal and its overlap, with Confirm match, Choose another and Mark as new.
+
+## Rules
+- A block uses the status colour for its icon only. Its words say the problem without the colour.
+- Every change here can be undone (⌘Z), and the live region announces it.
+- With several shapes selected, the details show what they share and "Mixed" where they differ, as the Inspector does.

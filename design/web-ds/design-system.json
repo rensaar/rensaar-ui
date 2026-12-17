@@ -64,8 +64,8 @@
   },
   "lastChange": {
     "by": "Arun Patra",
-    "at": "2026-12-16T12:05:00Z",
+    "at": "2026-12-17T16:10:00Z",
     "via": "Claude",
-    "note": "v3.29: sidebar nav items space-1 apart (the current chip no longer merges with a hovered neighbour); Hero pattern note fixed (no rw-fade-mask)."
+    "note": "v3.31: JoinPoints, ResolveOnMap, SiteSummary, SitePage, SitePageSizes; ShapeDetails and ImportSummary extended (rensaar-ui#68 review)."
   }
 }
