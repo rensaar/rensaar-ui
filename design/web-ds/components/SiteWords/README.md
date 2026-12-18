@@ -109,6 +109,7 @@ The land-file problems show in a danger alert under the dropzone (FileUpload), w
 | `confirmImport.body` | Confirming makes revision {revision} of the site from {file}. | revision (a number), file |
 | `confirmImport.revisionNote` | A revision never changes. Importing a file, or editing names and facts, makes the next one. | — |
 | `confirmImport.cancel / .confirm` | Cancel / Confirm import | — |
+| `confirmImport.close` | Close | — (the name of the dialog’s close button) |
 | `noSite.title` | No site yet | — |
 | `noSite.body` | The site is the land this project can use: its plots and the obstacles on them. Import a land file to check its shapes on a map before you confirm them. | — |
 | `upload.action / .drag` | Upload a file / or drag and drop | — |
