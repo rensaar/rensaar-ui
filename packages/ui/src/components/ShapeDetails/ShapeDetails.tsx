@@ -135,25 +135,26 @@ function describe(shape: SiteShape, words: SiteWords): string {
       sizeOf(shape.geometry),
       perimeterOf(shape),
     ].join(" · ");
-  const settled = shape.use === "plot" || shape.use === "obstacle";
   const { geometry } = shape;
-  const form =
-    geometry.type === "LineString" || geometry.type === "MultiLineString"
-      ? words["details.lineParts"]({
-          parts:
-            geometry.type === "LineString" ? 1 : geometry.coordinates.length,
-          length: formatLength(lengthOf(geometry)),
-        })
-      : geometry.type === "Point"
-        ? ["point"]
-        : [sizeOf(geometry)];
-  return (
-    settled
-      ? [folder, ...(typeof form === "string" ? [form] : form)]
-      : [folder, USES[shape.use].toLowerCase()]
-  )
-    .filter(Boolean)
-    .join(" · ");
+  const lines =
+    geometry.type === "MultiLineString" ? geometry.coordinates.length : 0;
+  const kind =
+    geometry.type === "Point"
+      ? { kind: words["details.kind.point"] }
+      : geometry.type === "LineString" || lines === 1
+        ? {
+            kind: words["details.kind.line"],
+            size: formatLength(lengthOf(geometry)),
+          }
+        : lines > 1
+          ? {
+              kind: words["details.lineParts"]({
+                parts: lines,
+                length: formatLength(lengthOf(geometry)),
+              }),
+            }
+          : { kind: words["details.kind.area"], size: sizeOf(geometry) };
+  return words["details.head"]({ folder, ...kind });
 }
 
 const perimeterOf = (shape: SiteShape) =>

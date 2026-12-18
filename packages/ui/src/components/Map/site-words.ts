@@ -100,6 +100,15 @@ export interface SiteWords {
   "details.overlaps": string;
   "details.noStop": string;
   "details.lineParts": (slots: { parts: number; length: string }) => string;
+  /** The head: "Survey 2019 · area · 4.6 ha". A point has no size. */
+  "details.head": (slots: {
+    folder?: string;
+    kind: string;
+    size?: string;
+  }) => string;
+  "details.kind.area": string;
+  "details.kind.line": string;
+  "details.kind.point": string;
   "details.typeCleared": (slots: {
     from: string;
     cleared: readonly string[];
@@ -430,6 +439,11 @@ export const SITE_WORDS: SiteWords = {
   "details.forInformation": "for information",
   "details.overlaps": "Overlaps",
   "details.noStop": "doesn’t stop confirming",
+  "details.head": ({ folder, kind, size }) =>
+    [folder, kind, size].filter(Boolean).join(" · "),
+  "details.kind.area": "area",
+  "details.kind.line": "line",
+  "details.kind.point": "point",
   "details.lineParts": ({ parts, length }) =>
     `${plural(parts, "line", "line in # parts")} · ${length}`,
   "details.typeCleared": ({ from, cleared, count: n }) =>

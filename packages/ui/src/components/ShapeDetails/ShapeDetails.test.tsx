@@ -146,6 +146,41 @@ describe("ShapeDetails", () => {
     );
   });
 
+  it("heads every shape with its folder, kind and size, marked or not", () => {
+    const area: SiteShape = {
+      id: "area",
+      name: "Polygon 0412",
+      folder: ["Land", "Survey 2019"],
+      use: "unmarked",
+      geometry: {
+        type: "Polygon",
+        coordinates: [
+          [
+            [77.6, 15.2],
+            [77.601, 15.2],
+            [77.601, 15.201],
+            [77.6, 15.201],
+            [77.6, 15.2],
+          ],
+        ],
+      },
+    };
+    setup([area]);
+    expect(screen.getByText(/^Survey 2019 · /)).toHaveTextContent(
+      /^Survey 2019 · area · [\d.]+ ha$/,
+    );
+    cleanup();
+    setup([
+      {
+        ...LINE,
+        folder: ["Trees"],
+        use: "unmarked",
+        geometry: { type: "Point", coordinates: [77.6, 15.2] },
+      },
+    ]);
+    expect(screen.getByText(/^Trees · /)).toHaveTextContent(/^Trees · point$/);
+  });
+
   it("shows what several share, and changes them all at once", async () => {
     const { onChange, user } = setup([
       { ...LINE, id: "a", obstacleType: "tree", height: 9 },
