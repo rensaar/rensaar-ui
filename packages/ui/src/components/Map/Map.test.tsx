@@ -3,6 +3,7 @@ import type { Map as MapLibre } from "maplibre-gl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { describeShape, formatArea, formatLength, sizeOf } from "./describe.ts";
 import { anchorOf, areaOf, contains, cornerOf } from "./geometry.ts";
+import { legendOf } from "./MapChrome.tsx";
 import { extentOf, featuresOf, type MapView, statusesOf } from "./map-data.ts";
 import type { MapPosition, ShapeGeometry, SiteShape } from "./types.ts";
 import { useImagery } from "./use-imagery.ts";
@@ -190,6 +191,26 @@ describe("markers", () => {
       featureOf(shape({ change }), "label", "changes")?.properties.text,
     ).toBe(text);
   });
+});
+
+it("counts only marked shapes as unchanged in the Changes legend", () => {
+  const shapes = [
+    shape({ id: "plot", change: "unchanged" }),
+    shape({ id: "obstacle", use: "obstacle", change: "unchanged" }),
+    shape({ id: "unmarked", use: "unmarked" }),
+    shape({ id: "left-out", use: "left-out" }),
+    shape({ id: "added", change: "added" }),
+  ];
+  const { items } = legendOf({
+    shapes,
+    visible: new Set(shapes.map(({ id }) => id)),
+    view: "changes",
+    leftOut: true,
+  });
+  expect(items.map(({ name, value }) => [name, value])).toEqual([
+    ["Unchanged", "2"],
+    ["Added", "1"],
+  ]);
 });
 
 it("describes a shape with its kind, its size and all that is open", () => {

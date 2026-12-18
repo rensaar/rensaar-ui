@@ -326,7 +326,10 @@ export function legendOf({
           "unchanged",
           "Unchanged",
           <MapSwatch of={{ use: "plot" }} />,
-          (s) => markerOf(s, view) === undefined,
+          // A shape not marked as a plot or obstacle is not on the site.
+          (s) =>
+            (s.use === "plot" || s.use === "obstacle") &&
+            markerOf(s, view) === undefined,
         ),
         ...CHANGE_ROWS.flatMap(([kind, name]) =>
           row(kind, name, marker(kind), (s) => s.change === kind),
