@@ -1,5 +1,11 @@
 # @rensaar/ui
 
+## 3.5.1
+
+### Patch Changes
+
+- 78417d6: `ConfirmImportDialog` takes its close button's name from `labels`: `SITE_WORDS` gains `confirmImport.close`, "Close" by default (#95).
+
 ## 3.5.0
 
 ### Minor Changes
