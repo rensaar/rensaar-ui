@@ -2,13 +2,14 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { Readiness } from "../Map/types.ts";
+import type { SiteLabels } from "../Map/site-words.ts";
 import { ConfirmImportDialog } from "./ConfirmImportDialog.tsx";
 
 const BODY = "Confirming makes revision 4 of the site from Solapur.kmz.";
 const NOTE =
   "A revision never changes. Importing a file, or editing names and facts, makes the next one.";
 
-function setup(notices: Readiness["notices"]) {
+function setup(notices: Readiness["notices"], labels?: SiteLabels) {
   const onConfirm = vi.fn<() => void>();
   render(
     <ConfirmImportDialog
@@ -17,6 +18,7 @@ function setup(notices: Readiness["notices"]) {
       file="Solapur.kmz"
       readiness={{ blockers: [], notices }}
       onConfirm={onConfirm}
+      labels={labels}
     />,
   );
   const sentences = () =>
@@ -67,5 +69,13 @@ describe("ConfirmImportDialog", () => {
       "1 plot or obstacle of the current site will be removed.",
       NOTE,
     ]);
+  });
+
+  it.each([
+    ["the app's word", { "confirmImport.close": "Fermer" }, "Fermer"],
+    ["Close without one", undefined, "Close"],
+  ])("names its close button with %s", (_, labels, name) => {
+    setup([], labels);
+    expect(screen.getByRole("button", { name })).toBeInTheDocument();
   });
 });
