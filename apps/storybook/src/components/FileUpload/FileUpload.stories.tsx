@@ -123,7 +123,7 @@ export const DragOver = meta.story({
   },
 });
 
-/** A file of another type: the area says what it takes. */
+/** A file of another type: the area says what it takes, then goes back to rest with an alert under it. */
 export const WrongType = meta.story({
   play: async ({ canvas, args }) => {
     const zone = zoneOf(canvas.getByRole("button"));
@@ -138,15 +138,49 @@ export const WrongType = meta.story({
         }),
       );
     send("dragenter");
-    send("drop");
     await expect(await canvas.findByRole("alert")).toHaveTextContent(
       "KML, KMZ or DXF only",
     );
     await settled(zone);
     const s = getComputedStyle(zone);
+    await expect(s.borderTopStyle).toBe("solid");
     await expect(s.borderTopColor).toBe(rgb("color-danger"));
     await expect(s.backgroundColor).toBe(rgb("color-danger-subtle"));
+    const icon = zone.querySelector("svg");
+    if (!icon) throw new Error("no icon");
+    await expect(getComputedStyle(icon).color).toBe(rgb("color-danger"));
+    send("drop");
+    await waitFor(() => expect(zone).not.toHaveAttribute("data-dragover"));
+    await settled(zone);
+    const rest = getComputedStyle(zone);
+    await expect(rest.borderTopStyle).toBe("dashed");
+    await expect(rest.backgroundColor).toBe(rgb("color-bg-subtle"));
+    const alert = canvas.getByRole("alert");
+    await expect(alert).toHaveTextContent("KML, KMZ or DXF only");
+    await expect(
+      alert.getBoundingClientRect().top - zone.getBoundingClientRect().bottom,
+    ).toBe(token("space-3"));
     await expect(args.onFiles).not.toHaveBeenCalled();
+  },
+});
+
+/** A file the app refused: the zone at rest, and why under it. */
+export const Rejected = meta.story({
+  args: {
+    hint: "KML or KMZ land file, up to 25 MB",
+    accept: ".kml,.kmz",
+    rejected: {
+      title: "This file is over 25 MB",
+      body: "Choose a KML or KMZ file of 25 MB or less.",
+    },
+  },
+  play: async ({ canvas }) => {
+    const zone = zoneOf(canvas.getByRole("button"));
+    const alert = canvas.getByRole("alert");
+    await expect(alert).toHaveTextContent("This file is over 25 MB");
+    await expect(
+      alert.getBoundingClientRect().top - zone.getBoundingClientRect().bottom,
+    ).toBe(token("space-3"));
   },
 });
 
