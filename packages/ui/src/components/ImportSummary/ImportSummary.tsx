@@ -10,6 +10,7 @@ import {
 import {
   CircleCheck,
   CircleDashed,
+  CircleMinus,
   EyeOff,
   FileUp,
   History,
@@ -75,6 +76,12 @@ export interface ImportSummaryProps extends Omit<
    * too, with the `ref`.
    */
   blocked?: boolean;
+  /**
+   * Show on the map, for the plots and obstacles that confirming removes:
+   * switch the map to Changes and fit it to them, taking which ones from the
+   * changes list (`kind=removed`). Without it, the notice has no link.
+   */
+  onShowRemoved?: () => void;
   /** Import the file again, when the site changed after this import began. */
   onImportAgain?: () => void;
   /** The app's words, in place of the defaults in the SiteWords card. */
@@ -129,6 +136,12 @@ const BLOCKERS: readonly Line<BlockerKind>[] = [
 ];
 
 const NOTICES: readonly Line<NoticeKind>[] = [
+  {
+    kind: "removed",
+    icon: CircleMinus,
+    ink: "text-muted",
+    words: (w, n) => w["summary.notice.removed"]({ n }),
+  },
   {
     kind: "split-plot",
     icon: Split,
@@ -189,6 +202,7 @@ export function ImportSummary({
   defaultHiddenOpen = !compact,
   onHiddenOpenChange,
   blocked = false,
+  onShowRemoved,
   onImportAgain,
   labels,
   className,
@@ -201,25 +215,46 @@ export function ImportSummary({
   // Nothing else can be fixed until the file is imported again.
   const blockers = outOfDate ? [outOfDate] : all;
   const notices = linesOf(NOTICES, readiness.notices);
-  const unmarked =
-    readiness.notices.find(({ kind }) => kind === "unmarked")?.count ?? 0;
+  const noticeCount = (of: NoticeKind) =>
+    readiness.notices.find(({ kind }) => kind === of)?.count ?? 0;
+  const unmarked = noticeCount("unmarked");
+  const removed = noticeCount("removed");
   const [hiddenOpen, setHiddenOpen] = useState(defaultHiddenOpen);
 
   const noticeList = (
     <ul className="grid gap-1">
-      {notices.map(({ kind, count, icon, ink, words: text }) => (
-        <Item
-          key={kind}
-          icon={icon}
-          ink={ink}
-          strong={false}
-          onClick={() => {
-            onFilter(filterOf(kind));
-          }}
-        >
-          {text(words, count)}
-        </Item>
-      ))}
+      {notices.map(({ kind, count, icon, ink, words: text }) =>
+        kind === "removed" ? (
+          // A removed one has no shape in the draft to list: the map shows it.
+          <li key={kind} className="flex flex-col items-start">
+            <span className="flex min-h-target-compact items-center gap-2">
+              <Icon icon={icon} className={cn("shrink-0", ink)} />
+              {text(words, count)}
+            </span>
+            {onShowRemoved ? (
+              <button
+                type="button"
+                className="ml-6 inline-flex min-h-target-compact cursor-pointer items-center rounded-xs text-brand-text hover:underline pointer-coarse:min-h-touch"
+                onClick={onShowRemoved}
+              >
+                {words["summary.notice.removed.action"]}
+              </button>
+            ) : null}
+          </li>
+        ) : (
+          <Item
+            key={kind}
+            icon={icon}
+            ink={ink}
+            strong={false}
+            onClick={() => {
+              onFilter(filterOf(kind));
+            }}
+          >
+            {text(words, count)}
+          </Item>
+        ),
+      )}
     </ul>
   );
 
@@ -263,6 +298,7 @@ export function ImportSummary({
             ),
             unmarked,
           })}
+          {removed > 0 ? ` ${words["confirm.removed"]({ n: removed })}` : null}
         </Alert>
       ) : null}
       <ul className="flex flex-wrap gap-x-3 gap-y-1 text-muted">

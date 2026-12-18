@@ -90,7 +90,7 @@ export type BlockerKind =
 
 /** What is good to know before confirming, and never stops it. */
 export type NoticeKind =
-  "split-plot" | "line-to-check" | "joined-plot" | "unmarked";
+  "removed" | "split-plot" | "line-to-check" | "joined-plot" | "unmarked";
 
 /**
  * What the app's API says about confirming a draft: 1 item for each kind

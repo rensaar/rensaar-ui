@@ -10,7 +10,7 @@ import type {
 /** A narrower filter: one blocker or notice kind that has shapes, from the import summary. */
 export type NarrowFilter = Exclude<
   BlockerKind | NoticeKind,
-  "out-of-date" | "no-plot" | "unmarked"
+  "out-of-date" | "no-plot" | "unmarked" | "removed"
 >;
 
 /**
