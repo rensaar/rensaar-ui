@@ -55,6 +55,33 @@ const readiness: Readiness = await api.readiness(draftId);
 - `labels` gives the words, in the app's language. The defaults, and every
   key's slots, are in the SiteWords card: `SITE_WORDS`.
 
+## The confirm dialog
+
+When Confirm is pressed and nothing stops it, open `ConfirmImportDialog`. It
+takes the same `readiness`.
+
+```tsx
+import { ConfirmImportDialog } from "@rensaar/ui";
+
+<ConfirmImportDialog
+  open={confirming}
+  onOpenChange={setConfirming}
+  revision={4}
+  file="Solapur.kmz"
+  readiness={readiness}
+  onConfirm={confirmImport}
+/>;
+```
+
+- Its body, each a sentence of its own: the revision confirming makes; the
+  shapes not marked that are left out (`confirm.leftOut`); the plots and
+  obstacles of the current site that are removed (`confirm.removed`); and
+  that a revision never changes, smaller.
+- A count of 0 leaves its sentence out. The counts come from the notices
+  `unmarked` and `removed`.
+- The Confirm alert stays as it is: `confirm.blocked.body` already ends with
+  the left-out clause.
+
 **Do** leave Confirm enabled. When it is pressed too soon, set `blocked` and
 move the focus to the summary: it says what is left, or, when the site changed,
 offers Import again.

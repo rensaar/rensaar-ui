@@ -18,6 +18,7 @@ import {
   DialogHeader,
   DialogTitle,
   Field,
+  ConfirmImportDialog,
   ImportSummary,
   JoinedPlot,
   type MapPick,
@@ -42,7 +43,6 @@ import {
   Toast,
   ToastProvider,
   ToastViewport,
-  SITE_WORDS,
 } from "@rensaar/ui";
 import { Trash2 } from "lucide-react";
 import { idsFor, readinessOf } from "../components/Map/review-api";
@@ -585,55 +585,42 @@ export function SiteReview({
       />
 
       <Dialog
-        open={dialog !== undefined}
+        open={dialog === "discard"}
         onOpenChange={(next) => {
           if (!next) setDialog(undefined);
         }}
       >
-        {dialog === "discard" ? (
-          <DialogContent size="sm">
-            <DialogHeader dangerIcon={Trash2}>
-              <DialogTitle>Discard this import?</DialogTitle>
-            </DialogHeader>
-            <DialogBody>
-              <DialogDescription>
-                The draft is deleted, with everything marked in it. The site
-                stays as it is.
-              </DialogDescription>
-            </DialogBody>
-            <DialogActions>
-              <DialogClose asChild>
-                <Button>Cancel</Button>
-              </DialogClose>
-              <DialogClose asChild>
-                <Button variant="danger">Discard import</Button>
-              </DialogClose>
-            </DialogActions>
-          </DialogContent>
-        ) : (
-          <DialogContent size="sm">
-            <DialogHeader>
-              <DialogTitle>{SITE_WORDS["confirmImport.title"]}</DialogTitle>
-            </DialogHeader>
-            <DialogBody>
-              <DialogDescription>
-                {SITE_WORDS["confirmImport.body"]({ revision: 4, file: FILE })}{" "}
-                {SITE_WORDS["confirmImport.revisionNote"]}
-              </DialogDescription>
-            </DialogBody>
-            <DialogActions>
-              <DialogClose asChild>
-                <Button>{SITE_WORDS["confirmImport.cancel"]}</Button>
-              </DialogClose>
-              <DialogClose asChild>
-                <Button variant="primary">
-                  {SITE_WORDS["confirmImport.confirm"]}
-                </Button>
-              </DialogClose>
-            </DialogActions>
-          </DialogContent>
-        )}
+        <DialogContent size="sm">
+          <DialogHeader dangerIcon={Trash2}>
+            <DialogTitle>Discard this import?</DialogTitle>
+          </DialogHeader>
+          <DialogBody>
+            <DialogDescription>
+              The draft is deleted, with everything marked in it. The site stays
+              as it is.
+            </DialogDescription>
+          </DialogBody>
+          <DialogActions>
+            <DialogClose asChild>
+              <Button>Cancel</Button>
+            </DialogClose>
+            <DialogClose asChild>
+              <Button variant="danger">Discard import</Button>
+            </DialogClose>
+          </DialogActions>
+        </DialogContent>
       </Dialog>
+
+      <ConfirmImportDialog
+        open={dialog === "confirm"}
+        onOpenChange={(next) => {
+          if (!next) setDialog(undefined);
+        }}
+        revision={4}
+        file={FILE}
+        readiness={readiness}
+        onConfirm={() => undefined}
+      />
 
       <Dialog
         open={typing !== undefined}
