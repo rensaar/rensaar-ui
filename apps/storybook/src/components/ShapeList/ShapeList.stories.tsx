@@ -203,9 +203,7 @@ export const Picking = meta.story({
       tagOf: (shape) =>
         shape.id === "plot-3"
           ? "Matched to Plot 3"
-          : shape.id === "plot-2"
-            ? "91%"
-            : "0%",
+          : `${shape.name} · ${shape.id === "plot-2" ? "91%" : "0%"}`,
       canPick: (shape) => shape.id !== "plot-3",
       onPick: fn(),
       onCancel: fn(),
@@ -217,9 +215,10 @@ export const Picking = meta.story({
       c.getByRole("treeitem", { name: "Plot 3 Matched to Plot 3, Plot" }),
     );
     await expect(args.pick?.onPick).not.toHaveBeenCalled();
-    await userEvent.click(
-      c.getByRole("treeitem", { name: "Plot 2 91%, Plot" }),
-    );
+    // The map's tag carries the name; the row shows it once.
+    const row = c.getByRole("treeitem", { name: "Plot 2 91%, Plot" });
+    await expect(row).toHaveTextContent("Plot 2 91%");
+    await userEvent.click(row);
     await expect(args.pick?.onPick).toHaveBeenCalledWith("plot-2");
   },
 });

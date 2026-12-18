@@ -24,7 +24,10 @@ export interface MapPick {
   prompt: string;
   /** What is being replaced, drawn dash-dot, with its name: "Plot 2 now". */
   current?: { geometry: ShapeGeometry; label: string };
-  /** What the pointed-at shape's tag says. Default its name. */
+  /**
+   * What the pointed-at shape's tag says. Default its name. ShapeList shows
+   * it without the name the tag starts with, since its row has the name.
+   */
   tagOf?: (shape: SiteShape) => string;
   /** False for a shape that can't be chosen. Its tag says why. */
   canPick?: (shape: SiteShape) => boolean;
