@@ -5,6 +5,11 @@ export type MapPosition = readonly [number, number];
 export type ShapeGeometry =
   | { type: "Point"; coordinates: MapPosition }
   | { type: "LineString"; coordinates: readonly MapPosition[] }
+  /** One line that the file draws in parts. The gaps between them are not drawn. */
+  | {
+      type: "MultiLineString";
+      coordinates: readonly (readonly MapPosition[])[];
+    }
   | {
       /** The outside, then any holes. Each ring ends where it starts. */
       type: "Polygon";
@@ -72,6 +77,28 @@ export interface SiteShape {
   previous?: ShapeGeometry;
   /** The text on the map. Default the name. */
   label?: string;
+}
+
+/** What stops a draft from being confirmed. The app's API decides. */
+export type BlockerKind =
+  | "out-of-date"
+  | "no-plot"
+  | "open-defect"
+  | "unanswered-match"
+  | "no-type"
+  | "no-height";
+
+/** What is good to know before confirming, and never stops it. */
+export type NoticeKind =
+  "split-plot" | "line-to-check" | "joined-plot" | "unmarked";
+
+/**
+ * What the app's API says about confirming a draft: 1 item for each kind
+ * there is, with its count. The library shows it and works none of it out.
+ */
+export interface Readiness {
+  blockers: readonly { kind: BlockerKind; count: number }[];
+  notices: readonly { kind: NoticeKind; count: number }[];
 }
 
 /**

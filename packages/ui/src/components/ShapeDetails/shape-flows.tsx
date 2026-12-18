@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { LocateFixed, Undo2 } from "lucide-react";
 import { Button } from "../Button/Button.tsx";
 import { Icon } from "../Icon/Icon.tsx";
 import { formatArea, formatLength } from "../Map/describe.ts";
+import { type SiteLabels, siteWords } from "../Map/site-words.ts";
 import { Radio, RadioGroup } from "../RadioGroup/RadioGroup.tsx";
 import { ShapeProblem } from "./ShapeProblem.tsx";
 
@@ -16,13 +17,28 @@ const Show = ({ onShow }: { onShow?: () => void }) =>
     </Button>
   ) : null;
 
-const LeaveOut = ({ onLeaveOut }: { onLeaveOut: () => void }) => (
+const LeaveOut = ({
+  onLeaveOut,
+  children,
+}: {
+  onLeaveOut: () => void;
+  children: string;
+}) => (
   <Button variant="ghost" size="sm" onClick={onLeaveOut}>
-    Leave out
+    {children}
   </Button>
 );
 
-export interface OpenBoundaryProps {
+/** The words of a fix: the app's, or the SiteWords card's. */
+const useWords = (labels: SiteLabels | undefined) =>
+  useMemo(() => siteWords(labels), [labels]);
+
+interface Worded {
+  /** The app's words, in place of the defaults in the SiteWords card. */
+  labels?: SiteLabels;
+}
+
+export interface OpenBoundaryProps extends Worded {
   /** How far apart its ends are, in metres. */
   gap: number;
   /** The widest gap, in metres, that the import closes by itself. */
@@ -43,12 +59,14 @@ export function OpenBoundary({
   onPreview,
   onClose,
   onLeaveOut,
+  labels,
 }: OpenBoundaryProps) {
+  const words = useWords(labels);
   const preview = (on: boolean) => () => onPreview?.(on);
   return (
     <ShapeProblem
       kind="defect"
-      title="The boundary is open."
+      title={words["fix.openBoundary.title"]}
       actions={
         <>
           <Show onShow={onShow} />
@@ -61,14 +79,18 @@ export function OpenBoundary({
             onBlur={preview(false)}
             onClick={onClose}
           >
-            Close with a straight line
+            {words["fix.openBoundary.action"]}
           </Button>
-          <LeaveOut onLeaveOut={onLeaveOut} />
+          <LeaveOut onLeaveOut={onLeaveOut}>
+            {words["details.leaveOut"]}
+          </LeaveOut>
         </>
       }
     >
-      Its ends are {formatLength(gap)} apart, more than the{" "}
-      {formatLength(limit)} that closes by itself.
+      {words["fix.openBoundary.body"]({
+        gap: formatLength(gap),
+        limit: formatLength(limit),
+      })}
     </ShapeProblem>
   );
 }
@@ -82,7 +104,7 @@ export interface BoundaryPart {
   area: number;
 }
 
-export interface CrossingBoundaryProps {
+export interface CrossingBoundaryProps extends Worded {
   /** Both parts, in any order. The larger is chosen first. */
   parts: readonly [BoundaryPart, BoundaryPart];
   /** The largest loop, in square metres, that the import removes by itself. */
@@ -104,7 +126,9 @@ export function CrossingBoundary({
   onShow,
   onKeep,
   onLeaveOut,
+  labels,
 }: CrossingBoundaryProps) {
+  const words = useWords(labels);
   const [larger, smaller] =
     parts[0].area >= parts[1].area ? parts : [parts[1], parts[0]];
   const [own, setOwn] = useState(larger.id);
@@ -112,7 +136,7 @@ export function CrossingBoundary({
   return (
     <ShapeProblem
       kind="defect"
-      title="The boundary crosses itself."
+      title={words["fix.crossing.title"]}
       choice={
         <RadioGroup
           label={<span className="sr-only">The part to keep</span>}
@@ -126,9 +150,12 @@ export function CrossingBoundary({
             <Radio
               key={part.id}
               value={part.id}
-              description={`${formatArea(part.area)}${part === larger ? " · the larger part" : ""}`}
+              description={part === larger ? "the larger part" : undefined}
             >
-              Keep part {part.letter}
+              {words["fix.crossing.keep"]({
+                part: part.letter,
+                area: formatArea(part.area),
+              })}
             </Radio>
           ))}
         </RadioGroup>
@@ -145,45 +172,70 @@ export function CrossingBoundary({
           >
             Keep part {chosen.letter}
           </Button>
-          <LeaveOut onLeaveOut={onLeaveOut} />
+          <LeaveOut onLeaveOut={onLeaveOut}>
+            {words["details.leaveOut"]}
+          </LeaveOut>
         </>
       }
     >
-      The loop is {formatArea(smaller.area)}, more than the {formatArea(limit)}{" "}
-      that is removed by itself.
+      {words["fix.crossing.body"]({
+        area: formatArea(smaller.area),
+        limit: formatArea(limit),
+      })}
     </ShapeProblem>
   );
 }
 
-export interface RepairDoneProps {
-  /** What was done, in a sentence: "a 0.6 m² loop was removed where the boundary crossed itself." */
-  children: string;
+export interface RepairDoneProps extends Worded {
+  /**
+   * What was done: a gap closed (its width, in metres), a loop removed where
+   * the boundary crossed itself (its area, in square metres), or a hole that
+   * crossed the outer edge cut at the edge.
+   */
+  repair?:
+    | { kind: "gap"; gap: number }
+    | { kind: "loop"; area: number }
+    | { kind: "hole" };
+  /** Any other repair, in the app's own sentence: "Repaired: part A was kept." */
+  children?: string;
   onShow?: () => void;
   onUndo: () => void;
 }
 
 /** A repair that was made, by the import or by the person, and undoing it. */
-export function RepairDone({ children, onShow, onUndo }: RepairDoneProps) {
+export function RepairDone({
+  repair,
+  children,
+  onShow,
+  onUndo,
+  labels,
+}: RepairDoneProps) {
+  const words = useWords(labels);
   return (
     <ShapeProblem
       kind="repair"
-      title="Repaired:"
       actions={
         <>
           <Show onShow={onShow} />
           <Button variant="ghost" size="sm" onClick={onUndo}>
             <Icon icon={Undo2} />
-            Undo repair
+            {words["fix.repairDone.undo"]}
           </Button>
         </>
       }
     >
-      {children}
+      {repair?.kind === "gap"
+        ? words["fix.repairDone.gap"]({ gap: formatLength(repair.gap) })
+        : repair?.kind === "loop"
+          ? words["fix.repairDone.loop"]({ area: formatArea(repair.area) })
+          : repair?.kind === "hole"
+            ? words["fix.repairDone.hole"]
+            : children}
     </ShapeProblem>
   );
 }
 
-export interface ProposedMatchProps {
+export interface ProposedMatchProps extends Worded {
   /** What it would replace on the current site: "Plot 2". */
   current: string;
   /** How much of it this shape covers, from 0 to 1. */
@@ -200,11 +252,13 @@ export function ProposedMatch({
   onConfirm,
   onChooseAnother,
   onMarkAsNew,
+  labels,
 }: ProposedMatchProps) {
+  const words = useWords(labels);
   return (
     <ShapeProblem
       kind="match"
-      title={`Proposed: ${current}, corrected.`}
+      title={words["fix.proposedMatch.title"]({ name: current })}
       actions={
         <>
           <Button variant="primary" size="sm" onClick={onConfirm}>
@@ -219,37 +273,43 @@ export function ProposedMatch({
         </>
       }
     >
-      It overlaps the current {current} by {Math.round(overlap * 100)}%.
-      Confirm, choose another, or mark it as new.
+      {words["fix.proposedMatch.body"]({
+        name: current,
+        overlap: `${String(Math.round(overlap * 100))}%`,
+      })}
     </ShapeProblem>
   );
 }
 
-export interface ChoosingMatchProps {
+export interface ChoosingMatchProps extends Worded {
   /** What is being replaced: "Plot 2". */
   current: string;
   onCancel: () => void;
 }
 
 /** While another shape is being chosen, on the map or in the list. */
-export function ChoosingMatch({ current, onCancel }: ChoosingMatchProps) {
+export function ChoosingMatch({
+  current,
+  onCancel,
+  labels,
+}: ChoosingMatchProps) {
+  const words = useWords(labels);
   return (
     <ShapeProblem
       kind="match"
-      title={`Choosing a shape for ${current}.`}
+      title={`${words["fix.choosingMatch.status"]({ name: current })}.`}
       actions={
         <Button variant="ghost" size="sm" onClick={onCancel}>
           Cancel
         </Button>
       }
     >
-      Click or tap a shape on the map, or pick a row in the list. Each shows how
-      much it overlaps {current} now.
+      {words["fix.choosingMatch.body"]({ name: current })}
     </ShapeProblem>
   );
 }
 
-export interface JoinedPlotProps {
+export interface JoinedPlotProps extends Worded {
   /** The first and the last point, in the file's order: "BP-01" and "BP-12". */
   first: string;
   last: string;
@@ -268,11 +328,13 @@ export function JoinedPlot({
   onAccept,
   onChangePoints,
   onLeaveOut,
+  labels,
 }: JoinedPlotProps) {
+  const words = useWords(labels);
   return (
     <ShapeProblem
       kind="to-check"
-      title="Check this plot."
+      title={words["fix.joinedPlot.title"]}
       actions={
         <>
           <Button variant="primary" size="sm" onClick={onAccept}>
@@ -287,9 +349,76 @@ export function JoinedPlot({
         </>
       }
     >
-      It joins {first} to {last} in file order, and closes from {last} back to{" "}
-      {first} ({formatLength(closing)}). The points stay in the draft as
-      uploaded.
+      {words["fix.joinedPlot.body"]({
+        first,
+        last,
+        closing: formatLength(closing),
+      })}
+    </ShapeProblem>
+  );
+}
+
+/** Why a defect of the kind "other" can't be fixed here. */
+export type OtherDefectReason =
+  "too-few-corners" | "hole-cannot-be-cut" | "loop-in-a-hole";
+
+const REASON = {
+  "too-few-corners": "tooFewCorners",
+  "hole-cannot-be-cut": "holeCannotBeCut",
+  "loop-in-a-hole": "loopInAHole",
+} as const;
+
+interface OtherDefectActions extends Worded {
+  /** Fly the map to the shape. */
+  onShow?: () => void;
+  onLeaveOut: () => void;
+}
+
+export type OtherDefectProps = OtherDefectActions &
+  (
+    | {
+        /** Why, when the app knows. Without one, it says the defect can't be fixed here. */
+        reason?: Exclude<OtherDefectReason, "loop-in-a-hole">;
+        limit?: never;
+      }
+    | {
+        reason: "loop-in-a-hole";
+        /** The largest loop in a hole, in square metres, that the import removes by itself. */
+        limit: number;
+      }
+  );
+
+/**
+ * A defect that can't be repaired here: the only fix is to leave the shape
+ * out. Give `ShapeDetails` `onlyLeaveOut` while it is open.
+ */
+export function OtherDefect({
+  reason,
+  limit,
+  onShow,
+  onLeaveOut,
+  labels,
+}: OtherDefectProps) {
+  const words = useWords(labels);
+  const key = reason ? REASON[reason] : "unknown";
+  const body =
+    key === "loopInAHole"
+      ? words["fix.other.loopInAHole.body"]({ limit: formatArea(limit ?? 0) })
+      : words[`fix.other.${key}.body`];
+  return (
+    <ShapeProblem
+      kind="defect"
+      title={words[`fix.other.${key}.title`]}
+      actions={
+        <>
+          <Show onShow={onShow} />
+          <LeaveOut onLeaveOut={onLeaveOut}>
+            {words["details.leaveOut"]}
+          </LeaveOut>
+        </>
+      }
+    >
+      {body}
     </ShapeProblem>
   );
 }

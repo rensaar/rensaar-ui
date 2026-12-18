@@ -4,6 +4,7 @@ import {
   CrossingBoundary,
   JoinedPlot,
   OpenBoundary,
+  OtherDefect,
   ProposedMatch,
   RepairDone,
   ShapeDetails,
@@ -61,9 +62,11 @@ const open = (
   />
 );
 const repaired = (
-  <RepairDone onShow={none} onUndo={none}>
-    a 0.6 m² loop was removed where the boundary crossed itself.
-  </RepairDone>
+  <RepairDone
+    repair={{ kind: "loop", area: 0.6 }}
+    onShow={none}
+    onUndo={none}
+  />
 );
 
 const meta = preview.meta({
@@ -77,6 +80,7 @@ const meta = preview.meta({
     ProposedMatch,
     ChoosingMatch,
     JoinedPlot,
+    OtherDefect,
   },
   args: { shapes: [shape("plot-2")], onChange: fn(), onAnnounce: fn() },
   render: (args) => <Example {...args} />,
@@ -118,7 +122,9 @@ export const ChangingTheType = meta.story({
       c.queryByRole("textbox", { name: "Voltage" }),
     ).not.toBeInTheDocument();
     await expect(c.getByRole("textbox", { name: /^Width/ })).toBeVisible();
-    await expect(c.getByText("Changed from transmission line.")).toBeVisible();
+    await expect(
+      c.getByText(/^Changed from transmission line\./),
+    ).toBeVisible();
   },
 });
 
@@ -159,6 +165,21 @@ export const Joined = meta.story({
         closing={84}
         onAccept={none}
         onChangePoints={none}
+        onLeaveOut={none}
+      />
+    ),
+  },
+});
+
+/** A defect that can't be repaired here: the reason, and Leave out as the only way on. */
+export const CantBeFixed = meta.story({
+  args: {
+    shapes: [{ ...shape("polygon-0413"), use: "plot", statuses: ["defect"] }],
+    onlyLeaveOut: true,
+    problems: (
+      <OtherDefect
+        reason="hole-cannot-be-cut"
+        onShow={none}
         onLeaveOut={none}
       />
     ),

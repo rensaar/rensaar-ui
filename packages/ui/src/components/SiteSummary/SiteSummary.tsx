@@ -415,7 +415,10 @@ function SelectedRecord({
         {
           term: "Width",
           value:
-            geometry.type === "LineString" ? metres(shape.width) : undefined,
+            geometry.type === "LineString" ||
+            geometry.type === "MultiLineString"
+              ? metres(shape.width)
+              : undefined,
           numeric: true,
         },
         ...(type === "transmission-line"

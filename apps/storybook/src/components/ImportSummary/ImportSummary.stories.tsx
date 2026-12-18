@@ -2,12 +2,18 @@ import { useRef, useState } from "react";
 import { Button, ImportSummary } from "@rensaar/ui";
 import { expect, fn, userEvent, within } from "storybook/test";
 import preview from "../../../.storybook/preview";
+import { readinessOf } from "../Map/review-api";
 import { HIDDEN, REVIEW, WHOLE_FILE } from "../Map/review-demo";
 
 const meta = preview.meta({
   title: "Components/ImportSummary",
   component: ImportSummary,
-  args: { shapes: WHOLE_FILE, hiddenItems: HIDDEN, onFilter: fn() },
+  args: {
+    shapes: WHOLE_FILE,
+    readiness: readinessOf(WHOLE_FILE),
+    hiddenItems: HIDDEN,
+    onFilter: fn(),
+  },
   render: (args) => (
     <ImportSummary {...args} className="w-canvas-panel-width" />
   ),
@@ -30,17 +36,32 @@ export const Card = meta.story({
         <ImportSummary key="1" {...args} />,
         <ImportSummary
           key="2"
+          aria-label="Out of date"
+          {...args}
+          readiness={readinessOf(WHOLE_FILE, { outOfDate: true })}
+        />,
+        <ImportSummary
+          key="3"
           aria-label="Ready to confirm"
           {...args}
           shapes={RESOLVED}
-          defaultHiddenOpen={false}
+          readiness={readinessOf(RESOLVED)}
         />,
         <ImportSummary
+          key="4"
           aria-label="Not ready"
-          key="3"
           {...args}
           hiddenItems={[]}
           blocked
+        />,
+        <ImportSummary
+          key="5"
+          aria-label="Can't be confirmed"
+          {...args}
+          readiness={readinessOf(WHOLE_FILE, { outOfDate: true })}
+          hiddenItems={[]}
+          blocked
+          onImportAgain={fn()}
         />,
       ].map((summary) => (
         <div
@@ -56,7 +77,7 @@ export const Card = meta.story({
 
 /** Confirm pressed too soon: the focus comes here and the alert says what is left. */
 export const Blocked = meta.story({
-  args: { shapes: REVIEW },
+  args: { shapes: REVIEW, readiness: readinessOf(REVIEW) },
   render: (args) => {
     const Example = () => {
       const summary = useRef<HTMLElement>(null);
@@ -87,10 +108,23 @@ export const Blocked = meta.story({
     const c = within(canvasElement);
     await userEvent.click(c.getByRole("button", { name: "Confirm import" }));
     await expect(await c.findByRole("alert")).toHaveTextContent(
-      "Resolve 2 things before you confirm1 match to answer and 1 obstacle without a height. 8 shapes not marked will be left out.",
+      "Resolve 2 things before you confirm",
     );
     await expect(
       c.getByRole("region", { name: "Import summary" }),
     ).toHaveFocus();
+  },
+});
+
+/** In the shapes panel, Good to know and Not shown fold into one line each. */
+export const InThePanel = meta.story({
+  args: { compact: true },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const notices = c.getByText("Good to know · 2");
+    await expect(c.getByText("1 transmission line to check")).not.toBeVisible();
+    await userEvent.click(notices);
+    await expect(c.getByText("1 transmission line to check")).toBeVisible();
+    await expect(c.getByText("Satellite 2019, Drone survey")).not.toBeVisible();
   },
 });

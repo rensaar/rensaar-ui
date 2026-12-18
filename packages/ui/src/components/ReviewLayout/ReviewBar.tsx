@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { cn } from "../../lib/cn.ts";
 import { Badge } from "../Badge/Badge.tsx";
+import { SITE_WORDS } from "../Map/site-words.ts";
 import { Button } from "../Button/Button.tsx";
 import { Icon } from "../Icon/Icon.tsx";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "../Menu/Menu.tsx";
@@ -21,8 +22,8 @@ export interface ReviewBarProps extends Omit<
   description?: ReactNode;
   /** Leaves the page, and changes nothing. */
   onBack: () => void;
-  /** Says where Back goes and what stays: "Back to the project. The draft is kept". */
-  backLabel: string;
+  /** Says where Back goes and what stays. Default `review.back` in the SiteWords card: "Back to the project. The draft is kept". */
+  backLabel?: string;
   /** How many things stop the confirmation. At 0 the link goes. */
   toResolve?: number;
   /** Take the person to what is left. */
@@ -49,7 +50,7 @@ export function ReviewBar({
   title,
   description,
   onBack,
-  backLabel,
+  backLabel = SITE_WORDS["review.back"],
   toResolve = 0,
   onToResolve,
   secondary,

@@ -26,7 +26,10 @@ import { type MapView, type MarkerKind, statusesOf } from "../Map/map-data.ts";
 import { MARKERS, USES } from "../Map/map-icons.ts";
 import type { MapPick } from "../Map/map-overlay.ts";
 import { MapSwatch, type MapSwatchOf } from "../Map/MapSwatch.tsx";
-import type { ShapeUse, SiteShape } from "../Map/types.ts";
+import { type SiteLabels, siteWords } from "../Map/site-words.ts";
+import type { Readiness, ShapeUse, SiteShape } from "../Map/types.ts";
+import { RemoveButton } from "../../lib/remove-button.tsx";
+import { Skeleton } from "../Skeleton/Skeleton.tsx";
 import {
   Segment,
   SegmentedControl,
@@ -35,11 +38,11 @@ import { ShapeBulkBar } from "./ShapeBulkBar.tsx";
 import {
   buttonOf,
   countOf,
-  EMPTY,
   FILTERS,
-  found,
-  NAMES,
+  filterWords,
+  isUseFilter,
   passes,
+  readinessCount,
   type ShapeFilter,
 } from "./shape-filter.ts";
 import {
@@ -69,7 +72,17 @@ export interface ShapeListProps extends Omit<
   onJoin?: (ids: string[]) => void;
   /** What is listed, when a link such as the import summary's can change it. */
   filter?: ShapeFilter;
+  /** Fetch the shapes behind "to-resolve" or a narrower filter, then pass them as `filteredIds`. */
   onFilterChange?: (filter: ShapeFilter) => void;
+  /**
+   * The shapes the app's API found for "to-resolve" or a narrower filter, by
+   * id. Leave it out while they load: the list shows placeholder rows.
+   */
+  filteredIds?: readonly string[];
+  /** What the API says about confirming: the counts of To resolve and the narrower filters. */
+  readiness?: Readiness;
+  /** The app's words, in place of the defaults in the SiteWords card. */
+  labels?: SiteLabels;
   /** What the flags say: problems, or in Changes what is new. Default "use". */
   view?: MapView;
   /** Choosing a shape as the answer to something, here or on the map. */
@@ -128,6 +141,9 @@ export function ShapeList({
   onJoin,
   filter: filterProp,
   onFilterChange,
+  filteredIds,
+  readiness,
+  labels,
   view = "use",
   pick,
   summary,
@@ -154,25 +170,48 @@ export function ShapeList({
   /** A single shape shows its tick only when ticking is how it was chosen. */
   const [ticking, setTicking] = useState(false);
 
+  const words = useMemo(() => siteWords(labels), [labels]);
   const q = query.trim().toLowerCase();
   const narrowed = q !== "" || filter !== "all";
+  // The app's API knows which shapes are behind a blocker or a notice.
+  const theirs = !isUseFilter(filter);
+  const loading = theirs && filteredIds === undefined;
+  const found = useMemo(() => new Set(filteredIds), [filteredIds]);
   const shown = useMemo(
     () =>
       narrowed
         ? shapes.filter(
             (shape) =>
-              passes(shape, filter) && shape.name.toLowerCase().includes(q),
+              (isUseFilter(filter)
+                ? passes(shape, filter)
+                : found.has(shape.id)) && shape.name.toLowerCase().includes(q),
           )
         : shapes,
-    [shapes, filter, q, narrowed],
+    [shapes, filter, found, q, narrowed],
+  );
+  // Rows that have loaded win over the count the summary gave.
+  const listed = useMemo(
+    () =>
+      theirs && !loading
+        ? shapes.filter((shape) => found.has(shape.id)).length
+        : undefined,
+    [shapes, found, theirs, loading],
   );
   const counts = useMemo(
     () =>
-      FILTERS.map(
-        ({ value }) => shapes.filter((shape) => passes(shape, value)).length,
+      FILTERS.map((value) =>
+        value === "to-resolve"
+          ? filter === "to-resolve" && listed !== undefined
+            ? listed
+            : readinessCount(readiness, value)
+          : shapes.filter((shape) => passes(shape, value)).length,
       ),
-    [shapes],
+    [shapes, readiness, filter, listed],
   );
+  const narrow = theirs && filter !== "to-resolve" ? filter : undefined;
+  const narrowCount = narrow
+    ? (listed ?? readinessCount(readiness, narrow) ?? 0)
+    : 0;
   const totals = useMemo(() => countByFolder(shapes), [shapes]);
   const top = useMemo(() => treeOf(shown), [shown]);
   // A search opens every folder it finds something in.
@@ -443,9 +482,10 @@ export function ShapeList({
   const matches = countOf(shown.length, points ? "point" : "shape");
   const starts = shown.every((s) => s.name.toLowerCase().startsWith(q));
   const one = shown.length === 1;
+  const named = filterWords(words, filter);
   const said = searching
     ? `${matches} ${starts ? (one ? "starts" : "start") : one ? "matches" : "match"}${starts ? " with" : ""} “${query.trim()}”`
-    : found(filter, shown.length);
+    : named.found(shown.length);
 
   return (
     <section
@@ -486,24 +526,49 @@ export function ShapeList({
               }}
               className="w-max"
             >
-              {FILTERS.map(({ value, label }, i) => (
-                <Segment
-                  key={value}
-                  value={value}
-                  // The kind a link chose gives way to all of them.
-                  onClick={() => {
-                    if (value !== filter) setFilter(value);
-                  }}
-                >
-                  {label}{" "}
-                  <span className="text-muted tabular-nums">
-                    {formatCount(counts[i] ?? 0)}
-                  </span>
-                </Segment>
-              ))}
+              {FILTERS.map((value, i) => {
+                const count = counts[i];
+                return (
+                  <Segment
+                    key={value}
+                    value={value}
+                    // The kind a link chose gives way to all of them.
+                    onClick={() => {
+                      if (value !== filter) setFilter(value);
+                    }}
+                  >
+                    {filterWords(words, value).chip}
+                    {count === undefined ? null : (
+                      <>
+                        {" "}
+                        <span className="text-muted tabular-nums">
+                          {formatCount(count)}
+                        </span>
+                      </>
+                    )}
+                  </Segment>
+                );
+              })}
             </SegmentedControl>
           </div>
-          {narrowed && shown.length > 0 ? (
+          {narrow && !searching ? (
+            <div className="flex flex-wrap items-center gap-2 px-3 pt-2">
+              <span className="inline-flex h-control-sm max-w-full items-center gap-1 overflow-clip rounded-full bg-surface-raised pl-3 text-sm text-default shadow-button-secondary">
+                <span className="truncate">{named.chip}</span>
+                <RemoveButton
+                  aria-label={`Remove filter: ${named.chip}`}
+                  onClick={() => {
+                    setFilter(buttonOf(filter));
+                  }}
+                  className="mr-1"
+                />
+              </span>
+              <span role="status" className="min-w-0 flex-1 text-sm text-muted">
+                {named.found(narrowCount)}
+              </span>
+            </div>
+          ) : null}
+          {narrowed && !narrow && !loading && shown.length > 0 ? (
             <div className="flex items-center gap-2 px-3 pt-2 text-sm text-muted">
               <span role="status" className="min-w-0 flex-1">
                 {said}
@@ -525,13 +590,24 @@ export function ShapeList({
             </div>
           ) : null}
         </div>
-        {rows.length === 0 ? (
+        {loading ? (
+          <div
+            role="group"
+            aria-busy="true"
+            aria-label={named.chip}
+            className="grid gap-1 px-4 pt-2 pb-2"
+          >
+            {Array.from({ length: 6 }, (_, i) => (
+              <Skeleton key={i} className="h-menu-item-height" />
+            ))}
+          </div>
+        ) : rows.length === 0 ? (
           searching ? (
             <EmptyState
               icon={Search}
               title={
                 <span role="status">
-                  No {NAMES[filter]} match “{query.trim()}”
+                  No {named.match} match “{query.trim()}”
                 </span>
               }
               description="Try another name, or show all shapes."
@@ -561,7 +637,7 @@ export function ShapeList({
             />
           ) : (
             <p role="status" className="px-4 py-2 text-sm text-muted">
-              {EMPTY[filter]}
+              {named.empty}
             </p>
           )
         ) : (

@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import type { Map as MapLibre } from "maplibre-gl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { describeShape, formatArea, formatLength } from "./describe.ts";
+import { describeShape, formatArea, formatLength, sizeOf } from "./describe.ts";
 import { anchorOf, areaOf, contains, cornerOf } from "./geometry.ts";
 import { extentOf, featuresOf, type MapView, statusesOf } from "./map-data.ts";
 import type { MapPosition, ShapeGeometry, SiteShape } from "./types.ts";
@@ -87,6 +87,37 @@ describe("where things sit", () => {
 
   it("puts an area's marker on its highest corner, then the rightmost", () => {
     expect(cornerOf(polygon(square(2, 3, 4)))).toEqual([6, 7]);
+  });
+
+  it("gives a line in parts one label and one marker, on its longest part, and the length of every part", () => {
+    const line = shape({
+      use: "obstacle",
+      obstacleType: "transmission-line",
+      statuses: ["to-check"],
+      geometry: {
+        type: "MultiLineString",
+        coordinates: [
+          [
+            [0, 0],
+            [0, 0.001],
+          ],
+          [
+            [0.01, 0],
+            [0.01, 0.004],
+          ],
+        ],
+      },
+    });
+    const kinds = featuresOf([line], "use").map((f) => f.properties.kind);
+    expect(kinds.filter((kind) => kind === "label")).toHaveLength(1);
+    expect(kinds.filter((kind) => kind === "status")).toHaveLength(1);
+    for (const kind of ["label", "status"]) {
+      const at = featureOf(line, kind)?.geometry.coordinates;
+      expect(at?.[0]).toBeCloseTo(0.01);
+      expect(at?.[1]).toBeCloseTo(0.002);
+    }
+    // 0.005° of latitude is 556 m.
+    expect(sizeOf(line.geometry)).toBe("556 m");
   });
 
   it("puts a defect's marker at the defect, and a joined plot's in the middle", () => {

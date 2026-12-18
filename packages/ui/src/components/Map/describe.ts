@@ -1,4 +1,4 @@
-import { areaOf, distance, rings } from "./geometry.ts";
+import { areaOf, lineLength, rings } from "./geometry.ts";
 import { statusesOf } from "./map-data.ts";
 import { OBSTACLES, USES } from "./map-icons.ts";
 import type { ShapeGeometry, SiteShape } from "./types.ts";
@@ -37,12 +37,12 @@ export function formatLength(metres: number): string {
     : `${hundredths.format(metres / 1_000)} km`;
 }
 
-/** Metres along a line, or round an area's outside edge. */
+/** Metres along a line and all its parts, or round an area's outside edge. */
 export function lengthOf(geometry: ShapeGeometry): number {
-  const [line = []] = rings(geometry);
-  return line
-    .slice(1)
-    .reduce((sum, to, i) => sum + distance(line[i] ?? to, to), 0);
+  const parts = rings(geometry);
+  return (geometry.type === "MultiLineString" ? parts : parts.slice(0, 1))
+    .map(lineLength)
+    .reduce((sum, length) => sum + length, 0);
 }
 
 /** A shape's size in words: an area, a length, or nothing for a point. */

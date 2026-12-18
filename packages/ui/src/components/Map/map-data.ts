@@ -118,7 +118,12 @@ export function extentOf(shape: SiteShape, view: MapView): ShapeGeometry[] {
   return compared ? [shape.geometry, compared] : [shape.geometry];
 }
 
-const FORM = { Polygon: "area", LineString: "line", Point: "point" } as const;
+const FORM = {
+  Polygon: "area",
+  LineString: "line",
+  MultiLineString: "line",
+  Point: "point",
+} as const;
 const RANK: Record<ShapeUse, number> = {
   plot: 0,
   obstacle: 1,

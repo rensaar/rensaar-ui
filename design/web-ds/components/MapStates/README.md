@@ -41,6 +41,14 @@ A shape has one **use** look (plot, obstacle, not marked, left out). Problems an
 - **Point obstacle:** beside its type marker, up and to the right by half `map-marker-size` (`icon-offset`), drawn above it.
 - **Defect:** at the defect itself (the gap or the crossing), not at a vertex.
 
+### A line in several parts
+A file can draw one line in parts (a `MultiLineString`). It is one shape:
+- each part is drawn exactly as a single line would be, with casing, dashes and type markers along it;
+- the gaps between parts are not drawn and are not defects;
+- it has **one label and at most one status marker**, both placed on the middle of its longest part. The app or library gives the symbol layer that point, so MapLibre doesn't label every part;
+- hover, selection and focus cover every part at once;
+- in the list it is one row. Its length is the sum of the parts, and its details say "line in 3 parts · 1,840 m".
+
 ### To check
 Shown with `triangle-alert` on warning:
 - a transmission line whose voltage is not known;

@@ -12,7 +12,9 @@ const WIDE: readonly (ObstacleType | undefined)[] = ["road", "stream", "canal"];
 
 /** A road, stream or canal drawn as a line may have a width. */
 export const takesWidth = (shape: SiteShape, type = shape.obstacleType) =>
-  shape.geometry.type === "LineString" && WIDE.includes(type);
+  (shape.geometry.type === "LineString" ||
+    shape.geometry.type === "MultiLineString") &&
+  WIDE.includes(type);
 
 export const takesVoltage = (type: ObstacleType | undefined) =>
   type === "transmission-line";

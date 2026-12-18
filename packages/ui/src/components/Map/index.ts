@@ -14,8 +14,12 @@ export {
   type SiteMapHandle,
   type SiteMapProps,
 } from "./SiteMap.tsx";
+export { SITE_WORDS, type SiteLabels, type SiteWords } from "./site-words.ts";
 export type {
+  BlockerKind,
   MapPosition,
+  NoticeKind,
+  Readiness,
   ObstacleType,
   ShapeChange,
   ShapeGeometry,

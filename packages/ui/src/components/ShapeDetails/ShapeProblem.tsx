@@ -26,8 +26,8 @@ export interface ShapeProblemProps extends Omit<
   "title"
 > {
   kind: ShapeProblemKind;
-  /** The problem in a few words: "The boundary is open." */
-  title: string;
+  /** The problem in a few words: "The boundary is open." Leave it out when the sentence says it all. */
+  title?: string;
   /** What and how far, in a sentence. */
   children?: ReactNode;
   /** A choice to make before acting, such as which part to keep. */
@@ -61,7 +61,12 @@ export function ShapeProblem({
       <Icon icon={icon} className={cn("mt-0.5 shrink-0", ink)} />
       <div className="grid min-w-0 flex-1 gap-2">
         <p>
-          <b className="font-semibold text-strong">{title}</b> {children}
+          {title ? (
+            <>
+              <b className="font-semibold text-strong">{title}</b>{" "}
+            </>
+          ) : null}
+          {children}
         </p>
         {choice}
         {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}

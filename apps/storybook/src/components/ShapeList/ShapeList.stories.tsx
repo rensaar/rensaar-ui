@@ -1,29 +1,47 @@
 import { type ComponentProps, useState } from "react";
-import { ImportSummary, ShapeList, type SiteShape } from "@rensaar/ui";
+import {
+  ImportSummary,
+  type ShapeFilter,
+  ShapeList,
+  type SiteShape,
+} from "@rensaar/ui";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import preview from "../../../.storybook/preview";
 import { rgb } from "../checks";
 import { manyShapes } from "../Map/map-states";
+import { idsFor, readinessOf } from "../Map/review-api";
 import { HIDDEN, REVIEW, WHOLE_FILE } from "../Map/review-demo";
 import { point } from "../Map/site-demo";
 
 const none = () => undefined;
 
-type ExampleProps = Partial<ComponentProps<typeof ShapeList>>;
+type ExampleProps = Partial<ComponentProps<typeof ShapeList>> & {
+  /** The API never answers, so the shapes behind To resolve stay loading. */
+  waiting?: boolean;
+};
 
-/** A list that keeps its own selection, as a page would. */
-function Example({ selectedIds = [], ...props }: ExampleProps) {
+/**
+ * A list that keeps its own selection and filter, as a page would, and asks
+ * the app's API which shapes are behind To resolve and the narrower filters.
+ */
+function Example({
+  selectedIds = [],
+  filter: first = "all",
+  waiting = false,
+  ...props
+}: ExampleProps) {
   const [selected, setSelected] = useState<string[]>([...selectedIds]);
-  const [filter, setFilter] =
-    useState<ComponentProps<typeof ShapeList>["filter"]>("all");
+  const [filter, setFilter] = useState<ShapeFilter>(first);
   const shapes = props.shapes ?? REVIEW;
   return (
     <div className="flex h-dialog-width-lg w-canvas-panel-width max-w-full overflow-hidden rounded-lg border border-strong">
       <ShapeList
         onMark={none}
+        readiness={readinessOf(shapes)}
+        filteredIds={waiting ? undefined : idsFor(shapes, filter)}
+        {...props}
         filter={filter}
         onFilterChange={setFilter}
-        {...props}
         shapes={shapes}
         selectedIds={selected}
         onSelectedIdsChange={(ids, many) => {
@@ -49,8 +67,15 @@ const meta = preview.meta({
   render: (args) => <Example {...args} />,
 });
 
+const whole = readinessOf(WHOLE_FILE);
 const summary = (
-  <ImportSummary shapes={WHOLE_FILE} hiddenItems={HIDDEN} onFilter={none} />
+  <ImportSummary
+    compact
+    shapes={WHOLE_FILE}
+    readiness={whole}
+    hiddenItems={HIDDEN}
+    onFilter={none}
+  />
 );
 const bulk = WHOLE_FILE.filter(
   (shape) => shape.use === "unmarked" || shape.id === "plot-1",
@@ -70,13 +95,21 @@ export const Card = meta.story({
         summary={
           <ImportSummary
             aria-label="Import summary, 312 selected"
+            compact
             shapes={WHOLE_FILE}
+            readiness={whole}
             hiddenItems={HIDDEN}
             onFilter={none}
           />
         }
         aria-labelledby={undefined}
         aria-label="Shapes, 312 selected"
+      />
+      <Example
+        shapes={WHOLE_FILE}
+        filter="open-defect"
+        aria-labelledby={undefined}
+        aria-label="Shapes, open defects"
       />
     </div>
   ),
@@ -225,5 +258,42 @@ export const NothingFound = meta.story({
     await expect(c.getByRole("treeitem", { name: /^Plot 2,/ })).toBeVisible();
     await expect(search).toHaveValue("");
     await expect(search).toHaveFocus();
+  },
+});
+
+/** A line of the summary opens a narrower filter: its chip, what it found, and the way back to To resolve. */
+export const NarrowerFilter = meta.story({
+  args: { shapes: WHOLE_FILE, filter: "open-defect" },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByRole("status")).toHaveTextContent(
+      "2 shapes with an open defect",
+    );
+    await expect(c.getByRole("radio", { name: "To resolve 4" })).toBeChecked();
+    await expect(c.getAllByRole("treeitem", { name: /^Tree / })).toHaveLength(
+      2,
+    );
+    await userEvent.click(
+      c.getByRole("button", { name: "Remove filter: Open defects" }),
+    );
+    await expect(c.getByText("4 shapes to resolve")).toBeVisible();
+    await expect(
+      c.queryByRole("button", { name: /^Remove filter/ }),
+    ).not.toBeInTheDocument();
+  },
+});
+
+/** The counts come from the summary at once; the rows wait for the app's answer. */
+export const Loading = meta.story({
+  args: { shapes: WHOLE_FILE },
+  render: (args) => <Example {...args} waiting />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await userEvent.click(c.getByRole("radio", { name: "To resolve 4" }));
+    await expect(c.getByLabelText("To resolve")).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
+    await expect(c.queryAllByRole("treeitem")).toHaveLength(0);
   },
 });

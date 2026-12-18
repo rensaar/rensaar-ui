@@ -203,7 +203,7 @@ export const KeepingPartOfALoop = meta.story({
     await userEvent.click(c.getByRole("radio", { name: /^Keep part B/ }));
     await userEvent.click(button("Keep part B"));
     await says("Part B of Plot 4 kept.");
-    await expect(c.getByText("Repaired:")).toBeVisible();
+    await expect(c.getByText(/^Repaired: /)).toBeVisible();
     await userEvent.keyboard("{Meta>}z{/Meta}");
     await says("Undone.");
     await expect(c.getByText("The boundary crosses itself.")).toBeVisible();

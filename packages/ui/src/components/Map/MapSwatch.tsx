@@ -185,7 +185,7 @@ function ShapePicture({ of }: { of: MapSwatchOf }) {
   // scaled up to its width.
   const at = (n: number) => String(n / width);
   const path =
-    form === "LineString"
+    form === "LineString" || form === "MultiLineString"
       ? `M${at(INSET)} ${at(HEIGHT / 2)}H${at(WIDTH - INSET)}`
       : `M${at(EDGE)} ${at(EDGE)}H${at(right)}V${at(bottom)}H${at(EDGE)}Z`;
   const area = form === "Polygon" && !("edgeOnly" in of && of.edgeOnly);

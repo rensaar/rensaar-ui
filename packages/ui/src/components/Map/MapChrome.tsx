@@ -36,6 +36,7 @@ import {
   markerOf,
   statusesOf,
 } from "./map-data.ts";
+import type { SiteWords } from "./site-words.ts";
 import { MapSwatch } from "./MapSwatch.tsx";
 import type { ImageryState, ShapeUse, SiteShape } from "./types.ts";
 
@@ -98,30 +99,32 @@ export function ImageryStatus({
   state,
   onRetry,
   onDismiss,
+  words,
 }: {
   state: ImageryState;
   onRetry: () => void;
   onDismiss: () => void;
+  words: SiteWords;
 }) {
   return (
     <MapStatus>
       {state === "loading" ? (
         <>
           <Spinner size="sm" role="presentation" aria-hidden="true" />
-          Loading imagery…
+          {words["map.imagery.loading"]}
         </>
       ) : state === "failed" ? (
         <>
           <Icon icon={ImageOff} className="text-warning" />
-          Imagery didn’t load. Shapes are on a plain ground.
+          {words["map.imagery.failed"]}
           <Button variant="ghost" size="sm" onClick={onRetry}>
-            Try again
+            {words["map.imagery.retry"]}
           </Button>
           <Button
             variant="ghost"
             size="sm"
             iconOnly
-            aria-label="Dismiss"
+            aria-label={words["map.imagery.dismiss"]}
             onClick={onDismiss}
           >
             <Icon icon={X} />

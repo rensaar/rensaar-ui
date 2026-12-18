@@ -148,7 +148,7 @@ export const Card = meta.story({
     await userEvent.click(c.getByRole("button", { name: "Plot 2" }));
     await waitFor(() =>
       expect(c.getByRole("application")).toHaveAccessibleName(
-        /Plot 2 .*selected/,
+        "Site map, 7 shapes, 1 selected",
       ),
     );
     const shown = c.getByRole("switch", {

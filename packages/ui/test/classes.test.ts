@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 const SRC = new URL("../src/", import.meta.url).pathname;
 /** Markers for selectors, names of variants and tokens, and Tailwind Merge's own groups. */
 const NOT_UTILITIES =
-  /^(?:(?:peer|group)(?:\/\w+)?|danger-secondary|md-strong|figure-(?:lg|xl)|inverse-outline|rensaar-theme|font-weight|bg-image|bp-(?:tablet|desktop)|chart-[1-5]|is-not|any-of|at-least|at-most|one-time-code|left-out|to-check|no-map|water-body|transmission-line|maplibre-gl)$/;
+  /^(?:(?:peer|group)(?:\/\w+)?|danger-secondary|md-strong|figure-(?:lg|xl)|inverse-outline|rensaar-theme|font-weight|bg-image|bp-(?:tablet|desktop)|chart-[1-5]|is-not|any-of|at-least|at-most|one-time-code|left-out|to-check|to-resolve|out-of-date|no-plot|open-defect|unanswered-match|no-type|no-height|split-plot|line-to-check|joined-plot|too-few-corners|hole-cannot-be-cut|loop-in-a-hole|no-map|water-body|transmission-line|maplibre-gl)$/;
 /** They write MapLibre's layers, pictures and fonts, and hold no classes. */
 const MAP_DRAWING = "components/Map/map-{fonts,images,style}.ts";
 /** A string of classes: no capitals, sentences, file paths or attribute names. */
