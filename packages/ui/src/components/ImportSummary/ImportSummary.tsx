@@ -207,16 +207,17 @@ export function ImportSummary({
 
   const noticeList = (
     <ul className="grid gap-1">
-      {notices.map(({ kind, count, ...line }) => (
+      {notices.map(({ kind, count, icon, ink, words: text }) => (
         <Item
           key={kind}
-          {...line}
+          icon={icon}
+          ink={ink}
           strong={false}
           onClick={() => {
             onFilter(filterOf(kind));
           }}
         >
-          {line.words(words, count)}
+          {text(words, count)}
         </Item>
       ))}
     </ul>
@@ -293,7 +294,8 @@ export function ImportSummary({
               ) : (
                 <Item
                   key={kind}
-                  {...line}
+                  icon={line.icon}
+                  ink={line.ink}
                   onClick={() => {
                     onFilter(filterOf(kind));
                   }}
