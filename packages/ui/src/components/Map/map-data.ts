@@ -1,17 +1,21 @@
 import {
   areaOf,
+  boundsOf,
+  contains,
   anchorOf,
   cornerOf,
   linkBetween,
   middleOf,
 } from "./geometry.ts";
 import type {
+  MapPosition,
   ShapeChange,
   ShapeGeometry,
   ShapeStatus,
   ShapeUse,
   SiteShape,
 } from "./types.ts";
+import { SITE_WORDS, type SiteWords } from "./site-words.ts";
 
 /** Which markers the map shows: what each shape is for, or what changed. */
 export type MapView = "use" | "changes";
@@ -54,18 +58,22 @@ export function markerOf(
 }
 
 /** The text on the map: in Changes, the name and what happened to it. */
-export function labelOf(shape: SiteShape, view: MapView): string {
+export function labelOf(
+  shape: SiteShape,
+  view: MapView,
+  words: SiteWords = SITE_WORDS,
+): string {
   const name = shape.label ?? shape.name;
   if (view === "use") return name;
   switch (shape.change) {
     case "added":
-      return `${name}, new`;
+      return words["map.change.added"]({ name });
     case "removed":
-      return `${name}, removed`;
+      return words["map.change.removed"]({ name });
     case "corrected":
-      return `${name}, corrected`;
+      return words["map.change.corrected"]({ name });
     case "match":
-      return `${name}?`;
+      return words["map.change.match"]({ name });
     default:
       return name;
   }
@@ -136,11 +144,49 @@ const STEP = 1e12;
 export const typeIcon = (type: string) => `type-${type}`;
 export const markerIcon = (kind: MarkerKind) => `marker-${kind}`;
 
+/**
+ * The outer edges of the smaller areas inside each plot and obstacle, which
+ * its name keeps off. Only marked areas carry a name far out.
+ */
+function innerAreas(
+  shapes: readonly SiteShape[],
+): Map<string, (readonly MapPosition[])[]> {
+  const areas = shapes.flatMap((shape) => {
+    const { geometry } = shape;
+    const box = boundsOf([geometry]);
+    return geometry.type === "Polygon" && box
+      ? [{ shape, geometry, box, size: areaOf(geometry) }]
+      : [];
+  });
+  const found = new Map<string, (readonly MapPosition[])[]>();
+  for (const outer of areas) {
+    if (outer.shape.use !== "plot" && outer.shape.use !== "obstacle") continue;
+    const [w, s, e, n] = outer.box;
+    const rings = areas.flatMap(({ shape, geometry, box, size }) => {
+      const [first] = geometry.coordinates;
+      return shape !== outer.shape &&
+        size < outer.size &&
+        box[0] >= w &&
+        box[1] >= s &&
+        box[2] <= e &&
+        box[3] <= n &&
+        first?.[0] &&
+        contains(outer.geometry, first[0])
+        ? [first]
+        : [];
+    });
+    if (rings.length > 0) found.set(outer.shape.id, rings);
+  }
+  return found;
+}
+
 /** Every feature of a site, for the map's one source. */
 export function featuresOf(
   shapes: readonly SiteShape[],
   view: MapView,
+  words: SiteWords = SITE_WORDS,
 ): MapFeature[] {
+  const inner = innerAreas(shapes);
   return shapes.flatMap((shape) => {
     const removed = view === "changes" && shape.change === "removed";
     const form = FORM[shape.geometry.type];
@@ -150,7 +196,7 @@ export function featuresOf(
       form,
       sort: RANK[shape.use] * STEP - areaOf(shape.geometry),
     };
-    const anchor = anchorOf(shape.geometry);
+    const anchor = anchorOf(shape.geometry, inner.get(shape.id));
     const make = (
       kind: FeatureKind,
       geometry: ShapeGeometry,
@@ -174,7 +220,7 @@ export function featuresOf(
     const list = [
       make("shape", shape.geometry),
       make("label", at(anchor), {
-        text: labelOf(shape, view),
+        text: labelOf(shape, view, words),
         below: shape.use === "obstacle" || form !== "area" || joined,
       }),
     ];

@@ -6,6 +6,7 @@ import {
   type Ref,
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -32,6 +33,11 @@ import { areaOf, rings } from "../Map/geometry.ts";
 import { lacksVoltage } from "../Map/map-data.ts";
 import { OBSTACLES } from "../Map/map-icons.ts";
 import { MapSwatch } from "../Map/MapSwatch.tsx";
+import {
+  type SiteLabels,
+  type SiteWords,
+  siteWords,
+} from "../Map/site-words.ts";
 import type { ObstacleType, SiteShape } from "../Map/types.ts";
 import { ShapeProblem } from "../ShapeDetails/ShapeProblem.tsx";
 import { Switch } from "../Switch/Switch.tsx";
@@ -64,10 +70,12 @@ export interface SiteSummaryProps extends Omit<
   onShow?: (id: string) => void;
   /** Start an edit from the current revision. */
   onEditFacts?: () => void;
+  /**
+   * The app's words, in place of the defaults: the `site.*` keys, with
+   * `details.plot` and `details.obstacle`.
+   */
+  labels?: SiteLabels;
 }
-
-const count = (n: number, one: string) =>
-  `${formatCount(n)} ${n === 1 ? one : `${one}s`}`;
 
 function Section({
   title,
@@ -110,11 +118,13 @@ export function SiteSummary({
   setbackOf,
   onShow,
   onEditFacts,
+  labels,
   className,
   ref,
   onKeyDown,
   ...props
 }: SiteSummaryProps) {
+  const words = useMemo(() => siteWords(labels), [labels]);
   const root = useRef<HTMLDivElement>(null);
   const merged = useMergedRefs(root, ref);
   const plots = shapes.filter((shape) => shape.use === "plot");
@@ -192,35 +202,36 @@ export function SiteSummary({
           onClear={clear}
           onShow={onShow}
           onEditFacts={onEditFacts}
+          words={words}
         />
       ) : null}
-      <Section title="Site">
+      <Section title={words["site.section.site"]}>
         <DescriptionList size="sm">
           <DescriptionItem>
-            <DescriptionTerm>Site area</DescriptionTerm>
+            <DescriptionTerm>{words["site.area"]}</DescriptionTerm>
             <DescriptionDetails numeric>
               {formatArea(area)}
               {formatArea(area) === sum ? null : (
                 <span className="block font-sans text-sm text-muted">
-                  Shared land counted once; the plots add up to {sum}
+                  {words["site.area.note"]({ area: sum })}
                 </span>
               )}
             </DescriptionDetails>
           </DescriptionItem>
           <DescriptionItem>
-            <DescriptionTerm>Outer edge</DescriptionTerm>
+            <DescriptionTerm>{words["site.outerEdge"]}</DescriptionTerm>
             <DescriptionDetails numeric>
               {formatLength(outerEdge)}
             </DescriptionDetails>
           </DescriptionItem>
           <DescriptionItem>
-            <DescriptionTerm>Plots</DescriptionTerm>
+            <DescriptionTerm>{words["site.plots"]}</DescriptionTerm>
             <DescriptionDetails numeric>
               {formatCount(plots.length)}
             </DescriptionDetails>
           </DescriptionItem>
           <DescriptionItem>
-            <DescriptionTerm>Obstacles</DescriptionTerm>
+            <DescriptionTerm>{words["site.obstacles"]}</DescriptionTerm>
             <DescriptionDetails numeric>
               {formatCount(obstacles.length)}
             </DescriptionDetails>
@@ -229,15 +240,13 @@ export function SiteSummary({
       </Section>
       {buildable ? (
         <Section
-          title="Buildable-area preview"
+          title={words["site.preview.title"]}
           action={
             <Switch
               checked={buildable.shown}
               onCheckedChange={buildable.onShownChange}
             >
-              <span className="sr-only">
-                Show the buildable-area preview on the map
-              </span>
+              <span className="sr-only">{words["site.preview.switch"]}</span>
             </Switch>
           }
         >
@@ -245,11 +254,11 @@ export function SiteSummary({
             <b className="text-md font-semibold text-strong tabular-nums">
               {formatArea(buildable.area)}
             </b>{" "}
-            with the default setbacks. A preview, not a design.
+            {words["site.preview.body"]}
           </p>
         </Section>
       ) : null}
-      <Section title="Plots">
+      <Section title={words["site.section.plots"]}>
         <ul>
           {plots.map((plot) => {
             const selected = selectedIds.includes(plot.id);
@@ -281,12 +290,19 @@ export function SiteSummary({
                   </div>
                   <p className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted tabular-nums">
                     <span>
-                      Perimeter {formatLength(lengthOf(plot.geometry))}
+                      {words["site.plot.perimeter"]({
+                        length: formatLength(lengthOf(plot.geometry)),
+                      })}
                     </span>
-                    {holes > 0 ? <span>{count(holes, "hole")}</span> : null}
+                    {holes > 0 ? (
+                      <span>{words["site.plot.holes"]({ n: holes })}</span>
+                    ) : null}
                     {plot.overlaps?.map((other) => (
                       <span key={other.id}>
-                        Overlaps {other.name} · {formatArea(other.area)}
+                        {words["site.plot.overlaps"]({
+                          name: other.name,
+                          area: formatArea(other.area),
+                        })}
                       </span>
                     ))}
                   </p>
@@ -297,7 +313,7 @@ export function SiteSummary({
         </ul>
       </Section>
       {obstacles.length > 0 ? (
-        <Section title="Obstacles">
+        <Section title={words["site.section.obstacles"]}>
           <ul>
             {byType.map(({ type, those }) => (
               <ObstacleGroup
@@ -310,6 +326,7 @@ export function SiteSummary({
                 }}
                 selectedIds={selectedIds}
                 onSelect={select}
+                words={words}
               />
             ))}
           </ul>
@@ -319,31 +336,36 @@ export function SiteSummary({
                 <ShapeProblem
                   key={line.id}
                   kind="to-check"
-                  title={`${line.name}: voltage not known.`}
+                  title={words["site.voltage.title"]({
+                    name: line.name,
+                  })}
                   actions={
                     <>
                       {onShow ? (
                         <Button
                           size="sm"
-                          aria-label={`Show ${line.name}`}
+                          aria-label={words["site.show.label"]({
+                            name: line.name,
+                          })}
                           onClick={() => {
                             onShow(line.id);
                           }}
                         >
                           <Icon icon={LocateFixed} />
-                          Show
+                          {words["site.show"]}
                         </Button>
                       ) : null}
                       {onEditFacts ? (
                         <Button size="sm" onClick={onEditFacts}>
-                          Edit names and facts
+                          {words["site.editFacts"]}
                         </Button>
                       ) : null}
                     </>
                   }
                 >
-                  It takes the largest {line.current ?? "AC"} setback in the
-                  table until you give the voltage.
+                  {words["site.voltage.body"]({
+                    current: line.current ?? "AC",
+                  })}
                 </ShapeProblem>
               ))}
             </div>
@@ -369,6 +391,7 @@ function SelectedRecord({
   onClear,
   onShow,
   onEditFacts,
+  words,
 }: {
   ref: Ref<HTMLElement>;
   shape: SiteShape;
@@ -376,6 +399,7 @@ function SelectedRecord({
   onClear?: () => void;
   onShow?: (id: string) => void;
   onEditFacts?: () => void;
+  words: SiteWords;
 }) {
   const { geometry, obstacleType: type, overlaps = [] } = shape;
   const plot = shape.use === "plot";
@@ -385,15 +409,22 @@ function SelectedRecord({
     n === undefined ? undefined : `${String(n)} m`;
   const facts: Fact[] = plot
     ? [
-        { term: "Area", value: formatArea(areaOf(geometry)), numeric: true },
         {
-          term: "Perimeter",
+          term: words["site.record.area"],
+          value: formatArea(areaOf(geometry)),
+          numeric: true,
+        },
+        {
+          term: words["site.record.perimeter"],
           value: formatLength(lengthOf(geometry)),
           numeric: true,
         },
-        { term: "Holes", value: holes > 0 ? formatCount(holes) : "None" },
         {
-          term: "Overlaps",
+          term: words["site.record.holes"],
+          value: holes > 0 ? formatCount(holes) : words["site.record.none"],
+        },
+        {
+          term: words["site.record.overlaps"],
           value:
             overlaps.length > 0
               ? overlaps.map((other) => (
@@ -405,15 +436,25 @@ function SelectedRecord({
         },
       ]
     : [
-        { term: "Type", value: type && OBSTACLES[type].label },
         {
-          term: geometry.type === "Polygon" ? "Area" : "Length",
+          term: words["site.record.type"],
+          value: type && OBSTACLES[type].label,
+        },
+        {
+          term:
+            geometry.type === "Polygon"
+              ? words["site.record.area"]
+              : words["site.record.length"],
           value: sizeOf(geometry),
           numeric: true,
         },
-        { term: "Height", value: metres(shape.height), numeric: true },
         {
-          term: "Width",
+          term: words["site.record.height"],
+          value: metres(shape.height),
+          numeric: true,
+        },
+        {
+          term: words["site.record.width"],
           value:
             geometry.type === "LineString" ||
             geometry.type === "MultiLineString"
@@ -424,21 +465,25 @@ function SelectedRecord({
         ...(type === "transmission-line"
           ? [
               {
-                term: "Voltage",
+                term: words["site.record.voltage"],
                 value:
                   shape.voltage === undefined
-                    ? "Not known"
+                    ? words["site.record.notKnown"]
                     : `${String(shape.voltage)} kV`,
               },
-              { term: "Current", value: shape.current ?? "AC" },
+              {
+                term: words["site.record.current"],
+                value: shape.current ?? "AC",
+              },
             ]
           : []),
-        { term: "Setback", value: setback },
+        { term: words["site.record.setback"], value: setback },
       ];
+  const kind = words[plot ? "details.plot" : "details.obstacle"];
   return (
     <Inspector
       ref={ref}
-      aria-label={plot ? "Selected plot" : "Selected obstacle"}
+      aria-label={words[plot ? "site.selected.plot" : "site.selected.obstacle"]}
       aria-labelledby={undefined}
       className="border-b border-default bg-subtle"
     >
@@ -450,19 +495,16 @@ function SelectedRecord({
           />
         }
         title={shape.name}
-        description={[
-          plot ? "Plot" : "Obstacle",
-          folder ? `from ${folder}` : undefined,
-        ]
-          .filter(Boolean)
-          .join(" · ")}
+        description={
+          folder ? words["site.selected.from"]({ kind, folder }) : kind
+        }
         actions={
           onClear ? (
             <Button
               variant="ghost"
               size="sm"
               iconOnly
-              aria-label="Clear selection"
+              aria-label={words["site.selected.clear"]}
               onClick={onClear}
             >
               <Icon icon={X} />
@@ -488,18 +530,18 @@ function SelectedRecord({
             {onShow ? (
               <Button
                 size="sm"
-                aria-label={`Show ${shape.name}`}
+                aria-label={words["site.show.label"]({ name: shape.name })}
                 onClick={() => {
                   onShow(shape.id);
                 }}
               >
                 <Icon icon={LocateFixed} />
-                Show
+                {words["site.show"]}
               </Button>
             ) : null}
             {onEditFacts ? (
               <Button size="sm" onClick={onEditFacts}>
-                Edit names and facts
+                {words["site.editFacts"]}
               </Button>
             ) : null}
           </div>
@@ -517,6 +559,7 @@ function ObstacleGroup({
   onToggle,
   selectedIds,
   onSelect,
+  words,
 }: {
   type: ObstacleType;
   obstacles: readonly SiteShape[];
@@ -524,6 +567,7 @@ function ObstacleGroup({
   onToggle: () => void;
   selectedIds: readonly string[];
   onSelect: (id: string) => void;
+  words: SiteWords;
 }) {
   const id = useId();
   return (
@@ -561,7 +605,9 @@ function ObstacleGroup({
                   <span className="min-w-0 truncate">{obstacle.name}</span>{" "}
                   {obstacle.height === undefined ? null : (
                     <span className="shrink-0 text-sm text-muted tabular-nums">
-                      Height {obstacle.height} m
+                      {words["site.obstacle.height"]({
+                        height: `${String(obstacle.height)} m`,
+                      })}
                     </span>
                   )}
                 </button>

@@ -14,7 +14,7 @@ const hundredths = new Intl.NumberFormat("en-IN", {
   maximumFractionDigits: 2,
 });
 
-export const formatCount = (n: number): string => whole.format(n);
+export { formatCount } from "./count.ts";
 
 /**
  * Land as the brand book writes it: "18.6 ha", "0.45 ha", then "300 m²" below a
@@ -35,6 +35,11 @@ export function formatLength(metres: number): string {
   return Math.round(metres) < 10_000
     ? `${whole.format(metres)} m`
     : `${hundredths.format(metres / 1_000)} km`;
+}
+
+/** A match's distance, with 1 decimal: "3.2 m". */
+export function formatDistance(metres: number): string {
+  return `${tenths.format(metres)} m`;
 }
 
 /** Metres along a line and all its parts, or round an area's outside edge. */

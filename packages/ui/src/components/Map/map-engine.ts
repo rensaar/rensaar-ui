@@ -176,6 +176,36 @@ export function meant(
   )[0];
 }
 
+/** The closest scale in the zoom menu: a selection never comes closer. */
+const CLOSEST_SCALE = 500;
+
+/**
+ * Zoom to selection and flying to a shape fit what is drawn, not the centre
+ * lines, with a wider margin than Fit the site: half the casing, half a marker
+ * where a shape has one, and space-6 more on every side. Never closer than
+ * 1 : 500, so a short line or a point keeps its surroundings.
+ */
+export function selectionFit(
+  padding: FitPadding,
+  t: MapTokens,
+  marked: boolean,
+  latitude: number,
+): { padding: FitPadding; maxZoom: number } {
+  const more =
+    t.number("space-6") +
+    t.number("map-casing-width") / 2 +
+    (marked ? t.number("map-marker-size") / 2 : 0);
+  return {
+    padding: {
+      top: padding.top + more,
+      right: padding.right + more,
+      bottom: padding.bottom + more,
+      left: padding.left + more,
+    },
+    maxZoom: zoomForScale(CLOSEST_SCALE, latitude),
+  };
+}
+
 export function fitTo(
   map: MapLibre,
   geometries: readonly SiteShape["geometry"][],

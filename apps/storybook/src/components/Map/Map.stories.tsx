@@ -5,7 +5,7 @@ import { atMobile } from "../viewports";
 import { drag, LOADING, readMap, voices } from "./map-play";
 import { Example } from "./map-example";
 import { manyShapes } from "./map-states";
-import { area, SITE } from "./site-demo";
+import { area, line, SITE } from "./site-demo";
 
 const TILES = (import.meta.env as Record<string, string | undefined>)
   .STORYBOOK_MAP_TILES;
@@ -362,5 +362,51 @@ export const OverImagery = meta.story({
     await expect(c.queryAllByText(/^Powered by Esri/)).toHaveLength(
       TILES ? 1 : 0,
     );
+  },
+});
+
+/**
+ * A 230 m line across a plot with a pump house inside it: the line's name
+ * shows once, on its tag, and the plot's name keeps off the pump house. What
+ * the map draws is checked with screenshots.
+ */
+export const LineOverAPlot = meta.story({
+  args: {
+    selectedIds: ["line"],
+    shapes: [
+      {
+        id: "plot",
+        name: "Plot 7",
+        folder: ["Boundaries"],
+        use: "plot",
+        geometry: area([
+          [0, 0],
+          [400, 0],
+          [400, 300],
+          [0, 300],
+        ]),
+      },
+      {
+        id: "pump",
+        name: "Pump house",
+        folder: ["Obstacles"],
+        use: "obstacle",
+        obstacleType: "building",
+        geometry: area([
+          [185, 135],
+          [215, 135],
+          [215, 165],
+          [185, 165],
+        ]),
+      },
+      {
+        id: "line",
+        name: "33 kV line",
+        folder: ["Obstacles"],
+        use: "obstacle",
+        obstacleType: "transmission-line",
+        geometry: line([-20, 50], [270, 243]),
+      },
+    ],
   },
 });

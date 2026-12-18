@@ -75,16 +75,37 @@ describe("DropZone", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("DXF, KML or KMZ only");
     drag.leave();
     expect(screen.queryByRole("alert")).toBeNull();
-    // A type it doesn't name is known once dropped, and stays to be read.
+    // A type it doesn't name is known once dropped. The zone goes back to
+    // rest, and the alert under it stays to be read.
     const doc = new File(["x"], "survey.doc");
     const second = drop(zone, [doc]);
     expect(zone).toHaveAttribute("data-dragover", "over");
     second.drop();
-    expect(screen.getByRole("alert")).toBeVisible();
+    expect(zone).not.toHaveAttribute("data-dragover");
+    expect(zone).not.toContainElement(screen.getByRole("alert"));
+    expect(screen.getByRole("alert")).toHaveTextContent("DXF, KML or KMZ only");
     expect(onFiles).not.toHaveBeenCalled();
     drop(zone, [kmz]).drop();
     expect(screen.queryByRole("alert")).toBeNull();
     expect(onFiles).toHaveBeenCalledWith([kmz]);
+  });
+
+  it("says why the app refused a file, under the zone", () => {
+    const { container } = render(
+      <DropZone
+        onFiles={vi.fn()}
+        hint="KML or KMZ land file, up to 25 MB"
+        rejected={{
+          title: "This file is over 25 MB",
+          body: "Choose a KML or KMZ file of 25 MB or less.",
+        }}
+      />,
+    );
+    const alert = screen.getByRole("alert");
+    expect(container.firstElementChild).not.toContainElement(alert);
+    expect(alert).toHaveTextContent(
+      "This file is over 25 MBChoose a KML or KMZ file of 25 MB or less.",
+    );
   });
 
   it("ignores drags and drops when disabled", () => {

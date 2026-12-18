@@ -17,7 +17,12 @@ export {
   RepairDone,
   type RepairDoneProps,
 } from "./shape-flows.tsx";
-export { ShapeDetails, type ShapeDetailsProps } from "./ShapeDetails.tsx";
+export {
+  type ShapeMark,
+  type ShapeMarkOff,
+  ShapeDetails,
+  type ShapeDetailsProps,
+} from "./ShapeDetails.tsx";
 export {
   ShapeProblem,
   type ShapeProblemKind,

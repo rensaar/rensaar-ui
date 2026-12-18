@@ -207,16 +207,17 @@ export function ImportSummary({
 
   const noticeList = (
     <ul className="grid gap-1">
-      {notices.map(({ kind, count, ...line }) => (
+      {notices.map(({ kind, count, icon, ink, words: text }) => (
         <Item
           key={kind}
-          {...line}
+          icon={icon}
+          ink={ink}
           strong={false}
           onClick={() => {
             onFilter(filterOf(kind));
           }}
         >
-          {line.words(words, count)}
+          {text(words, count)}
         </Item>
       ))}
     </ul>
@@ -224,7 +225,7 @@ export function ImportSummary({
 
   return (
     <section
-      aria-label="Import summary"
+      aria-label={words["summary.label"]}
       tabIndex={-1}
       className={cn(
         "grid gap-2 border-b border-default px-4 py-3 font-sans text-sm text-default focus-visible:focus-inside",
@@ -293,7 +294,8 @@ export function ImportSummary({
               ) : (
                 <Item
                   key={kind}
-                  {...line}
+                  icon={line.icon}
+                  ink={line.ink}
                   onClick={() => {
                     onFilter(filterOf(kind));
                   }}

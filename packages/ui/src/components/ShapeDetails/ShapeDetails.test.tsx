@@ -1,10 +1,16 @@
 import { useState } from "react";
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { SiteShape } from "../Map/types.ts";
 import type { ShapeFacts } from "./obstacle-facts.ts";
-import { CrossingBoundary, OpenBoundary, OtherDefect } from "./shape-flows.tsx";
+import {
+  ChoosingMatch,
+  CrossingBoundary,
+  OpenBoundary,
+  OtherDefect,
+  ProposedMatch,
+} from "./shape-flows.tsx";
 import { ShapeDetails } from "./ShapeDetails.tsx";
 
 const LINE: SiteShape = {
@@ -146,6 +152,41 @@ describe("ShapeDetails", () => {
     );
   });
 
+  it("heads every shape with its folder, kind and size, marked or not", () => {
+    const area: SiteShape = {
+      id: "area",
+      name: "Polygon 0412",
+      folder: ["Land", "Survey 2019"],
+      use: "unmarked",
+      geometry: {
+        type: "Polygon",
+        coordinates: [
+          [
+            [77.6, 15.2],
+            [77.601, 15.2],
+            [77.601, 15.201],
+            [77.6, 15.201],
+            [77.6, 15.2],
+          ],
+        ],
+      },
+    };
+    setup([area]);
+    expect(screen.getByText(/^Survey 2019 · /)).toHaveTextContent(
+      /^Survey 2019 · area · [\d.]+ ha$/,
+    );
+    cleanup();
+    setup([
+      {
+        ...LINE,
+        folder: ["Trees"],
+        use: "unmarked",
+        geometry: { type: "Point", coordinates: [77.6, 15.2] },
+      },
+    ]);
+    expect(screen.getByText(/^Trees · /)).toHaveTextContent(/^Trees · point$/);
+  });
+
   it("shows what several share, and changes them all at once", async () => {
     const { onChange, user } = setup([
       { ...LINE, id: "a", obstacleType: "tree", height: 9 },
@@ -161,6 +202,30 @@ describe("ShapeDetails", () => {
 });
 
 describe("the fixes", () => {
+  it("matches a line or a point by its distance, with 1 decimal", () => {
+    render(
+      <ProposedMatch
+        current="132 kV line"
+        distance={3.24}
+        onConfirm={vi.fn()}
+        onChooseAnother={vi.fn()}
+        onMarkAsNew={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByText(/^It lies within 3\.2 m of the current 132 kV line\./),
+    ).toBeVisible();
+    cleanup();
+    render(
+      <ChoosingMatch current="132 kV line" by="distance" onCancel={vi.fn()} />,
+    );
+    expect(
+      screen.getByText(
+        /Each shows its largest distance from 132 kV line now\./,
+      ),
+    ).toBeVisible();
+  });
+
   it("previews closing a gap while its button is pointed at or focused", async () => {
     const user = userEvent.setup();
     const onPreview = vi.fn<(on: boolean) => void>();
@@ -207,6 +272,63 @@ describe("the fixes", () => {
     await user.click(screen.getByRole("button", { name: "Keep part A" }));
     expect(onKeep).toHaveBeenLastCalledWith("a");
   });
+});
+
+it("names its fields, and what differs, in the app's words", () => {
+  render(
+    <ShapeDetails
+      shapes={[{ ...LINE, use: "plot" }]}
+      onChange={vi.fn()}
+      labels={{ "details.name": "Nom" }}
+    />,
+  );
+  expect(screen.getByRole("textbox", { name: "Nom" })).toBeInTheDocument();
+  cleanup();
+  render(
+    <ShapeDetails
+      shapes={[
+        { ...LINE, id: "a", use: "plot" },
+        { ...LINE, id: "b", use: "obstacle" },
+      ]}
+      onChange={vi.fn()}
+      labels={{ "details.mixed": "Divers" }}
+    />,
+  );
+  expect(screen.getAllByText("Divers").length).toBeGreaterThan(0);
+  expect(screen.queryByText("Mixed")).not.toBeInTheDocument();
+});
+
+it("turns off each mark the shape can't have", () => {
+  render(
+    <ShapeDetails
+      shapes={[{ ...LINE, use: "unmarked" }]}
+      onChange={vi.fn()}
+      marks={["obstacle"]}
+    />,
+  );
+  expect(screen.getByRole("radio", { name: "Plot" })).toBeDisabled();
+  expect(screen.getByRole("radio", { name: "Obstacle" })).toBeEnabled();
+  expect(screen.getByRole("radio", { name: "Leave out" })).toBeEnabled();
+  expect(
+    screen.getByRole("radio", { name: "Plot" }),
+  ).not.toHaveAccessibleDescription();
+});
+
+it("gives the API's reason for a mark it turns off", () => {
+  render(
+    <ShapeDetails
+      shapes={[{ ...LINE, use: "unmarked" }]}
+      onChange={vi.fn()}
+      marks={["obstacle"]}
+      markOff="pointNotPlot"
+    />,
+  );
+  expect(
+    screen.getByRole("radio", { name: "Plot" }),
+  ).toHaveAccessibleDescription("A point cannot be a plot.");
+  expect(
+    screen.getByRole("radio", { name: "Obstacle" }),
+  ).not.toHaveAccessibleDescription();
 });
 
 describe("a defect that can't be fixed here", () => {

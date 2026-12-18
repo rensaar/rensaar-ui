@@ -5,6 +5,7 @@ import {
   type ReactNode,
   useLayoutEffect,
   useMemo,
+  useId,
   useRef,
   useState,
 } from "react";
@@ -60,6 +61,17 @@ import {
 } from "./obstacle-facts.ts";
 import { ShapeProblem } from "./ShapeProblem.tsx";
 
+/** A mark the API may allow a shape: its `marks`. */
+export type ShapeMark = "plot" | "obstacle";
+
+/**
+ * Why the API turned a mark off, as a SiteWords key under `details.markOff`:
+ * a point is not a plot; joined points make plots only.
+ */
+export type ShapeMarkOff = "pointNotPlot" | "joinedPointsPlotOnly";
+
+const BOTH: readonly ShapeMark[] = ["plot", "obstacle"];
+
 export interface ShapeDetailsProps extends Omit<
   InspectorProps,
   "children" | "sheet" | "open" | "defaultOpen" | "onOpenChange" | "onChange"
@@ -82,8 +94,22 @@ export interface ShapeDetailsProps extends Omit<
   /** For a plot joined from points and not accepted yet: a `JoinedPlot`. */
   joined?: ReactNode;
   /**
+   * The marks the shapes may have, from the API's `marks`. Each one missing is
+   * turned off in Use. With neither, only Leave out is possible, and it says
+   * so. Default both.
+   */
+  marks?: readonly ShapeMark[];
+  /**
+   * The API's reason for the mark `marks` leaves out. It shows under Use,
+   * tied to the option it turns off. Never work it out from the geometry:
+   * without it there is no help line.
+   */
+  markOff?: ShapeMarkOff;
+  /**
    * An open defect that can't be fixed here, such as an `OtherDefect`: Plot
    * and Obstacle are turned off, and only Leave out is possible.
+   *
+   * Deprecated: pass `marks={[]}`. It is removed in the next major version.
    */
   onlyLeaveOut?: boolean;
   /** The app's words, in place of the defaults in the SiteWords card. */
@@ -109,25 +135,26 @@ function describe(shape: SiteShape, words: SiteWords): string {
       sizeOf(shape.geometry),
       perimeterOf(shape),
     ].join(" · ");
-  const settled = shape.use === "plot" || shape.use === "obstacle";
   const { geometry } = shape;
-  const form =
-    geometry.type === "LineString" || geometry.type === "MultiLineString"
-      ? words["details.lineParts"]({
-          parts:
-            geometry.type === "LineString" ? 1 : geometry.coordinates.length,
-          length: formatLength(lengthOf(geometry)),
-        })
-      : geometry.type === "Point"
-        ? ["point"]
-        : [sizeOf(geometry)];
-  return (
-    settled
-      ? [folder, ...(typeof form === "string" ? [form] : form)]
-      : [folder, USES[shape.use].toLowerCase()]
-  )
-    .filter(Boolean)
-    .join(" · ");
+  const lines =
+    geometry.type === "MultiLineString" ? geometry.coordinates.length : 0;
+  const kind =
+    geometry.type === "Point"
+      ? { kind: words["details.kind.point"] }
+      : geometry.type === "LineString" || lines === 1
+        ? {
+            kind: words["details.kind.line"],
+            size: formatLength(lengthOf(geometry)),
+          }
+        : lines > 1
+          ? {
+              kind: words["details.lineParts"]({
+                parts: lines,
+                length: formatLength(lengthOf(geometry)),
+              }),
+            }
+          : { kind: words["details.kind.area"], size: sizeOf(geometry) };
+  return words["details.head"]({ folder, ...kind });
 }
 
 const perimeterOf = (shape: SiteShape) =>
@@ -146,7 +173,9 @@ export function ShapeDetails({
   problems,
   match,
   joined,
-  onlyLeaveOut = false,
+  marks = BOTH,
+  markOff,
+  onlyLeaveOut: leaveOutOnly = false,
   labels,
   ref,
   onFocus,
@@ -158,6 +187,9 @@ export function ShapeDetails({
   // rather than going back to the top of the page.
   const root = useRef<HTMLElement>(null);
   const words = useMemo(() => siteWords(labels), [labels]);
+  const can = new Set<ShapeMark>(leaveOutOnly ? [] : marks);
+  const reasonId = useId();
+  const reason = markOff && can.size === 1 ? reasonId : undefined;
   const inside = useRef(false);
   useLayoutEffect(() => {
     if (inside.current && document.activeElement === document.body)
@@ -207,7 +239,13 @@ export function ShapeDetails({
           use ? <MapSwatch of={{ use, form: form ?? "Polygon" }} /> : undefined
         }
         title={name}
-        description={many ? (use ? USES[use] : "Mixed") : describe(only, words)}
+        description={
+          many
+            ? use
+              ? USES[use]
+              : words["details.mixed"]
+            : describe(only, words)
+        }
         actions={
           onShow ? (
             <Button
@@ -248,14 +286,16 @@ export function ShapeDetails({
               >
                 <Segment
                   value="plot"
-                  disabled={onlyLeaveOut}
+                  disabled={!can.has("plot")}
+                  aria-describedby={can.has("plot") ? undefined : reason}
                   className="flex-1"
                 >
                   {words["details.plot"]}
                 </Segment>
                 <Segment
                   value="obstacle"
-                  disabled={onlyLeaveOut}
+                  disabled={!can.has("obstacle")}
+                  aria-describedby={can.has("obstacle") ? undefined : reason}
                   className="flex-1"
                 >
                   {words["details.obstacle"]}
@@ -264,7 +304,12 @@ export function ShapeDetails({
                   {words["details.leaveOut"]}
                 </Segment>
               </SegmentedControl>
-              {onlyLeaveOut ? (
+              {reason && markOff ? (
+                <p id={reason} className="text-sm text-muted">
+                  {words[`details.markOff.${markOff}`]}
+                </p>
+              ) : null}
+              {can.size === 0 ? (
                 <p className="text-sm text-muted">
                   {words["details.onlyLeaveOut"]}
                 </p>
@@ -275,7 +320,7 @@ export function ShapeDetails({
                     : words["details.notMarked"]}
                 </p>
               ) : use === undefined ? (
-                <p className="text-sm text-muted">Mixed</p>
+                <p className="text-sm text-muted">{words["details.mixed"]}</p>
               ) : null}
             </InspectorSection>
             {use === "plot" ? (
@@ -328,7 +373,8 @@ const Note = ({ children }: { children: ReactNode }) => (
 function NameField({
   only,
   onChange,
-}: Pick<SectionProps, "only" | "onChange">) {
+  words,
+}: Pick<SectionProps, "only" | "onChange" | "words">) {
   const [text, setText] = useState(only.name);
   const [shown, setShown] = useState(only.name);
   // Undone elsewhere, or renamed.
@@ -342,7 +388,7 @@ function NameField({
     else if (name !== only.name) onChange({ name });
   };
   return (
-    <Field label="Name">
+    <Field label={words["details.name"]}>
       <Input
         size="sm"
         value={text}
@@ -368,13 +414,13 @@ function PlotSection({ shapes, only, onChange, words }: SectionProps) {
   return (
     <InspectorSection title={shapes.length > 1 ? "Plots" : "Plot"}>
       {shapes.length === 1 ? (
-        <NameField only={only} onChange={onChange} />
+        <NameField only={only} onChange={onChange} words={words} />
       ) : null}
       <DescriptionList size="sm">
         <DescriptionItem>
           <DescriptionTerm>Area</DescriptionTerm>
           <DescriptionDetails numeric>
-            {area.value ?? "Mixed"}
+            {area.value ?? words["details.mixed"]}
           </DescriptionDetails>
         </DescriptionItem>
         {stated.value !== undefined ? (
@@ -388,7 +434,7 @@ function PlotSection({ shapes, only, onChange, words }: SectionProps) {
         <DescriptionItem>
           <DescriptionTerm>Perimeter</DescriptionTerm>
           <DescriptionDetails numeric>
-            {perimeter.value ?? "Mixed"}
+            {perimeter.value ?? words["details.mixed"]}
           </DescriptionDetails>
         </DescriptionItem>
         {overlaps.length > 0 ? (
@@ -471,7 +517,7 @@ function ObstacleSection({
           >
             {type.value === undefined ? (
               <option value="" disabled>
-                {type.mixed ? "Mixed" : "Choose a type"}
+                {type.mixed ? words["details.mixed"] : "Choose a type"}
               </option>
             ) : null}
             {(Object.keys(OBSTACLES) as ObstacleType[]).map((value) => (
@@ -491,7 +537,11 @@ function ObstacleSection({
                 value={voltage.value ?? null}
                 mixed={voltage.mixed}
                 placeholder={
-                  voltage.mixed ? "Mixed" : giving ? undefined : "Not known"
+                  voltage.mixed
+                    ? words["details.mixed"]
+                    : giving
+                      ? undefined
+                      : "Not known"
                 }
                 disabled={notKnown && !giving}
                 onValueCommit={(next) => {
@@ -531,6 +581,7 @@ function ObstacleSection({
             required
             value={height.value ?? null}
             mixed={height.mixed}
+            placeholder={height.mixed ? words["details.mixed"] : undefined}
             onValueCommit={(next) => {
               if (next !== (height.value ?? null))
                 onChange({ height: next ?? undefined });
@@ -545,6 +596,7 @@ function ObstacleSection({
               min={0}
               value={width.value ?? null}
               mixed={width.mixed}
+              placeholder={width.mixed ? words["details.mixed"] : undefined}
               onValueCommit={(next) => {
                 if (next !== (width.value ?? null))
                   onChange({ width: next ?? undefined });

@@ -94,9 +94,21 @@ export function middleOf(line: readonly MapPosition[]): MapPosition {
 /** Rows tried across an area when its centre falls outside it. */
 const ROWS = 9;
 
-/** Where an area's label sits: its centre, or else the widest place across it. */
-function insideOf(geometry: ShapeGeometry & { type: "Polygon" }): MapPosition {
+/**
+ * Where an area's label sits: its centre, or else the widest place across it,
+ * clear of the smaller areas inside it.
+ */
+function insideOf(
+  geometry: ShapeGeometry & { type: "Polygon" },
+  inner: readonly (readonly MapPosition[])[],
+): MapPosition {
   const [outside = []] = geometry.coordinates;
+  const clear = (at: MapPosition) =>
+    contains(geometry, at) &&
+    !inner.some((ring) =>
+      contains({ type: "Polygon", coordinates: [[...ring]] }, at),
+    );
+  const all = [...geometry.coordinates, ...inner];
   let twice = 0;
   let cx = 0;
   let cy = 0;
@@ -110,14 +122,14 @@ function insideOf(geometry: ShapeGeometry & { type: "Polygon" }): MapPosition {
   });
   if (twice !== 0) {
     const centre: MapPosition = [ox + cx / (3 * twice), oy + cy / (3 * twice)];
-    if (contains(geometry, centre)) return centre;
+    if (clear(centre)) return centre;
   }
   const box = boundsOf([geometry]) ?? [ox, oy, ox, oy];
   let best: MapPosition = [ox, oy];
   let width = 0;
   for (let row = 1; row < ROWS; row++) {
     const y = box[1] + ((box[3] - box[1]) * row) / ROWS;
-    const crossings = geometry.coordinates
+    const crossings = all
       .flatMap((ring) =>
         ring.flatMap(([x1, y1], i) => {
           const [x2, y2] = ring[(i + 1) % ring.length] ?? [x1, y1];
@@ -130,22 +142,29 @@ function insideOf(geometry: ShapeGeometry & { type: "Polygon" }): MapPosition {
     for (let i = 0; i + 1 < crossings.length; i += 2) {
       const from = crossings[i] ?? 0;
       const to = crossings[i + 1] ?? 0;
-      if (to - from > width) {
+      const middle: MapPosition = [(from + to) / 2, y];
+      if (to - from > width && clear(middle)) {
         width = to - from;
-        best = [(from + to) / 2, y];
+        best = middle;
       }
     }
   }
   return best;
 }
 
-/** Where a shape's label and type marker sit. */
-export function anchorOf(geometry: ShapeGeometry): MapPosition {
+/**
+ * Where a shape's label and type marker sit. An area's stays off the outer
+ * edges of the smaller areas it holds.
+ */
+export function anchorOf(
+  geometry: ShapeGeometry,
+  inner: readonly (readonly MapPosition[])[] = [],
+): MapPosition {
   if (geometry.type === "Point") return geometry.coordinates;
   if (geometry.type === "LineString") return middleOf(geometry.coordinates);
   if (geometry.type === "MultiLineString")
     return middleOf(longestOf(geometry.coordinates));
-  return insideOf(geometry);
+  return insideOf(geometry, inner);
 }
 
 /** Metres along one line. */

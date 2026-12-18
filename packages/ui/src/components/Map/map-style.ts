@@ -495,7 +495,8 @@ export function mapStyle(
             ["literal", ["center", [0, 0]]],
           ],
         },
-        paint: words,
+        // A shape with its name on a tag doesn't say it twice.
+        paint: { ...words, "text-opacity": ["case", when("tagged"), 0, 1] },
       },
       {
         id: "status",

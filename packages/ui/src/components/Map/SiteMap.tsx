@@ -50,12 +50,13 @@ import {
   distance,
   touches,
 } from "./geometry.ts";
-import { extentOf, featuresOf, type MapView } from "./map-data.ts";
+import { extentOf, featuresOf, type MapView, markerOf } from "./map-data.ts";
 import {
   fitTo,
   metresPerPixel,
   type ScreenBox,
   scaleAt,
+  selectionFit,
   setFeatures,
   shapesIn,
   shapeUnder,
@@ -67,6 +68,7 @@ import {
   type MapPick,
   type MapPreview,
   overlayOf,
+  taggedOf,
 } from "./map-overlay.ts";
 import { IMAGERY, OVERLAY, SHAPES } from "./map-style.ts";
 import { readMapTokens } from "./map-tokens.ts";
@@ -272,7 +274,10 @@ export function SiteMap({
     () => shapes.map((s) => [s, boundsOf([s.geometry])] as const),
     [shapes],
   );
-  const features = useMemo(() => featuresOf(shapes, view), [shapes, view]);
+  const features = useMemo(
+    () => featuresOf(shapes, view, words),
+    [shapes, view, words],
+  );
   const selected = useMemo(() => new Set(selectedIds), [selectedIds]);
   // In the file's order, whatever order they were chosen in.
   const chosen = useMemo(
@@ -370,6 +375,17 @@ export function SiteMap({
     drawn.current = next;
   }, [map, selected, previewed]);
 
+  // Its tag says its name, so its label stands down.
+  const tagged = taggedOf({ selected: chosen, named, preview })?.id;
+  useEffect(() => {
+    if (!map || tagged === undefined) return;
+    map.setFeatureState({ source: SHAPES, id: tagged }, { tagged: true });
+    return () => {
+      if (map.getSource(SHAPES))
+        map.removeFeatureState({ source: SHAPES, id: tagged }, "tagged");
+    };
+  }, [map, tagged]);
+
   const outlined =
     pointed !== undefined && !selected.has(pointed) ? pointed : undefined;
   useEffect(() => {
@@ -409,8 +425,9 @@ export function SiteMap({
         view,
         leftOut: layers.leftOut,
         buildable: previewing ? buildable.total : undefined,
+        words,
       }),
-    [shapes, visibleIds, view, layers.leftOut, previewing, buildable],
+    [shapes, visibleIds, view, layers.leftOut, previewing, buildable, words],
   );
 
   // --- Moving --------------------------------------------------------------
@@ -446,18 +463,37 @@ export function SiteMap({
   const fly = useCallback(
     (ids?: readonly string[]) => {
       if (!map || !own.current) return;
-      const those = ids
-        ? ids.flatMap((id) => byId.get(id) ?? [])
-        : [...byId.values()];
-      fitTo(
-        map,
-        those.flatMap((s) => extentOf(s, view)),
-        {
-          padding: fitPadding(own.current, readMapTokens(own.current), compact),
-          duration: FLIGHT,
-          maxZoom: CLOSE,
-        },
+      const t = readMapTokens(own.current);
+      if (!ids) {
+        fitTo(
+          map,
+          [...byId.values()].flatMap((s) => extentOf(s, view)),
+          {
+            padding: fitPadding(own.current, t, compact),
+            duration: FLIGHT,
+            maxZoom: CLOSE,
+          },
+        );
+        return;
+      }
+      const those = ids.flatMap((id) => byId.get(id) ?? []);
+      const drawn = those.flatMap((s) => extentOf(s, view));
+      const bounds = boundsOf(drawn);
+      if (!bounds) return;
+      const marked = those.some(
+        (s) =>
+          markerOf(s, view) !== undefined ||
+          (s.use === "obstacle" && s.obstacleType !== undefined),
       );
+      fitTo(map, drawn, {
+        ...selectionFit(
+          fitPadding(own.current, t, compact, true),
+          t,
+          marked,
+          (bounds[1] + bounds[3]) / 2,
+        ),
+        duration: FLIGHT,
+      });
     },
     [map, byId, view, compact],
   );
@@ -912,7 +948,7 @@ export function SiteMap({
                   ) : null}
                   {onViewChange ? (
                     <SegmentedControl
-                      label="Show"
+                      label={words["map.show"]}
                       hideLabel
                       value={view}
                       onValueChange={(next) => {
@@ -920,8 +956,10 @@ export function SiteMap({
                       }}
                       className="rounded-sm glass-chrome [&_[role=radiogroup]]:bg-transparent [&_[role=radiogroup]]:shadow-none"
                     >
-                      <Segment value="use">Use</Segment>
-                      <Segment value="changes">Changes</Segment>
+                      <Segment value="use">{words["map.view.use"]}</Segment>
+                      <Segment value="changes">
+                        {words["map.view.changes"]}
+                      </Segment>
                     </SegmentedControl>
                   ) : null}
                 </div>

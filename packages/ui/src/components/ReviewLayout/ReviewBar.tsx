@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { cn } from "../../lib/cn.ts";
 import { Badge } from "../Badge/Badge.tsx";
-import { SITE_WORDS } from "../Map/site-words.ts";
+import { SITE_WORDS, type SiteLabels, siteWords } from "../Map/site-words.ts";
 import { Button } from "../Button/Button.tsx";
 import { Icon } from "../Icon/Icon.tsx";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "../Menu/Menu.tsx";
@@ -43,6 +43,8 @@ export interface ReviewBarProps extends Omit<
     icon?: LucideIcon;
     onClick: () => void;
   };
+  /** The app's words, in place of the defaults: `review.toResolve` and `review.more`. */
+  labels?: SiteLabels;
 }
 
 /** The bar over a map page: where it is, and what to do with the whole of it. */
@@ -55,9 +57,11 @@ export function ReviewBar({
   onToResolve,
   secondary,
   primary,
+  labels,
   className,
   ...props
 }: ReviewBarProps) {
+  const words = siteWords(labels);
   return (
     <header
       className={cn(
@@ -83,7 +87,7 @@ export function ReviewBar({
         >
           <Badge tone="warning">
             <Icon icon={TriangleAlert} size="xs" />
-            {toResolve} to resolve
+            {words["review.toResolve"]({ count: toResolve })}
           </Badge>
         </button>
       ) : null}
@@ -101,7 +105,7 @@ export function ReviewBar({
             <Button
               variant="ghost"
               iconOnly
-              aria-label="More"
+              aria-label={words["review.more"]}
               className="@tablet/review:hidden"
             >
               <Icon icon={Ellipsis} />

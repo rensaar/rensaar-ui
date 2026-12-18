@@ -13,12 +13,14 @@ export interface FitPadding {
  * now: the legend opens and folds, a notice comes and goes, and a phone's sheet
  * moves. On a narrow map the controls at the bottom are small and in the
  * corners, so the shapes may go under them. Where the controls leave next to
- * nothing, the shapes go under them all.
+ * nothing, the shapes go under them all. A selection never goes under the
+ * zoom column or the Legend button, even on a narrow map.
  */
 export function fitPadding(
   root: Element,
   t: MapTokens,
   narrow: boolean,
+  selection = false,
 ): FitPadding {
   const gap = t.number("space-4");
   const side = narrow ? t.number("space-2") : gap;
@@ -30,9 +32,11 @@ export function fitPadding(
     );
   const top =
     Math.max(0, ...parts("top").map((el) => el.bottom - box.top)) + side;
-  const foot = narrow ? "attribution" : "bottom";
-  const bottom =
-    Math.max(0, ...parts(foot).map((el) => box.bottom - el.top)) + gap;
+  const feet =
+    narrow && !selection
+      ? parts("attribution")
+      : [...parts("bottom"), ...parts("attribution")];
+  const bottom = Math.max(0, ...feet.map((el) => box.bottom - el.top)) + gap;
   const legend = narrow ? null : root.querySelector("[data-legend-list]");
   const left = Math.max(side, legend?.getBoundingClientRect().width ?? 0);
   const tall = box.height - top - bottom >= least;

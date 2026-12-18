@@ -175,12 +175,37 @@ export const Joined = meta.story({
 export const CantBeFixed = meta.story({
   args: {
     shapes: [{ ...shape("polygon-0413"), use: "plot", statuses: ["defect"] }],
-    onlyLeaveOut: true,
+    marks: [],
     problems: (
       <OtherDefect
         reason="hole-cannot-be-cut"
         onShow={none}
         onLeaveOut={none}
+      />
+    ),
+  },
+});
+
+/** A point can't be a plot: Plot stays shown, turned off, with the API's reason. */
+export const MarkOff = meta.story({
+  args: {
+    shapes: [{ ...shape("neem"), use: "unmarked" }],
+    marks: ["obstacle"],
+    markOff: "pointNotPlot",
+  },
+});
+
+/** A line matched by distance, up to 10 m, in place of overlap. */
+export const MatchByDistance = meta.story({
+  args: {
+    shapes: [shape("power-line")],
+    match: (
+      <ProposedMatch
+        current="132 kV line"
+        distance={3.2}
+        onConfirm={none}
+        onChooseAnother={none}
+        onMarkAsNew={none}
       />
     ),
   },

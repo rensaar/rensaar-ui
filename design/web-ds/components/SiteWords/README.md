@@ -66,6 +66,12 @@ The words of the site components (ShapeList, ShapeDetails, ImportSummary, the fi
 | `details.onlyLeaveOut` | Only Leave out is possible while this defect is open. | — |
 | `details.areaInFile / .forInformation` | Area in the file / for information | — |
 | `details.overlaps / .noStop` | Overlaps / doesn’t stop confirming | — |
+| `details.name` | Name | — |
+| `details.mixed` | Mixed | — |
+| `details.markOff.pointNotPlot` | A point cannot be a plot. | — |
+| `details.markOff.joinedPointsPlotOnly` | Joined points can only be a plot. | — |
+| `details.head` | {folder} · {kind} · {size} | folder, kind, size (none for a point: “{folder} · point”) |
+| `details.kind.area / .line / .point` | area / line / point | — |
 | `details.lineParts` | {parts, plural, one {line} other {line in # parts}} · {length} | parts, length |
 | `details.typeCleared` | Changed from {from}. {cleared} no longer {count, plural, one {applies} other {apply}}, so {count, plural, one {it was} other {they were}} cleared. | from, cleared (the catalog’s list of field names), count |
 | `fix.openBoundary.title / .body` | The boundary is open. / Its ends are {gap} apart, more than the {limit} that closes by itself. | gap, limit |
@@ -76,6 +82,8 @@ The words of the site components (ShapeList, ShapeDetails, ImportSummary, the fi
 | `fix.repairDone.undo` | Undo repair | — |
 | `fix.proposedMatch.title / .body` | Proposed: {name}, corrected. / It overlaps the current {name} by {overlap}. Confirm, choose another, or mark it as new. | name, overlap |
 | `fix.choosingMatch.status / .body` | Choose the shape that replaces {name} / Click or tap a shape on the map, or pick a row in the list. Each shows how much it overlaps {name} now. | name |
+| `fix.proposedMatch.bodyDistance` | It lies within {distance} of the current {name}. Confirm, choose another, or mark it as new. | distance (“3.2 m”), name |
+| `fix.choosingMatch.bodyDistance` | Click or tap a shape on the map, or pick a row in the list. Each shows its largest distance from {name} now. | name |
 | `fix.joinedPlot.title / .body` | Check this plot. / It joins {first} to {last} in file order, and closes from {last} back to {first} ({closing}). The points stay in the draft as uploaded. | first, last, closing |
 | `fix.other.tooFewCorners` | Too few corners. / Its boundary has fewer than 3 corners that are not on 1 line, so it encloses no area. Leave the shape out, or fix it in the file and import it again. | — |
 | `fix.other.holeCannotBeCut` | A hole cannot be cut. / A hole crosses the outer edge. Cutting it would divide the land into parts, leave the hole wholly outside the land, or remove the whole area. Leave the shape out, or fix it in the file and import it again. | — |
@@ -83,8 +91,12 @@ The words of the site components (ShapeList, ShapeDetails, ImportSummary, the fi
 | `fix.other.unknown` | This shape can’t be used. / It has a defect that can’t be fixed here. Leave it out, or fix it in the file and import it again. | — |
 | `fix.voltageNotKnown` | {name}: voltage not known. / It takes the largest AC setback in the table until you give the voltage. | name |
 
+
+- **Overlap or distance.** A plot, or an obstacle drawn as an area, is matched by overlap (`fix.proposedMatch.body`, `fix.choosingMatch.body`). An obstacle drawn as a line or a point is matched by distance, up to 10 m (Q39): use the `…Distance` keys. The API says which, by giving an overlap or a distance with the match. A distance is the largest distance between the 2 shapes, as a length with 1 decimal ("3.2 m"). It goes where the percentage goes: in the proposal's sentence and in the hover tag, "Line 0412 · 3.2 m".
+- **`fix.other.loopInAHole`'s `{limit}`** is the import's loop limit, 1 m² (Q40, Q50), the same for every shape. Always pass it, whichever case applies: the sentence names both causes.
+- **A mark the shape can't have.** When the API's `marks` leaves out Plot or Obstacle, that option in Use stays shown and disabled, and a help line under the switch gives the reason, tied to it with `aria-describedby`: `details.markOff.pointNotPlot` (A27) or `details.markOff.joinedPointsPlotOnly` (Q29). The reason comes from the API with `marks`, as A38's reasons come with candidates; the library never works it out from the geometry. A shape that can only be left out uses OtherDefect instead.
 ### Site page, upload and confirming
-The land-file problems show in a danger alert under the dropzone (FileUpload), with the dropzone back at rest so another file can be chosen. Each title is a fragment, as a dialog or alert title may be; each body says what to do. The API's rejections map to keys: `land-file-unreadable` → `unreadable`, `land-file-no-shape` → `noShapes`, `land-file-too-large` → `tooLarge`, `land-file-too-large-unpacked` → `tooLargeUnpacked` (a KMZ of the limit or less that holds over 1,000 entries, unpacks to over 200 MB or unpacks to over 100 times its size). The app maps codes to keys and never works out a rejection itself, from the file's size or anything else, `land-file-has-entities` → `hasEntities`, `land-file-wrong-positions` → `wrongPositions`.
+The land-file problems show in a danger alert under the dropzone (FileUpload), with the dropzone back at rest so another file can be chosen. Each title is a fragment, as a dialog or alert title may be; each body says what to do. The API's rejections map to keys: `land-file-unreadable` → `unreadable`, `land-file-no-shape` → `noShapes`, `land-file-too-large` → `tooLarge`, `land-file-too-large-unpacked` → `tooLargeUnpacked` (a KMZ of the limit or less that holds over 1,000 entries, unpacks to over 200 MB or unpacks to over 100 times its size), `land-file-has-entities` → `hasEntities`, `land-file-wrong-positions` → `wrongPositions`. The app maps codes to keys and never works out a rejection itself, from the file's size or anything else.
 
 | Key | Default English | Slots |
 |---|---|---|
@@ -103,6 +115,58 @@ The land-file problems show in a danger alert under the dropzone (FileUpload), w
 | `fileProblem.tooLargeUnpacked.title / .body` | This file holds too much once unpacked / A KMZ file is unpacked before it is read, and this one holds too many entries or too much data. Remove what is not part of the land, or split it into smaller files, then upload them. | — |
 | `fileProblem.hasEntities.title / .body` | This KML file holds a document type declaration / It is not accepted, because it can refer to other files. Export the land file again as KML without it, then upload it. | — |
 | `fileProblem.wrongPositions.title / .body` | The positions in this file are not longitude and latitude / Land files need positions in degrees of longitude and latitude, in WGS 84. Export the land file again as KML or KMZ in WGS 84, then upload it. | — |
+
+### Changes view, legend and review bar
+| Key | Default English | Slots |
+|---|---|---|
+| `map.show` | Show | — |
+| `map.view.use / .changes` | Use / Changes | — |
+| `map.change.added` | {name}, new | name |
+| `map.change.removed` | {name}, removed | name |
+| `map.change.corrected` | {name}, corrected | name |
+| `map.change.match` | {name}? | name |
+| `legend.changes` | Changes | — |
+| `legend.unchanged / .added / .corrected / .removed / .match` | Unchanged / Added / Corrected / Removed / Match to answer | — |
+| `review.toResolve` | {count} to resolve | count (a number) |
+| `review.more` | More | — |
+| `summary.label` | Import summary | — |
+
+### SiteSummary and SiteRevisions
+These keys name the words the SiteSummary card already shows. `site.*` and `revisions.*` key names are set here; a library name that differs follows these.
+
+| Key | Default English | Slots |
+|---|---|---|
+| `site.tab / revisions.tab` | Site / Revisions | — |
+| `site.section.site / .plots / .obstacles` | Site / Plots / Obstacles | — |
+| `site.area` | Site area | — |
+| `site.area.note` | Shared land counted once; the plots add up to {area} | area |
+| `site.outerEdge` | Outer edge | — |
+| `site.plots / site.obstacles` | Plots / Obstacles | — |
+| `site.preview.title` | Buildable-area preview | — |
+| `site.preview.switch` | Show the buildable-area preview on the map | — |
+| `site.preview.body` | with the default setbacks. A preview, not a design. | — (follows the area figure) |
+| `site.plot.perimeter` | Perimeter {length} | length |
+| `site.plot.holes` | {n, plural, one {# hole} other {# holes}} | n |
+| `site.plot.overlaps` | Overlaps {name} · {area} | name, area |
+| `site.obstacle.height` | Height {height} | height |
+| `site.selected.plot / .obstacle` | Selected plot / Selected obstacle | — |
+| `site.selected.from` | {kind} · from {folder} | kind (“Plot”, “Obstacle”), folder |
+| `site.selected.clear` | Clear selection | — |
+| `site.show / site.show.label` | Show / Show {name} | name |
+| `site.editFacts` | Edit names and facts | — |
+| `site.voltage.title / .body` | {name}: voltage not known. / It takes the largest AC setback in the table until you give the voltage. | name |
+| `site.record.area / .length / .perimeter / .holes / .overlaps` | Area / Length / Perimeter / Holes / Overlaps | — |
+| `site.record.type / .height / .width / .voltage / .current / .setback` | Type / Height / Width / Voltage / Current / Setback | — |
+| `site.record.none / .notKnown` | None / Not known | — |
+| `site.record.setbackDefault` | Default for {what} | what (“a building”, “132 kV”) |
+| `revisions.label` | Site revisions | — |
+| `revisions.title` | Revision {number} | number |
+| `revisions.current` | Current | — |
+| `revisions.download / .downloadTip` | Download {file}, the original file of revision {number} / Download the original file | file, number |
+| `revisions.edited` | Edited from revision {number} | number |
+| `revisions.noFile` | No file | — |
+| `revisions.accuracy / .surveyed / .accuracySurveyed` | Accuracy {accuracy} / Surveyed {date} / Accuracy {accuracy} · surveyed {date} | accuracy (“±0.5 m”), date |
+| `revisions.note` | A revision never changes. Importing a file, or editing names and facts, makes the next one. | — |
 
 ### Map, sheet and announcements
 | Key | Default English | Slots |

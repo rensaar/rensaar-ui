@@ -1,4 +1,4 @@
-import { formatCount } from "./describe.ts";
+import { formatCount } from "./count.ts";
 
 /**
  * The words of the site components, one entry per key of the design system's
@@ -100,6 +100,15 @@ export interface SiteWords {
   "details.overlaps": string;
   "details.noStop": string;
   "details.lineParts": (slots: { parts: number; length: string }) => string;
+  /** The head: "Survey 2019 · area · 4.6 ha". A point has no size. */
+  "details.head": (slots: {
+    folder?: string;
+    kind: string;
+    size?: string;
+  }) => string;
+  "details.kind.area": string;
+  "details.kind.line": string;
+  "details.kind.point": string;
   "details.typeCleared": (slots: {
     from: string;
     cleared: readonly string[];
@@ -122,6 +131,11 @@ export interface SiteWords {
   }) => string;
   "fix.choosingMatch.status": (slots: { name: string }) => string;
   "fix.choosingMatch.body": (slots: { name: string }) => string;
+  "fix.proposedMatch.bodyDistance": (slots: {
+    name: string;
+    distance: string;
+  }) => string;
+  "fix.choosingMatch.bodyDistance": (slots: { name: string }) => string;
   "fix.joinedPlot.title": string;
   "fix.joinedPlot.body": (slots: {
     first: string;
@@ -183,9 +197,92 @@ export interface SiteWords {
     use: string;
     left: number;
   }) => string;
+
+  // Not in the SiteWords card yet. Each default is what the component showed
+  // before it had a key, so an app can give every word in its own language.
+
+  // SiteMap's Changes view
+  "map.show": string;
+  "map.view.use": string;
+  "map.view.changes": string;
+  "map.change.added": Named;
+  "map.change.removed": Named;
+  "map.change.corrected": Named;
+  "map.change.match": Named;
+  "legend.changes": string;
+  "legend.unchanged": string;
+  "legend.added": string;
+  "legend.corrected": string;
+  "legend.removed": string;
+  "legend.match": string;
+  // ReviewBar, ImportSummary and ShapeDetails
+  "review.toResolve": (slots: { count: number }) => string;
+  "review.more": string;
+  "summary.label": string;
+  "details.name": string;
+  "details.mixed": string;
+  "details.markOff.pointNotPlot": string;
+  "details.markOff.joinedPointsPlotOnly": string;
+  // SiteSummary
+  "site.tab": string;
+  "site.section.site": string;
+  "site.section.plots": string;
+  "site.section.obstacles": string;
+  "site.area": string;
+  "site.area.note": (slots: { area: string }) => string;
+  "site.outerEdge": string;
+  "site.plots": string;
+  "site.obstacles": string;
+  "site.preview.title": string;
+  "site.preview.switch": string;
+  "site.preview.body": string;
+  "site.plot.perimeter": (slots: { length: string }) => string;
+  "site.plot.holes": Count;
+  "site.plot.overlaps": (slots: { name: string; area: string }) => string;
+  "site.obstacle.height": (slots: { height: string }) => string;
+  "site.voltage.title": Named;
+  "site.voltage.body": (slots: { current: string }) => string;
+  "site.show": string;
+  "site.show.label": Named;
+  "site.editFacts": string;
+  "site.selected.plot": string;
+  "site.selected.obstacle": string;
+  "site.selected.from": (slots: { kind: string; folder: string }) => string;
+  "site.selected.clear": string;
+  "site.record.area": string;
+  "site.record.perimeter": string;
+  "site.record.holes": string;
+  "site.record.none": string;
+  "site.record.overlaps": string;
+  "site.record.type": string;
+  "site.record.length": string;
+  "site.record.height": string;
+  "site.record.width": string;
+  "site.record.voltage": string;
+  "site.record.notKnown": string;
+  "site.record.current": string;
+  "site.record.setback": string;
+  "site.record.setbackDefault": (slots: { what: string }) => string;
+  // SiteRevisions
+  "revisions.tab": string;
+  "revisions.label": string;
+  "revisions.title": (slots: { number: number }) => string;
+  "revisions.current": string;
+  "revisions.downloadTip": string;
+  "revisions.download": (slots: { file: string; number: number }) => string;
+  "revisions.accuracy": (slots: { accuracy: string }) => string;
+  "revisions.surveyed": (slots: { date: string }) => string;
+  "revisions.accuracySurveyed": (slots: {
+    accuracy: string;
+    date: string;
+  }) => string;
+  "revisions.edited": (slots: { number: number }) => string;
+  "revisions.noFile": string;
+  "revisions.note": string;
 }
 
 type Count = (slots: { n: number }) => string;
+type Named = (slots: { name: string }) => string;
 
 /** The words an app passes: any of them, the rest stay the defaults. */
 export type SiteLabels = Partial<SiteWords>;
@@ -205,7 +302,10 @@ const count =
   ({ n }) =>
     plural(n, one, other);
 
-/** The library's English, exactly as the SiteWords card gives it. */
+/**
+ * The library's English, exactly as the SiteWords card gives it, then the
+ * words of the keys the card doesn't have yet.
+ */
 export const SITE_WORDS: SiteWords = {
   "summary.blocker.outOfDate": "The site changed after this import began",
   "summary.blocker.noPlot": "No plot marked yet",
@@ -344,6 +444,11 @@ export const SITE_WORDS: SiteWords = {
   "details.forInformation": "for information",
   "details.overlaps": "Overlaps",
   "details.noStop": "doesn’t stop confirming",
+  "details.head": ({ folder, kind, size }) =>
+    [folder, kind, size].filter(Boolean).join(" · "),
+  "details.kind.area": "area",
+  "details.kind.line": "line",
+  "details.kind.point": "point",
   "details.lineParts": ({ parts, length }) =>
     `${plural(parts, "line", "line in # parts")} · ${length}`,
   "details.typeCleared": ({ from, cleared, count: n }) =>
@@ -369,6 +474,10 @@ export const SITE_WORDS: SiteWords = {
     `Choose the shape that replaces ${name}`,
   "fix.choosingMatch.body": ({ name }) =>
     `Click or tap a shape on the map, or pick a row in the list. Each shows how much it overlaps ${name} now.`,
+  "fix.proposedMatch.bodyDistance": ({ name, distance }) =>
+    `It lies within ${distance} of the current ${name}. Confirm, choose another, or mark it as new.`,
+  "fix.choosingMatch.bodyDistance": ({ name }) =>
+    `Click or tap a shape on the map, or pick a row in the list. Each shows its largest distance from ${name} now.`,
   "fix.joinedPlot.title": "Check this plot.",
   "fix.joinedPlot.body": ({ first, last, closing }) =>
     `It joins ${first} to ${last} in file order, and closes from ${last} back to ${first} (${closing}). The points stay in the draft as uploaded.`,
@@ -441,6 +550,83 @@ export const SITE_WORDS: SiteWords = {
   "review.back": "Back to the project. The draft is kept",
   "announce.marked": ({ n, name, use, left }) =>
     `${plural(n, `${name} marked as ${use}.`, `# shapes marked as ${use}.`)} ${plural(left, "# not marked.", "# not marked.")}`,
+
+  "map.show": "Show",
+  "map.view.use": "Use",
+  "map.view.changes": "Changes",
+  "map.change.added": ({ name }) => `${name}, new`,
+  "map.change.removed": ({ name }) => `${name}, removed`,
+  "map.change.corrected": ({ name }) => `${name}, corrected`,
+  "map.change.match": ({ name }) => `${name}?`,
+  "legend.changes": "Changes",
+  "legend.unchanged": "Unchanged",
+  "legend.added": "Added",
+  "legend.corrected": "Corrected",
+  "legend.removed": "Removed",
+  "legend.match": "Match to answer",
+  "review.toResolve": ({ count }) => `${String(count)} to resolve`,
+  "review.more": "More",
+  "summary.label": "Import summary",
+  "details.name": "Name",
+  "details.mixed": "Mixed",
+  "details.markOff.pointNotPlot": "A point cannot be a plot.",
+  "details.markOff.joinedPointsPlotOnly": "Joined points can only be a plot.",
+  "site.tab": "Site",
+  "site.section.site": "Site",
+  "site.section.plots": "Plots",
+  "site.section.obstacles": "Obstacles",
+  "site.area": "Site area",
+  "site.area.note": ({ area }) =>
+    `Shared land counted once; the plots add up to ${area}`,
+  "site.outerEdge": "Outer edge",
+  "site.plots": "Plots",
+  "site.obstacles": "Obstacles",
+  "site.preview.title": "Buildable-area preview",
+  "site.preview.switch": "Show the buildable-area preview on the map",
+  "site.preview.body": "with the default setbacks. A preview, not a design.",
+  "site.plot.perimeter": ({ length }) => `Perimeter ${length}`,
+  "site.plot.holes": count("# hole", "# holes"),
+  "site.plot.overlaps": ({ name, area }) => `Overlaps ${name} · ${area}`,
+  "site.obstacle.height": ({ height }) => `Height ${height}`,
+  "site.voltage.title": ({ name }) => `${name}: voltage not known.`,
+  "site.voltage.body": ({ current }) =>
+    `It takes the largest ${current} setback in the table until you give the voltage.`,
+  "site.show": "Show",
+  "site.show.label": ({ name }) => `Show ${name}`,
+  "site.editFacts": "Edit names and facts",
+  "site.selected.plot": "Selected plot",
+  "site.selected.obstacle": "Selected obstacle",
+  "site.selected.from": ({ kind, folder }) => `${kind} · from ${folder}`,
+  "site.selected.clear": "Clear selection",
+  "site.record.area": "Area",
+  "site.record.perimeter": "Perimeter",
+  "site.record.holes": "Holes",
+  "site.record.none": "None",
+  "site.record.overlaps": "Overlaps",
+  "site.record.type": "Type",
+  "site.record.length": "Length",
+  "site.record.height": "Height",
+  "site.record.width": "Width",
+  "site.record.voltage": "Voltage",
+  "site.record.notKnown": "Not known",
+  "site.record.current": "Current",
+  "site.record.setback": "Setback",
+  "site.record.setbackDefault": ({ what }) => `Default for ${what}`,
+  "revisions.tab": "Revisions",
+  "revisions.label": "Site revisions",
+  "revisions.title": ({ number }) => `Revision ${String(number)}`,
+  "revisions.current": "Current",
+  "revisions.downloadTip": "Download the original file",
+  "revisions.download": ({ file, number }) =>
+    `Download ${file}, the original file of revision ${String(number)}`,
+  "revisions.accuracy": ({ accuracy }) => `Accuracy ${accuracy}`,
+  "revisions.surveyed": ({ date }) => `Surveyed ${date}`,
+  "revisions.accuracySurveyed": ({ accuracy, date }) =>
+    `Accuracy ${accuracy} · surveyed ${date}`,
+  "revisions.edited": ({ number }) => `Edited from revision ${String(number)}`,
+  "revisions.noFile": "No file",
+  "revisions.note":
+    "A revision never changes. Importing a file, or editing names and facts, makes the next one.",
 };
 
 /** The defaults, with whatever the app passed in their place. */

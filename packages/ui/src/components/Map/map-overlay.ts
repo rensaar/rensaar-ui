@@ -24,7 +24,10 @@ export interface MapPick {
   prompt: string;
   /** What is being replaced, drawn dash-dot, with its name: "Plot 2 now". */
   current?: { geometry: ShapeGeometry; label: string };
-  /** What the pointed-at shape's tag says. Default its name. */
+  /**
+   * What the pointed-at shape's tag says. Default its name. ShapeList shows
+   * it without the name the tag starts with, since its row has the name.
+   */
   tagOf?: (shape: SiteShape) => string;
   /** False for a shape that can't be chosen. Its tag says why. */
   canPick?: (shape: SiteShape) => boolean;
@@ -96,6 +99,20 @@ export interface OverlayOptions {
   buildable?: Buildable;
 }
 
+/**
+ * The shape whose name is on a tag, in place of its label. One selected shape
+ * has one. Many would hide the map.
+ */
+export function taggedOf({
+  selected,
+  named,
+  preview,
+}: Pick<OverlayOptions, "selected" | "named" | "preview">):
+  SiteShape | undefined {
+  const tagged = named ?? (selected.length === 1 ? selected[0] : undefined);
+  return tagged && tagged.id !== preview?.shape ? tagged : undefined;
+}
+
 /** Everything drawn over the site for a moment. */
 export function overlayOf({
   shapes,
@@ -154,9 +171,8 @@ export function overlayOf({
         ...ordered(shape.joinedFrom.flatMap((id) => shapes.get(id) ?? [])),
       );
 
-  // One selected shape has its name on a tag. Many would hide the map.
-  const tagged = named ?? (selected.length === 1 ? selected[0] : undefined);
-  if (tagged && tagged.id !== preview?.shape)
+  const tagged = taggedOf({ selected, named, preview });
+  if (tagged)
     add("tag", point(anchorOf(tagged.geometry)), {
       text:
         pick && tagged === named && pick.tagOf

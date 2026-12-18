@@ -31,6 +31,7 @@ import { SiteRevisions, SiteSummary } from "@rensaar/ui";
 - With one plot or obstacle in `selectedIds`, its record comes first, to read: what it is and its folder, then its facts. A plot lists its area, perimeter, holes and overlaps; an obstacle its type, size, height, width, voltage and current, as it has them. `setbackOf` words an obstacle's setback: your app has the table.
 - A transmission line whose voltage isn't known is flagged until it is given.
 - `onDownload` should give the file exactly as it was uploaded, under its own name.
+- `labels` on both gives the words, in the app's language: the `site.*` and `revisions.*` keys of the SiteWords card, in `SITE_WORDS`. `site.tab`, `revisions.tab` and `site.record.setbackDefault` are for the page and the app's setback words; the panels don't show them.
 
 **Do** call it "a preview, not a design" wherever you show the buildable area.
 

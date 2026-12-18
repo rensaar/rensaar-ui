@@ -3,6 +3,10 @@ import type { Map as MapLibre } from "maplibre-gl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { describeShape, formatArea, formatLength, sizeOf } from "./describe.ts";
 import { anchorOf, areaOf, contains, cornerOf } from "./geometry.ts";
+import { legendOf } from "./MapChrome.tsx";
+import { scaleAt, selectionFit } from "./map-engine.ts";
+import type { MapTokens } from "./map-tokens.ts";
+import { siteWords } from "./site-words.ts";
 import { extentOf, featuresOf, type MapView, statusesOf } from "./map-data.ts";
 import type { MapPosition, ShapeGeometry, SiteShape } from "./types.ts";
 import { useImagery } from "./use-imagery.ts";
@@ -83,6 +87,22 @@ describe("where things sit", () => {
       [0, 0],
     ]);
     expect(contains(horseshoe, anchorOf(horseshoe))).toBe(true);
+  });
+
+  it("keeps a plot's label off a small area inside it", () => {
+    const plot = shape({ id: "plot", geometry: polygon(square(0, 0, 0.004)) });
+    // A pump house right where the plot's centre is.
+    const house = shape({
+      id: "house",
+      use: "obstacle",
+      geometry: polygon(square(0.0019, 0.0019, 0.0002)),
+    });
+    const label = featuresOf([plot, house], "use").find(
+      (f) => f.properties.shape === "plot" && f.properties.kind === "label",
+    );
+    if (label?.geometry.type !== "Point") throw new Error("no label");
+    expect(contains(plot.geometry, label.geometry.coordinates)).toBe(true);
+    expect(contains(house.geometry, label.geometry.coordinates)).toBe(false);
   });
 
   it("puts an area's marker on its highest corner, then the rightmost", () => {
@@ -190,6 +210,49 @@ describe("markers", () => {
       featureOf(shape({ change }), "label", "changes")?.properties.text,
     ).toBe(text);
   });
+});
+
+it("counts only marked shapes as unchanged in the Changes legend", () => {
+  const shapes = [
+    shape({ id: "plot", change: "unchanged" }),
+    shape({ id: "obstacle", use: "obstacle", change: "unchanged" }),
+    shape({ id: "unmarked", use: "unmarked" }),
+    shape({ id: "left-out", use: "left-out" }),
+    shape({ id: "added", change: "added" }),
+  ];
+  const { items } = legendOf({
+    shapes,
+    visible: new Set(shapes.map(({ id }) => id)),
+    view: "changes",
+    leftOut: true,
+  });
+  expect(items.map(({ name, value }) => [name, value])).toEqual([
+    ["Unchanged", "2"],
+    ["Added", "1"],
+  ]);
+});
+
+it("words the Changes view in the app's words", () => {
+  const words = siteWords({
+    "legend.changes": "Änderungen",
+    "legend.added": "Neu",
+    "map.change.added": ({ name }) => `${name}, neu`,
+  });
+  const added = shape({ change: "added" });
+  expect(
+    legendOf({
+      shapes: [added],
+      visible: new Set([added.id]),
+      view: "changes",
+      leftOut: false,
+      words,
+    }),
+  ).toMatchObject({ title: "Änderungen", items: [{ name: "Neu" }] });
+  expect(
+    featuresOf([added], "changes", words).find(
+      (f) => f.properties.kind === "label",
+    )?.properties.text,
+  ).toBe("Plot 2, neu");
 });
 
 it("describes a shape with its kind, its size and all that is open", () => {
@@ -304,5 +367,34 @@ describe("imagery", () => {
     tile();
     wait(10_000);
     expect(state()).toMatchObject({ state: "failed", broken: false });
+  });
+});
+
+describe("zooming to a selection", () => {
+  const t: MapTokens = {
+    color: () => "",
+    number: (name) =>
+      ({ "space-6": 24, "map-casing-width": 4, "map-marker-size": 20 })[name] ??
+      0,
+    dash: () => [],
+  };
+  const room = { top: 60, right: 8, bottom: 40, left: 8 };
+
+  it("keeps what is drawn, and a wider margin, clear of the chrome", () => {
+    expect(selectionFit(room, t, false, 15.2).padding).toEqual({
+      top: 86,
+      right: 34,
+      bottom: 66,
+      left: 34,
+    });
+    // Half the marker as well, where a shape has one.
+    expect(selectionFit(room, t, true, 15.2).padding.top).toBe(96);
+  });
+
+  it("never comes closer than 1 : 500", () => {
+    for (const latitude of [0, 15.2, 47.5])
+      expect(
+        scaleAt(selectionFit(room, t, false, latitude).maxZoom, latitude),
+      ).toBeCloseTo(500);
   });
 });

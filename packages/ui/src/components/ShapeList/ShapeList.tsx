@@ -718,15 +718,24 @@ export function ShapeList({
     </section>
   );
 
+  /**
+   * The pick tag without the shape's name: the map's tag needs the name, and
+   * the row shows it already ("Plot 2 · 91%" is "91%" here).
+   */
+  function rowTag(shape: SiteShape) {
+    const tag = pick?.tagOf?.(shape) ?? "";
+    return tag.startsWith(shape.name)
+      ? tag.slice(shape.name.length).replace(/^[\s·]+/, "")
+      : tag;
+  }
+
   function stateOf(row: ListRow) {
     if (row.kind === "shape")
       return {
         // A row's name starts with the words on it.
         "aria-label": (pick
           ? [
-              [row.shape.name, pick.tagOf?.(row.shape)]
-                .filter(Boolean)
-                .join(" "),
+              [row.shape.name, rowTag(row.shape)].filter(Boolean).join(" "),
               USES[row.shape.use],
             ]
           : [
@@ -803,7 +812,7 @@ export function ShapeList({
         <span className="min-w-0 flex-1 truncate">{shape.name}</span>{" "}
         {pick ? (
           <span className="text-xs text-muted tabular-nums">
-            {pick.tagOf?.(shape)}
+            {rowTag(shape)}
           </span>
         ) : (
           <span className="inline-flex shrink-0 gap-1">
