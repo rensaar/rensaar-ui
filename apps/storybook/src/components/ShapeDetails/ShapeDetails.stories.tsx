@@ -186,6 +186,15 @@ export const CantBeFixed = meta.story({
   },
 });
 
+/** A point can't be a plot: Plot stays shown, turned off, with the API's reason. */
+export const MarkOff = meta.story({
+  args: {
+    shapes: [{ ...shape("neem"), use: "unmarked" }],
+    marks: ["obstacle"],
+    markOff: "pointNotPlot",
+  },
+});
+
 /** Another shape is being chosen for the match. */
 export const Choosing = meta.story({
   args: { match: <ChoosingMatch current="Plot 2" onCancel={none} /> },

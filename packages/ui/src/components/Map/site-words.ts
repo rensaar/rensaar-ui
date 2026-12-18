@@ -207,6 +207,8 @@ export interface SiteWords {
   "summary.label": string;
   "details.name": string;
   "details.mixed": string;
+  "details.markOff.pointNotPlot": string;
+  "details.markOff.joinedPointsPlotOnly": string;
   // SiteSummary
   "site.tab": string;
   "site.section.site": string;
@@ -544,6 +546,8 @@ export const SITE_WORDS: SiteWords = {
   "summary.label": "Import summary",
   "details.name": "Name",
   "details.mixed": "Mixed",
+  "details.markOff.pointNotPlot": "A point cannot be a plot.",
+  "details.markOff.joinedPointsPlotOnly": "Joined points can only be a plot.",
   "site.tab": "Site",
   "site.section.site": "Site",
   "site.section.plots": "Plots",

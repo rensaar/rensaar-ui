@@ -19,6 +19,7 @@ export {
 } from "./shape-flows.tsx";
 export {
   type ShapeMark,
+  type ShapeMarkOff,
   ShapeDetails,
   type ShapeDetailsProps,
 } from "./ShapeDetails.tsx";

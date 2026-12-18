@@ -244,6 +244,26 @@ it("turns off each mark the shape can't have", () => {
   expect(screen.getByRole("radio", { name: "Plot" })).toBeDisabled();
   expect(screen.getByRole("radio", { name: "Obstacle" })).toBeEnabled();
   expect(screen.getByRole("radio", { name: "Leave out" })).toBeEnabled();
+  expect(
+    screen.getByRole("radio", { name: "Plot" }),
+  ).not.toHaveAccessibleDescription();
+});
+
+it("gives the API's reason for a mark it turns off", () => {
+  render(
+    <ShapeDetails
+      shapes={[{ ...LINE, use: "unmarked" }]}
+      onChange={vi.fn()}
+      marks={["obstacle"]}
+      markOff="pointNotPlot"
+    />,
+  );
+  expect(
+    screen.getByRole("radio", { name: "Plot" }),
+  ).toHaveAccessibleDescription("A point cannot be a plot.");
+  expect(
+    screen.getByRole("radio", { name: "Obstacle" }),
+  ).not.toHaveAccessibleDescription();
 });
 
 describe("a defect that can't be fixed here", () => {

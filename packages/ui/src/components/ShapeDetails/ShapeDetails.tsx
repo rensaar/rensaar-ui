@@ -5,6 +5,7 @@ import {
   type ReactNode,
   useLayoutEffect,
   useMemo,
+  useId,
   useRef,
   useState,
 } from "react";
@@ -63,6 +64,12 @@ import { ShapeProblem } from "./ShapeProblem.tsx";
 /** A mark the API may allow a shape: its `marks`. */
 export type ShapeMark = "plot" | "obstacle";
 
+/**
+ * Why the API turned a mark off, as a SiteWords key under `details.markOff`:
+ * a point is not a plot; joined points make plots only.
+ */
+export type ShapeMarkOff = "pointNotPlot" | "joinedPointsPlotOnly";
+
 const BOTH: readonly ShapeMark[] = ["plot", "obstacle"];
 
 export interface ShapeDetailsProps extends Omit<
@@ -92,6 +99,12 @@ export interface ShapeDetailsProps extends Omit<
    * so. Default both.
    */
   marks?: readonly ShapeMark[];
+  /**
+   * The API's reason for the mark `marks` leaves out. It shows under Use,
+   * tied to the option it turns off. Never work it out from the geometry:
+   * without it there is no help line.
+   */
+  markOff?: ShapeMarkOff;
   /**
    * An open defect that can't be fixed here, such as an `OtherDefect`: Plot
    * and Obstacle are turned off, and only Leave out is possible.
@@ -160,6 +173,7 @@ export function ShapeDetails({
   match,
   joined,
   marks = BOTH,
+  markOff,
   onlyLeaveOut: leaveOutOnly = false,
   labels,
   ref,
@@ -173,6 +187,8 @@ export function ShapeDetails({
   const root = useRef<HTMLElement>(null);
   const words = useMemo(() => siteWords(labels), [labels]);
   const can = new Set<ShapeMark>(leaveOutOnly ? [] : marks);
+  const reasonId = useId();
+  const reason = markOff && can.size === 1 ? reasonId : undefined;
   const inside = useRef(false);
   useLayoutEffect(() => {
     if (inside.current && document.activeElement === document.body)
@@ -270,6 +286,7 @@ export function ShapeDetails({
                 <Segment
                   value="plot"
                   disabled={!can.has("plot")}
+                  aria-describedby={can.has("plot") ? undefined : reason}
                   className="flex-1"
                 >
                   {words["details.plot"]}
@@ -277,6 +294,7 @@ export function ShapeDetails({
                 <Segment
                   value="obstacle"
                   disabled={!can.has("obstacle")}
+                  aria-describedby={can.has("obstacle") ? undefined : reason}
                   className="flex-1"
                 >
                   {words["details.obstacle"]}
@@ -285,6 +303,11 @@ export function ShapeDetails({
                   {words["details.leaveOut"]}
                 </Segment>
               </SegmentedControl>
+              {reason && markOff ? (
+                <p id={reason} className="text-sm text-muted">
+                  {words[`details.markOff.${markOff}`]}
+                </p>
+              ) : null}
               {can.size === 0 ? (
                 <p className="text-sm text-muted">
                   {words["details.onlyLeaveOut"]}
