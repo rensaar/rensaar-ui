@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { describeShape, formatArea, formatLength, sizeOf } from "./describe.ts";
 import { anchorOf, areaOf, contains, cornerOf } from "./geometry.ts";
 import { legendOf } from "./MapChrome.tsx";
+import { scaleAt, selectionFit } from "./map-engine.ts";
+import type { MapTokens } from "./map-tokens.ts";
 import { siteWords } from "./site-words.ts";
 import { extentOf, featuresOf, type MapView, statusesOf } from "./map-data.ts";
 import type { MapPosition, ShapeGeometry, SiteShape } from "./types.ts";
@@ -365,5 +367,34 @@ describe("imagery", () => {
     tile();
     wait(10_000);
     expect(state()).toMatchObject({ state: "failed", broken: false });
+  });
+});
+
+describe("zooming to a selection", () => {
+  const t: MapTokens = {
+    color: () => "",
+    number: (name) =>
+      ({ "space-6": 24, "map-casing-width": 4, "map-marker-size": 20 })[name] ??
+      0,
+    dash: () => [],
+  };
+  const room = { top: 60, right: 8, bottom: 40, left: 8 };
+
+  it("keeps what is drawn, and a wider margin, clear of the chrome", () => {
+    expect(selectionFit(room, t, false, 15.2).padding).toEqual({
+      top: 86,
+      right: 34,
+      bottom: 66,
+      left: 34,
+    });
+    // Half the marker as well, where a shape has one.
+    expect(selectionFit(room, t, true, 15.2).padding.top).toBe(96);
+  });
+
+  it("never comes closer than 1 : 500", () => {
+    for (const latitude of [0, 15.2, 47.5])
+      expect(
+        scaleAt(selectionFit(room, t, false, latitude).maxZoom, latitude),
+      ).toBeCloseTo(500);
   });
 });

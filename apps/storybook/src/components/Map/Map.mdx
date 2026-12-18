@@ -51,6 +51,8 @@ When imagery fails, a notice says so, with Try again and a Dismiss button. Put a
 
 Fitting keeps the site clear of the controls. On a map narrower than 600 px it only keeps clear of the top controls and the attribution, so the site may pass under the zoom and the Legend button, and the compass shows only once the map is turned.
 
+Zoom to selection and `zoomTo(ids)` keep a wider margin: they fit what is drawn, with its casing and markers, add space-6 on every side, keep clear of the zoom and the Legend button on a narrow map too, and never come closer than 1 : 500.
+
 ## What it can show
 
 | Prop                   | Use                                                                            |

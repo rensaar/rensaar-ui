@@ -50,12 +50,13 @@ import {
   distance,
   touches,
 } from "./geometry.ts";
-import { extentOf, featuresOf, type MapView } from "./map-data.ts";
+import { extentOf, featuresOf, type MapView, markerOf } from "./map-data.ts";
 import {
   fitTo,
   metresPerPixel,
   type ScreenBox,
   scaleAt,
+  selectionFit,
   setFeatures,
   shapesIn,
   shapeUnder,
@@ -462,18 +463,37 @@ export function SiteMap({
   const fly = useCallback(
     (ids?: readonly string[]) => {
       if (!map || !own.current) return;
-      const those = ids
-        ? ids.flatMap((id) => byId.get(id) ?? [])
-        : [...byId.values()];
-      fitTo(
-        map,
-        those.flatMap((s) => extentOf(s, view)),
-        {
-          padding: fitPadding(own.current, readMapTokens(own.current), compact),
-          duration: FLIGHT,
-          maxZoom: CLOSE,
-        },
+      const t = readMapTokens(own.current);
+      if (!ids) {
+        fitTo(
+          map,
+          [...byId.values()].flatMap((s) => extentOf(s, view)),
+          {
+            padding: fitPadding(own.current, t, compact),
+            duration: FLIGHT,
+            maxZoom: CLOSE,
+          },
+        );
+        return;
+      }
+      const those = ids.flatMap((id) => byId.get(id) ?? []);
+      const drawn = those.flatMap((s) => extentOf(s, view));
+      const bounds = boundsOf(drawn);
+      if (!bounds) return;
+      const marked = those.some(
+        (s) =>
+          markerOf(s, view) !== undefined ||
+          (s.use === "obstacle" && s.obstacleType !== undefined),
       );
+      fitTo(map, drawn, {
+        ...selectionFit(
+          fitPadding(own.current, t, compact, true),
+          t,
+          marked,
+          (bounds[1] + bounds[3]) / 2,
+        ),
+        duration: FLIGHT,
+      });
     },
     [map, byId, view, compact],
   );
