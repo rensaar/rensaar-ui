@@ -599,7 +599,7 @@ export const SITE_WORDS: SiteWords = {
   "revisions.edited": ({ number }) => `Edited from revision ${String(number)}`,
   "revisions.noFile": "No file",
   "revisions.note":
-    "A revision never changes. Importing a file, or editing names and facts, makes the next one. Designs keep the revision they were made from.",
+    "A revision never changes. Importing a file, or editing names and facts, makes the next one.",
 };
 
 /** The defaults, with whatever the app passed in their place. */
