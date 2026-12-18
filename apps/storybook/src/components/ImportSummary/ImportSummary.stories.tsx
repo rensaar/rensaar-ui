@@ -1,9 +1,16 @@
 import { useRef, useState } from "react";
-import { Button, ImportSummary } from "@rensaar/ui";
+import {
+  Button,
+  ConfirmImportDialog,
+  DialogTrigger,
+  ImportSummary,
+  type Readiness,
+} from "@rensaar/ui";
+import { typography } from "@rensaar/tokens";
 import { expect, fn, userEvent, within } from "storybook/test";
 import preview from "../../../.storybook/preview";
 import { readinessOf } from "../Map/review-api";
-import { rgb } from "../checks";
+import { rgb, settled, token } from "../checks";
 import { HIDDEN, REVIEW, WHOLE_FILE } from "../Map/review-demo";
 
 const meta = preview.meta({
@@ -173,4 +180,64 @@ export const Removed = meta.story({
     );
     await expect(getComputedStyle(link).color).toBe(rgb("color-brand-text"));
   },
+});
+
+/** The confirm dialog, which opens once nothing stops the confirmation. */
+const Confirm = ({ notices }: { notices: Readiness["notices"] }) => (
+  <ConfirmImportDialog
+    defaultOpen
+    revision={4}
+    file="Solapur.kmz"
+    readiness={{ blockers: [], notices }}
+    onConfirm={fn()}
+  >
+    <DialogTrigger asChild>
+      <Button variant="primary">Confirm</Button>
+    </DialogTrigger>
+  </ConfirmImportDialog>
+);
+
+/**
+ * Confirm, with nothing left to resolve: the revision it makes, then what is
+ * left out and what is removed, each a sentence of its own, then the note.
+ */
+export const ConfirmDialog = meta.story({
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <Confirm
+      notices={[
+        { kind: "unmarked", count: 1180 },
+        { kind: "removed", count: 2 },
+      ]}
+    />
+  ),
+  play: async () => {
+    await settled();
+    const dialog = within(document.body).getByRole("dialog", {
+      name: "Confirm this import?",
+    });
+    const [removed, note] = [...dialog.querySelectorAll("p")].slice(-2);
+    if (!removed || !note) throw new Error("No sentences");
+    // The note is smaller and set apart, as the card has it; all are muted.
+    await expect(getComputedStyle(note).fontSize).toBe(
+      typography["font-size-sm"],
+    );
+    await expect(getComputedStyle(removed).color).toBe(rgb("color-text-muted"));
+    await expect(getComputedStyle(note).color).toBe(rgb("color-text-muted"));
+    await expect(
+      note.getBoundingClientRect().top - removed.getBoundingClientRect().bottom,
+    ).toBeCloseTo(token("space-3"), 0);
+  },
+});
+
+/** Every plot and obstacle stays: only what is not marked is named. */
+export const ConfirmDialogLeftOut = meta.story({
+  parameters: { controls: { disable: true } },
+  render: () => <Confirm notices={[{ kind: "unmarked", count: 1180 }]} />,
+});
+
+/** Every shape is marked and nothing is removed: no sentence for either. */
+export const ConfirmDialogNothingLost = meta.story({
+  parameters: { controls: { disable: true } },
+  render: () => <Confirm notices={[]} />,
 });

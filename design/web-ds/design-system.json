@@ -64,8 +64,8 @@
   },
   "lastChange": {
     "by": "Arun Patra",
-    "at": "2026-12-18T16:30:00Z",
+    "at": "2026-12-18T17:25:00Z",
     "via": "Claude",
-    "note": "v3.46: removed notice in ImportSummary (rensaar-ui#89, Q55)."
+    "note": "v3.47: confirm.leftOut and the confirm dialog's order (rensaar-ui#92)."
   }
 }

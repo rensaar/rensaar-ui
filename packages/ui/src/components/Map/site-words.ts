@@ -30,6 +30,7 @@ export interface SiteWords {
     list: readonly string[];
     unmarked: number;
   }) => string;
+  "confirm.leftOut": Count;
   "confirm.removed": Count;
   "confirm.outOfDate.title": string;
   "confirm.outOfDate.body": string;
@@ -361,6 +362,10 @@ export const SITE_WORDS: SiteWords = {
   ),
   "confirm.blocked.body": ({ list, unmarked }) =>
     `${lists.format(list)}. When you confirm, ${plural(unmarked, "# shape not marked", "# shapes not marked")} will be left out.`,
+  "confirm.leftOut": count(
+    "# shape not marked will be left out.",
+    "# shapes not marked will be left out.",
+  ),
   "confirm.removed": count(
     "# plot or obstacle of the current site will be removed.",
     "# plots or obstacles of the current site will be removed.",

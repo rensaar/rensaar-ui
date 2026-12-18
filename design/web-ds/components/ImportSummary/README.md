@@ -23,6 +23,14 @@ The top of the shapes panel: what the draft holds, what stops the confirmation, 
 - A removed one has no shape in the draft, so the shape list cannot show it. Its line is plain text with a `circle-minus` icon, followed by a **Show on the map** link (`rw-import-act`). The link switches the map to Changes and fits it to the removed plots and obstacles, which Changes already draws dash-dot with a `minus` marker (MapChanges). The app gets which ones from the changes list (`kind=removed`), never by working it out.
 - The Confirm alert and the confirm dialog add a sentence of their own after the "left out" one: "2 plots or obstacles of the current site will be removed." (`confirm.removed`).
 
+**The confirm dialog** opens only when nothing stops the confirmation (Q26). Its body, in this order, each a sentence of its own:
+1. `confirmImport.body`: "Confirming makes revision 4 of the site from Solapur.kmz."
+2. `confirm.leftOut`, when the count is above 0: "1,180 shapes not marked will be left out."
+3. `confirm.removed`, when the count is above 0.
+4. `confirmImport.revisionNote`, in `color-text-muted`, `text-sm`.
+
+Then Cancel and Confirm import. The Confirm alert keeps `confirm.blocked.body`, which already ends with the left-out clause.
+
 **Overlaps are not in this panel.** They aren't in `readiness`, so the summary doesn't count them. They stay on the map and in ShapeDetails. If the domain wants them here, the API adds a notice kind and SiteWords gives its words.
 
 ## Words
