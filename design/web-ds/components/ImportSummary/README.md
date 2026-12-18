@@ -9,7 +9,7 @@ The top of the shapes panel: what the draft holds, what stops the confirmation, 
    - `unanswered-match`, `no-type`, `no-height` (warning icon).
    With none: "Nothing stops the confirmation", with a success icon.
    **Out of date stands alone:** when `out-of-date` is among the blockers, it is the only line listed, because nothing else can be fixed until the file is imported again.
-3. **Good to know:** one line per notice kind, in this order: `split-plot`, `line-to-check`, `joined-plot`, `unmarked`.
+3. **Good to know:** one line per notice kind, in this order: `removed`, `split-plot`, `line-to-check`, `joined-plot`, `unmarked`.
    - Each has a muted icon and `color-text`, and no status colour, because notices never stop anything.
    - The heading is always there when there is at least one notice.
 4. **Not shown:** the disclosure of what the file holds and the map doesn't draw.
@@ -17,6 +17,11 @@ The top of the shapes panel: what the draft holds, what stops the confirmation, 
 **In the shapes panel** (above the list), the summary stays short: counts and blockers in full. Good to know and Not shown fold into one closed disclosure line each ("Good to know · 3"), so the list keeps its room. The standalone summary and the Confirm dialog show them open.
 
 **Each line is a link.** It opens the list filtered to that kind (ShapeList). `no-plot` and `out-of-date` have no shapes, so they are plain text.
+
+**Removed plots and obstacles (`removed`, Q55).** A plot or obstacle of the current site that confirming removes: the new file has no shape for it, or its shape was chosen for another plot or obstacle. It is a notice, never a blocker.
+- It comes first in Good to know, because it changes what the site already holds.
+- A removed one has no shape in the draft, so the shape list cannot show it. Its line is plain text with a `circle-minus` icon, followed by a **Show on the map** link (`rw-import-act`). The link switches the map to Changes and fits it to the removed plots and obstacles, which Changes already draws dash-dot with a `minus` marker (MapChanges). The app gets which ones from the changes list (`kind=removed`), never by working it out.
+- The Confirm alert and the confirm dialog add a sentence of their own after the "left out" one: "2 plots or obstacles of the current site will be removed." (`confirm.removed`).
 
 **Overlaps are not in this panel.** They aren't in `readiness`, so the summary doesn't count them. They stay on the map and in ShapeDetails. If the domain wants them here, the API adds a notice kind and SiteWords gives its words.
 

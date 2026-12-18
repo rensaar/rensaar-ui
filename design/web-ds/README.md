@@ -208,6 +208,8 @@ Drawn in v3.12, for parts the library already had: AccountMenu, ThemeSwitch, Num
 
 v3.13 restores the marketing glows, patterns and button sheen that v3.11–v3.12 lost on this page: gradients are written in `components/bundle.css` again (built from colour tokens), and fine-grained values moved from `component` to a new `effect` family so each family stays within this page's 60-token limit.
 
+v3.46 adds the `removed` notice to ImportSummary (rensaar-ui#89, Q55): plots and obstacles of the current site that confirming removes, first in Good to know, with Show on the map. SiteWords adds `summary.notice.removed`, its action and `confirm.removed`.
+
 v3.45 splits `fix.other.loopInAHole` into 2 wordings (Q51): with the loop limit, and `fix.other.loopInAHole.noArea` for a hole whose edge encloses no area, which has no limit.
 
 v3.44 corrects the Viewer: its head is `color-surface` (v3.43 named a token that does not exist), full screen is asked for on the document so tooltips, menus and KeyboardShortcuts still show, and KeyboardShortcuts may open over it.

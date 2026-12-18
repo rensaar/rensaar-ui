@@ -1630,3 +1630,8 @@ button.rw-dialog-grabber::before { content: ""; display: block; width: 36px; hei
 }
 @media (pointer: coarse) { .rw-viewer-head .rw-btn--sm { min-height: var(--target-touch); min-width: var(--target-touch); } }
 @media (prefers-reduced-motion: reduce) { .rw-viewer { animation: none; } }
+/* v3.46: ImportSummary, a notice whose action is not its own line (removed plots and obstacles) */
+.rw-import-notices li:has(> .rw-import-act) { display: flex; flex-direction: column; align-items: flex-start; }
+.rw-import-notices .rw-import-done { color: var(--color-text); }
+.rw-import-notices .rw-import-done.is-info .rw-icon { color: var(--color-text-muted); }
+.rw-import-notices a.rw-import-act { display: inline-flex; align-items: center; min-height: var(--target-compact); margin-left: calc(var(--icon-md) + var(--space-2)); color: var(--color-brand-text); }

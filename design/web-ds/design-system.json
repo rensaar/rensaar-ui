@@ -64,8 +64,8 @@
   },
   "lastChange": {
     "by": "Arun Patra",
-    "at": "2026-12-18T15:40:00Z",
+    "at": "2026-12-18T16:30:00Z",
     "via": "Claude",
-    "note": "v3.45: loopInAHole wording without a limit (Q51)."
+    "note": "v3.46: removed notice in ImportSummary (rensaar-ui#89, Q55)."
   }
 }
