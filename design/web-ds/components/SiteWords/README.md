@@ -77,14 +77,14 @@ The words of the site components (ShapeList, ShapeDetails, ImportSummary, the fi
 | `fix.proposedMatch.title / .body` | Proposed: {name}, corrected. / It overlaps the current {name} by {overlap}. Confirm, choose another, or mark it as new. | name, overlap |
 | `fix.choosingMatch.status / .body` | Choose the shape that replaces {name} / Click or tap a shape on the map, or pick a row in the list. Each shows how much it overlaps {name} now. | name |
 | `fix.joinedPlot.title / .body` | Check this plot. / It joins {first} to {last} in file order, and closes from {last} back to {first} ({closing}). The points stay in the draft as uploaded. | first, last, closing |
-| `fix.other.tooFewCorners` | Too few corners. / It has fewer than 3 different corners, so it can’t be an area. Leave it out, or fix it in the file and import it again. | — |
+| `fix.other.tooFewCorners` | Too few corners. / Its boundary has fewer than 3 corners that are not on 1 line, so it encloses no area. Leave the shape out, or fix it in the file and import it again. | — |
 | `fix.other.holeCannotBeCut` | A hole cannot be cut. / A hole crosses the outer edge. Cutting it would divide the land into parts, leave the hole wholly outside the land, or remove the whole area. Leave the shape out, or fix it in the file and import it again. | — |
 | `fix.other.loopInAHole` | A hole cannot be repaired. / Its edge crosses itself with a loop over {limit}, or one of its rings has no area. Leave the shape out, or fix it in the file and import it again. | limit (“1 m²”) |
 | `fix.other.unknown` | This shape can’t be used. / It has a defect that can’t be fixed here. Leave it out, or fix it in the file and import it again. | — |
 | `fix.voltageNotKnown` | {name}: voltage not known. / It takes the largest AC setback in the table until you give the voltage. | name |
 
 ### Site page, upload and confirming
-The land-file problems show in a danger alert under the dropzone (FileUpload), with the dropzone back at rest so another file can be chosen. Each title is a fragment, as a dialog or alert title may be; each body says what to do.
+The land-file problems show in a danger alert under the dropzone (FileUpload), with the dropzone back at rest so another file can be chosen. Each title is a fragment, as a dialog or alert title may be; each body says what to do. The API's rejections map to keys: `land-file-unreadable` → `unreadable`, `land-file-no-shape` → `noShapes`, `land-file-too-large` → `tooLarge`, `land-file-too-large-unpacked` → `tooLargeUnpacked` (a KMZ of the limit or less that holds over 1,000 entries, unpacks to over 200 MB or unpacks to over 100 times its size). The app maps codes to keys and never works out a rejection itself, from the file's size or anything else, `land-file-has-entities` → `hasEntities`, `land-file-wrong-positions` → `wrongPositions`.
 
 | Key | Default English | Slots |
 |---|---|---|
@@ -100,6 +100,9 @@ The land-file problems show in a danger alert under the dropzone (FileUpload), w
 | `fileProblem.unreadable.title / .body` | This file cannot be read / It may be damaged, or it may not be a KML or KMZ file. Export the land file again as KML or KMZ, then upload it. | — |
 | `fileProblem.noShapes.title / .body` | No shapes found in this file / A land file needs at least 1 area, line or point. Export the land file again with its shapes, then upload it. | — |
 | `fileProblem.tooLarge.title / .body` | This file is over {limit} / Choose a KML or KMZ file of {limit} or less. | limit (“25 MB”) |
+| `fileProblem.tooLargeUnpacked.title / .body` | This file holds too much once unpacked / A KMZ file is unpacked before it is read, and this one holds too many entries or too much data. Remove what is not part of the land, or split it into smaller files, then upload them. | — |
+| `fileProblem.hasEntities.title / .body` | This KML file holds a document type declaration / It is not accepted, because it can refer to other files. Export the land file again as KML without it, then upload it. | — |
+| `fileProblem.wrongPositions.title / .body` | The positions in this file are not longitude and latitude / Land files need positions in degrees of longitude and latitude, in WGS 84. Export the land file again as KML or KMZ in WGS 84, then upload it. | — |
 
 ### Map, sheet and announcements
 | Key | Default English | Slots |

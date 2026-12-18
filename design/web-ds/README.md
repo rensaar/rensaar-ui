@@ -208,6 +208,10 @@ Drawn in v3.12, for parts the library already had: AccountMenu, ThemeSwitch, Num
 
 v3.13 restores the marketing glows, patterns and button sheen that v3.11–v3.12 lost on this page: gradients are written in `components/bundle.css` again (built from colour tokens), and fine-grained values moved from `component` to a new `effect` family so each family stays within this page's 60-token limit.
 
+v3.40 maps the API's own code `land-file-too-large-unpacked` to `fileProblem.tooLargeUnpacked`; the app no longer tells the two too-large cases apart by the file's size.
+
+v3.39 rewrites `fix.other.tooFewCorners` for Q53 (corners on 1 line) and adds `fileProblem.tooLargeUnpacked`, `.hasEntities` and `.wrongPositions`, with a map from the API's land-file rejections to the keys.
+
 v3.38 drops the sentence about designs from `confirmImport.revisionNote`: designs reach the product in phase 7, and product text describes only what the product does now. It comes back when Detailed Design ships.
 
 v3.37 adds the PR 4 words and the FileUpload danger state.

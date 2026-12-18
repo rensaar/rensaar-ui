@@ -64,8 +64,8 @@
   },
   "lastChange": {
     "by": "Arun Patra",
-    "at": "2026-12-18T01:00:00Z",
+    "at": "2026-12-18T01:15:00Z",
     "via": "Claude",
-    "note": "v3.38: confirmImport.revisionNote without the sentence about designs."
+    "note": "v3.40: land-file-too-large-unpacked maps to tooLargeUnpacked."
   }
 }
