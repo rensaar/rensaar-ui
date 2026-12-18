@@ -186,6 +186,17 @@ export const CantBeFixed = meta.story({
   },
 });
 
+/** A hole whose edge encloses no area: the API sends no limit, so none is named. */
+export const HoleWithNoArea = meta.story({
+  args: {
+    shapes: [{ ...shape("polygon-0413"), use: "plot", statuses: ["defect"] }],
+    marks: [],
+    problems: (
+      <OtherDefect reason="loop-in-a-hole" onShow={none} onLeaveOut={none} />
+    ),
+  },
+});
+
 /** A point can't be a plot: Plot stays shown, turned off, with the API's reason. */
 export const MarkOff = meta.story({
   args: {
