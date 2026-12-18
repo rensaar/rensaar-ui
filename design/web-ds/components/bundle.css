@@ -1593,3 +1593,12 @@ button.rw-dialog-grabber::before { content: ""; display: block; width: 36px; hei
 .rw-map-nomap { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--space-6); text-align: center; }
 .rw-map-nomap .rw-empty { max-width: 360px; }
 @container rw-map (max-width: 599px) { .rw-map .rw-north:not(.is-turned) { display: none; } }
+/* v3.36: readiness in the summary, narrower filters */
+.rw-import-group { display: grid; gap: var(--space-1); }
+.rw-import-head { margin: 0; font-size: var(--font-size-xs); line-height: var(--line-height-xs); font-weight: var(--font-weight-semibold); color: var(--color-text-muted); }
+.rw-import-done { display: flex; align-items: center; gap: var(--space-2); min-height: var(--target-compact); }
+.rw-import-done .rw-icon { color: var(--color-success); }
+.rw-import-notices a { color: var(--color-text); }
+.rw-shape-narrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3) 0; }
+.rw-shape-found { font-size: var(--font-size-sm); line-height: var(--line-height-sm); color: var(--color-text-muted); }
+.rw-import-done.is-danger .rw-icon { color: var(--color-danger); }

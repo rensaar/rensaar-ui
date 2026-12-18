@@ -22,6 +22,14 @@ The details of the selected shape. It uses the Inspector, docked right at `canva
   - a repair says what was done, with Show and **Undo repair**.
 - **Matched to the current site:** the proposal and its overlap, with Confirm match, Choose another and Mark as new.
 
+## A defect that can only be left out
+A defect of kind `other` comes with a `reason`. It shows as a danger block whose title and sentence come from the reason (SiteWords):
+- `too-few-corners`;
+- `hole-cannot-be-cut`;
+- `loop-in-a-hole`;
+- no reason, as a fallback.
+Its only fix is **Leave out**, next to **Show**. While it is open, Plot and Obstacle are disabled in Use, with "Only Leave out is possible while this defect is open." On the map its marker sits on the shape's highest vertex, as it has no single place.
+
 ## Words
 - **Nothing selected:** "Nothing selected" and "Select a shape on the map or in the list to see its details." On the desktop this fills the details column; on smaller screens the side panel or sheet shows the list instead.
 - **An open boundary** is fixed with **Close with a straight line**, never "Close the gap".

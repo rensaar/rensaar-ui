@@ -138,6 +138,7 @@ SolarLayout ground-mount shows a site on satellite imagery: the Map cards, SiteI
 - **The attribution is always visible** while imagery is on, word for word: "Powered by Esri · Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community". On phones it runs full width.
 - **The map is one tab stop;** the shapes list is the full way in by keyboard and screen reader (SiteImportPage).
 - **MapLibre's own controls are off.** Zoom, north, scale, legend and attribution are the canvas chrome, made **opaque** on a map (`color-surface-overlay`, no glass), with focus rings drawn inset on the chrome. The map's own focus is drawn inside its edge in the map's colours, a selection ring over a casing ring.
+- **Words belong to the app; defaults belong here.** Site components take every word through a `labels` prop, as whole sentences with named slots in ICU MessageFormat; their default English is in SiteWords. What stops a confirmation, and the shapes behind each blocker or notice, come from the app (`readiness`); components never work them out.
 - **Areas on maps and in their panels:** hectares from 0.1 ha, with 1 decimal from 1 ha (18.6 ha) and 2 below (0.45 ha). Below 0.1 ha, square metres in whole numbers (300 m²), and 1 decimal below 1 m² (0.6 m²). Lengths in metres up to 9,999 m (1,742 m), then kilometres with 2 decimals (12.40 km). Always the number, a space, then the unit.
 - **The plain ground stands on its own:** at overview zoom its unmarked edges use `color-map-overview-plain`, which follows the theme and passes 3:1.
 - **Fixes happen on the map and in the details together.** Closing a gap previews the line; keeping part of a loop shows both parts; choosing another match uses a pick mode with a status chip. Each fix is a repair that can be undone (ResolveOnMap, JoinPoints).
@@ -206,6 +207,14 @@ Drawn in v3.10: NoAccessPage, OfflinePage, ConnectionBanner, UpgradePrompt and K
 Drawn in v3.12, for parts the library already had: AccountMenu, ThemeSwitch, NumberInput, Banner, SkipLink, GroupError and ChartStates; the error toast, the shortened breadcrumb, cursor pagination (First / Next), the file drop state and SiteNav's minimal variant. Removed: numbered pagination, and `Nav` (use SiteNav, minimal variant).
 
 v3.13 restores the marketing glows, patterns and button sheen that v3.11–v3.12 lost on this page: gradients are written in `components/bundle.css` again (built from colour tokens), and fine-grained values moved from `component` to a new `effect` family so each family stays within this page's 60-token limit.
+
+v3.36 answers rensaar-ui#74 and #75.
+
+- The SiteWords card gives the words' ownership and form, with every default.
+- ImportSummary takes `readiness` (blockers and notices, with out-of-date standing alone) and no longer shows overlaps.
+- ShapeList gains To resolve and the narrower filters.
+- ShapeDetails gains `other` defects with a reason.
+- MapStates gains lines in several parts.
 
 v3.35 corrects three cards: shared areas follow the map units (0.40 ha); the phone fit has no fill target; in MultiSelect, Space is text once letters are typed.
 

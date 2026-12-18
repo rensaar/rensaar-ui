@@ -64,8 +64,8 @@
   },
   "lastChange": {
     "by": "Arun Patra",
-    "at": "2026-12-17T22:45:00Z",
+    "at": "2026-12-18T00:40:00Z",
     "via": "Claude",
-    "note": "v3.35: card corrections (0.40 ha, no fit target, MultiSelect Space)."
+    "note": "v3.36: SiteWords, readiness in ImportSummary, narrower filters, other-defect reasons, multi-part lines (rensaar-ui#74, #75)."
   }
 }
