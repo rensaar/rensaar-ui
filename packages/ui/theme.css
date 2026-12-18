@@ -493,7 +493,10 @@
   --spacing-switch-travel: calc(var(--rw-switch-width) - var(--rw-switch-thumb) - var(--rw-space-1));
   --spacing-segment-height: calc(var(--rw-control-sm) - 2 * var(--rw-segmented-padding) + var(--rw-space-1));
   --spacing-canvas-beside-tools: calc(var(--rw-space-3) * 2 + var(--rw-control-md));
-  --spacing-canvas-above-tools: calc(var(--rw-space-3) * 2 + var(--rw-target-touch));
+  --spacing-canvas-above-tools: calc(var(--rw-space-3) + max(var(--rw-space-3), var(--canvas-inset-bottom, 0px)) + var(--rw-target-touch));
+  --spacing-canvas-edge-left: max(var(--rw-space-3), var(--canvas-inset-left, 0px));
+  --spacing-canvas-edge-right: max(var(--rw-space-3), var(--canvas-inset-right, 0px));
+  --spacing-canvas-edge-bottom: max(var(--rw-space-3), var(--canvas-inset-bottom, 0px));
   --spacing-canvas-beside-inspector: calc(var(--rw-space-3) * 2 + var(--rw-canvas-inspector-width));
   --spacing-map-foot: calc(var(--rw-space-3) + var(--rw-space-6));
   --spacing-map-foot-narrow: calc(var(--rw-space-3) + var(--rw-space-8));
@@ -509,6 +512,8 @@
   --grid-template-rows-sheet-peek: minmax(0, 1fr) var(--rw-sheet-peek-height);
   --grid-template-rows-sheet-half: minmax(0, 52fr) minmax(0, 48fr);
   --grid-template-rows-sheet-full: minmax(0, 1fr) minmax(0, 3fr);
+  --grid-template-columns-viewer-head: minmax(0, auto) minmax(0, 1fr) auto auto;
+  --grid-template-columns-viewer-head-narrow: minmax(0, 1fr) auto;
   --grid-template-columns-footer: var(--rw-grid-footer);
   --opacity-disabled: var(--rw-opacity-disabled);
   --opacity-logo-strip: var(--rw-opacity-logo-strip);
@@ -958,6 +963,27 @@
 /* Bottom padding that clears a phone's home indicator. */
 @utility pb-safe {
   padding-bottom: max(var(--rw-space-4), env(safe-area-inset-bottom));
+}
+/* A head over the whole window: clear of a phone's notch and rounded corners. */
+@utility pt-safe {
+  padding-top: max(var(--rw-space-3), env(safe-area-inset-top));
+}
+@utility px-safe {
+  padding-left: max(var(--rw-space-4), env(safe-area-inset-left));
+  padding-right: max(var(--rw-space-4), env(safe-area-inset-right));
+}
+/* Pinned to the top right of the whole window, inside the safe area. */
+@utility top-safe {
+  top: max(var(--rw-space-3), env(safe-area-inset-top));
+}
+@utility right-safe {
+  right: max(var(--rw-space-3), env(safe-area-inset-right));
+}
+/* A canvas over the whole window: its tools move in by the safe area. */
+@utility canvas-insets-safe {
+  --canvas-inset-left: env(safe-area-inset-left);
+  --canvas-inset-right: env(safe-area-inset-right);
+  --canvas-inset-bottom: env(safe-area-inset-bottom);
 }
 /* A pinned table column: a line and a shadow on its right edge only. */
 @utility pin-edge {

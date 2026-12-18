@@ -15,7 +15,7 @@ export interface ShortcutProps extends Omit<
 > {
   /**
    * The keys as a Mac prints them: "⌘K", "⇧⌘Z", "Esc". A space means one after
-   * the other: "G S".
+   * the other: "G S". "Page Up" and "Page Down" are one key each.
    */
   keys: string;
   /** Default: the person's own. */

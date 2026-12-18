@@ -39,9 +39,10 @@ export function Canvas({
 
 const SLOT = {
   tools:
-    "bottom-3 left-1/2 -translate-x-1/2 @tablet/canvas:top-3 @tablet/canvas:bottom-auto @tablet/canvas:left-3 @tablet/canvas:translate-x-0",
-  legend: "bottom-canvas-above-tools left-3 items-end @tablet/canvas:bottom-3",
-  zoom: "right-3 bottom-canvas-above-tools flex-col items-end @tablet/canvas:bottom-3",
+    "bottom-canvas-edge-bottom left-1/2 -translate-x-1/2 @tablet/canvas:top-3 @tablet/canvas:bottom-auto @tablet/canvas:left-canvas-edge-left @tablet/canvas:translate-x-0",
+  legend:
+    "bottom-canvas-above-tools left-canvas-edge-left items-end @tablet/canvas:bottom-canvas-edge-bottom",
+  zoom: "right-canvas-edge-right bottom-canvas-above-tools flex-col items-end @tablet/canvas:bottom-canvas-edge-bottom",
 } as const;
 
 export interface CanvasSlotProps extends ComponentPropsWithRef<"div"> {

@@ -11,6 +11,29 @@ import { Button } from "../components/Button/Button.tsx";
 import { Icon } from "../components/Icon/Icon.tsx";
 import { Tooltip, TooltipProvider } from "../components/Tooltip/Tooltip.tsx";
 
+/**
+ * A button's focus handler for one inside a dialog: the dialog focuses it as
+ * it opens, which isn't someone asking what it does, so its tooltip waits for
+ * the next time.
+ */
+export function useQuietFirstFocus(
+  onFocus?: (event: FocusEvent<HTMLButtonElement>) => void,
+): (event: FocusEvent<HTMLButtonElement>) => void {
+  const settled = useRef(false);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      settled.current = true;
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+  return (event) => {
+    onFocus?.(event);
+    if (!settled.current) event.preventDefault();
+  };
+}
+
 interface HintedButtonProps extends Omit<
   ComponentPropsWithRef<typeof Button>,
   "children" | "iconOnly" | "variant" | "size" | "aria-label"
@@ -29,17 +52,7 @@ export function HintedButton({
   onFocus,
   ...props
 }: HintedButtonProps) {
-  // A dialog focuses this button as it opens. That isn't someone asking what
-  // the button does, so the tooltip waits for the next time.
-  const settled = useRef(false);
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      settled.current = true;
-    });
-    return () => {
-      cancelAnimationFrame(frame);
-    };
-  }, []);
+  const quiet = useQuietFirstFocus(onFocus);
   return (
     <TooltipProvider>
       <Tooltip content={label}>
@@ -49,10 +62,7 @@ export function HintedButton({
           iconOnly
           aria-label={label}
           {...props}
-          onFocus={(event: FocusEvent<HTMLButtonElement>) => {
-            onFocus?.(event);
-            if (!settled.current) event.preventDefault();
-          }}
+          onFocus={quiet}
         >
           <Icon icon={icon} />
         </Button>

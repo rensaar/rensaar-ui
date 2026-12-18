@@ -368,6 +368,10 @@
       "types": "./dist/components/UpgradePrompt/index.d.ts",
       "import": "./dist/components/UpgradePrompt/index.js"
     },
+    "./viewer": {
+      "types": "./dist/components/Viewer/index.d.ts",
+      "import": "./dist/components/Viewer/index.js"
+    },
     "./workspace-switcher": {
       "types": "./dist/components/WorkspaceSwitcher/index.d.ts",
       "import": "./dist/components/WorkspaceSwitcher/index.js"

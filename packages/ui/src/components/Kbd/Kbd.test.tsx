@@ -56,6 +56,8 @@ describe("keyText", () => {
     ["esc", "Esc", "Esc"],
     ["+", "+", "+"],
     ["G S", "G then S", "G then S"],
+    ["Page Up", "Page Up", "Page Up"],
+    ["⇧Page Down", "⇧Page Down", "Shift Page Down"],
   ])("writes %s", (keys, apple, other) => {
     expect(keyText(keys, "apple")).toBe(apple);
     expect(keyText(keys, "other")).toBe(other);

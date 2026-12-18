@@ -1,0 +1,64 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./Viewer.stories";
+
+<Meta of={S} name="Docs" />
+
+# Viewer
+
+One thing shown large over the whole window, such as a diagram on a `Canvas`, alone or on a projector. It is modal like a Dialog, with no scrim: the page behind is inert and doesn't scroll.
+
+```tsx
+import {
+  Badge,
+  Button,
+  Canvas,
+  KeyboardShortcuts,
+  Viewer,
+  ViewerContent,
+  VIEWER_SHORTCUTS,
+  ViewerTrigger,
+} from "@rensaar/ui";
+
+<Viewer>
+  <ViewerTrigger asChild>
+    <Button>Present</Button>
+  </ViewerTrigger>
+  <ViewerContent
+    title="Inverter block wiring"
+    badge={<Badge tone="warning">In review</Badge>}
+    meta="Version 4 · a41c9e2 · 3 of 9"
+    onPrevious={showPrevious}
+    onNext={showNext}
+    previousDisabled={at === 1}
+    nextDisabled={at === 9}
+    onShortcuts={() => setShortcuts(true)}
+  >
+    <Canvas className="absolute inset-0">{/* the diagram */}</Canvas>
+  </ViewerContent>
+</Viewer>;
+<KeyboardShortcuts
+  open={shortcuts}
+  onOpenChange={setShortcuts}
+  groups={[VIEWER_SHORTCUTS]}
+/>;
+```
+
+- Opening it adds a browser history entry, so **Back closes it**. Close and Escape take the entry away again.
+- Focus moves to its first action, stays inside, and returns to what opened it.
+- From 600 px of the Viewer's own width the head is one line, and Close says "Close". Below, it is two lines, and More holds Keyboard shortcuts, Hide header and Full screen.
+- **Full screen** is the browser's, on the whole page, so tooltips and menus still show. The button follows the browser after Escape, is hidden where there is no full screen (iPhone), and closing the Viewer leaves full screen if the Viewer turned it on. In full screen the first Escape is the browser's; the next closes the Viewer.
+- **Hide header** (⇧H) leaves one Show header button at the top right; ⇧H brings the head back.
+- **Previous and Next** (Page Up, Page Down, which presentation clickers send) are disabled at the ends, never hidden. Pass neither for a single item. The arrow keys stay with the Canvas.
+- Pass `labels` for another language.
+
+**Do** put the item's place in the set in `meta`: "3 of 9". Add `VIEWER_SHORTCUTS` to `KeyboardShortcuts` while a Viewer is open.
+
+**Don't** pad the body or give the content a width: a Canvas fills it to the edges. Don't use a Viewer for a form or a decision, and don't open a Dialog over it, except KeyboardShortcuts and a confirmation of leaving with unsaved work.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories />

@@ -64,8 +64,8 @@
   },
   "lastChange": {
     "by": "Arun Patra",
-    "at": "2026-12-18T08:45:00Z",
+    "at": "2026-12-18T14:35:00Z",
     "via": "Claude",
-    "note": "v3.42: ShapeDetails head shows kind and size before marking."
+    "note": "v3.44: Viewer head on color-surface; full screen on the document."
   }
 }

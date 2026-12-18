@@ -5,6 +5,7 @@ import {
   KeyboardShortcuts,
   type KeyboardShortcutGroup,
   SITE_MAP_SHORTCUTS,
+  VIEWER_SHORTCUTS,
 } from "@rensaar/ui";
 import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 import preview from "../../../.storybook/preview";
@@ -56,6 +57,7 @@ const groups: KeyboardShortcutGroup[] = [
       { label: "Pan", keys: "Space", note: "+ drag" },
     ],
   },
+  VIEWER_SHORTCUTS,
   SITE_MAP_SHORTCUTS,
 ];
 
@@ -97,7 +99,7 @@ export const Card = meta.story({
     );
     await expect(
       within(box).getAllByRole("heading", { level: 3 }),
-    ).toHaveLength(5);
+    ).toHaveLength(6);
   },
 });
 
