@@ -12,6 +12,7 @@ import type {
   ShapeUse,
   SiteShape,
 } from "./types.ts";
+import { SITE_WORDS, type SiteWords } from "./site-words.ts";
 
 /** Which markers the map shows: what each shape is for, or what changed. */
 export type MapView = "use" | "changes";
@@ -54,18 +55,22 @@ export function markerOf(
 }
 
 /** The text on the map: in Changes, the name and what happened to it. */
-export function labelOf(shape: SiteShape, view: MapView): string {
+export function labelOf(
+  shape: SiteShape,
+  view: MapView,
+  words: SiteWords = SITE_WORDS,
+): string {
   const name = shape.label ?? shape.name;
   if (view === "use") return name;
   switch (shape.change) {
     case "added":
-      return `${name}, new`;
+      return words["map.change.added"]({ name });
     case "removed":
-      return `${name}, removed`;
+      return words["map.change.removed"]({ name });
     case "corrected":
-      return `${name}, corrected`;
+      return words["map.change.corrected"]({ name });
     case "match":
-      return `${name}?`;
+      return words["map.change.match"]({ name });
     default:
       return name;
   }
@@ -140,6 +145,7 @@ export const markerIcon = (kind: MarkerKind) => `marker-${kind}`;
 export function featuresOf(
   shapes: readonly SiteShape[],
   view: MapView,
+  words: SiteWords = SITE_WORDS,
 ): MapFeature[] {
   return shapes.flatMap((shape) => {
     const removed = view === "changes" && shape.change === "removed";
@@ -174,7 +180,7 @@ export function featuresOf(
     const list = [
       make("shape", shape.geometry),
       make("label", at(anchor), {
-        text: labelOf(shape, view),
+        text: labelOf(shape, view, words),
         below: shape.use === "obstacle" || form !== "area" || joined,
       }),
     ];

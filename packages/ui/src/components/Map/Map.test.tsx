@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { describeShape, formatArea, formatLength, sizeOf } from "./describe.ts";
 import { anchorOf, areaOf, contains, cornerOf } from "./geometry.ts";
 import { legendOf } from "./MapChrome.tsx";
+import { siteWords } from "./site-words.ts";
 import { extentOf, featuresOf, type MapView, statusesOf } from "./map-data.ts";
 import type { MapPosition, ShapeGeometry, SiteShape } from "./types.ts";
 import { useImagery } from "./use-imagery.ts";
@@ -211,6 +212,29 @@ it("counts only marked shapes as unchanged in the Changes legend", () => {
     ["Unchanged", "2"],
     ["Added", "1"],
   ]);
+});
+
+it("words the Changes view in the app's words", () => {
+  const words = siteWords({
+    "legend.changes": "Änderungen",
+    "legend.added": "Neu",
+    "map.change.added": ({ name }) => `${name}, neu`,
+  });
+  const added = shape({ change: "added" });
+  expect(
+    legendOf({
+      shapes: [added],
+      visible: new Set([added.id]),
+      view: "changes",
+      leftOut: false,
+      words,
+    }),
+  ).toMatchObject({ title: "Änderungen", items: [{ name: "Neu" }] });
+  expect(
+    featuresOf([added], "changes", words).find(
+      (f) => f.properties.kind === "label",
+    )?.properties.text,
+  ).toBe("Plot 2, neu");
 });
 
 it("describes a shape with its kind, its size and all that is open", () => {

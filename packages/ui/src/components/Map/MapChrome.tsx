@@ -36,9 +36,9 @@ import {
   markerOf,
   statusesOf,
 } from "./map-data.ts";
-import type { SiteWords } from "./site-words.ts";
 import { MapSwatch } from "./MapSwatch.tsx";
 import type { ImageryState, ShapeUse, SiteShape } from "./types.ts";
+import { SITE_WORDS, type SiteWords } from "./site-words.ts";
 
 /** What the map shows. Keep it with the project, so it is the same next time. */
 export interface MapLayers {
@@ -259,11 +259,14 @@ const STATUS_ROWS: readonly [MarkerKind, string][] = [
   ["repair", "Repairs"],
   ["to-check", "To check"],
 ];
-const CHANGE_ROWS: readonly [MarkerKind, string][] = [
-  ["added", "Added"],
-  ["corrected", "Corrected"],
-  ["removed", "Removed"],
-  ["match", "Match to answer"],
+const CHANGE_ROWS: readonly [
+  MarkerKind,
+  "legend.added" | "legend.corrected" | "legend.removed" | "legend.match",
+][] = [
+  ["added", "legend.added"],
+  ["corrected", "legend.corrected"],
+  ["removed", "legend.removed"],
+  ["match", "legend.match"],
 ];
 
 /** What is on screen, with how many the whole site has of each. */
@@ -273,6 +276,7 @@ export function legendOf({
   view,
   leftOut,
   buildable,
+  words = SITE_WORDS,
 }: {
   shapes: readonly SiteShape[];
   visible: ReadonlySet<string>;
@@ -280,6 +284,7 @@ export function legendOf({
   leftOut: boolean;
   /** The preview's whole area, while it is on. */
   buildable?: string;
+  words?: SiteWords;
 }): { title: string; items: CanvasLegendItem[] } {
   const row = (
     id: string,
@@ -320,19 +325,19 @@ export function legendOf({
     };
   if (view === "changes")
     return {
-      title: "Changes",
+      title: words["legend.changes"],
       items: [
         ...row(
           "unchanged",
-          "Unchanged",
+          words["legend.unchanged"],
           <MapSwatch of={{ use: "plot" }} />,
           // A shape not marked as a plot or obstacle is not on the site.
           (s) =>
             (s.use === "plot" || s.use === "obstacle") &&
             markerOf(s, view) === undefined,
         ),
-        ...CHANGE_ROWS.flatMap(([kind, name]) =>
-          row(kind, name, marker(kind), (s) => s.change === kind),
+        ...CHANGE_ROWS.flatMap(([kind, key]) =>
+          row(kind, words[key], marker(kind), (s) => s.change === kind),
         ),
       ],
     };

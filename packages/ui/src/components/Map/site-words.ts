@@ -1,4 +1,4 @@
-import { formatCount } from "./describe.ts";
+import { formatCount } from "./count.ts";
 
 /**
  * The words of the site components, one entry per key of the design system's
@@ -183,9 +183,28 @@ export interface SiteWords {
     use: string;
     left: number;
   }) => string;
+
+  // Not in the SiteWords card yet. Each default is what the component showed
+  // before it had a key, so an app can give every word in its own language.
+
+  // SiteMap's Changes view
+  "map.show": string;
+  "map.view.use": string;
+  "map.view.changes": string;
+  "map.change.added": Named;
+  "map.change.removed": Named;
+  "map.change.corrected": Named;
+  "map.change.match": Named;
+  "legend.changes": string;
+  "legend.unchanged": string;
+  "legend.added": string;
+  "legend.corrected": string;
+  "legend.removed": string;
+  "legend.match": string;
 }
 
 type Count = (slots: { n: number }) => string;
+type Named = (slots: { name: string }) => string;
 
 /** The words an app passes: any of them, the rest stay the defaults. */
 export type SiteLabels = Partial<SiteWords>;
@@ -205,7 +224,10 @@ const count =
   ({ n }) =>
     plural(n, one, other);
 
-/** The library's English, exactly as the SiteWords card gives it. */
+/**
+ * The library's English, exactly as the SiteWords card gives it, then the
+ * words of the keys the card doesn't have yet.
+ */
 export const SITE_WORDS: SiteWords = {
   "summary.blocker.outOfDate": "The site changed after this import began",
   "summary.blocker.noPlot": "No plot marked yet",
@@ -441,6 +463,20 @@ export const SITE_WORDS: SiteWords = {
   "review.back": "Back to the project. The draft is kept",
   "announce.marked": ({ n, name, use, left }) =>
     `${plural(n, `${name} marked as ${use}.`, `# shapes marked as ${use}.`)} ${plural(left, "# not marked.", "# not marked.")}`,
+
+  "map.show": "Show",
+  "map.view.use": "Use",
+  "map.view.changes": "Changes",
+  "map.change.added": ({ name }) => `${name}, new`,
+  "map.change.removed": ({ name }) => `${name}, removed`,
+  "map.change.corrected": ({ name }) => `${name}, corrected`,
+  "map.change.match": ({ name }) => `${name}?`,
+  "legend.changes": "Changes",
+  "legend.unchanged": "Unchanged",
+  "legend.added": "Added",
+  "legend.corrected": "Corrected",
+  "legend.removed": "Removed",
+  "legend.match": "Match to answer",
 };
 
 /** The defaults, with whatever the app passed in their place. */

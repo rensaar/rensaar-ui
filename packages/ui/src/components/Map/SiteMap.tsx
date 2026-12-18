@@ -272,7 +272,10 @@ export function SiteMap({
     () => shapes.map((s) => [s, boundsOf([s.geometry])] as const),
     [shapes],
   );
-  const features = useMemo(() => featuresOf(shapes, view), [shapes, view]);
+  const features = useMemo(
+    () => featuresOf(shapes, view, words),
+    [shapes, view, words],
+  );
   const selected = useMemo(() => new Set(selectedIds), [selectedIds]);
   // In the file's order, whatever order they were chosen in.
   const chosen = useMemo(
@@ -409,8 +412,9 @@ export function SiteMap({
         view,
         leftOut: layers.leftOut,
         buildable: previewing ? buildable.total : undefined,
+        words,
       }),
-    [shapes, visibleIds, view, layers.leftOut, previewing, buildable],
+    [shapes, visibleIds, view, layers.leftOut, previewing, buildable, words],
   );
 
   // --- Moving --------------------------------------------------------------
@@ -912,7 +916,7 @@ export function SiteMap({
                   ) : null}
                   {onViewChange ? (
                     <SegmentedControl
-                      label="Show"
+                      label={words["map.show"]}
                       hideLabel
                       value={view}
                       onValueChange={(next) => {
@@ -920,8 +924,10 @@ export function SiteMap({
                       }}
                       className="rounded-sm glass-chrome [&_[role=radiogroup]]:bg-transparent [&_[role=radiogroup]]:shadow-none"
                     >
-                      <Segment value="use">Use</Segment>
-                      <Segment value="changes">Changes</Segment>
+                      <Segment value="use">{words["map.view.use"]}</Segment>
+                      <Segment value="changes">
+                        {words["map.view.changes"]}
+                      </Segment>
                     </SegmentedControl>
                   ) : null}
                 </div>
