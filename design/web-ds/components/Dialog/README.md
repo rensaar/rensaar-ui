@@ -9,4 +9,4 @@ A modal for a decision or a short task that blocks the page.
 - Title is the question or task ("Delete Pavagada Phase 2?"); the action button repeats the verb ("Delete project"), never "OK" or "Yes".
 - A ghost close button sits top-right; Escape and the scrim also close it; focus is trapped and returns to the trigger.
 - The scrim is `color-scrim` with a `blur-scrim` (2px) backdrop blur, so the page recedes without turning muddy.
-- Longer tasks go in a Drawer or their own page.
+- Longer tasks go in a Drawer or their own page. To show 1 thing large, such as a diagram, use a Viewer: it fills the window.
