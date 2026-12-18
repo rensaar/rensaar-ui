@@ -16,7 +16,7 @@ it("says what is left to resolve, and names More, in the app's words", () => {
       }}
       primary={{ label: "Confirm import", onClick: vi.fn() }}
       labels={{
-        "review.toResolve": ({ n }) => `${String(n)} à régler`,
+        "review.toResolve": ({ count }) => `${String(count)} à régler`,
         "review.more": "Plus",
       }}
     />,

@@ -87,7 +87,7 @@ export function ReviewBar({
         >
           <Badge tone="warning">
             <Icon icon={TriangleAlert} size="xs" />
-            {words["review.toResolve"]({ n: toResolve })}
+            {words["review.toResolve"]({ count: toResolve })}
           </Badge>
         </button>
       ) : null}

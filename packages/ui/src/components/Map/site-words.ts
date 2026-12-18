@@ -202,7 +202,7 @@ export interface SiteWords {
   "legend.removed": string;
   "legend.match": string;
   // ReviewBar, ImportSummary and ShapeDetails
-  "review.toResolve": Count;
+  "review.toResolve": (slots: { count: number }) => string;
   "review.more": string;
   "summary.label": string;
   "details.name": string;
@@ -539,7 +539,7 @@ export const SITE_WORDS: SiteWords = {
   "legend.corrected": "Corrected",
   "legend.removed": "Removed",
   "legend.match": "Match to answer",
-  "review.toResolve": ({ n }) => `${String(n)} to resolve`,
+  "review.toResolve": ({ count }) => `${String(count)} to resolve`,
   "review.more": "More",
   "summary.label": "Import summary",
   "details.name": "Name",
