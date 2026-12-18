@@ -74,12 +74,18 @@ describe("ImportSummary", () => {
       },
       {
         blocked: true,
-        labels: { "confirm.blocked.title": ({ n }) => `${String(n)} à régler` },
+        labels: {
+          "confirm.blocked.title": ({ n }) => `${String(n)} à régler`,
+          "summary.label": "Résumé de l’import",
+        },
       },
     );
     expect(screen.getByRole("alert")).toHaveTextContent(
       "3 à régler2 open defects and 1 obstacle without a type. When you confirm, 3 shapes not marked will be left out.",
     );
+    expect(
+      screen.getByRole("region", { name: "Résumé de l’import" }),
+    ).toBeInTheDocument();
   });
 
   it("says only that the site changed, when it did, and offers to import again", async () => {

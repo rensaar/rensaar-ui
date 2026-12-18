@@ -207,7 +207,13 @@ export function ShapeDetails({
           use ? <MapSwatch of={{ use, form: form ?? "Polygon" }} /> : undefined
         }
         title={name}
-        description={many ? (use ? USES[use] : "Mixed") : describe(only, words)}
+        description={
+          many
+            ? use
+              ? USES[use]
+              : words["details.mixed"]
+            : describe(only, words)
+        }
         actions={
           onShow ? (
             <Button
@@ -275,7 +281,7 @@ export function ShapeDetails({
                     : words["details.notMarked"]}
                 </p>
               ) : use === undefined ? (
-                <p className="text-sm text-muted">Mixed</p>
+                <p className="text-sm text-muted">{words["details.mixed"]}</p>
               ) : null}
             </InspectorSection>
             {use === "plot" ? (
@@ -328,7 +334,8 @@ const Note = ({ children }: { children: ReactNode }) => (
 function NameField({
   only,
   onChange,
-}: Pick<SectionProps, "only" | "onChange">) {
+  words,
+}: Pick<SectionProps, "only" | "onChange" | "words">) {
   const [text, setText] = useState(only.name);
   const [shown, setShown] = useState(only.name);
   // Undone elsewhere, or renamed.
@@ -342,7 +349,7 @@ function NameField({
     else if (name !== only.name) onChange({ name });
   };
   return (
-    <Field label="Name">
+    <Field label={words["details.name"]}>
       <Input
         size="sm"
         value={text}
@@ -368,13 +375,13 @@ function PlotSection({ shapes, only, onChange, words }: SectionProps) {
   return (
     <InspectorSection title={shapes.length > 1 ? "Plots" : "Plot"}>
       {shapes.length === 1 ? (
-        <NameField only={only} onChange={onChange} />
+        <NameField only={only} onChange={onChange} words={words} />
       ) : null}
       <DescriptionList size="sm">
         <DescriptionItem>
           <DescriptionTerm>Area</DescriptionTerm>
           <DescriptionDetails numeric>
-            {area.value ?? "Mixed"}
+            {area.value ?? words["details.mixed"]}
           </DescriptionDetails>
         </DescriptionItem>
         {stated.value !== undefined ? (
@@ -388,7 +395,7 @@ function PlotSection({ shapes, only, onChange, words }: SectionProps) {
         <DescriptionItem>
           <DescriptionTerm>Perimeter</DescriptionTerm>
           <DescriptionDetails numeric>
-            {perimeter.value ?? "Mixed"}
+            {perimeter.value ?? words["details.mixed"]}
           </DescriptionDetails>
         </DescriptionItem>
         {overlaps.length > 0 ? (
@@ -471,7 +478,7 @@ function ObstacleSection({
           >
             {type.value === undefined ? (
               <option value="" disabled>
-                {type.mixed ? "Mixed" : "Choose a type"}
+                {type.mixed ? words["details.mixed"] : "Choose a type"}
               </option>
             ) : null}
             {(Object.keys(OBSTACLES) as ObstacleType[]).map((value) => (
@@ -491,7 +498,11 @@ function ObstacleSection({
                 value={voltage.value ?? null}
                 mixed={voltage.mixed}
                 placeholder={
-                  voltage.mixed ? "Mixed" : giving ? undefined : "Not known"
+                  voltage.mixed
+                    ? words["details.mixed"]
+                    : giving
+                      ? undefined
+                      : "Not known"
                 }
                 disabled={notKnown && !giving}
                 onValueCommit={(next) => {
@@ -531,6 +542,7 @@ function ObstacleSection({
             required
             value={height.value ?? null}
             mixed={height.mixed}
+            placeholder={height.mixed ? words["details.mixed"] : undefined}
             onValueCommit={(next) => {
               if (next !== (height.value ?? null))
                 onChange({ height: next ?? undefined });
@@ -545,6 +557,7 @@ function ObstacleSection({
               min={0}
               value={width.value ?? null}
               mixed={width.mixed}
+              placeholder={width.mixed ? words["details.mixed"] : undefined}
               onValueCommit={(next) => {
                 if (next !== (width.value ?? null))
                   onChange({ width: next ?? undefined });

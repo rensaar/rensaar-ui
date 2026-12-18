@@ -201,6 +201,12 @@ export interface SiteWords {
   "legend.corrected": string;
   "legend.removed": string;
   "legend.match": string;
+  // ReviewBar, ImportSummary and ShapeDetails
+  "review.toResolve": Count;
+  "review.more": string;
+  "summary.label": string;
+  "details.name": string;
+  "details.mixed": string;
 }
 
 type Count = (slots: { n: number }) => string;
@@ -477,6 +483,11 @@ export const SITE_WORDS: SiteWords = {
   "legend.corrected": "Corrected",
   "legend.removed": "Removed",
   "legend.match": "Match to answer",
+  "review.toResolve": ({ n }) => `${String(n)} to resolve`,
+  "review.more": "More",
+  "summary.label": "Import summary",
+  "details.name": "Name",
+  "details.mixed": "Mixed",
 };
 
 /** The defaults, with whatever the app passed in their place. */

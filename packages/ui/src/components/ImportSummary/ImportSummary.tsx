@@ -225,7 +225,7 @@ export function ImportSummary({
 
   return (
     <section
-      aria-label="Import summary"
+      aria-label={words["summary.label"]}
       tabIndex={-1}
       className={cn(
         "grid gap-2 border-b border-default px-4 py-3 font-sans text-sm text-default focus-visible:focus-inside",

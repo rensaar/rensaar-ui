@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { SiteShape } from "../Map/types.ts";
@@ -207,6 +207,30 @@ describe("the fixes", () => {
     await user.click(screen.getByRole("button", { name: "Keep part A" }));
     expect(onKeep).toHaveBeenLastCalledWith("a");
   });
+});
+
+it("names its fields, and what differs, in the app's words", () => {
+  render(
+    <ShapeDetails
+      shapes={[{ ...LINE, use: "plot" }]}
+      onChange={vi.fn()}
+      labels={{ "details.name": "Nom" }}
+    />,
+  );
+  expect(screen.getByRole("textbox", { name: "Nom" })).toBeInTheDocument();
+  cleanup();
+  render(
+    <ShapeDetails
+      shapes={[
+        { ...LINE, id: "a", use: "plot" },
+        { ...LINE, id: "b", use: "obstacle" },
+      ]}
+      onChange={vi.fn()}
+      labels={{ "details.mixed": "Divers" }}
+    />,
+  );
+  expect(screen.getAllByText("Divers").length).toBeGreaterThan(0);
+  expect(screen.queryByText("Mixed")).not.toBeInTheDocument();
 });
 
 describe("a defect that can't be fixed here", () => {
