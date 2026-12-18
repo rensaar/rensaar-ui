@@ -1,5 +1,11 @@
 # @rensaar/tokens
 
+## 2.4.4
+
+### Patch Changes
+
+- 0ff0cd6: Design system 3.48: the SiteWords card lists `confirmImport.close`, which `@rensaar/ui` 3.5.1 already has. No token changes.
+
 ## 2.4.3
 
 ### Patch Changes

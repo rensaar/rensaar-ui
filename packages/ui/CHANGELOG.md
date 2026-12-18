@@ -1,5 +1,12 @@
 # @rensaar/ui
 
+## 3.5.2
+
+### Patch Changes
+
+- Updated dependencies [0ff0cd6]
+  - @rensaar/tokens@2.4.4
+
 ## 3.5.1
 
 ### Patch Changes
