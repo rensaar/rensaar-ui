@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { LocateFixed, Undo2 } from "lucide-react";
 import { Button } from "../Button/Button.tsx";
 import { Icon } from "../Icon/Icon.tsx";
-import { formatArea, formatLength } from "../Map/describe.ts";
+import { formatArea, formatDistance, formatLength } from "../Map/describe.ts";
 import { type SiteLabels, siteWords } from "../Map/site-words.ts";
 import { Radio, RadioGroup } from "../RadioGroup/RadioGroup.tsx";
 import { ShapeProblem } from "./ShapeProblem.tsx";
@@ -238,8 +238,13 @@ export function RepairDone({
 export interface ProposedMatchProps extends Worded {
   /** What it would replace on the current site: "Plot 2". */
   current: string;
-  /** How much of it this shape covers, from 0 to 1. */
-  overlap: number;
+  /** How much of it this shape covers, from 0 to 1: for an area. */
+  overlap?: number;
+  /**
+   * For a line or a point, matched by distance in place of overlap: the
+   * largest distance between the two shapes, in metres.
+   */
+  distance?: number;
   onConfirm: () => void;
   onChooseAnother: () => void;
   onMarkAsNew: () => void;
@@ -248,7 +253,8 @@ export interface ProposedMatchProps extends Worded {
 /** A shape that may be one the site already has. */
 export function ProposedMatch({
   current,
-  overlap,
+  overlap = 0,
+  distance,
   onConfirm,
   onChooseAnother,
   onMarkAsNew,
@@ -273,10 +279,15 @@ export function ProposedMatch({
         </>
       }
     >
-      {words["fix.proposedMatch.body"]({
-        name: current,
-        overlap: `${String(Math.round(overlap * 100))}%`,
-      })}
+      {distance === undefined
+        ? words["fix.proposedMatch.body"]({
+            name: current,
+            overlap: `${String(Math.round(overlap * 100))}%`,
+          })
+        : words["fix.proposedMatch.bodyDistance"]({
+            name: current,
+            distance: formatDistance(distance),
+          })}
     </ShapeProblem>
   );
 }
@@ -284,12 +295,15 @@ export function ProposedMatch({
 export interface ChoosingMatchProps extends Worded {
   /** What is being replaced: "Plot 2". */
   current: string;
+  /** How the shapes are compared: by overlap (an area), or by distance (a line or a point). Default overlap. */
+  by?: "overlap" | "distance";
   onCancel: () => void;
 }
 
 /** While another shape is being chosen, on the map or in the list. */
 export function ChoosingMatch({
   current,
+  by = "overlap",
   onCancel,
   labels,
 }: ChoosingMatchProps) {
@@ -304,7 +318,11 @@ export function ChoosingMatch({
         </Button>
       }
     >
-      {words["fix.choosingMatch.body"]({ name: current })}
+      {words[
+        by === "distance"
+          ? "fix.choosingMatch.bodyDistance"
+          : "fix.choosingMatch.body"
+      ]({ name: current })}
     </ShapeProblem>
   );
 }

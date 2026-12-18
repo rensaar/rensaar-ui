@@ -37,6 +37,11 @@ export function formatLength(metres: number): string {
     : `${hundredths.format(metres / 1_000)} km`;
 }
 
+/** A match's distance, with 1 decimal: "3.2 m". */
+export function formatDistance(metres: number): string {
+  return `${tenths.format(metres)} m`;
+}
+
 /** Metres along a line and all its parts, or round an area's outside edge. */
 export function lengthOf(geometry: ShapeGeometry): number {
   const parts = rings(geometry);

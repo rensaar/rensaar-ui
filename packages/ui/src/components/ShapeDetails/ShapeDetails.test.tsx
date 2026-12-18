@@ -4,7 +4,13 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { SiteShape } from "../Map/types.ts";
 import type { ShapeFacts } from "./obstacle-facts.ts";
-import { CrossingBoundary, OpenBoundary, OtherDefect } from "./shape-flows.tsx";
+import {
+  ChoosingMatch,
+  CrossingBoundary,
+  OpenBoundary,
+  OtherDefect,
+  ProposedMatch,
+} from "./shape-flows.tsx";
 import { ShapeDetails } from "./ShapeDetails.tsx";
 
 const LINE: SiteShape = {
@@ -196,6 +202,30 @@ describe("ShapeDetails", () => {
 });
 
 describe("the fixes", () => {
+  it("matches a line or a point by its distance, with 1 decimal", () => {
+    render(
+      <ProposedMatch
+        current="132 kV line"
+        distance={3.24}
+        onConfirm={vi.fn()}
+        onChooseAnother={vi.fn()}
+        onMarkAsNew={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByText(/^It lies within 3\.2 m of the current 132 kV line\./),
+    ).toBeVisible();
+    cleanup();
+    render(
+      <ChoosingMatch current="132 kV line" by="distance" onCancel={vi.fn()} />,
+    );
+    expect(
+      screen.getByText(
+        /Each shows its largest distance from 132 kV line now\./,
+      ),
+    ).toBeVisible();
+  });
+
   it("previews closing a gap while its button is pointed at or focused", async () => {
     const user = userEvent.setup();
     const onPreview = vi.fn<(on: boolean) => void>();

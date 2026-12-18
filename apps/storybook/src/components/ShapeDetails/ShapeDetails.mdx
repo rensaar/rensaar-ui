@@ -41,16 +41,16 @@ import { OpenBoundary, ShapeDetails } from "@rensaar/ui";
 
 Each block words one problem and its answers. Your app does the geometry and records the change.
 
-| Block              | When                                                                                                    | Goes in    |
-| ------------------ | ------------------------------------------------------------------------------------------------------- | ---------- |
-| `OpenBoundary`     | A boundary doesn't close, and the gap is over the limit                                                 | `problems` |
-| `CrossingBoundary` | A boundary crosses itself: choose the part to keep                                                      | `problems` |
-| `RepairDone`       | Something was repaired: a gap, a loop or a hole, with Undo                                              | `problems` |
-| `OtherDefect`      | A defect that can only be left out, with its `reason`, and `limit` (square metres) for a loop in a hole | `problems` |
-| `ProposedMatch`    | The shape may be a corrected plot of the current site                                                   | `match`    |
-| `ChoosingMatch`    | Another shape is being chosen, on the map or in the list                                                | `match`    |
-| `JoinedPlot`       | A plot was joined from points and isn't accepted yet                                                    | `joined`   |
-| `ShapeProblem`     | Anything else: an icon, a title, what it means and its buttons                                          | `problems` |
+| Block              | When                                                                                                                   | Goes in    |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------- | ---------- |
+| `OpenBoundary`     | A boundary doesn't close, and the gap is over the limit                                                                | `problems` |
+| `CrossingBoundary` | A boundary crosses itself: choose the part to keep                                                                     | `problems` |
+| `RepairDone`       | Something was repaired: a gap, a loop or a hole, with Undo                                                             | `problems` |
+| `OtherDefect`      | A defect that can only be left out, with its `reason`, and `limit` (square metres) for a loop in a hole                | `problems` |
+| `ProposedMatch`    | The shape may be a corrected one of the current site: `overlap` for an area, `distance` (metres) for a line or a point | `match`    |
+| `ChoosingMatch`    | Another shape is being chosen, on the map or in the list; `by="distance"` for a line or a point                        | `match`    |
+| `JoinedPlot`       | A plot was joined from points and isn't accepted yet                                                                   | `joined`   |
+| `ShapeProblem`     | Anything else: an icon, a title, what it means and its buttons                                                         | `problems` |
 
 **Do** show on the map what a fix would do, with `preview` on `SiteMap`, before it is pressed.
 

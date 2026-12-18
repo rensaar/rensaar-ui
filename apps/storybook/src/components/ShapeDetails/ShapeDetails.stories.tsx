@@ -195,6 +195,22 @@ export const MarkOff = meta.story({
   },
 });
 
+/** A line matched by distance, up to 10 m, in place of overlap. */
+export const MatchByDistance = meta.story({
+  args: {
+    shapes: [shape("power-line")],
+    match: (
+      <ProposedMatch
+        current="132 kV line"
+        distance={3.2}
+        onConfirm={none}
+        onChooseAnother={none}
+        onMarkAsNew={none}
+      />
+    ),
+  },
+});
+
 /** Another shape is being chosen for the match. */
 export const Choosing = meta.story({
   args: { match: <ChoosingMatch current="Plot 2" onCancel={none} /> },

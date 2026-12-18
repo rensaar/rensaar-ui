@@ -131,6 +131,11 @@ export interface SiteWords {
   }) => string;
   "fix.choosingMatch.status": (slots: { name: string }) => string;
   "fix.choosingMatch.body": (slots: { name: string }) => string;
+  "fix.proposedMatch.bodyDistance": (slots: {
+    name: string;
+    distance: string;
+  }) => string;
+  "fix.choosingMatch.bodyDistance": (slots: { name: string }) => string;
   "fix.joinedPlot.title": string;
   "fix.joinedPlot.body": (slots: {
     first: string;
@@ -469,6 +474,10 @@ export const SITE_WORDS: SiteWords = {
     `Choose the shape that replaces ${name}`,
   "fix.choosingMatch.body": ({ name }) =>
     `Click or tap a shape on the map, or pick a row in the list. Each shows how much it overlaps ${name} now.`,
+  "fix.proposedMatch.bodyDistance": ({ name, distance }) =>
+    `It lies within ${distance} of the current ${name}. Confirm, choose another, or mark it as new.`,
+  "fix.choosingMatch.bodyDistance": ({ name }) =>
+    `Click or tap a shape on the map, or pick a row in the list. Each shows its largest distance from ${name} now.`,
   "fix.joinedPlot.title": "Check this plot.",
   "fix.joinedPlot.body": ({ first, last, closing }) =>
     `It joins ${first} to ${last} in file order, and closes from ${last} back to ${first} (${closing}). The points stay in the draft as uploaded.`,
