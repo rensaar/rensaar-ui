@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Button } from "../Button/Button.tsx";
@@ -114,11 +114,32 @@ describe("Viewer", () => {
   });
 
   it("takes its entry away when it closes some other way", async () => {
-    const back = vi.spyOn(history, "back").mockImplementation(() => undefined);
+    const back = vi.spyOn(history, "back").mockImplementation(() => {
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
     const user = await open();
     await user.click(screen.getByRole("button", { name: "Close" }));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(back).toHaveBeenCalledOnce();
+  });
+
+  it("stays open when opened again before the last close's Back lands", async () => {
+    // The browser answers history.back() later, with a popstate.
+    let land: () => void = () => undefined;
+    vi.spyOn(history, "back").mockImplementation(() => {
+      land = () => {
+        window.dispatchEvent(new PopStateEvent("popstate"));
+      };
+    });
+    const user = await open();
+    await user.click(screen.getByRole("button", { name: "Close" }));
+    await user.click(screen.getByRole("button", { name: "Present" }));
+    act(land);
+    await added();
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    // Closing it asks for Back again; answer that too.
+    cleanup();
+    act(land);
   });
 
   it("keeps the app's own history state in its entry", async () => {

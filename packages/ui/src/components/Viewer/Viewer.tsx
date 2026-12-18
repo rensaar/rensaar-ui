@@ -85,6 +85,12 @@ export const VIEWER_SHORTCUTS: KeyboardShortcutGroup = {
 /** Marks the history entry a Viewer adds, so it can take it away again. */
 const ENTRY = "rensaarViewer";
 
+/**
+ * The Back a Viewer asked for as it closed, until the browser has done it. A
+ * Viewer that opens meanwhile waits, or it would take that Back for its own.
+ */
+let leaving: Promise<void> = Promise.resolve();
+
 export interface ViewerProps {
   open?: boolean;
   defaultOpen?: boolean;
@@ -118,8 +124,8 @@ export function Viewer({
   const key = useId();
   useEffect(() => {
     if (!isOpen) return;
-    // In a microtask, so that React's second run of effects in development
-    // adds one entry, not two.
+    // Later, so that React's second run of effects in development adds one
+    // entry, not two.
     let cancelled = false;
     let added = false;
     let back = false;
@@ -127,7 +133,7 @@ export function Viewer({
       back = true;
       latest.current(false);
     };
-    queueMicrotask(() => {
+    void leaving.then(() => {
       if (cancelled) return;
       // The app's own state stays in the entry, as routers expect.
       const state: unknown = history.state;
@@ -147,7 +153,17 @@ export function Viewer({
         state !== null &&
         (state as Record<string, unknown>)[ENTRY] === key;
       // Closed some other way: the entry goes, so Back leaves the page.
-      if (added && !back && ours) history.back();
+      if (added && !back && ours)
+        leaving = new Promise((resolve) => {
+          window.addEventListener(
+            "popstate",
+            () => {
+              resolve();
+            },
+            { once: true },
+          );
+          history.back();
+        });
     };
   }, [isOpen, key]);
   return (
