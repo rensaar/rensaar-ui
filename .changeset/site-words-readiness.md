@@ -3,7 +3,7 @@
 "@rensaar/ui": major
 ---
 
-Design system 3.38: the app owns the site components' words, and the API says
+Design system 3.40: the app owns the site components' words, and the API says
 what stops a confirmation.
 
 **Breaking**
