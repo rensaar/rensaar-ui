@@ -100,5 +100,6 @@ export * from "./components/Toast/index.ts";
 export * from "./components/Tooltip/index.ts";
 export * from "./components/Tree/index.ts";
 export * from "./components/UpgradePrompt/index.ts";
+export * from "./components/Viewer/index.ts";
 export * from "./components/WorkspaceSwitcher/index.ts";
 export * from "./components/ZoomControls/index.ts";
