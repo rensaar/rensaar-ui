@@ -157,6 +157,12 @@ export interface SiteWords {
   "fileProblem.noShapes.body": string;
   "fileProblem.tooLarge.title": (slots: { limit: string }) => string;
   "fileProblem.tooLarge.body": (slots: { limit: string }) => string;
+  "fileProblem.tooLargeUnpacked.title": string;
+  "fileProblem.tooLargeUnpacked.body": string;
+  "fileProblem.hasEntities.title": string;
+  "fileProblem.hasEntities.body": string;
+  "fileProblem.wrongPositions.title": string;
+  "fileProblem.wrongPositions.body": string;
 
   // Map, sheet and announcements
   "map.imagery.loading": string;
@@ -368,7 +374,7 @@ export const SITE_WORDS: SiteWords = {
     `It joins ${first} to ${last} in file order, and closes from ${last} back to ${first} (${closing}). The points stay in the draft as uploaded.`,
   "fix.other.tooFewCorners.title": "Too few corners.",
   "fix.other.tooFewCorners.body":
-    "It has fewer than 3 different corners, so it can’t be an area. Leave it out, or fix it in the file and import it again.",
+    "Its boundary has fewer than 3 corners that are not on 1 line, so it encloses no area. Leave the shape out, or fix it in the file and import it again.",
   "fix.other.holeCannotBeCut.title": "A hole cannot be cut.",
   "fix.other.holeCannotBeCut.body":
     "A hole crosses the outer edge. Cutting it would divide the land into parts, leave the hole wholly outside the land, or remove the whole area. Leave the shape out, or fix it in the file and import it again.",
@@ -405,6 +411,18 @@ export const SITE_WORDS: SiteWords = {
   "fileProblem.tooLarge.title": ({ limit }) => `This file is over ${limit}`,
   "fileProblem.tooLarge.body": ({ limit }) =>
     `Choose a KML or KMZ file of ${limit} or less.`,
+  "fileProblem.tooLargeUnpacked.title":
+    "This file holds too much once unpacked",
+  "fileProblem.tooLargeUnpacked.body":
+    "A KMZ file is unpacked before it is read, and this one holds too many entries or too much data. Remove what is not part of the land, or split it into smaller files, then upload them.",
+  "fileProblem.hasEntities.title":
+    "This KML file holds a document type declaration",
+  "fileProblem.hasEntities.body":
+    "It is not accepted, because it can refer to other files. Export the land file again as KML without it, then upload it.",
+  "fileProblem.wrongPositions.title":
+    "The positions in this file are not longitude and latitude",
+  "fileProblem.wrongPositions.body":
+    "Land files need positions in degrees of longitude and latitude, in WGS 84. Export the land file again as KML or KMZ in WGS 84, then upload it.",
 
   "map.imagery.loading": "Loading imagery…",
   "map.imagery.failed": "Imagery didn’t load. Shapes are on a plain ground.",
