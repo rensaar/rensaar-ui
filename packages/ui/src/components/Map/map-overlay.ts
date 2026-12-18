@@ -99,6 +99,20 @@ export interface OverlayOptions {
   buildable?: Buildable;
 }
 
+/**
+ * The shape whose name is on a tag, in place of its label. One selected shape
+ * has one. Many would hide the map.
+ */
+export function taggedOf({
+  selected,
+  named,
+  preview,
+}: Pick<OverlayOptions, "selected" | "named" | "preview">):
+  SiteShape | undefined {
+  const tagged = named ?? (selected.length === 1 ? selected[0] : undefined);
+  return tagged && tagged.id !== preview?.shape ? tagged : undefined;
+}
+
 /** Everything drawn over the site for a moment. */
 export function overlayOf({
   shapes,
@@ -157,9 +171,8 @@ export function overlayOf({
         ...ordered(shape.joinedFrom.flatMap((id) => shapes.get(id) ?? [])),
       );
 
-  // One selected shape has its name on a tag. Many would hide the map.
-  const tagged = named ?? (selected.length === 1 ? selected[0] : undefined);
-  if (tagged && tagged.id !== preview?.shape)
+  const tagged = taggedOf({ selected, named, preview });
+  if (tagged)
     add("tag", point(anchorOf(tagged.geometry)), {
       text:
         pick && tagged === named && pick.tagOf

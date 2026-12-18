@@ -87,6 +87,22 @@ describe("where things sit", () => {
     expect(contains(horseshoe, anchorOf(horseshoe))).toBe(true);
   });
 
+  it("keeps a plot's label off a small area inside it", () => {
+    const plot = shape({ id: "plot", geometry: polygon(square(0, 0, 0.004)) });
+    // A pump house right where the plot's centre is.
+    const house = shape({
+      id: "house",
+      use: "obstacle",
+      geometry: polygon(square(0.0019, 0.0019, 0.0002)),
+    });
+    const label = featuresOf([plot, house], "use").find(
+      (f) => f.properties.shape === "plot" && f.properties.kind === "label",
+    );
+    if (label?.geometry.type !== "Point") throw new Error("no label");
+    expect(contains(plot.geometry, label.geometry.coordinates)).toBe(true);
+    expect(contains(house.geometry, label.geometry.coordinates)).toBe(false);
+  });
+
   it("puts an area's marker on its highest corner, then the rightmost", () => {
     expect(cornerOf(polygon(square(2, 3, 4)))).toEqual([6, 7]);
   });

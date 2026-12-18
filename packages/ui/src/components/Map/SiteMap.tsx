@@ -67,6 +67,7 @@ import {
   type MapPick,
   type MapPreview,
   overlayOf,
+  taggedOf,
 } from "./map-overlay.ts";
 import { IMAGERY, OVERLAY, SHAPES } from "./map-style.ts";
 import { readMapTokens } from "./map-tokens.ts";
@@ -372,6 +373,17 @@ export function SiteMap({
         map.setFeatureState({ source: SHAPES, id }, { selected: true });
     drawn.current = next;
   }, [map, selected, previewed]);
+
+  // Its tag says its name, so its label stands down.
+  const tagged = taggedOf({ selected: chosen, named, preview })?.id;
+  useEffect(() => {
+    if (!map || tagged === undefined) return;
+    map.setFeatureState({ source: SHAPES, id: tagged }, { tagged: true });
+    return () => {
+      if (map.getSource(SHAPES))
+        map.removeFeatureState({ source: SHAPES, id: tagged }, "tagged");
+    };
+  }, [map, tagged]);
 
   const outlined =
     pointed !== undefined && !selected.has(pointed) ? pointed : undefined;
