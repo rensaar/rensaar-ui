@@ -64,8 +64,8 @@
   },
   "lastChange": {
     "by": "Arun Patra",
-    "at": "2026-12-18T00:40:00Z",
+    "at": "2026-12-18T01:00:00Z",
     "via": "Claude",
-    "note": "v3.36: SiteWords, readiness in ImportSummary, narrower filters, other-defect reasons, multi-part lines (rensaar-ui#74, #75)."
+    "note": "v3.38: confirmImport.revisionNote without the sentence about designs."
   }
 }

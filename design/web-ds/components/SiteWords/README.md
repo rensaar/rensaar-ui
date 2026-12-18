@@ -78,10 +78,28 @@ The words of the site components (ShapeList, ShapeDetails, ImportSummary, the fi
 | `fix.choosingMatch.status / .body` | Choose the shape that replaces {name} / Click or tap a shape on the map, or pick a row in the list. Each shows how much it overlaps {name} now. | name |
 | `fix.joinedPlot.title / .body` | Check this plot. / It joins {first} to {last} in file order, and closes from {last} back to {first} ({closing}). The points stay in the draft as uploaded. | first, last, closing |
 | `fix.other.tooFewCorners` | Too few corners. / It has fewer than 3 different corners, so it can’t be an area. Leave it out, or fix it in the file and import it again. | — |
-| `fix.other.holeCannotBeCut` | A hole can’t be cut. / A hole crosses the outer edge, and cutting it there would leave more than one part, or none. Leave it out, or fix it in the file and import it again. | — |
-| `fix.other.loopInAHole` | A hole crosses itself. / One of its holes crosses itself, which can’t be repaired here. Leave it out, or fix it in the file and import it again. | — |
+| `fix.other.holeCannotBeCut` | A hole cannot be cut. / A hole crosses the outer edge. Cutting it would divide the land into parts, leave the hole wholly outside the land, or remove the whole area. Leave the shape out, or fix it in the file and import it again. | — |
+| `fix.other.loopInAHole` | A hole cannot be repaired. / Its edge crosses itself with a loop over {limit}, or one of its rings has no area. Leave the shape out, or fix it in the file and import it again. | limit (“1 m²”) |
 | `fix.other.unknown` | This shape can’t be used. / It has a defect that can’t be fixed here. Leave it out, or fix it in the file and import it again. | — |
 | `fix.voltageNotKnown` | {name}: voltage not known. / It takes the largest AC setback in the table until you give the voltage. | name |
+
+### Site page, upload and confirming
+The land-file problems show in a danger alert under the dropzone (FileUpload), with the dropzone back at rest so another file can be chosen. Each title is a fragment, as a dialog or alert title may be; each body says what to do.
+
+| Key | Default English | Slots |
+|---|---|---|
+| `confirmImport.title` | Confirm this import? | — |
+| `confirmImport.body` | Confirming makes revision {revision} of the site from {file}. | revision (a number), file |
+| `confirmImport.revisionNote` | A revision never changes. Importing a file, or editing names and facts, makes the next one. | — |
+| `confirmImport.cancel / .confirm` | Cancel / Confirm import | — |
+| `noSite.title` | No site yet | — |
+| `noSite.body` | The site is the land this project can use: its plots and the obstacles on them. Import a land file to check its shapes on a map before you confirm them. | — |
+| `upload.action / .drag` | Upload a file / or drag and drop | — |
+| `upload.help` | KML or KMZ land file, up to {limit} | limit (“25 MB”) |
+| `upload.over / .wrongType` | Drop to upload / KML or KMZ only | — |
+| `fileProblem.unreadable.title / .body` | This file cannot be read / It may be damaged, or it may not be a KML or KMZ file. Export the land file again as KML or KMZ, then upload it. | — |
+| `fileProblem.noShapes.title / .body` | No shapes found in this file / A land file needs at least 1 area, line or point. Export the land file again with its shapes, then upload it. | — |
+| `fileProblem.tooLarge.title / .body` | This file is over {limit} / Choose a KML or KMZ file of {limit} or less. | limit (“25 MB”) |
 
 ### Map, sheet and announcements
 | Key | Default English | Slots |
