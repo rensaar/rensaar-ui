@@ -42,6 +42,7 @@ import {
   Toast,
   ToastProvider,
   ToastViewport,
+  SITE_WORDS,
 } from "@rensaar/ui";
 import { Trash2 } from "lucide-react";
 import { idsFor, readinessOf } from "../components/Map/review-api";
@@ -612,29 +613,22 @@ export function SiteReview({
         ) : (
           <DialogContent size="sm">
             <DialogHeader>
-              <DialogTitle>Confirm this import?</DialogTitle>
+              <DialogTitle>{SITE_WORDS["confirmImport.title"]}</DialogTitle>
             </DialogHeader>
             <DialogBody>
               <DialogDescription>
-                It makes site revision 4, with{" "}
-                {count(
-                  shapes.filter((shape) => shape.use === "plot").length,
-                  "plot",
-                )}{" "}
-                and{" "}
-                {count(
-                  shapes.filter((shape) => shape.use === "obstacle").length,
-                  "obstacle",
-                )}
-                . Shapes not marked are left out.
+                {SITE_WORDS["confirmImport.body"]({ revision: 4, file: FILE })}{" "}
+                {SITE_WORDS["confirmImport.revisionNote"]}
               </DialogDescription>
             </DialogBody>
             <DialogActions>
               <DialogClose asChild>
-                <Button>Cancel</Button>
+                <Button>{SITE_WORDS["confirmImport.cancel"]}</Button>
               </DialogClose>
               <DialogClose asChild>
-                <Button variant="primary">Confirm import</Button>
+                <Button variant="primary">
+                  {SITE_WORDS["confirmImport.confirm"]}
+                </Button>
               </DialogClose>
             </DialogActions>
           </DialogContent>

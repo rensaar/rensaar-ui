@@ -232,4 +232,13 @@ describe("a defect that can't be fixed here", () => {
     await user.click(screen.getByRole("button", { name: "Leave out" }));
     expect(onLeaveOut).toHaveBeenCalledOnce();
   });
+
+  it("names the largest loop in a hole that the import repairs", () => {
+    render(
+      <OtherDefect reason="loop-in-a-hole" limit={1} onLeaveOut={vi.fn()} />,
+    );
+    expect(
+      screen.getByText(/^Its edge crosses itself with a loop over 1 m², /),
+    ).toBeInTheDocument();
+  });
 });

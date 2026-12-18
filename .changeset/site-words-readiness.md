@@ -3,7 +3,7 @@
 "@rensaar/ui": major
 ---
 
-Design system 3.36: the app owns the site components' words, and the API says
+Design system 3.38: the app owns the site components' words, and the API says
 what stops a confirmation.
 
 **Breaking**
@@ -31,10 +31,14 @@ what stops a confirmation.
   `SiteMap` and `ReviewLayout`: the app's words in place of the defaults.
   `SITE_WORDS` holds the defaults of the SiteWords card, and `SiteWords` and
   `SiteLabels` are their types. `ReviewBar`'s `backLabel` is now optional.
-- `OtherDefect`, for a defect that can only be left out, with its `reason`;
+- `OtherDefect`, for a defect that can only be left out, with its `reason`
+  (and, for a loop in a hole, the `limit` it names);
   `ShapeDetails` takes `onlyLeaveOut` while it is open.
 - `ShapeGeometry` takes a `MultiLineString`: each part is drawn, with one
   label and one marker on the longest part, the length of every part, and
   "line in 3 parts" in the details.
+- `SITE_WORDS` also holds the words of the confirm-import dialog, the no-site
+  page, the land-file upload and its problems, for the app's own dialog, empty
+  state and `FileUpload`.
 - `Readiness`, `BlockerKind`, `NoticeKind` and `NarrowFilter` types.
   `MapScaleControls` takes `scaleLabel`.

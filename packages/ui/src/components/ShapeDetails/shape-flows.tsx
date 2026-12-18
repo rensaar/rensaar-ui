@@ -368,13 +368,25 @@ const REASON = {
   "loop-in-a-hole": "loopInAHole",
 } as const;
 
-export interface OtherDefectProps extends Worded {
-  /** Why, when the app knows. Without one, it says the defect can't be fixed here. */
-  reason?: OtherDefectReason;
+interface OtherDefectActions extends Worded {
   /** Fly the map to the shape. */
   onShow?: () => void;
   onLeaveOut: () => void;
 }
+
+export type OtherDefectProps = OtherDefectActions &
+  (
+    | {
+        /** Why, when the app knows. Without one, it says the defect can't be fixed here. */
+        reason?: Exclude<OtherDefectReason, "loop-in-a-hole">;
+        limit?: never;
+      }
+    | {
+        reason: "loop-in-a-hole";
+        /** The largest loop in a hole, in square metres, that the import removes by itself. */
+        limit: number;
+      }
+  );
 
 /**
  * A defect that can't be repaired here: the only fix is to leave the shape
@@ -382,12 +394,17 @@ export interface OtherDefectProps extends Worded {
  */
 export function OtherDefect({
   reason,
+  limit,
   onShow,
   onLeaveOut,
   labels,
 }: OtherDefectProps) {
   const words = useWords(labels);
   const key = reason ? REASON[reason] : "unknown";
+  const body =
+    key === "loopInAHole"
+      ? words["fix.other.loopInAHole.body"]({ limit: formatArea(limit ?? 0) })
+      : words[`fix.other.${key}.body`];
   return (
     <ShapeProblem
       kind="defect"
@@ -401,7 +418,7 @@ export function OtherDefect({
         </>
       }
     >
-      {words[`fix.other.${key}.body`]}
+      {body}
     </ShapeProblem>
   );
 }

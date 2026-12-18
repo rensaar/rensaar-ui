@@ -133,11 +133,30 @@ export interface SiteWords {
   "fix.other.holeCannotBeCut.title": string;
   "fix.other.holeCannotBeCut.body": string;
   "fix.other.loopInAHole.title": string;
-  "fix.other.loopInAHole.body": string;
+  "fix.other.loopInAHole.body": (slots: { limit: string }) => string;
   "fix.other.unknown.title": string;
   "fix.other.unknown.body": string;
   "fix.voltageNotKnown.title": (slots: { name: string }) => string;
   "fix.voltageNotKnown.body": string;
+  // Site page, upload and confirming
+  "confirmImport.title": string;
+  "confirmImport.body": (slots: { revision: number; file: string }) => string;
+  "confirmImport.revisionNote": string;
+  "confirmImport.cancel": string;
+  "confirmImport.confirm": string;
+  "noSite.title": string;
+  "noSite.body": string;
+  "upload.action": string;
+  "upload.drag": string;
+  "upload.help": (slots: { limit: string }) => string;
+  "upload.over": string;
+  "upload.wrongType": string;
+  "fileProblem.unreadable.title": string;
+  "fileProblem.unreadable.body": string;
+  "fileProblem.noShapes.title": string;
+  "fileProblem.noShapes.body": string;
+  "fileProblem.tooLarge.title": (slots: { limit: string }) => string;
+  "fileProblem.tooLarge.body": (slots: { limit: string }) => string;
 
   // Map, sheet and announcements
   "map.imagery.loading": string;
@@ -350,18 +369,42 @@ export const SITE_WORDS: SiteWords = {
   "fix.other.tooFewCorners.title": "Too few corners.",
   "fix.other.tooFewCorners.body":
     "It has fewer than 3 different corners, so it can’t be an area. Leave it out, or fix it in the file and import it again.",
-  "fix.other.holeCannotBeCut.title": "A hole can’t be cut.",
+  "fix.other.holeCannotBeCut.title": "A hole cannot be cut.",
   "fix.other.holeCannotBeCut.body":
-    "A hole crosses the outer edge, and cutting it there would leave more than one part, or none. Leave it out, or fix it in the file and import it again.",
-  "fix.other.loopInAHole.title": "A hole crosses itself.",
-  "fix.other.loopInAHole.body":
-    "One of its holes crosses itself, which can’t be repaired here. Leave it out, or fix it in the file and import it again.",
+    "A hole crosses the outer edge. Cutting it would divide the land into parts, leave the hole wholly outside the land, or remove the whole area. Leave the shape out, or fix it in the file and import it again.",
+  "fix.other.loopInAHole.title": "A hole cannot be repaired.",
+  "fix.other.loopInAHole.body": ({ limit }) =>
+    `Its edge crosses itself with a loop over ${limit}, or one of its rings has no area. Leave the shape out, or fix it in the file and import it again.`,
   "fix.other.unknown.title": "This shape can’t be used.",
   "fix.other.unknown.body":
     "It has a defect that can’t be fixed here. Leave it out, or fix it in the file and import it again.",
   "fix.voltageNotKnown.title": ({ name }) => `${name}: voltage not known.`,
   "fix.voltageNotKnown.body":
     "It takes the largest AC setback in the table until you give the voltage.",
+  "confirmImport.title": "Confirm this import?",
+  "confirmImport.body": ({ revision, file }) =>
+    `Confirming makes revision ${String(revision)} of the site from ${file}.`,
+  "confirmImport.revisionNote":
+    "A revision never changes. Importing a file, or editing names and facts, makes the next one.",
+  "confirmImport.cancel": "Cancel",
+  "confirmImport.confirm": "Confirm import",
+  "noSite.title": "No site yet",
+  "noSite.body":
+    "The site is the land this project can use: its plots and the obstacles on them. Import a land file to check its shapes on a map before you confirm them.",
+  "upload.action": "Upload a file",
+  "upload.drag": "or drag and drop",
+  "upload.help": ({ limit }) => `KML or KMZ land file, up to ${limit}`,
+  "upload.over": "Drop to upload",
+  "upload.wrongType": "KML or KMZ only",
+  "fileProblem.unreadable.title": "This file cannot be read",
+  "fileProblem.unreadable.body":
+    "It may be damaged, or it may not be a KML or KMZ file. Export the land file again as KML or KMZ, then upload it.",
+  "fileProblem.noShapes.title": "No shapes found in this file",
+  "fileProblem.noShapes.body":
+    "A land file needs at least 1 area, line or point. Export the land file again with its shapes, then upload it.",
+  "fileProblem.tooLarge.title": ({ limit }) => `This file is over ${limit}`,
+  "fileProblem.tooLarge.body": ({ limit }) =>
+    `Choose a KML or KMZ file of ${limit} or less.`,
 
   "map.imagery.loading": "Loading imagery…",
   "map.imagery.failed": "Imagery didn’t load. Shapes are on a plain ground.",
