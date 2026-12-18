@@ -17,7 +17,7 @@ Fixing problems on the map: closing a gap, keeping one part of a loop, and choos
 - **Choose another** puts the map in pick mode:
   - a status chip says "Choose the shape that replaces Plot 2", with **Cancel** (or Escape);
   - the current plot shows dash-dot;
-  - hovering a shape outlines it and tags it with its overlap, "Polygon 0533 · 91%";
+  - hovering a shape outlines it and tags it with its overlap, "Polygon 0533 · 91%", or, for an obstacle drawn as a line or a point, with its largest distance, "Line 0412 · 3.2 m" (Q39, 1 decimal);
   - the shapes list is a way to pick too.
 - Choosing sets the match to that shape, as confirmed. The shape proposed before goes back to no match.
 - One shape can match only one plot or obstacle. A shape already matched shows "Matched to Plot 3" and can't be picked.

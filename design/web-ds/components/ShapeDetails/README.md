@@ -3,7 +3,10 @@
 The details of the selected shape. It uses the Inspector, docked right at `canvas-inspector-width` on desktop; on smaller screens see SiteImportSizes.
 
 ## Sections
-- **Head:** use glyph, name, folder and facts.
+- **Head:** use glyph, name, then folder, kind and size: "Survey 2019 · area · 4.6 ha", "Obstacles · line · 1,840 m", "Trees · point".
+  - Every shape shows its kind and size, marked or not, so the person deciding what to mark sees what the shape is. Both come from the API.
+  - Kind is area, line or point; a line in several parts reads "line in 3 parts · 1,840 m". A point has no size.
+  - The use is not repeated here: the glyph and the Use section say it ("Not marked: it is left out when you confirm.").
   - **Zoom to** flies the map to the shape.
 - **Use:** Plot, Obstacle, Leave out. Not marked shows with none chosen, and "it is left out when you confirm".
 - **Plot:** name, area, perimeter, and what it overlaps.
@@ -29,6 +32,12 @@ A defect of kind `other` comes with a `reason`. It shows as a danger block whose
 - `loop-in-a-hole`;
 - no reason, as a fallback.
 Its only fix is **Leave out**, next to **Show**. While it is open, Plot and Obstacle are disabled in Use, with "Only Leave out is possible while this defect is open." On the map its marker sits on the shape's highest vertex, as it has no single place.
+
+## A mark the shape can't have
+When the API's `marks` leaves out Plot or Obstacle (a point is not a plot, A27; joined points make plots only, Q29), that option in Use stays shown and disabled. A help line under the switch gives the API's reason (`details.markOff.*` in SiteWords), tied to the option with `aria-describedby`. The library never works the reason out from the geometry.
+
+## A match by distance
+An obstacle drawn as a line or a point is matched by distance, up to 10 m (Q39). Its proposal reads "It lies within 3.2 m of the current 132 kV line." in place of the overlap, with the same three actions. The distance has 1 decimal.
 
 ## Words
 - **Nothing selected:** "Nothing selected" and "Select a shape on the map or in the list to see its details." On the desktop this fills the details column; on smaller screens the side panel or sheet shows the list instead.

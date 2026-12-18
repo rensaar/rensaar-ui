@@ -208,6 +208,17 @@ Drawn in v3.12, for parts the library already had: AccountMenu, ThemeSwitch, Num
 
 v3.13 restores the marketing glows, patterns and button sheen that v3.11–v3.12 lost on this page: gradients are written in `components/bundle.css` again (built from colour tokens), and fine-grained values moved from `component` to a new `effect` family so each family stays within this page's 60-token limit.
 
+v3.42: the ShapeDetails head shows kind and size for every shape, marked or not, and no longer repeats "not marked" (new `details.head` and `details.kind.*`).
+
+v3.41 answers the rensaar-ui findings at 3.40.
+
+- Matches by distance (Q39): new `fix.proposedMatch.bodyDistance` and `fix.choosingMatch.bodyDistance`, and the distance goes where the percentage goes.
+- `fix.other.loopInAHole` always takes the import's loop limit (Q51).
+- A disabled mark gets its reason (`details.markOff.*`).
+- Zoom to selection keeps a wider margin than Fit the site.
+- SiteWords lists the Changes view, legend, review bar, SiteSummary and SiteRevisions keys.
+- The SiteSummary card drops the sentence about designs.
+
 v3.40 maps the API's own code `land-file-too-large-unpacked` to `fileProblem.tooLargeUnpacked`; the app no longer tells the two too-large cases apart by the file's size.
 
 v3.39 rewrites `fix.other.tooFewCorners` for Q53 (corners on 1 line) and adds `fileProblem.tooLargeUnpacked`, `.hasEntities` and `.wrongPositions`, with a map from the API's land-file rejections to the keys.
