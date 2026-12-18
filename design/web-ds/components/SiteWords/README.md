@@ -40,6 +40,7 @@ The words of the site components (ShapeList, ShapeDetails, ImportSummary, the fi
 | `summary.hidden` | {n, plural, one {# item in the file is not shown} other {# items in the file are not shown}} | n |
 | `confirm.blocked.title` | {n, plural, one {Resolve # thing before you confirm} other {Resolve # things before you confirm}} | n |
 | `confirm.blocked.body` | {list}. When you confirm, {unmarked, plural, one {# shape not marked} other {# shapes not marked}} will be left out. | list (the blocker lines joined by the catalog’s list format), unmarked |
+| `confirm.leftOut` | {n, plural, one {# shape not marked will be left out.} other {# shapes not marked will be left out.}} | n (a sentence of its own, in the confirm dialog after confirmImport.body and before confirm.removed) |
 | `confirm.removed` | {n, plural, one {# plot or obstacle of the current site will be removed.} other {# plots or obstacles of the current site will be removed.}} | n (a sentence of its own, after confirm.blocked.body or the confirm dialog’s left-out line) |
 | `confirm.outOfDate.title / .body / .action` | This import can’t be confirmed / The site changed after it began. Import the file again to review it against the current site. / Import again | — |
 
