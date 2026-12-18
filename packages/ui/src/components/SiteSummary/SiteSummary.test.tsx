@@ -52,6 +52,37 @@ describe("SiteSummary", () => {
     expect(screen.queryByText(/add up to/)).not.toBeInTheDocument();
   });
 
+  it("says it all in the app's words", () => {
+    render(
+      <SiteSummary
+        shapes={[square("a", "Plot 1"), square("b", "Plot 2"), LINE]}
+        area={12_000}
+        outerEdge={440}
+        selectedIds={["line"]}
+        onShow={vi.fn()}
+        labels={{
+          "site.section.site": "Terrain",
+          "site.section.plots": "Parcelles",
+          "site.area.note": ({ area }) => `Total des parcelles : ${area}`,
+          "site.voltage.title": ({ name }) => `${name} : tension inconnue.`,
+          "site.record.height": "Hauteur",
+          "site.voltage.body": ({ current }) =>
+            `La plus grande marge ${current}.`,
+          "site.show.label": ({ name }) => `Montrer ${name}`,
+        }}
+      />,
+    );
+    expect(screen.getByRole("heading", { name: "Terrain" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Parcelles" })).toBeVisible();
+    expect(screen.getByText("132 kV line : tension inconnue.")).toBeVisible();
+    expect(screen.getByText("Total des parcelles : 2.4 ha")).toBeVisible();
+    expect(screen.getByText("Hauteur")).toBeVisible();
+    expect(screen.getByText("La plus grande marge DC.")).toBeVisible();
+    expect(
+      screen.getAllByRole("button", { name: "Montrer 132 kV line" }),
+    ).not.toHaveLength(0);
+  });
+
   it("selects a plot from its record", async () => {
     const onSelect = vi.fn();
     render(
@@ -144,6 +175,8 @@ describe("SiteRevisions", () => {
         type: "KML",
         size: 38_000,
         coordinateSystem: "WGS 84",
+        accuracy: "±0.5 m",
+        surveyed: "March 2024",
       },
     },
     { number: 2, time: "10 Dec 2026, 11:05", by: "Kavya S.", editedFrom: 1 },
@@ -156,6 +189,28 @@ describe("SiteRevisions", () => {
       /Revision 2.*Current.*Edited from revision 1/,
     );
     expect(second).not.toHaveTextContent("Current");
+  });
+
+  it("says it all in the app's words", () => {
+    render(
+      <SiteRevisions
+        revisions={revisions}
+        onDownload={vi.fn()}
+        labels={{
+          "revisions.title": ({ number }) => `Révision ${String(number)}`,
+          "revisions.noFile": "Aucun fichier",
+          "revisions.note": "Une révision ne change jamais.",
+          "revisions.accuracySurveyed": ({ accuracy, date }) =>
+            `Précision ${accuracy}, relevé en ${date}`,
+        }}
+      />,
+    );
+    const [edited, uploaded] = screen.getAllByRole("listitem");
+    expect(edited).toHaveTextContent(/^Révision 2.*Aucun fichier/);
+    expect(uploaded).toHaveTextContent(
+      "Précision ±0.5 m, relevé en March 2024",
+    );
+    expect(screen.getByText("Une révision ne change jamais.")).toBeVisible();
   });
 
   it("offers the original file only where there is one", async () => {

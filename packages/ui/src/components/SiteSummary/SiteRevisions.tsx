@@ -5,6 +5,7 @@ import { formatFileSize } from "../../lib/format.ts";
 import { Badge } from "../Badge/Badge.tsx";
 import { Button } from "../Button/Button.tsx";
 import { Icon } from "../Icon/Icon.tsx";
+import { type SiteLabels, siteWords } from "../Map/site-words.ts";
 
 /** One version of a site. It never changes. */
 export interface SiteRevision {
@@ -39,6 +40,8 @@ export interface SiteRevisionsProps extends Omit<
   revisions: readonly SiteRevision[];
   /** Give the person the file exactly as it was uploaded, under its own name. */
   onDownload: (revision: SiteRevision) => void;
+  /** The app's words, in place of the defaults: the `revisions.*` keys. */
+  labels?: SiteLabels;
 }
 
 const META = "flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted tabular-nums";
@@ -48,41 +51,51 @@ const SOURCE = "inline-flex min-w-0 items-center gap-1 wrap-anywhere";
 export function SiteRevisions({
   revisions,
   onDownload,
+  labels,
   className,
   ...props
 }: SiteRevisionsProps) {
+  const words = siteWords(labels);
   const newest = [...revisions].sort((a, b) => b.number - a.number);
   return (
     <div
       className={cn("bg-surface font-sans text-md text-default", className)}
       {...props}
     >
-      <ul aria-label="Site revisions">
+      <ul aria-label={words["revisions.label"]}>
         {newest.map((revision, i) => {
           const { number, file, editedFrom } = revision;
-          const facts = file
-            ? [
-                file.accuracy ? `Accuracy ${file.accuracy}` : "",
-                file.surveyed
-                  ? `${file.accuracy ? "surveyed" : "Surveyed"} ${file.surveyed}`
-                  : "",
-              ].filter(Boolean)
-            : [];
+          const source =
+            file?.accuracy && file.surveyed
+              ? words["revisions.accuracySurveyed"]({
+                  accuracy: file.accuracy,
+                  date: file.surveyed,
+                })
+              : file?.accuracy
+                ? words["revisions.accuracy"]({ accuracy: file.accuracy })
+                : file?.surveyed
+                  ? words["revisions.surveyed"]({ date: file.surveyed })
+                  : "";
           return (
             <li
               key={number}
               className="grid gap-0.5 px-4 py-3 not-last:border-b not-last:border-default"
             >
               <div className="flex min-h-control-sm items-center gap-2 font-medium text-strong">
-                Revision {number}
-                {i === 0 ? <Badge tone="brand">Current</Badge> : null}
+                {words["revisions.title"]({ number })}
+                {i === 0 ? (
+                  <Badge tone="brand">{words["revisions.current"]}</Badge>
+                ) : null}
                 {file ? (
                   <Button
                     variant="ghost"
                     size="sm"
                     iconOnly
-                    title="Download the original file"
-                    aria-label={`Download ${file.name}, the original file of revision ${String(number)}`}
+                    title={words["revisions.downloadTip"]}
+                    aria-label={words["revisions.download"]({
+                      file: file.name,
+                      number,
+                    })}
                     className="ml-auto"
                     onClick={() => {
                       onDownload(revision);
@@ -106,27 +119,24 @@ export function SiteRevisions({
                     {file.type} · {formatFileSize(file.size)} ·{" "}
                     {file.coordinateSystem}
                   </span>
-                  {facts.length > 0 ? <span>{facts.join(" · ")}</span> : null}
+                  {source ? <span>{source}</span> : null}
                 </p>
               ) : (
                 <p className={META}>
                   {editedFrom === undefined ? null : (
                     <span className={SOURCE}>
                       <Icon icon={History} size="sm" className="shrink-0" />
-                      Edited from revision {editedFrom}
+                      {words["revisions.edited"]({ number: editedFrom })}
                     </span>
                   )}
-                  <span>No file</span>
+                  <span>{words["revisions.noFile"]}</span>
                 </p>
               )}
             </li>
           );
         })}
       </ul>
-      <p className="px-4 py-3 text-sm text-muted">
-        A revision never changes. Importing a file, or editing names and facts,
-        makes the next one. Designs keep the revision they were made from.
-      </p>
+      <p className="px-4 py-3 text-sm text-muted">{words["revisions.note"]}</p>
     </div>
   );
 }

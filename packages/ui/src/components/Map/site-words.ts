@@ -207,6 +207,62 @@ export interface SiteWords {
   "summary.label": string;
   "details.name": string;
   "details.mixed": string;
+  // SiteSummary
+  "site.tab": string;
+  "site.section.site": string;
+  "site.section.plots": string;
+  "site.section.obstacles": string;
+  "site.area": string;
+  "site.area.note": (slots: { area: string }) => string;
+  "site.outerEdge": string;
+  "site.plots": string;
+  "site.obstacles": string;
+  "site.preview.title": string;
+  "site.preview.switch": string;
+  "site.preview.body": string;
+  "site.plot.perimeter": (slots: { length: string }) => string;
+  "site.plot.holes": Count;
+  "site.plot.overlaps": (slots: { name: string; area: string }) => string;
+  "site.obstacle.height": (slots: { height: string }) => string;
+  "site.voltage.title": Named;
+  "site.voltage.body": (slots: { current: string }) => string;
+  "site.show": string;
+  "site.show.label": Named;
+  "site.editFacts": string;
+  "site.selected.plot": string;
+  "site.selected.obstacle": string;
+  "site.selected.from": (slots: { kind: string; folder: string }) => string;
+  "site.selected.clear": string;
+  "site.record.area": string;
+  "site.record.perimeter": string;
+  "site.record.holes": string;
+  "site.record.none": string;
+  "site.record.overlaps": string;
+  "site.record.type": string;
+  "site.record.length": string;
+  "site.record.height": string;
+  "site.record.width": string;
+  "site.record.voltage": string;
+  "site.record.notKnown": string;
+  "site.record.current": string;
+  "site.record.setback": string;
+  "site.record.setbackDefault": (slots: { what: string }) => string;
+  // SiteRevisions
+  "revisions.tab": string;
+  "revisions.label": string;
+  "revisions.title": (slots: { number: number }) => string;
+  "revisions.current": string;
+  "revisions.downloadTip": string;
+  "revisions.download": (slots: { file: string; number: number }) => string;
+  "revisions.accuracy": (slots: { accuracy: string }) => string;
+  "revisions.surveyed": (slots: { date: string }) => string;
+  "revisions.accuracySurveyed": (slots: {
+    accuracy: string;
+    date: string;
+  }) => string;
+  "revisions.edited": (slots: { number: number }) => string;
+  "revisions.noFile": string;
+  "revisions.note": string;
 }
 
 type Count = (slots: { n: number }) => string;
@@ -488,6 +544,62 @@ export const SITE_WORDS: SiteWords = {
   "summary.label": "Import summary",
   "details.name": "Name",
   "details.mixed": "Mixed",
+  "site.tab": "Site",
+  "site.section.site": "Site",
+  "site.section.plots": "Plots",
+  "site.section.obstacles": "Obstacles",
+  "site.area": "Site area",
+  "site.area.note": ({ area }) =>
+    `Shared land counted once; the plots add up to ${area}`,
+  "site.outerEdge": "Outer edge",
+  "site.plots": "Plots",
+  "site.obstacles": "Obstacles",
+  "site.preview.title": "Buildable-area preview",
+  "site.preview.switch": "Show the buildable-area preview on the map",
+  "site.preview.body": "with the default setbacks. A preview, not a design.",
+  "site.plot.perimeter": ({ length }) => `Perimeter ${length}`,
+  "site.plot.holes": count("# hole", "# holes"),
+  "site.plot.overlaps": ({ name, area }) => `Overlaps ${name} · ${area}`,
+  "site.obstacle.height": ({ height }) => `Height ${height}`,
+  "site.voltage.title": ({ name }) => `${name}: voltage not known.`,
+  "site.voltage.body": ({ current }) =>
+    `It takes the largest ${current} setback in the table until you give the voltage.`,
+  "site.show": "Show",
+  "site.show.label": ({ name }) => `Show ${name}`,
+  "site.editFacts": "Edit names and facts",
+  "site.selected.plot": "Selected plot",
+  "site.selected.obstacle": "Selected obstacle",
+  "site.selected.from": ({ kind, folder }) => `${kind} · from ${folder}`,
+  "site.selected.clear": "Clear selection",
+  "site.record.area": "Area",
+  "site.record.perimeter": "Perimeter",
+  "site.record.holes": "Holes",
+  "site.record.none": "None",
+  "site.record.overlaps": "Overlaps",
+  "site.record.type": "Type",
+  "site.record.length": "Length",
+  "site.record.height": "Height",
+  "site.record.width": "Width",
+  "site.record.voltage": "Voltage",
+  "site.record.notKnown": "Not known",
+  "site.record.current": "Current",
+  "site.record.setback": "Setback",
+  "site.record.setbackDefault": ({ what }) => `Default for ${what}`,
+  "revisions.tab": "Revisions",
+  "revisions.label": "Site revisions",
+  "revisions.title": ({ number }) => `Revision ${String(number)}`,
+  "revisions.current": "Current",
+  "revisions.downloadTip": "Download the original file",
+  "revisions.download": ({ file, number }) =>
+    `Download ${file}, the original file of revision ${String(number)}`,
+  "revisions.accuracy": ({ accuracy }) => `Accuracy ${accuracy}`,
+  "revisions.surveyed": ({ date }) => `Surveyed ${date}`,
+  "revisions.accuracySurveyed": ({ accuracy, date }) =>
+    `Accuracy ${accuracy} · surveyed ${date}`,
+  "revisions.edited": ({ number }) => `Edited from revision ${String(number)}`,
+  "revisions.noFile": "No file",
+  "revisions.note":
+    "A revision never changes. Importing a file, or editing names and facts, makes the next one. Designs keep the revision they were made from.",
 };
 
 /** The defaults, with whatever the app passed in their place. */
