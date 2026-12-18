@@ -19,9 +19,31 @@ import { ImportSummary, ShapeList } from "@rensaar/ui";
   onJoin={join}
   filter={filter}
   onFilterChange={setFilter}
-  summary={<ImportSummary shapes={shapes} onFilter={setFilter} />}
+  readiness={readiness}
+  filteredIds={idsFromTheApi}
+  labels={words}
+  summary={
+    <ImportSummary
+      compact
+      shapes={shapes}
+      readiness={readiness}
+      onFilter={setFilter}
+    />
+  }
 />;
 ```
+
+- The filters are All, Not marked, Plots, Obstacles, Left out and To resolve.
+  The list counts the first five itself. To resolve's count comes from
+  `readiness`, so it shows at once.
+- To resolve and the narrower filters (one blocker or notice kind, from a line
+  of the summary) list the shapes the app's API finds. When the filter changes,
+  fetch them and pass their ids as `filteredIds`; until they come, leave it
+  undefined and placeholder rows show.
+- A narrower filter shows as a chip with a remove button, under To resolve or
+  Not marked, and a line says what it found. Removing it goes back to the button.
+- `labels` gives the words, in the app's language. The defaults are in the
+  SiteWords card: `SITE_WORDS`.
 
 - Give it a height: only the rows in view are drawn, so 15,672 shapes cost a few dozen elements.
 - A click selects one shape and calls `onShow`. The checkbox adds to the selection, and Shift with a click takes the range between.
