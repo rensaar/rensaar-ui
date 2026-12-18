@@ -208,6 +208,8 @@ Drawn in v3.12, for parts the library already had: AccountMenu, ThemeSwitch, Num
 
 v3.13 restores the marketing glows, patterns and button sheen that v3.11–v3.12 lost on this page: gradients are written in `components/bundle.css` again (built from colour tokens), and fine-grained values moved from `component` to a new `effect` family so each family stays within this page's 60-token limit.
 
+v3.48 adds `confirmImport.close` ("Close") to SiteWords, matching @rensaar/ui 3.5.1 (rensaar-ui#95).
+
 v3.47 adds `confirm.leftOut` (rensaar-ui#92, Q26), the left-out sentence on its own for the confirm dialog, and shows the dialog's order on the ImportSummary card.
 
 v3.46 adds the `removed` notice to ImportSummary (rensaar-ui#89, Q55): plots and obstacles of the current site that confirming removes, first in Good to know, with Show on the map. SiteWords adds `summary.notice.removed`, its action and `confirm.removed`.
