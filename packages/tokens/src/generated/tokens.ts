@@ -3,7 +3,7 @@
 /** The design system, and the version these values come from. */
 export const designSystem = {
   "name": "Rensaar Web Design System",
-  "version": "3.43"
+  "version": "3.44"
 } as const;
 
 /** Semantic colours per theme, for charts, canvas and email. In CSS use the theme utilities. */

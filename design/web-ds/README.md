@@ -208,6 +208,8 @@ Drawn in v3.12, for parts the library already had: AccountMenu, ThemeSwitch, Num
 
 v3.13 restores the marketing glows, patterns and button sheen that v3.11–v3.12 lost on this page: gradients are written in `components/bundle.css` again (built from colour tokens), and fine-grained values moved from `component` to a new `effect` family so each family stays within this page's 60-token limit.
 
+v3.44 corrects the Viewer: its head is `color-surface` (v3.43 named a token that does not exist), full screen is asked for on the document so tooltips, menus and KeyboardShortcuts still show, and KeyboardShortcuts may open over it.
+
 v3.43 adds the Viewer (rensaar-ui#83): a full-window, modal surface that shows 1 thing large, with a header that can hide, Back to close and no scrim. KeyboardShortcuts gains a Viewer group, and the Dialog card points to it. No token changed.
 
 v3.42: the ShapeDetails head shows kind and size for every shape, marked or not, and no longer repeats "not marked" (new `details.head` and `details.kind.*`).
