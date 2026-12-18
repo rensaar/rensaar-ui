@@ -390,7 +390,7 @@ export type OtherDefectProps = OtherDefectActions &
 
 /**
  * A defect that can't be repaired here: the only fix is to leave the shape
- * out. Give `ShapeDetails` `onlyLeaveOut` while it is open.
+ * out. Give `ShapeDetails` `marks={[]}` while it is open.
  */
 export function OtherDefect({
   reason,

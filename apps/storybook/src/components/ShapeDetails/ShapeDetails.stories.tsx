@@ -175,7 +175,7 @@ export const Joined = meta.story({
 export const CantBeFixed = meta.story({
   args: {
     shapes: [{ ...shape("polygon-0413"), use: "plot", statuses: ["defect"] }],
-    onlyLeaveOut: true,
+    marks: [],
     problems: (
       <OtherDefect
         reason="hole-cannot-be-cut"

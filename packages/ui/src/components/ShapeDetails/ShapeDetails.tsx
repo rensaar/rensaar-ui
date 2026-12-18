@@ -60,6 +60,11 @@ import {
 } from "./obstacle-facts.ts";
 import { ShapeProblem } from "./ShapeProblem.tsx";
 
+/** A mark the API may allow a shape: its `marks`. */
+export type ShapeMark = "plot" | "obstacle";
+
+const BOTH: readonly ShapeMark[] = ["plot", "obstacle"];
+
 export interface ShapeDetailsProps extends Omit<
   InspectorProps,
   "children" | "sheet" | "open" | "defaultOpen" | "onOpenChange" | "onChange"
@@ -82,8 +87,16 @@ export interface ShapeDetailsProps extends Omit<
   /** For a plot joined from points and not accepted yet: a `JoinedPlot`. */
   joined?: ReactNode;
   /**
+   * The marks the shapes may have, from the API's `marks`. Each one missing is
+   * turned off in Use. With neither, only Leave out is possible, and it says
+   * so. Default both.
+   */
+  marks?: readonly ShapeMark[];
+  /**
    * An open defect that can't be fixed here, such as an `OtherDefect`: Plot
    * and Obstacle are turned off, and only Leave out is possible.
+   *
+   * Deprecated: pass `marks={[]}`. It is removed in the next major version.
    */
   onlyLeaveOut?: boolean;
   /** The app's words, in place of the defaults in the SiteWords card. */
@@ -146,7 +159,8 @@ export function ShapeDetails({
   problems,
   match,
   joined,
-  onlyLeaveOut = false,
+  marks = BOTH,
+  onlyLeaveOut: leaveOutOnly = false,
   labels,
   ref,
   onFocus,
@@ -158,6 +172,7 @@ export function ShapeDetails({
   // rather than going back to the top of the page.
   const root = useRef<HTMLElement>(null);
   const words = useMemo(() => siteWords(labels), [labels]);
+  const can = new Set<ShapeMark>(leaveOutOnly ? [] : marks);
   const inside = useRef(false);
   useLayoutEffect(() => {
     if (inside.current && document.activeElement === document.body)
@@ -254,14 +269,14 @@ export function ShapeDetails({
               >
                 <Segment
                   value="plot"
-                  disabled={onlyLeaveOut}
+                  disabled={!can.has("plot")}
                   className="flex-1"
                 >
                   {words["details.plot"]}
                 </Segment>
                 <Segment
                   value="obstacle"
-                  disabled={onlyLeaveOut}
+                  disabled={!can.has("obstacle")}
                   className="flex-1"
                 >
                   {words["details.obstacle"]}
@@ -270,7 +285,7 @@ export function ShapeDetails({
                   {words["details.leaveOut"]}
                 </Segment>
               </SegmentedControl>
-              {onlyLeaveOut ? (
+              {can.size === 0 ? (
                 <p className="text-sm text-muted">
                   {words["details.onlyLeaveOut"]}
                 </p>

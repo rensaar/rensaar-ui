@@ -31,7 +31,8 @@ import { OpenBoundary, ShapeDetails } from "@rensaar/ui";
 - Pass every selected shape. With several, a field shows what they share, or "Mixed".
 - The fields follow the obstacle's type: a width for a road, stream or canal drawn as a line, a voltage and AC or DC for a transmission line. Height is always asked for.
 - A line drawn in parts (a `MultiLineString`) is one shape: "line in 3 parts · 1,840 m", with the length of every part.
-- A defect that can't be fixed here, such as an `OtherDefect`, leaves Leave out as the only way on: pass `onlyLeaveOut` while it is open, and Plot and Obstacle are turned off.
+- `marks` takes the marks the shapes may have, from the API's `marks`. Each one missing is turned off in Use: a point can't be a plot, and joined points can't be an obstacle.
+- A defect that can't be fixed here, such as an `OtherDefect`, leaves Leave out as the only way on: pass `marks={[]}` while it is open. Plot and Obstacle are turned off, and it says why. `onlyLeaveOut` does the same, and is deprecated: it is removed in the next major version.
 - `labels` on `ShapeDetails` and on each fix gives the words, in the app's language. The defaults are in the SiteWords card: `SITE_WORDS`.
 - `onChange` gets only the facts that changed. A key with an undefined value clears that fact. Changing the type clears the facts that no longer apply, says so, and offers Undo.
 

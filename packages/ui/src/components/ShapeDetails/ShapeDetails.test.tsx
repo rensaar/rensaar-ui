@@ -233,6 +233,19 @@ it("names its fields, and what differs, in the app's words", () => {
   expect(screen.queryByText("Mixed")).not.toBeInTheDocument();
 });
 
+it("turns off each mark the shape can't have", () => {
+  render(
+    <ShapeDetails
+      shapes={[{ ...LINE, use: "unmarked" }]}
+      onChange={vi.fn()}
+      marks={["obstacle"]}
+    />,
+  );
+  expect(screen.getByRole("radio", { name: "Plot" })).toBeDisabled();
+  expect(screen.getByRole("radio", { name: "Obstacle" })).toBeEnabled();
+  expect(screen.getByRole("radio", { name: "Leave out" })).toBeEnabled();
+});
+
 describe("a defect that can't be fixed here", () => {
   it("says why, and leaves only Leave out", async () => {
     const user = userEvent.setup();
