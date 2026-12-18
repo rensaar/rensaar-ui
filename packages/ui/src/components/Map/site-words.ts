@@ -164,6 +164,7 @@ export interface SiteWords {
   "confirmImport.revisionNote": string;
   "confirmImport.cancel": string;
   "confirmImport.confirm": string;
+  "confirmImport.close": string;
   "noSite.title": string;
   "noSite.body": string;
   "upload.action": string;
@@ -525,6 +526,7 @@ export const SITE_WORDS: SiteWords = {
     "A revision never changes. Importing a file, or editing names and facts, makes the next one.",
   "confirmImport.cancel": "Cancel",
   "confirmImport.confirm": "Confirm import",
+  "confirmImport.close": "Close",
   "noSite.title": "No site yet",
   "noSite.body":
     "The site is the land this project can use: its plots and the obstacles on them. Import a land file to check its shapes on a map before you confirm them.",

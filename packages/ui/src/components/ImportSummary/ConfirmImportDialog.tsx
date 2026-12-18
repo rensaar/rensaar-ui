@@ -63,7 +63,7 @@ export function ConfirmImportDialog({
     <Dialog open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
       {children}
       <DialogContent size="sm">
-        <DialogHeader>
+        <DialogHeader closeLabel={words["confirmImport.close"]}>
           <DialogTitle>{words["confirmImport.title"]}</DialogTitle>
         </DialogHeader>
         <DialogBody>
