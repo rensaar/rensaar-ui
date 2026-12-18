@@ -16,6 +16,8 @@ export interface SiteWords {
   "summary.blocker.noType": Count;
   "summary.blocker.noHeight": Count;
   "summary.blockers.none": string;
+  "summary.notice.removed": Count;
+  "summary.notice.removed.action": string;
   "summary.notice.splitPlot": Count;
   "summary.notice.lineToCheck": Count;
   "summary.notice.joinedPlot": Count;
@@ -28,6 +30,7 @@ export interface SiteWords {
     list: readonly string[];
     unmarked: number;
   }) => string;
+  "confirm.removed": Count;
   "confirm.outOfDate.title": string;
   "confirm.outOfDate.body": string;
   "confirm.outOfDate.action": string;
@@ -325,6 +328,11 @@ export const SITE_WORDS: SiteWords = {
     "# obstacles without a height",
   ),
   "summary.blockers.none": "Nothing stops the confirmation",
+  "summary.notice.removed": count(
+    "# plot or obstacle will be removed from the site",
+    "# plots or obstacles will be removed from the site",
+  ),
+  "summary.notice.removed.action": "Show on the map",
   "summary.notice.splitPlot": count(
     "# piece of a split plot is not marked",
     "# pieces of split plots are not marked",
@@ -353,6 +361,10 @@ export const SITE_WORDS: SiteWords = {
   ),
   "confirm.blocked.body": ({ list, unmarked }) =>
     `${lists.format(list)}. When you confirm, ${plural(unmarked, "# shape not marked", "# shapes not marked")} will be left out.`,
+  "confirm.removed": count(
+    "# plot or obstacle of the current site will be removed.",
+    "# plots or obstacles of the current site will be removed.",
+  ),
   "confirm.outOfDate.title": "This import can’t be confirmed",
   "confirm.outOfDate.body":
     "The site changed after it began. Import the file again to review it against the current site.",

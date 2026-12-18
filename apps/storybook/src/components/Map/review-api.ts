@@ -9,7 +9,12 @@ import type {
 // What the app's API answers about a draft. The library shows it and works
 // none of it out; the stories and the demo page ask here instead.
 
-type Kind = Exclude<BlockerKind | NoticeKind, "out-of-date" | "no-plot">;
+// A removed plot or obstacle has no shape in the draft: the API counts it
+// from the changes list, so the demo is told how many.
+type Kind = Exclude<
+  BlockerKind | NoticeKind,
+  "out-of-date" | "no-plot" | "removed"
+>;
 
 const used = (shape: SiteShape) =>
   shape.use === "plot" || shape.use === "obstacle";
@@ -52,7 +57,7 @@ const count = (shapes: readonly SiteShape[], kind: Kind) =>
 /** What stops the confirmation, and what is good to know. */
 export function readinessOf(
   shapes: readonly SiteShape[],
-  { outOfDate = false } = {},
+  { outOfDate = false, removed = 0 } = {},
 ): Readiness {
   const plots = shapes.some((shape) => shape.use === "plot");
   return {
@@ -61,10 +66,10 @@ export function readinessOf(
       ...(plots ? [] : [{ kind: "no-plot" as const, count: 1 }]),
       ...BLOCKERS.map((kind) => ({ kind, count: count(shapes, kind) })),
     ].filter(({ count }) => count > 0),
-    notices: NOTICES.map((kind) => ({
-      kind,
-      count: count(shapes, kind),
-    })).filter(({ count }) => count > 0),
+    notices: [
+      { kind: "removed" as const, count: removed },
+      ...NOTICES.map((kind) => ({ kind, count: count(shapes, kind) })),
+    ].filter(({ count }) => count > 0),
   };
 }
 

@@ -67,7 +67,7 @@ const meta = preview.meta({
   render: (args) => <Example {...args} />,
 });
 
-const whole = readinessOf(WHOLE_FILE);
+const whole = readinessOf(WHOLE_FILE, { removed: 2 });
 const summary = (
   <ImportSummary
     compact

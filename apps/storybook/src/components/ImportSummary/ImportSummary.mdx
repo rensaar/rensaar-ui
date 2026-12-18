@@ -22,6 +22,7 @@ const readiness: Readiness = await api.readiness(draftId);
   hiddenItems={hiddenItems}
   blocked={triedTooSoon}
   onFilter={showOnly}
+  onShowRemoved={showRemovedOnMap}
   onImportAgain={importAgain}
   labels={words}
 />;
@@ -36,6 +37,17 @@ const readiness: Readiness = await api.readiness(draftId);
   to the `ShapeList`, and fetch the shapes behind it from the API. "Out of date"
   and "No plot" have no shapes and are not links.
 - A joined plot not accepted is a notice, never a blocker.
+- Notices are listed in a fixed order: removed, split plots, lines to check,
+  joined plots, not marked.
+- `removed` counts the plots and obstacles of the current site that confirming
+  removes. It is a notice, never a blocker. The draft has no shape for them, so
+  its line is plain text, with Show on the map below it. `onShowRemoved` is
+  that link: switch the map to Changes and fit it to the removed ones, taking
+  which ones from the changes list (`kind=removed`). Without it, there is no
+  link.
+- When the count of removed ones is above 0, the Confirm alert adds a sentence
+  of its own after the "left out" one. Your confirm dialog adds the same
+  sentence, `confirm.removed`, after its own left-out line, never joined to it.
 - `compact` is for the shapes panel: Good to know and Not shown fold into one
   closed line each. On its own the summary shows them open.
 - `hiddenItems` are the things in the file that the map doesn't draw. A link is
@@ -46,6 +58,9 @@ const readiness: Readiness = await api.readiness(draftId);
 **Do** leave Confirm enabled. When it is pressed too soon, set `blocked` and
 move the focus to the summary: it says what is left, or, when the site changed,
 offers Import again.
+
+**Don't** work out which plots and obstacles are removed, or how many: take
+the count from `readiness` and which ones from the changes list.
 
 **Don't** add the counts up in the page for a "to resolve" link: add up the
 blockers' counts the API gave.

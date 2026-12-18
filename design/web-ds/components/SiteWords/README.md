@@ -30,6 +30,8 @@ The words of the site components (ShapeList, ShapeDetails, ImportSummary, the fi
 | `summary.blocker.noType` | {n, plural, one {# obstacle without a type} other {# obstacles without a type}} | n |
 | `summary.blocker.noHeight` | {n, plural, one {# obstacle without a height} other {# obstacles without a height}} | n |
 | `summary.blockers.none` | Nothing stops the confirmation | — |
+| `summary.notice.removed` | {n, plural, one {# plot or obstacle will be removed from the site} other {# plots or obstacles will be removed from the site}} | n |
+| `summary.notice.removed.action` | Show on the map | — |
 | `summary.notice.splitPlot` | {n, plural, one {# piece of a split plot is not marked} other {# pieces of split plots are not marked}} | n |
 | `summary.notice.lineToCheck` | {n, plural, one {# transmission line to check} other {# transmission lines to check}} | n |
 | `summary.notice.joinedPlot` | {n, plural, one {# joined plot not accepted, so left out} other {# joined plots not accepted, so left out}} | n |
@@ -38,6 +40,7 @@ The words of the site components (ShapeList, ShapeDetails, ImportSummary, the fi
 | `summary.hidden` | {n, plural, one {# item in the file is not shown} other {# items in the file are not shown}} | n |
 | `confirm.blocked.title` | {n, plural, one {Resolve # thing before you confirm} other {Resolve # things before you confirm}} | n |
 | `confirm.blocked.body` | {list}. When you confirm, {unmarked, plural, one {# shape not marked} other {# shapes not marked}} will be left out. | list (the blocker lines joined by the catalog’s list format), unmarked |
+| `confirm.removed` | {n, plural, one {# plot or obstacle of the current site will be removed.} other {# plots or obstacles of the current site will be removed.}} | n (a sentence of its own, after confirm.blocked.body or the confirm dialog’s left-out line) |
 | `confirm.outOfDate.title / .body / .action` | This import can’t be confirmed / The site changed after it began. Import the file again to review it against the current site. / Import again | — |
 
 ### ShapeList filters (key `filter.<filter>.chip / .found / .empty / .match`)
