@@ -395,7 +395,21 @@ export function themeCss(m: Model): string {
   );
   set(
     "spacing-canvas-above-tools",
-    "calc(var(--rw-space-3) * 2 + var(--rw-target-touch))",
+    "calc(var(--rw-space-3) + max(var(--rw-space-3), var(--canvas-inset-bottom, 0px)) + var(--rw-target-touch))",
+  );
+  // A canvas's tools keep space-3 from its edges, or the safe area where a
+  // canvas fills the window (canvas-insets-safe, in a Viewer).
+  set(
+    "spacing-canvas-edge-left",
+    "max(var(--rw-space-3), var(--canvas-inset-left, 0px))",
+  );
+  set(
+    "spacing-canvas-edge-right",
+    "max(var(--rw-space-3), var(--canvas-inset-right, 0px))",
+  );
+  set(
+    "spacing-canvas-edge-bottom",
+    "max(var(--rw-space-3), var(--canvas-inset-bottom, 0px))",
   );
   set(
     "spacing-canvas-beside-inspector",
@@ -442,6 +456,13 @@ export function themeCss(m: Model): string {
   );
   set("grid-template-rows-sheet-half", "minmax(0, 52fr) minmax(0, 48fr)");
   set("grid-template-rows-sheet-full", "minmax(0, 1fr) minmax(0, 3fr)");
+  // The Viewer's head: title, quiet text, actions and close on one line; under
+  // 600 px of its width, title and close over quiet text and actions.
+  set(
+    "grid-template-columns-viewer-head",
+    "minmax(0, auto) minmax(0, 1fr) auto auto",
+  );
+  set("grid-template-columns-viewer-head-narrow", "minmax(0, 1fr) auto");
   // The marketing footer: the brand, then three columns of links.
   ref("grid-template-columns-footer", "grid-footer");
   each("effect", (n) => (n.startsWith("opacity-") ? n : undefined));
@@ -952,6 +973,27 @@ export function themeCss(m: Model): string {
     "/* Bottom padding that clears a phone's home indicator. */",
     "@utility pb-safe {",
     "  padding-bottom: max(var(--rw-space-4), env(safe-area-inset-bottom));",
+    "}",
+    "/* A head over the whole window: clear of a phone's notch and rounded corners. */",
+    "@utility pt-safe {",
+    "  padding-top: max(var(--rw-space-3), env(safe-area-inset-top));",
+    "}",
+    "@utility px-safe {",
+    "  padding-left: max(var(--rw-space-4), env(safe-area-inset-left));",
+    "  padding-right: max(var(--rw-space-4), env(safe-area-inset-right));",
+    "}",
+    "/* Pinned to the top right of the whole window, inside the safe area. */",
+    "@utility top-safe {",
+    "  top: max(var(--rw-space-3), env(safe-area-inset-top));",
+    "}",
+    "@utility right-safe {",
+    "  right: max(var(--rw-space-3), env(safe-area-inset-right));",
+    "}",
+    "/* A canvas over the whole window: its tools move in by the safe area. */",
+    "@utility canvas-insets-safe {",
+    "  --canvas-inset-left: env(safe-area-inset-left);",
+    "  --canvas-inset-right: env(safe-area-inset-right);",
+    "  --canvas-inset-bottom: env(safe-area-inset-bottom);",
     "}",
     "/* A pinned table column: a line and a shadow on its right edge only. */",
     "@utility pin-edge {",
