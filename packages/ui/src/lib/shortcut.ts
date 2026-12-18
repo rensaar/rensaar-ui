@@ -29,17 +29,23 @@ const WORDS: Partial<Record<string, string>> = {
 };
 const ORDER = ["Ctrl", "Alt", "Shift"];
 
+/** Keys whose names have a space in them, which isn't a step here. */
+const NAMED = /Page (Up|Down)/g;
+
 /**
- * "⇧⌘Z" as its caps, one for each key, and "G S" as two steps. Elsewhere than
- * on Apple's keyboards the symbols become words: Ctrl, Shift, Z.
+ * "⇧⌘Z" as its caps, one for each key, and "G S" as two steps. "Page Up" and
+ * "Page Down" are one key each. Elsewhere than on Apple's keyboards the
+ * symbols become words: Ctrl, Shift, Z.
  */
 export function keyCaps(keys: string, platform: KeyPlatform): string[][] {
   return keys
+    .replace(NAMED, "Page\u00A0$1")
     .split(" ")
     .filter(Boolean)
     .map((step) => {
       const caps = (step.match(SYMBOL) ?? []).map(
-        (key) => key.charAt(0).toUpperCase() + key.slice(1),
+        (key) =>
+          key.charAt(0).toUpperCase() + key.slice(1).replace("\u00A0", " "),
       );
       if (platform === "apple") return caps;
       const words = [...new Set(caps.map((key) => WORDS[key] ?? key))];
