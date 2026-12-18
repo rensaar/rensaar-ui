@@ -125,7 +125,10 @@ describe("ShapeDetails", () => {
   });
 
   it("says a line drawn in parts is one line, and how long all of it is", () => {
-    const [start, end] = LINE.geometry.coordinates as [number, number][];
+    const [start, end] = LINE.geometry.coordinates as [
+      [number, number],
+      [number, number],
+    ];
     setup([
       {
         ...LINE,
