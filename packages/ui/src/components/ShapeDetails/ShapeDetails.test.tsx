@@ -360,7 +360,19 @@ describe("a defect that can't be fixed here", () => {
       <OtherDefect reason="loop-in-a-hole" limit={1} onLeaveOut={vi.fn()} />,
     );
     expect(
-      screen.getByText(/^Its edge crosses itself with a loop over 1 m², /),
+      screen.getByText(
+        "Its edge crosses itself with a loop over 1 m². Leave the shape out, or fix it in the file and import it again.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("says a hole encloses no area when the API sends no limit", () => {
+    render(<OtherDefect reason="loop-in-a-hole" onLeaveOut={vi.fn()} />);
+    expect(screen.getByText("A hole cannot be repaired.")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Its edge encloses no area, so it cannot be cut out of the land. Leave the shape out, or fix it in the file and import it again.",
+      ),
     ).toBeInTheDocument();
   });
 });

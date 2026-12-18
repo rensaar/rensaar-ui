@@ -148,6 +148,8 @@ export interface SiteWords {
   "fix.other.holeCannotBeCut.body": string;
   "fix.other.loopInAHole.title": string;
   "fix.other.loopInAHole.body": (slots: { limit: string }) => string;
+  "fix.other.loopInAHole.noArea.title": string;
+  "fix.other.loopInAHole.noArea.body": string;
   "fix.other.unknown.title": string;
   "fix.other.unknown.body": string;
   "fix.voltageNotKnown.title": (slots: { name: string }) => string;
@@ -489,7 +491,10 @@ export const SITE_WORDS: SiteWords = {
     "A hole crosses the outer edge. Cutting it would divide the land into parts, leave the hole wholly outside the land, or remove the whole area. Leave the shape out, or fix it in the file and import it again.",
   "fix.other.loopInAHole.title": "A hole cannot be repaired.",
   "fix.other.loopInAHole.body": ({ limit }) =>
-    `Its edge crosses itself with a loop over ${limit}, or one of its rings has no area. Leave the shape out, or fix it in the file and import it again.`,
+    `Its edge crosses itself with a loop over ${limit}. Leave the shape out, or fix it in the file and import it again.`,
+  "fix.other.loopInAHole.noArea.title": "A hole cannot be repaired.",
+  "fix.other.loopInAHole.noArea.body":
+    "Its edge encloses no area, so it cannot be cut out of the land. Leave the shape out, or fix it in the file and import it again.",
   "fix.other.unknown.title": "This shape can’t be used.",
   "fix.other.unknown.body":
     "It has a defect that can’t be fixed here. Leave it out, or fix it in the file and import it again.",

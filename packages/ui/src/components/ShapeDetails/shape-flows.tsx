@@ -383,7 +383,6 @@ export type OtherDefectReason =
 const REASON = {
   "too-few-corners": "tooFewCorners",
   "hole-cannot-be-cut": "holeCannotBeCut",
-  "loop-in-a-hole": "loopInAHole",
 } as const;
 
 interface OtherDefectActions extends Worded {
@@ -401,8 +400,12 @@ export type OtherDefectProps = OtherDefectActions &
       }
     | {
         reason: "loop-in-a-hole";
-        /** The largest loop in a hole, in square metres, that the import removes by itself. */
-        limit: number;
+        /**
+         * The largest loop in a hole, in square metres, that the import
+         * removes by itself, as the API sends it. Without one, the hole's
+         * edge encloses no area. Never fill one in.
+         */
+        limit?: number;
       }
   );
 
@@ -418,15 +421,26 @@ export function OtherDefect({
   labels,
 }: OtherDefectProps) {
   const words = useWords(labels);
-  const key = reason ? REASON[reason] : "unknown";
-  const body =
-    key === "loopInAHole"
-      ? words["fix.other.loopInAHole.body"]({ limit: formatArea(limit ?? 0) })
-      : words[`fix.other.${key}.body`];
+  const [title, body] = ((): [string, string] => {
+    if (reason !== "loop-in-a-hole") {
+      const key = reason ? REASON[reason] : "unknown";
+      return [words[`fix.other.${key}.title`], words[`fix.other.${key}.body`]];
+    }
+    // With no limit from the API, the hole's edge encloses no area.
+    if (limit === undefined)
+      return [
+        words["fix.other.loopInAHole.noArea.title"],
+        words["fix.other.loopInAHole.noArea.body"],
+      ];
+    return [
+      words["fix.other.loopInAHole.title"],
+      words["fix.other.loopInAHole.body"]({ limit: formatArea(limit) }),
+    ];
+  })();
   return (
     <ShapeProblem
       kind="defect"
-      title={words[`fix.other.${key}.title`]}
+      title={title}
       actions={
         <>
           <Show onShow={onShow} />
