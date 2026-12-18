@@ -1,4 +1,10 @@
-import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type KeyboardEvent,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   Button,
   ChoosingMatch,
@@ -13,7 +19,6 @@ import {
   DialogTitle,
   Field,
   ImportSummary,
-  importTotals,
   JoinedPlot,
   type MapPick,
   type MapPreview,
@@ -39,6 +44,7 @@ import {
   ToastViewport,
 } from "@rensaar/ui";
 import { Trash2 } from "lucide-react";
+import { idsFor, readinessOf } from "../components/Map/review-api";
 import {
   CLOSING,
   FILE,
@@ -75,10 +81,11 @@ const percent = (id: string) =>
 const count = (n: number, one: string) =>
   `${n.toLocaleString("en-IN")} ${n === 1 ? one : `${one}s`}`;
 
-const REPAIRS: Readonly<Record<string, string>> = {
-  "plot-1": "a 0.6 m² loop was removed where the boundary crossed itself.",
-  "polygon-0412": "the boundary was closed with a straight line of 140 m.",
-  "plot-4": "one part was kept where the boundary crossed itself.",
+const REPAIRS: Readonly<
+  Record<string, ComponentProps<typeof RepairDone>["repair"]>
+> = {
+  "plot-1": { kind: "loop", area: 0.6 },
+  "polygon-0412": { kind: "gap", gap: 140 },
 };
 
 export interface SiteReviewProps {
@@ -114,7 +121,8 @@ export function SiteReview({
 
   const selected = shapes.filter((shape) => selectedIds.includes(shape.id));
   const [only] = selected.length === 1 ? selected : [];
-  const { blockers, counts } = importTotals(shapes);
+  const readiness = readinessOf(shapes);
+  const toResolve = readiness.blockers.reduce((n, { count }) => n + count, 0);
 
   useEffect(() => {
     if (tries > 0) summary.current?.focus();
@@ -348,6 +356,7 @@ export function SiteReview({
     />
   ) : repaired ? (
     <RepairDone
+      repair={REPAIRS[repaired.id]}
       onShow={show}
       onUndo={() => {
         const was = before.get(repaired.id);
@@ -363,7 +372,7 @@ export function SiteReview({
           );
       }}
     >
-      {REPAIRS[repaired.id] ?? "the boundary was closed."}
+      Repaired: one part was kept where the boundary crossed itself.
     </RepairDone>
   ) : undefined;
 
@@ -446,7 +455,7 @@ export function SiteReview({
             description={`${FILE} · ${count(shapes.length, "shape")}`}
             backLabel="Back to the project. The draft is kept"
             onBack={() => undefined}
-            toResolve={blockers.length}
+            toResolve={toResolve}
             onToResolve={toSummary}
             secondary={{
               label: "Discard",
@@ -459,7 +468,7 @@ export function SiteReview({
               label: "Confirm import",
               shortLabel: "Confirm",
               onClick: () => {
-                if (blockers.length > 0) toSummary();
+                if (toResolve > 0) toSummary();
                 else setDialog("confirm");
               },
             }}
@@ -526,15 +535,18 @@ export function SiteReview({
                 view={view}
                 filter={filter}
                 onFilterChange={setFilter}
+                readiness={readiness}
+                filteredIds={idsFor(shapes, filter)}
                 pick={pickWith((s) =>
                   s.id === "plot-3" ? "Matched to Plot 3" : percent(s.id),
                 )}
                 summary={
                   <ImportSummary
                     ref={summary}
+                    compact
                     shapes={shapes}
+                    readiness={readiness}
                     hiddenItems={NOT_SHOWN}
-                    defaultHiddenOpen={false}
                     blocked={blocked}
                     onFilter={showOnly}
                   />
@@ -605,10 +617,15 @@ export function SiteReview({
             <DialogBody>
               <DialogDescription>
                 It makes site revision 4, with{" "}
-                {counts
-                  .slice(1, 3)
-                  .map((c) => `${c.count} ${c.label}`)
-                  .join(" and ")}
+                {count(
+                  shapes.filter((shape) => shape.use === "plot").length,
+                  "plot",
+                )}{" "}
+                and{" "}
+                {count(
+                  shapes.filter((shape) => shape.use === "obstacle").length,
+                  "obstacle",
+                )}
                 . Shapes not marked are left out.
               </DialogDescription>
             </DialogBody>

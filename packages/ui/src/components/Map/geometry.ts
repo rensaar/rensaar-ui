@@ -13,7 +13,7 @@ const rad = (degrees: number) => (degrees * Math.PI) / 180;
 export function rings(geometry: ShapeGeometry): readonly MapPosition[][] {
   if (geometry.type === "Point") return [[geometry.coordinates]];
   if (geometry.type === "LineString") return [[...geometry.coordinates]];
-  return geometry.coordinates.map((ring) => [...ring]);
+  return geometry.coordinates.map((part) => [...part]);
 }
 
 export function boundsOf(geometries: readonly ShapeGeometry[]): Bounds | null {
@@ -143,8 +143,21 @@ function insideOf(geometry: ShapeGeometry & { type: "Polygon" }): MapPosition {
 export function anchorOf(geometry: ShapeGeometry): MapPosition {
   if (geometry.type === "Point") return geometry.coordinates;
   if (geometry.type === "LineString") return middleOf(geometry.coordinates);
+  if (geometry.type === "MultiLineString")
+    return middleOf(longestOf(geometry.coordinates));
   return insideOf(geometry);
 }
+
+/** Metres along one line. */
+export const lineLength = (line: readonly MapPosition[]): number =>
+  line.slice(1).reduce((sum, to, i) => sum + distance(line[i] ?? to, to), 0);
+
+/** The longest part of a line drawn in parts, where its label goes. */
+const longestOf = (parts: readonly (readonly MapPosition[])[]) =>
+  parts.reduce<readonly MapPosition[]>(
+    (best, part) => (lineLength(part) > lineLength(best) ? part : best),
+    [],
+  );
 
 /** The highest corner of an area, and of those the one furthest right. */
 export function cornerOf(geometry: ShapeGeometry): MapPosition {

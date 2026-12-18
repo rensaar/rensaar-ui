@@ -108,7 +108,7 @@ export const SelectingWithKeys = meta.story({
     await userEvent.keyboard("]");
     await says("Plot 3, plot, 1.3 ha");
     await userEvent.keyboard("{Enter}");
-    await isNamed("Site map, 18 shapes, Plot 3 selected");
+    await isNamed("Site map, 18 shapes, 1 selected");
     await userEvent.keyboard("[[");
     await says("BP-03, not marked");
 
@@ -122,7 +122,7 @@ export const SelectingWithKeys = meta.story({
       expect(tool("Pan")).toHaveAttribute("aria-pressed", "true"),
     );
     await userEvent.keyboard("{Escape}");
-    await isNamed("Site map, 18 shapes, Plot 3 selected");
+    await isNamed("Site map, 18 shapes, 1 selected");
     await userEvent.keyboard("{Escape}");
     await isNamed("Site map, 18 shapes");
     await says("Nothing selected");

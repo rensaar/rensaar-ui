@@ -41,6 +41,7 @@ import {
 } from "../SegmentedControl/SegmentedControl.tsx";
 import { MapScaleControls } from "../ZoomControls/ZoomControls.tsx";
 import { describeShape, formatCount } from "./describe.ts";
+import { type SiteLabels, siteWords } from "./site-words.ts";
 import { fitPadding } from "./fit-padding.ts";
 import {
   anchorOf,
@@ -116,8 +117,6 @@ export interface SiteMapProps extends Omit<
   shapes: readonly SiteShape[];
   selectedIds: readonly string[];
   onSelectedIdsChange: (ids: string[]) => void;
-  /** Names the map. Default "Site map". */
-  label?: string;
   /** Pan and Select area. Off where people only look. Default true. */
   tools?: boolean;
   /** The tool in use, when the page needs to know or to change it. */
@@ -151,10 +150,13 @@ export interface SiteMapProps extends Omit<
    */
   toasts?: ReactNode;
   /**
-   * What people can still do where the browser can't show a map. Default
-   * "Every shape is in the list. You can mark, fix and confirm from there."
+   * What people can still do where the browser can't show a map, where it
+   * differs from `map.noMap.body`: on a site page, "The site’s figures and
+   * revisions are in the panel."
    */
   noMapDescription?: string;
+  /** The app's words, in place of the defaults in the SiteWords card. */
+  labels?: SiteLabels;
   /** Something that just happened, for screen readers: "312 shapes marked as left out." */
   announcement?: string;
   mapRef?: Ref<SiteMapHandle>;
@@ -222,7 +224,6 @@ export function SiteMap({
   shapes,
   selectedIds,
   onSelectedIdsChange,
-  label = "Site map",
   tools = true,
   tool: toolProp,
   onToolChange,
@@ -237,13 +238,15 @@ export function SiteMap({
   preview,
   bar,
   toasts,
-  noMapDescription = "Every shape is in the list. You can mark, fix and confirm from there.",
+  noMapDescription,
+  labels,
   announcement,
   mapRef,
   className,
   ref,
   ...props
 }: SiteMapProps) {
+  const words = useMemo(() => siteWords(labels), [labels]);
   const own = useRef<HTMLDivElement>(null);
   const mergedRef = useMergedRefs(own, ref);
   const surface = useRef<HTMLDivElement>(null);
@@ -791,17 +794,10 @@ export function SiteMap({
       setSaid(summary || "Nothing selected");
   }
 
-  const name = [
-    label,
-    `${formatCount(shapes.length)} ${shapes.length === 1 ? "shape" : "shapes"}`,
-    only
-      ? `${only.name} selected`
-      : counted > 0
-        ? `${formatCount(counted)} selected`
-        : undefined,
-  ]
-    .filter(Boolean)
-    .join(", ");
+  const name = words["map.label"]({
+    n: shapes.length,
+    selected: only ? 1 : counted > 0 ? counted : undefined,
+  });
 
   const zoom = camera?.zoom ?? 0;
   const latitude = camera?.latitude ?? 0;
@@ -829,15 +825,15 @@ export function SiteMap({
       <div
         ref={mergedRef}
         role="region"
-        aria-label={label}
+        aria-label={name}
         className={frame}
         {...props}
       >
         <div className="absolute inset-0 grid place-items-center overflow-y-auto">
           <EmptyState
             icon={MonitorX}
-            title="This browser can’t show the map"
-            description={noMapDescription}
+            title={words["map.noMap.title"]}
+            description={noMapDescription ?? words["map.noMap.body"]}
           />
         </div>
         {bulkBar}
@@ -948,6 +944,7 @@ export function SiteMap({
           <PickStatus onCancel={pick.onCancel}>{pick.prompt}</PickStatus>
         ) : null}
         <ImageryStatus
+          words={words}
           state={wantsImagery ? tiles.state : "quiet"}
           onRetry={() => {
             if (map?.getSource(IMAGERY) && imagery)
@@ -975,8 +972,10 @@ export function SiteMap({
             {visible.length > MANY ? (
               <div className="flex items-center gap-2 rounded-md px-3 py-1.5 text-sm text-strong glass-chrome">
                 <Icon icon={Info} className="text-muted" />
-                {formatCount(visible.length)} of {formatCount(shapes.length)}{" "}
-                shapes in view
+                {words["map.inView"]({
+                  shown: visible.length,
+                  total: shapes.length,
+                })}
                 {zoom < DETAIL ? " · zoom in to see labels" : null}
               </div>
             ) : null}
@@ -1011,6 +1010,7 @@ export function SiteMap({
             <div className="pointer-events-auto flex-none">
               <MapScaleControls
                 scale={scale}
+                scaleLabel={(scale) => words["map.scale"]({ scale })}
                 onScaleChange={(next) => {
                   zoomTo(zoomForScale(next, latitude));
                 }}

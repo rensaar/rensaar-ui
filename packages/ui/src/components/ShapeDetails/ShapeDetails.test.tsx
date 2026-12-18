@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { SiteShape } from "../Map/types.ts";
 import type { ShapeFacts } from "./obstacle-facts.ts";
-import { CrossingBoundary, OpenBoundary } from "./shape-flows.tsx";
+import { CrossingBoundary, OpenBoundary, OtherDefect } from "./shape-flows.tsx";
 import { ShapeDetails } from "./ShapeDetails.tsx";
 
 const LINE: SiteShape = {
@@ -124,6 +124,25 @@ describe("ShapeDetails", () => {
     expect(onChange).toHaveBeenCalledTimes(2);
   });
 
+  it("says a line drawn in parts is one line, and how long all of it is", () => {
+    const [start, end] = LINE.geometry.coordinates as [number, number][];
+    setup([
+      {
+        ...LINE,
+        geometry: {
+          type: "MultiLineString",
+          coordinates: [0, 1, 2].map((i) => [
+            [start[0] + i * 0.02, start[1]],
+            [end[0] + i * 0.02, end[1]],
+          ]),
+        },
+      },
+    ]);
+    expect(screen.getByText(/line in 3 parts/)).toHaveTextContent(
+      "line in 3 parts · 3,219 m",
+    );
+  });
+
   it("shows what several share, and changes them all at once", async () => {
     const { onChange, user } = setup([
       { ...LINE, id: "a", obstacleType: "tree", height: 9 },
@@ -184,5 +203,30 @@ describe("the fixes", () => {
     expect(onChoose).toHaveBeenLastCalledWith("a");
     await user.click(screen.getByRole("button", { name: "Keep part A" }));
     expect(onKeep).toHaveBeenLastCalledWith("a");
+  });
+});
+
+describe("a defect that can't be fixed here", () => {
+  it("says why, and leaves only Leave out", async () => {
+    const user = userEvent.setup();
+    const onLeaveOut = vi.fn();
+    const onChange = vi.fn<(facts: ShapeFacts) => void>();
+    render(
+      <ShapeDetails
+        shapes={[{ ...LINE, use: "plot", name: "Plot 7" }]}
+        onChange={onChange}
+        onlyLeaveOut
+        problems={
+          <OtherDefect reason="too-few-corners" onLeaveOut={onLeaveOut} />
+        }
+      />,
+    );
+    expect(screen.getByText("Too few corners.")).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Plot" })).toBeDisabled();
+    expect(screen.getByRole("radio", { name: "Obstacle" })).toBeDisabled();
+    await user.click(screen.getByRole("radio", { name: "Leave out" }));
+    expect(onChange).toHaveBeenLastCalledWith({ use: "left-out" });
+    await user.click(screen.getByRole("button", { name: "Leave out" }));
+    expect(onLeaveOut).toHaveBeenCalledOnce();
   });
 });

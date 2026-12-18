@@ -80,6 +80,25 @@ export const STATES = {
       }),
     ],
   },
+  lineInParts: {
+    shapes: [
+      shape(
+        "o",
+        "132 kV line",
+        "obstacle",
+        {
+          type: "MultiLineString",
+          coordinates: [
+            line([-20, 110], [90, 86]),
+            line([110, 82], [250, 52]),
+            line([270, 48], [330, 36]),
+          ].map((part) => (part.type === "LineString" ? part.coordinates : [])),
+        },
+        { obstacleType: "transmission-line", height: 28, voltage: 132 },
+      ),
+    ],
+    selectedIds: ["o"],
+  },
   obstaclePoint: {
     shapes: [
       shape("t1", "Neem", "obstacle", point(90, 76), {

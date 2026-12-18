@@ -290,6 +290,8 @@ export interface MapScaleControlsProps extends Omit<
   onFit: () => void;
   /** Show what is selected. Leave it out when nothing is. */
   onFitSelection?: () => void;
+  /** The scale button's name, given "1 : 2,500". Default "1 : 2,500, choose a scale". */
+  scaleLabel?: (scale: string) => string;
   atMin?: boolean;
   atMax?: boolean;
   compact?: boolean;
@@ -312,15 +314,17 @@ export function MapScaleControls({
   scale,
   onScaleChange,
   onFitSelection,
+  scaleLabel = (level) => `${level}, choose a scale`,
   atMin = false,
   atMax = false,
   ...props
 }: MapScaleControlsProps) {
   const now = roundScale(scale);
+  const level = `1 : ${figure.format(now)}`;
   return (
     <ZoomGroup
-      level={`1 : ${figure.format(now)}`}
-      levelLabel={`1 : ${figure.format(now)}, choose a scale`}
+      level={level}
+      levelLabel={scaleLabel(level)}
       menuLabel="Scale"
       fitLabel="Fit the site"
       fitShortcut="F"

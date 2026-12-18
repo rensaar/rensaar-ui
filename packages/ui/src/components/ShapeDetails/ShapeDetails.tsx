@@ -4,6 +4,7 @@ import {
   type FocusEvent,
   type ReactNode,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -39,6 +40,11 @@ import {
 import { areaOf } from "../Map/geometry.ts";
 import { OBSTACLES, USES } from "../Map/map-icons.ts";
 import { MapSwatch } from "../Map/MapSwatch.tsx";
+import {
+  type SiteLabels,
+  type SiteWords,
+  siteWords,
+} from "../Map/site-words.ts";
 import type { ObstacleType, SiteShape } from "../Map/types.ts";
 import { NumberInput } from "../NumberInput/NumberInput.tsx";
 import {
@@ -75,6 +81,13 @@ export interface ShapeDetailsProps extends Omit<
   match?: ReactNode;
   /** For a plot joined from points and not accepted yet: a `JoinedPlot`. */
   joined?: ReactNode;
+  /**
+   * An open defect that can't be fixed here, such as an `OtherDefect`: Plot
+   * and Obstacle are turned off, and only Leave out is possible.
+   */
+  onlyLeaveOut?: boolean;
+  /** The app's words, in place of the defaults in the SiteWords card. */
+  labels?: SiteLabels;
 }
 
 /** What every one of them has, "mixed" when they differ. */
@@ -88,13 +101,7 @@ function shared<T>(
     : { value: undefined, mixed: true };
 }
 
-const FORM = {
-  Polygon: undefined,
-  LineString: "line",
-  Point: "point",
-} as const;
-
-function describe(shape: SiteShape): string {
+function describe(shape: SiteShape, words: SiteWords): string {
   const folder = shape.folder?.at(-1);
   if (shape.joinedFrom)
     return [
@@ -103,9 +110,20 @@ function describe(shape: SiteShape): string {
       perimeterOf(shape),
     ].join(" · ");
   const settled = shape.use === "plot" || shape.use === "obstacle";
+  const { geometry } = shape;
+  const form =
+    geometry.type === "LineString" || geometry.type === "MultiLineString"
+      ? words["details.lineParts"]({
+          parts:
+            geometry.type === "LineString" ? 1 : geometry.coordinates.length,
+          length: formatLength(lengthOf(geometry)),
+        })
+      : geometry.type === "Point"
+        ? ["point"]
+        : [sizeOf(geometry)];
   return (
     settled
-      ? [folder, FORM[shape.geometry.type], sizeOf(shape.geometry)]
+      ? [folder, ...(typeof form === "string" ? [form] : form)]
       : [folder, USES[shape.use].toLowerCase()]
   )
     .filter(Boolean)
@@ -128,6 +146,8 @@ export function ShapeDetails({
   problems,
   match,
   joined,
+  onlyLeaveOut = false,
+  labels,
   ref,
   onFocus,
   onBlur,
@@ -137,6 +157,7 @@ export function ShapeDetails({
   // A fix takes its own button away. The focus then stays in the details,
   // rather than going back to the top of the page.
   const root = useRef<HTMLElement>(null);
+  const words = useMemo(() => siteWords(labels), [labels]);
   const inside = useRef(false);
   useLayoutEffect(() => {
     if (inside.current && document.activeElement === document.body)
@@ -167,8 +188,8 @@ export function ShapeDetails({
         <EmptyState
           icon={MousePointerClick}
           titleLevel={2}
-          title="Nothing selected"
-          description="Select a shape on the map or in the list to see its details."
+          title={words["details.none.title"]}
+          description={words["details.none.body"]}
         />
       </Inspector>
     );
@@ -186,7 +207,7 @@ export function ShapeDetails({
           use ? <MapSwatch of={{ use, form: form ?? "Polygon" }} /> : undefined
         }
         title={name}
-        description={many ? (use ? USES[use] : "Mixed") : describe(only)}
+        description={many ? (use ? USES[use] : "Mixed") : describe(only, words)}
         actions={
           onShow ? (
             <Button
@@ -215,9 +236,9 @@ export function ShapeDetails({
           </>
         ) : (
           <>
-            <InspectorSection title="Use">
+            <InspectorSection title={words["details.use"]}>
               <SegmentedControl
-                label="Use"
+                label={words["details.use"]}
                 hideLabel
                 value={use ?? ""}
                 onValueChange={(next) => {
@@ -225,20 +246,33 @@ export function ShapeDetails({
                 }}
                 className="items-stretch"
               >
-                <Segment value="plot" className="flex-1">
-                  Plot
+                <Segment
+                  value="plot"
+                  disabled={onlyLeaveOut}
+                  className="flex-1"
+                >
+                  {words["details.plot"]}
                 </Segment>
-                <Segment value="obstacle" className="flex-1">
-                  Obstacle
+                <Segment
+                  value="obstacle"
+                  disabled={onlyLeaveOut}
+                  className="flex-1"
+                >
+                  {words["details.obstacle"]}
                 </Segment>
                 <Segment value="left-out" className="flex-1">
-                  Leave out
+                  {words["details.leaveOut"]}
                 </Segment>
               </SegmentedControl>
-              {use === "unmarked" ? (
+              {onlyLeaveOut ? (
                 <p className="text-sm text-muted">
-                  Not marked: {many ? "they are" : "it is"} left out when you
-                  confirm.
+                  {words["details.onlyLeaveOut"]}
+                </p>
+              ) : use === "unmarked" ? (
+                <p className="text-sm text-muted">
+                  {many
+                    ? "Not marked: they are left out when you confirm."
+                    : words["details.notMarked"]}
                 </p>
               ) : use === undefined ? (
                 <p className="text-sm text-muted">Mixed</p>
@@ -250,6 +284,7 @@ export function ShapeDetails({
                 shapes={shapes}
                 only={only}
                 onChange={onChange}
+                words={words}
               />
             ) : null}
             {use === "obstacle" ? (
@@ -259,6 +294,7 @@ export function ShapeDetails({
                 only={only}
                 onChange={onChange}
                 onAnnounce={onAnnounce}
+                words={words}
               />
             ) : null}
             {problems ? (
@@ -282,6 +318,7 @@ interface SectionProps {
   shapes: readonly SiteShape[];
   only: SiteShape;
   onChange: (facts: ShapeFacts) => void;
+  words: SiteWords;
 }
 
 const Note = ({ children }: { children: ReactNode }) => (
@@ -321,7 +358,7 @@ function NameField({
   );
 }
 
-function PlotSection({ shapes, only, onChange }: SectionProps) {
+function PlotSection({ shapes, only, onChange, words }: SectionProps) {
   const area = shared(shapes, (s) => formatArea(areaOf(s.geometry)));
   const stated = shared(shapes, (s) =>
     s.fileArea === undefined ? undefined : formatArea(s.fileArea),
@@ -342,9 +379,9 @@ function PlotSection({ shapes, only, onChange }: SectionProps) {
         </DescriptionItem>
         {stated.value !== undefined ? (
           <DescriptionItem>
-            <DescriptionTerm>Area in the file</DescriptionTerm>
+            <DescriptionTerm>{words["details.areaInFile"]}</DescriptionTerm>
             <DescriptionDetails numeric>
-              {stated.value} <Note>for information</Note>
+              {stated.value} <Note>{words["details.forInformation"]}</Note>
             </DescriptionDetails>
           </DescriptionItem>
         ) : null}
@@ -356,14 +393,14 @@ function PlotSection({ shapes, only, onChange }: SectionProps) {
         </DescriptionItem>
         {overlaps.length > 0 ? (
           <DescriptionItem>
-            <DescriptionTerm>Overlaps</DescriptionTerm>
+            <DescriptionTerm>{words["details.overlaps"]}</DescriptionTerm>
             <DescriptionDetails>
               {overlaps.map((other) => (
                 <span key={other.id} className="block">
                   {other.name} · {formatArea(other.area)}
                 </span>
               ))}
-              <Note>doesn’t stop confirming</Note>
+              <Note>{words["details.noStop"]}</Note>
             </DescriptionDetails>
           </DescriptionItem>
         ) : null}
@@ -385,6 +422,7 @@ function ObstacleSection({
   only,
   onChange,
   onAnnounce,
+  words,
 }: SectionProps & Pick<ShapeDetailsProps, "onAnnounce">) {
   const type = shared(shapes, (s) => s.obstacleType);
   const height = shared(shapes, (s) => s.height);
@@ -522,15 +560,20 @@ function ObstacleSection({
         </p>
       ) : null}
       {notKnown ? (
-        <ShapeProblem kind="to-check" title="Voltage not known.">
-          The preview uses the largest {current.value} setback in the table
-          until you give the voltage.
+        <ShapeProblem
+          kind="to-check"
+          title={
+            shapes.length === 1
+              ? words["fix.voltageNotKnown.title"]({ name: only.name })
+              : undefined
+          }
+        >
+          {words["fix.voltageNotKnown.body"]}
         </ShapeProblem>
       ) : null}
       {cleared ? (
         <ShapeProblem
           kind="note"
-          title={`Changed from ${OBSTACLES[cleared.from].label.toLowerCase()}.`}
           actions={
             <Button
               variant="ghost"
@@ -548,9 +591,11 @@ function ObstacleSection({
             </Button>
           }
         >
-          Its {and.format(cleared.words)} no longer{" "}
-          {cleared.words.length === 1 ? "applies" : "apply"}, so{" "}
-          {cleared.words.length === 1 ? "it was" : "they were"} cleared.
+          {words["details.typeCleared"]({
+            from: OBSTACLES[cleared.from].label.toLowerCase(),
+            cleared: cleared.words,
+            count: cleared.words.length,
+          })}
         </ShapeProblem>
       ) : null}
     </InspectorSection>

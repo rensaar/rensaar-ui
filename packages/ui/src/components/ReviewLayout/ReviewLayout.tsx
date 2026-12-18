@@ -6,6 +6,7 @@ import {
   type ReactNode,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -16,6 +17,11 @@ import { Count } from "../Badge/Badge.tsx";
 import { Button } from "../Button/Button.tsx";
 import { Icon } from "../Icon/Icon.tsx";
 import { formatCount } from "../Map/describe.ts";
+import {
+  type SiteLabels,
+  type SiteWords,
+  siteWords,
+} from "../Map/site-words.ts";
 import { Tab, TabList, Tabs } from "../Tabs/Tabs.tsx";
 import { useReviewSize } from "./use-review-size.ts";
 
@@ -50,6 +56,8 @@ export interface ReviewLayoutProps extends Omit<
   onDetailsClose?: () => void;
   /** Names the tabs. */
   tabsLabel?: string;
+  /** The app's words, in place of the defaults in the SiteWords card. */
+  labels?: SiteLabels;
 }
 
 /** The sheet's heights, lowest first. */
@@ -83,10 +91,12 @@ export function ReviewLayout({
   detailsOpen = false,
   onDetailsClose,
   tabsLabel = "Panels",
+  labels,
   className,
   ref,
   ...props
 }: ReviewLayoutProps) {
+  const words = useMemo(() => siteWords(labels), [labels]);
   const root = useRef<HTMLDivElement>(null);
   const merged = useMergedRefs(root, ref);
   const size = useReviewSize(root);
@@ -191,7 +201,7 @@ export function ReviewLayout({
               step(-1);
             }}
           >
-            <Grabber stop={stop} onStop={setStop} body={body} />
+            <Grabber stop={stop} onStop={setStop} body={body} words={words} />
             {tabbed ? (
               <Tabs value={open} onValueChange={choose}>
                 <TabList
@@ -267,10 +277,12 @@ function Grabber({
   stop,
   onStop,
   body,
+  words,
 }: {
   stop: Stop;
   onStop: (stop: Stop) => void;
   body: { current: HTMLDivElement | null };
+  words: SiteWords;
 }) {
   const from = useRef<number>(undefined);
   const dragged = useRef(false);
@@ -295,7 +307,7 @@ function Grabber({
   return (
     <button
       type="button"
-      aria-label={top ? "Make the panel shorter" : "Make the panel taller"}
+      aria-label={words[top ? "sheet.shorter" : "sheet.taller"]}
       onPointerDown={(event) => {
         from.current = event.clientY;
         dragged.current = false;

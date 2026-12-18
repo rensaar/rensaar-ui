@@ -26,6 +26,8 @@ export const Plot = meta.story({ args: STATES.plot });
 export const PlotsOverlapping = meta.story({ args: STATES.plotsOverlapping });
 export const ObstacleArea = meta.story({ args: STATES.obstacleArea });
 export const ObstacleLine = meta.story({ args: STATES.obstacleLine });
+/** One line in three parts: one label and one selection, gaps not drawn. */
+export const LineInParts = meta.story({ args: STATES.lineInParts });
 export const ObstaclePoint = meta.story({ args: STATES.obstaclePoint });
 export const NotMarked = meta.story({ args: STATES.notMarked });
 export const LeftOut = meta.story({ args: STATES.leftOut });

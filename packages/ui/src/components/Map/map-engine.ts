@@ -155,7 +155,12 @@ export function shapeUnder(
   return meant(hits, [lng, lat])?.id;
 }
 
-const RANK = { Point: 0, LineString: 1, Polygon: 2 } as const;
+const RANK = {
+  Point: 0,
+  LineString: 1,
+  MultiLineString: 1,
+  Polygon: 2,
+} as const;
 
 export function meant(
   hits: readonly SiteShape[],
