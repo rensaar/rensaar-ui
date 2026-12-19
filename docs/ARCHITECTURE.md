@@ -466,7 +466,7 @@ Vercel at `storybook.rensaar.com`, behind deployment protection, only by hand, w
 | [0023](adr/0023-maplibre-for-maps.md) | MapLibre for maps | Superseded by 0026 |
 | [0024](adr/0024-app-components-live-in-the-app.md) | An app's components live in the app | Accepted |
 | [0025](adr/0025-lint-for-unknown-classes.md) | A lint rule for classes the theme doesn't have | Accepted |
-| [0026](adr/0026-remove-the-site-components.md) | Version 4 removes the site components | Proposed |
+| [0026](adr/0026-remove-the-site-components.md) | Version 4 removes the site components | Accepted |
 
 ---
 

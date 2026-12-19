@@ -1,6 +1,6 @@
 # 0026. Version 4 removes the site components
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-19
 - Supersedes: [0023](0023-maplibre-for-maps.md)
 - Amends: [0012](0012-versions-follow-the-web-design-system.md) and
