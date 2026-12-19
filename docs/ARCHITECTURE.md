@@ -146,7 +146,8 @@ theme variables.
 
 ### 4.3 `@rensaar/eslint-config`
 
-The `rensaar/no-literals` rule and its presets (§6.5). Apps use `app()`, and `css()` for their CSS files.
+The `rensaar/no-literals` rule and its presets (§6.5). Apps use `app()`, `css()`
+for their CSS files, and `classes()` to report a class the theme doesn't have.
 
 ---
 
@@ -237,12 +238,28 @@ The fonts are self-hosted and load with the theme, in any framework.
 | Guard                              | What it catches                                                |
 | ---------------------------------- | -------------------------------------------------------------- |
 | `rensaar/no-literals` (ADR 0013)   | A colour, size, duration or layer written by hand              |
+| `no-unknown-classes` (ADR 0025)    | The same, in stories and in the apps                           |
 | `packages/ui/test/classes.test.ts` | A class the theme doesn't have, such as a misspelt name        |
 | `packages/ui/test/theme.test.ts`   | Tailwind defaults creeping back, or a utility losing its token |
 | `pnpm tokens:check`                | A generated file out of date                                   |
 | `pnpm check:contrast`              | A colour pair below its ratio, in either theme                 |
 
 Tailwind v4 sets the browser support: Safari 16.4+, Chrome 111+, Firefox 128+.
+
+### 6.6 Styles for maps
+
+Apps that draw a map use these. Once the site map has moved to its app
+(ADR 0024) little here will use them, but they are public: removing or renaming
+one is a breaking change. `packages/ui/test/theme.test.ts` guards them.
+
+| What                    | Names                                                                  |
+| ----------------------- | ---------------------------------------------------------------------- |
+| Tokens, read in code    | every `color-map-*` and `map-*` of `@rensaar/tokens`                   |
+| Colours                 | `bg-map-*`, `fill-map-*`, `stroke-map-*`, `text-map-*`                 |
+| Chrome over a map       | `map-surface`, `map-focus`, `map-marquee`                              |
+| Places on a map         | `bottom-map-foot`, `bottom-map-foot-narrow`, `top-canvas-beside-tools` |
+| A map beside its panels | `grid-cols-review`, `-details`, `-summary`                             |
+| A map over a sheet      | `grid-rows-sheet-peek`, `-half`, `-full`                               |
 
 ---
 
@@ -278,18 +295,18 @@ Tailwind v4 sets the browser support: Safari 16.4+, Chrome 111+, Firefox 128+.
 
 ### 8.2 Catalogue
 
-| Group                 | Components                                                                                                                                                                                                                                               |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Actions               | Button, Menu, AccountMenu, ThemeSwitch                                                                                                                                                                                                                   |
-| Forms                 | Field, Input, SearchInput, Textarea, NumberInput, Select, Combobox, MultiSelect, Checkbox, RadioGroup, Switch, Slider, RangeSlider, SegmentedControl, DatePicker, DateRangePicker, FileUpload, OtpInput, InlineEdit, StickySaveBar, FormSection, FormRow |
-| Content               | Card, Badge, Count, StatusDot, Avatar, AvatarStack, DescriptionList, EmptyState, Illustrations, StatCard, Timeline, Accordion, Heading, Text, Amount, Icon, Kbd, Shortcut                                                                                |
-| Data                  | Table, BulkBar, RecordList, Pagination, FilterBuilder, SavedViews, Tree, BarChart, LineChart, StackedBarChart, DonutChart, ChartLegend, ChartLoading, ChartEmpty, ChartError                                                                             |
-| Navigation and layout | AppShell, AuthShell, AuthPanel, PageHeader, Breadcrumb, Tabs, Stepper, CommandPalette, WorkspaceSwitcher, Container, Grid, SkipLink, BrandMark                                                                                                           |
-| Canvas                | Canvas, CanvasToolbar, ZoomControls, LayerPanel, CanvasLegend, ScaleBar, NorthArrow, Inspector, SplitPane, JobProgress, StatusBar                                                                                                                        |
-| Feedback              | Alert, Banner, ConnectionBanner, Toast, NotificationCentre, Progress, Spinner, Skeleton, SystemPage, OfflinePage, UpgradePrompt, UpgradeDialog, OnboardingChecklist, SetupPill                                                                           |
-| Overlays              | Dialog, Drawer, Popover, HoverCard, Tooltip, KeyboardShortcuts                                                                                                                                                                                           |
-| Marketing (subpath)   | SiteNav, SiteLogo, Hero, LogoStrip, FeatureGrid, StatsBand, Pricing, CtaBand, SiteFooter, Section, Reveal                                                                                                                                                |
-| Setup                 | ThemeProvider, ThemeScript, `clerkAppearance` (subpath)                                                                                                                                                                                                  |
+| Group                 | Components                                                                                                                                                                                                                                                                           |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Actions               | Button, Menu, AccountMenu, ThemeSwitch                                                                                                                                                                                                                                               |
+| Forms                 | Field, Input, SearchInput, Textarea, NumberInput, Select, Combobox, MultiSelect, RemoveButton, Checkbox, CheckboxMark, RadioGroup, Switch, Slider, RangeSlider, SegmentedControl, DatePicker, DateRangePicker, FileUpload, OtpInput, InlineEdit, StickySaveBar, FormSection, FormRow |
+| Content               | Card, Badge, Count, StatusDot, Avatar, AvatarStack, DescriptionList, EmptyState, Illustrations, StatCard, Timeline, Accordion, Heading, Text, Amount, Icon, Kbd, Shortcut                                                                                                            |
+| Data                  | Table, BulkBar, RecordList, Pagination, FilterBuilder, SavedViews, Tree, BarChart, LineChart, StackedBarChart, DonutChart, ChartLegend, ChartLoading, ChartEmpty, ChartError                                                                                                         |
+| Navigation and layout | AppShell, AuthShell, AuthPanel, PageHeader, Breadcrumb, Tabs, Stepper, CommandPalette, WorkspaceSwitcher, Container, Grid, SkipLink, BrandMark                                                                                                                                       |
+| Canvas                | Canvas, CanvasToolbar, ToolButton, ToolHint, ZoomControls, LayerPanel, CanvasLegend, ScaleBar, NorthArrow, Inspector, SplitPane, JobProgress, StatusBar                                                                                                                              |
+| Feedback              | Alert, Banner, ConnectionBanner, Toast, NotificationCentre, Progress, Spinner, Skeleton, SystemPage, OfflinePage, UpgradePrompt, UpgradeDialog, OnboardingChecklist, SetupPill                                                                                                       |
+| Overlays              | Dialog, Drawer, Popover, HoverCard, Tooltip, KeyboardShortcuts                                                                                                                                                                                                                       |
+| Marketing (subpath)   | SiteNav, SiteLogo, Hero, LogoStrip, FeatureGrid, StatsBand, Pricing, CtaBand, SiteFooter, Section, Reveal                                                                                                                                                                            |
+| Setup                 | ThemeProvider, ThemeScript, `clerkAppearance` (subpath)                                                                                                                                                                                                                              |
 
 Most have a card in `design/web-ds/components/`. The rest follow the
 nearest card and the brand book.
@@ -304,6 +321,9 @@ nearest card and the brand book.
 
 ### 8.4 Adding a token or a component
 
+- **Does it belong here?** Only if an unrelated product could use it
+  unchanged. A component that knows one product lives in that product's
+  repository (ADR 0024).
 - **A missing value, look, variant or component:** stop and ask the design
   system's owner. It comes back as a new version, which
   [`TOKENS.md`](TOKENS.md) says how to import.
@@ -443,6 +463,9 @@ In the repo:
 Storybook is built for `main` and for every pull request. It is deployed to
 Vercel at `storybook.rensaar.com`, behind deployment protection, only by hand, with the Deploy workflow
 ([ADR 0022](adr/0022-deploy-storybook-by-hand.md); README ▸ Deployment).
+| [0023](adr/0023-maplibre-for-maps.md) | MapLibre for maps | Accepted |
+| [0024](adr/0024-app-components-live-in-the-app.md) | An app's components live in the app | Accepted |
+| [0025](adr/0025-lint-for-unknown-classes.md) | A lint rule for classes the theme doesn't have | Accepted |
 
 ---
 

@@ -42,6 +42,9 @@ Claude Design; a new version arrives as a downloaded bundle to import.
 
 ## Rules
 
+- **No app components.** A component belongs here only if an unrelated product
+  could use it unchanged. One that knows a product lives in that product's
+  repository ([ADR 0024](docs/adr/0024-app-components-live-in-the-app.md)).
 - **Nothing invented.** Every colour, font, size, space, radius, shadow and
   duration comes from a token. No other logo, no emoji. If something is missing, stop
   and ask for a design change (ARCHITECTURE §8.4).
