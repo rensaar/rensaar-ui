@@ -12,8 +12,8 @@ import { cn } from "../../lib/cn.ts";
 import { useMergedRefs } from "../../lib/refs.ts";
 import { useCanvasCompact } from "../Canvas/canvas-context.ts";
 import { Icon } from "../Icon/Icon.tsx";
-import { ToolButton } from "../CanvasToolbar/ToolButton.tsx";
-import { ToolHint } from "../CanvasToolbar/ToolHint.tsx";
+import { ToolButton } from "../ToolButton/ToolButton.tsx";
+import { ToolHint } from "../ToolButton/ToolHint.tsx";
 import { TooltipProvider } from "../Tooltip/Tooltip.tsx";
 import {
   Menu,
@@ -110,10 +110,8 @@ function ZoomGroup({
         icon={Minus}
         label="Zoom out"
         shortcut="−"
-        aria-disabled={atMin ? true : undefined}
-        onClick={() => {
-          if (!atMin) onZoomOut();
-        }}
+        disabled={atMin}
+        onClick={onZoomOut}
       />
     </ToolHint>
   );
@@ -123,10 +121,8 @@ function ZoomGroup({
         icon={Plus}
         label="Zoom in"
         shortcut="+"
-        aria-disabled={atMax ? true : undefined}
-        onClick={() => {
-          if (!atMax) onZoomIn();
-        }}
+        disabled={atMax}
+        onClick={onZoomIn}
       />
     </ToolHint>
   );

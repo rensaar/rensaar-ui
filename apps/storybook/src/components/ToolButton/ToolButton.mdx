@@ -1,0 +1,43 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./ToolButton.stories";
+
+<Meta of={S} name="Docs" />
+
+# ToolButton
+
+An icon button on the floating chrome over a canvas or a map, and `ToolHint`, its tooltip with the key.
+
+```tsx
+import { ToolButton, ToolHint, TooltipProvider } from "@rensaar/ui";
+import { Layers } from "lucide-react";
+
+<TooltipProvider>
+  <div
+    role="group"
+    aria-label="Map layers"
+    className="inline-flex rounded-md p-1 glass-chrome"
+  >
+    <ToolHint label="Layers" shortcut="L" side="left">
+      <ToolButton icon={Layers} label="Layers" shortcut="L" onClick={open} />
+    </ToolHint>
+  </div>
+</TooltipProvider>;
+```
+
+- It has no surface of its own. Put it in a group on `glass-chrome`, even when it is alone. For a full set of tools, use a `CanvasToolbar`.
+- `label` and `shortcut` give its name, "Layers (L)". Listen for the key yourself.
+- `aria-pressed` is only for a tool or a mode that stays on. An action, such as Zoom in, has none.
+- `disabled` keeps it focusable, so its name and hint can still be read.
+- `side` points the hint into the canvas, away from the edge the tool sits on: `right` (the default) for a tool on the left edge, `left` on the right edge, `top` on the bottom edge and `bottom` on the top edge. It never opens on touch.
+
+**Do** use it over a canvas or a map.
+
+**Don't** use it in a page, a form, a panel or a header: use an icon `Button` with `variant="ghost"`. For the hint of any other control, use a `Tooltip`.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

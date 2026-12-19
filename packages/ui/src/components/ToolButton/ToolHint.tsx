@@ -6,15 +6,25 @@ import { Tooltip, type TooltipProps } from "../Tooltip/Tooltip.tsx";
 /** Between a tool and what opens beside it. */
 export const toolOffset = Number.parseFloat(space["space-2"]);
 
-export interface ToolHintProps extends Pick<TooltipProps, "side"> {
+export interface ToolHintProps {
   label: string;
   shortcut?: string;
-  /** The button. */
+  /**
+   * Where it opens: into the canvas, away from the edge the tool sits on.
+   * Default: right, for a tool on the left edge.
+   */
+  side?: TooltipProps["side"];
+  /** The `ToolButton`. */
   children: ReactNode;
 }
 
-/** A tool's tooltip: what it does, and its key. */
-export function ToolHint({ label, shortcut, side, children }: ToolHintProps) {
+/** A `ToolButton`'s tooltip: what it does, and its key. Never on touch. */
+export function ToolHint({
+  label,
+  shortcut,
+  side = "right",
+  children,
+}: ToolHintProps) {
   return (
     <Tooltip
       side={side}

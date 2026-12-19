@@ -62,3 +62,36 @@ export function keyText(keys: string, platform: KeyPlatform): string {
     .map((step) => step.join(platform === "apple" ? "" : " "))
     .join(" then ");
 }
+
+/** The names ARIA gives the keys that we write as a symbol or in short. */
+const ARIA: Partial<Record<string, string>> = {
+  "⌃": "Control",
+  "⌥": "Alt",
+  "⇧": "Shift",
+  "↵": "Enter",
+  "⌫": "Backspace",
+  "↑": "ArrowUp",
+  "↓": "ArrowDown",
+  "←": "ArrowLeft",
+  "→": "ArrowRight",
+  "−": "-",
+  Esc: "Escape",
+  "Page Up": "PageUp",
+  "Page Down": "PageDown",
+};
+
+/**
+ * The same for `aria-keyshortcuts`: "Shift+Meta+Z". ARIA can't say one key
+ * after another, so "G S" gives nothing.
+ */
+export function ariaKeys(
+  keys: string,
+  platform: KeyPlatform,
+): string | undefined {
+  const [step, next] = keyCaps(keys, "apple");
+  if (!step || next) return undefined;
+  const command = platform === "apple" ? "Meta" : "Control";
+  return step
+    .map((key) => (key === "⌘" ? command : (ARIA[key] ?? key)))
+    .join("+");
+}

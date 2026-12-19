@@ -88,6 +88,10 @@
       "types": "./dist/components/Checkbox/index.d.ts",
       "import": "./dist/components/Checkbox/index.js"
     },
+    "./checkbox-mark": {
+      "types": "./dist/components/CheckboxMark/index.d.ts",
+      "import": "./dist/components/CheckboxMark/index.js"
+    },
     "./combobox": {
       "types": "./dist/components/Combobox/index.d.ts",
       "import": "./dist/components/Combobox/index.js"
@@ -256,6 +260,10 @@
       "types": "./dist/components/RecordList/index.d.ts",
       "import": "./dist/components/RecordList/index.js"
     },
+    "./remove-button": {
+      "types": "./dist/components/RemoveButton/index.d.ts",
+      "import": "./dist/components/RemoveButton/index.js"
+    },
     "./review-layout": {
       "types": "./dist/components/ReviewLayout/index.d.ts",
       "import": "./dist/components/ReviewLayout/index.js"
@@ -355,6 +363,10 @@
     "./toast": {
       "types": "./dist/components/Toast/index.d.ts",
       "import": "./dist/components/Toast/index.js"
+    },
+    "./tool-button": {
+      "types": "./dist/components/ToolButton/index.d.ts",
+      "import": "./dist/components/ToolButton/index.js"
     },
     "./tooltip": {
       "types": "./dist/components/Tooltip/index.d.ts",

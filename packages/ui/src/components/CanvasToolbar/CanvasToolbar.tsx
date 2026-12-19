@@ -21,8 +21,8 @@ import {
   MenuTrigger,
 } from "../Menu/Menu.tsx";
 import { TooltipProvider } from "../Tooltip/Tooltip.tsx";
-import { ToolButton } from "./ToolButton.tsx";
-import { ToolHint, toolOffset } from "./ToolHint.tsx";
+import { ToolButton } from "../ToolButton/ToolButton.tsx";
+import { ToolHint, toolOffset } from "../ToolButton/ToolHint.tsx";
 
 export interface CanvasToolVariant {
   /** What `onValueChange` reports when it is picked. */
@@ -291,11 +291,8 @@ export function CanvasToolbar({
                 icon={action.icon}
                 label={action.label}
                 shortcut={action.shortcut}
-                // Still focusable, so focus isn't lost on the last undo.
-                aria-disabled={action.disabled ? true : undefined}
-                onClick={() => {
-                  if (!action.disabled) action.onSelect();
-                }}
+                disabled={action.disabled}
+                onClick={action.onSelect}
               />,
             )}
           </Fragment>

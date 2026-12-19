@@ -12,7 +12,7 @@ import {
 import { ChevronDown, type LucideIcon } from "lucide-react";
 import { cn } from "../../lib/cn.ts";
 import { useMergedRefs } from "../../lib/refs.ts";
-import { CheckboxMark } from "../Checkbox/CheckboxMark.tsx";
+import { CheckboxMark } from "../CheckboxMark/CheckboxMark.tsx";
 import { Icon } from "../Icon/Icon.tsx";
 
 export interface TreeNode {

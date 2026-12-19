@@ -135,9 +135,13 @@ export const Card = meta.story({
 /** Closed: the chips say what applies. */
 export const Chips = meta.story({
   play: async ({ canvas }) => {
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Remove filter Region" }),
-    );
+    const remove = canvas.getByRole("button", { name: "Remove filter Region" });
+    // The chip clips its edges, so the focus ring is drawn inside.
+    canvas.getByRole("button", { name: /^Edit filter: Region/ }).focus();
+    await userEvent.tab();
+    await expect(remove).toHaveFocus();
+    await expect(px(getComputedStyle(remove).outlineOffset)).toBeLessThan(0);
+    await userEvent.click(remove);
     // The same as the saved view again, so there is nothing to reset or save.
     await expect(canvas.queryByRole("button", { name: "Reset" })).toBeNull();
     await expect(

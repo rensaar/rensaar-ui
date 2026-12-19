@@ -3,7 +3,7 @@
 import type { ComponentPropsWithRef } from "react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "../../lib/cn.ts";
-import { keyText, useKeyPlatform } from "../../lib/shortcut.ts";
+import { ariaKeys, keyText, useKeyPlatform } from "../../lib/shortcut.ts";
 import { Icon } from "../Icon/Icon.tsx";
 
 export interface ToolButtonProps extends Omit<
@@ -11,19 +11,27 @@ export interface ToolButtonProps extends Omit<
   "children"
 > {
   icon: LucideIcon;
+  /** What it does: "Zoom in". It is the button's name. */
   label: string;
-  /** Part of its name: "Draw boundary (B)". */
+  /** Its key, as a Mac prints it. Part of its name: "Layers (L)". */
   shortcut?: string;
-  /** It holds variants: a small mark in its corner. */
+  /** It opens a set of tools: a small mark in its corner. */
   flyout?: boolean;
+  /** It stays focusable, so its name and hint can still be read. */
+  disabled?: boolean;
 }
 
-/** One icon button on a canvas's floating surface. */
+/**
+ * One icon button on the floating chrome over a canvas or a map. It has no
+ * surface of its own. Give it `aria-pressed` only when it stays on.
+ */
 export function ToolButton({
   icon,
   label,
   shortcut,
   flyout = false,
+  disabled = false,
+  onClick,
   className,
   ...props
 }: ToolButtonProps) {
@@ -34,6 +42,9 @@ export function ToolButton({
       aria-label={
         shortcut ? `${label} (${keyText(shortcut, platform)})` : label
       }
+      aria-keyshortcuts={shortcut ? ariaKeys(shortcut, platform) : undefined}
+      aria-disabled={disabled || undefined}
+      onClick={disabled ? undefined : onClick}
       className={cn(
         "relative grid size-control-md shrink-0 cursor-pointer touch-manipulation place-items-center rounded-sm text-muted transition-control select-none pointer-coarse:size-touch",
         "not-aria-disabled:hover:bg-state-hover not-aria-disabled:hover:text-strong not-aria-disabled:active:bg-state-pressed",
