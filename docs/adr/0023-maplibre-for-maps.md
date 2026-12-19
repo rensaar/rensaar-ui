@@ -1,6 +1,6 @@
 # 0023. MapLibre for maps
 
-- Status: accepted
+- Status: superseded by [0026](0026-remove-the-site-components.md)
 - Date: 2026-12-17
 
 ## Context

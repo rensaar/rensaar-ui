@@ -248,9 +248,9 @@ Tailwind v4 sets the browser support: Safari 16.4+, Chrome 111+, Firefox 128+.
 
 ### 6.6 Styles for maps
 
-Apps that draw a map use these. Once the site map has moved to its app
-(ADR 0024) little here will use them, but they are public: removing or renaming
-one is a breaking change. `packages/ui/test/theme.test.ts` guards them.
+Apps that draw a map use these. The site map lives in its app (ADRs 0024 and
+0026), so little here uses them, but they are public: removing or renaming one
+is a breaking change. `packages/ui/test/theme.test.ts` guards them.
 
 | What                    | Names                                                                  |
 | ----------------------- | ---------------------------------------------------------------------- |
@@ -339,17 +339,17 @@ nearest card and the brand book.
 and what not to test. Read it before you write, change or remove a test. These
 are the tools it uses:
 
-| Layer           | Tool                                                                                                                                                                                                                                                  | Runs                     |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| Types           | `tsc --noEmit`                                                                                                                                                                                                                                        | CI                       |
-| Lint and format | ESLint (flat config), Prettier, the guards in §6.5                                                                                                                                                                                                    | CI, pre-commit           |
-| Unit and logic  | Vitest + Testing Library (jsdom)                                                                                                                                                                                                                      | CI                       |
-| Interaction     | Storybook `play` functions via the Storybook Vitest addon (real browser, Playwright Chromium), once per theme (`storybook-light`, `storybook-dark` projects; stories tagged `map` run after them in `storybook-maps-light` and `storybook-maps-dark`) | CI                       |
-| Accessibility   | Storybook a11y addon (axe), `parameters.a11y.test: "error"`: any violation fails the story's test, in both themes                                                                                                                                     | CI                       |
-| Fidelity        | Each component beside its design card, light and dark, at three widths (ADR 0014)                                                                                                                                                                     | By hand, shown in the PR |
-| Tokens          | `pnpm tokens:check` and `pnpm check:contrast`                                                                                                                                                                                                         | CI                       |
-| Packaging       | `publint`, `@arethetypeswrong/cli`, a pack-and-install smoke test                                                                                                                                                                                     | CI                       |
-| Directives      | Test that built client components start with `"use client"`                                                                                                                                                                                           | CI                       |
+| Layer           | Tool                                                                                                                                                         | Runs                     |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------ |
+| Types           | `tsc --noEmit`                                                                                                                                               | CI                       |
+| Lint and format | ESLint (flat config), Prettier, the guards in §6.5                                                                                                           | CI, pre-commit           |
+| Unit and logic  | Vitest + Testing Library (jsdom)                                                                                                                             | CI                       |
+| Interaction     | Storybook `play` functions via the Storybook Vitest addon (real browser, Playwright Chromium), once per theme (`storybook-light`, `storybook-dark` projects) | CI                       |
+| Accessibility   | Storybook a11y addon (axe), `parameters.a11y.test: "error"`: any violation fails the story's test, in both themes                                            | CI                       |
+| Fidelity        | Each component beside its design card, light and dark, at three widths (ADR 0014)                                                                            | By hand, shown in the PR |
+| Tokens          | `pnpm tokens:check` and `pnpm check:contrast`                                                                                                                | CI                       |
+| Packaging       | `publint`, `@arethetypeswrong/cli`, a pack-and-install smoke test                                                                                            | CI                       |
+| Directives      | Test that built client components start with `"use client"`                                                                                                  | CI                       |
 
 **Stories per component:** one for each variant and state that looks or behaves
 differently, including disabled, focus, error, long-content and empty states.
@@ -463,9 +463,10 @@ In the repo:
 Storybook is built for `main` and for every pull request. It is deployed to
 Vercel at `storybook.rensaar.com`, behind deployment protection, only by hand, with the Deploy workflow
 ([ADR 0022](adr/0022-deploy-storybook-by-hand.md); README ▸ Deployment).
-| [0023](adr/0023-maplibre-for-maps.md) | MapLibre for maps | Accepted |
+| [0023](adr/0023-maplibre-for-maps.md) | MapLibre for maps | Superseded by 0026 |
 | [0024](adr/0024-app-components-live-in-the-app.md) | An app's components live in the app | Accepted |
 | [0025](adr/0025-lint-for-unknown-classes.md) | A lint rule for classes the theme doesn't have | Accepted |
+| [0026](adr/0026-remove-the-site-components.md) | Version 4 removes the site components | Accepted |
 
 ---
 

@@ -47,12 +47,6 @@ export default defineMain({
           find: /^@rensaar\/tokens$/,
           replacement: source("tokens/src/index.ts"),
         },
-        {
-          find: /^\.\/worker-url\.ts$/,
-          replacement: fileURLToPath(
-            new URL("./map-worker-url.ts", import.meta.url),
-          ),
-        },
       ],
     },
     // Storybook is a browser-only site, so the "use client" lines in Radix

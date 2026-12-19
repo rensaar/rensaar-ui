@@ -4,7 +4,6 @@ import {
   Button,
   KeyboardShortcuts,
   type KeyboardShortcutGroup,
-  SITE_MAP_SHORTCUTS,
   VIEWER_SHORTCUTS,
 } from "@rensaar/ui";
 import { expect, screen, userEvent, waitFor, within } from "storybook/test";
@@ -58,7 +57,23 @@ const groups: KeyboardShortcutGroup[] = [
     ],
   },
   VIEWER_SHORTCUTS,
-  SITE_MAP_SHORTCUTS,
+  {
+    label: "Site map",
+    shortcuts: [
+      { label: "Move the map", keys: ["←", "→", "↑", "↓"] },
+      { label: "Zoom in, zoom out", keys: ["+", "−"] },
+      { label: "Fit the site", keys: "F" },
+      { label: "Zoom to selection", keys: "Z" },
+      { label: "Pan tool", keys: "H" },
+      { label: "Select area", keys: "S" },
+      { label: "Next or previous shape in view", keys: ["]", "["] },
+      { label: "Select the shape in focus", keys: "Enter" },
+      { label: "Mark as plot", keys: "P" },
+      { label: "Mark as obstacle", keys: "O" },
+      { label: "Leave out", keys: "L" },
+      { label: "Clear the selection", keys: "Esc" },
+    ],
+  },
 ];
 
 const meta = preview.meta({

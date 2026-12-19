@@ -21,12 +21,12 @@ import { Button, NoResultsArt, OfflinePage, SystemPage } from "@rensaar/ui";
 </SystemPage>;
 ```
 
-| Page         | `code`      | Shows                 | Says                                                                |
-| ------------ | ----------- | --------------------- | ------------------------------------------------------------------- |
-| Not found    | "404"       | `<NoResultsArt />`    | What may have happened, and the way to projects and search          |
-| Server error | "500"       | `<CableRouteArt />`   | It's our fault, what is safe, and a reference and time in `meta`    |
-| No access    | "No access" | `<SiteBoundaryArt />` | Whose it is, how to ask for access, and who is signed in, in `meta` |
-| Offline      | "Offline"   | a `wifi-off` icon     | What needs the connection. Use `OfflinePage`                        |
+| Page         | `code`      | Shows               | Says                                                                |
+| ------------ | ----------- | ------------------- | ------------------------------------------------------------------- |
+| Not found    | "404"       | `<NoResultsArt />`  | What may have happened, and the way to projects and search          |
+| Server error | "500"       | `<CableRouteArt />` | It's our fault, what is safe, and a reference and time in `meta`    |
+| No access    | "No access" | `<SolarFieldArt />` | Whose it is, how to ask for access, and who is signed in, in `meta` |
+| Offline      | "Offline"   | a `wifi-off` icon   | What needs the connection. Use `OfflinePage`                        |
 
 `OfflinePage` is for when the app can't start. It calls `onRetry` after 2, 4 and 8 seconds, then every 30, at once when the network is back, and from its button. Once the app is open, use a [connection banner](?path=/docs/components-feedback-connection-banner--docs).
 

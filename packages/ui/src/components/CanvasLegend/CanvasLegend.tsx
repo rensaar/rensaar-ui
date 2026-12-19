@@ -18,7 +18,7 @@ import { LayerSwatch, type LayerSwatchStyle } from "./LayerSwatch.tsx";
 export interface CanvasLegendItem {
   id: string;
   name: string;
-  /** How it is drawn, or your own small picture of it, such as a `MapSwatch`. */
+  /** How it is drawn, or your own small picture of it. */
   swatch: LayerSwatchStyle | ReactElement;
   /** How many, or how long: "1,248", "2.4 km". */
   value?: ReactNode;

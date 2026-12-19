@@ -6,12 +6,11 @@ import {
   useRef,
   useState,
 } from "react";
-import { LocateFixed, Minus, Plus, Scan } from "lucide-react";
+import { Minus, Plus, Scan } from "lucide-react";
 import { space } from "@rensaar/tokens";
 import { cn } from "../../lib/cn.ts";
 import { useMergedRefs } from "../../lib/refs.ts";
 import { useCanvasCompact } from "../Canvas/canvas-context.ts";
-import { Icon } from "../Icon/Icon.tsx";
 import { ToolButton } from "../ToolButton/ToolButton.tsx";
 import { ToolHint } from "../ToolButton/ToolHint.tsx";
 import { TooltipProvider } from "../Tooltip/Tooltip.tsx";
@@ -19,7 +18,6 @@ import {
   Menu,
   MenuContent,
   MenuItem,
-  MenuLabel,
   MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
@@ -60,7 +58,7 @@ interface ZoomGroupProps extends Omit<
   ComponentPropsWithRef<"div">,
   "children"
 > {
-  /** The level as it reads on the button: "100%", "1 : 2,500". */
+  /** The level as it reads on the button: "100%". */
   level: string;
   /** The button's name. */
   levelLabel: string;
@@ -77,7 +75,7 @@ interface ZoomGroupProps extends Omit<
   compact?: boolean;
 }
 
-/** The buttons both kinds of zoom share. What the level means is theirs. */
+/** The buttons, and the menu of the level. */
 function ZoomGroup({
   level: text,
   levelLabel,
@@ -265,100 +263,6 @@ export function ZoomControls({
               </MenuRadioItem>
             ))}
           </MenuRadioGroup>
-        </>
-      }
-      {...props}
-    />
-  );
-}
-
-export interface MapScaleControlsProps extends Omit<
-  ComponentPropsWithRef<"div">,
-  "children"
-> {
-  /** The scale now, as the number after "1 :". It reads as the nearest round one. */
-  scale: number;
-  /** Called with a scale from the menu. */
-  onScaleChange: (scale: number) => void;
-  onZoomIn: () => void;
-  onZoomOut: () => void;
-  /** Show the whole site. */
-  onFit: () => void;
-  /** Show what is selected. Leave it out when nothing is. */
-  onFitSelection?: () => void;
-  /** The scale button's name, given "1 : 2,500". Default "1 : 2,500, choose a scale". */
-  scaleLabel?: (scale: string) => string;
-  atMin?: boolean;
-  atMax?: boolean;
-  compact?: boolean;
-}
-
-const SCALES = [500, 1_000, 2_500, 5_000, 10_000, 25_000];
-const figure = new Intl.NumberFormat("en-IN");
-
-/** The nearest of 1, 2.5 and 5 times a power of ten: 500, 1,000, 2,500. */
-export function roundScale(scale: number): number {
-  const power = 10 ** Math.floor(Math.log10(scale));
-  const off = (n: number) => Math.abs(Math.log(n / scale));
-  return [1, 2.5, 5, 10]
-    .map((n) => n * power)
-    .reduce((best, n) => (off(n) < off(best) ? n : best));
-}
-
-/** Zoom on a map: the level is a scale, and the keys are the map's own. */
-export function MapScaleControls({
-  scale,
-  onScaleChange,
-  onFitSelection,
-  scaleLabel = (level) => `${level}, choose a scale`,
-  atMin = false,
-  atMax = false,
-  ...props
-}: MapScaleControlsProps) {
-  const now = roundScale(scale);
-  const level = `1 : ${figure.format(now)}`;
-  return (
-    <ZoomGroup
-      level={level}
-      levelLabel={scaleLabel(level)}
-      menuLabel="Scale"
-      fitLabel="Fit the site"
-      fitShortcut="F"
-      atMin={atMin}
-      atMax={atMax}
-      menu={
-        <>
-          <MenuLabel>Scale</MenuLabel>
-          <MenuRadioGroup
-            value={String(now)}
-            onValueChange={(next) => {
-              onScaleChange(Number(next));
-            }}
-          >
-            {SCALES.map((n) => (
-              <MenuRadioItem
-                key={n}
-                value={String(n)}
-                checkAt="end"
-                className="tabular-nums"
-              >
-                1 : {figure.format(n)}
-              </MenuRadioItem>
-            ))}
-          </MenuRadioGroup>
-          <MenuSeparator />
-          <MenuItem shortcut="F" onSelect={props.onFit}>
-            <Icon icon={Scan} />
-            Fit the site
-          </MenuItem>
-          <MenuItem
-            shortcut="Z"
-            disabled={!onFitSelection}
-            onSelect={onFitSelection}
-          >
-            <Icon icon={LocateFixed} />
-            Zoom to selection
-          </MenuItem>
         </>
       }
       {...props}

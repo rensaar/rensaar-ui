@@ -23,7 +23,7 @@ A map of a site over satellite imagery. MapLibre GL JS draws it; this card shows
 ## Chrome
 The canvas chrome, unchanged, on `.rw-chrome` glass in the same slots:
 - top left: map tools (Pan, Select area), then the Use / Changes switch;
-- top right: **Map layers**;
+- top right: **Map layers**, a ToolButton in a chrome of one, the same height as the tools bar beside it. It has no key: it opens a menu, so it has `aria-haspopup` and `aria-expanded`, never `aria-pressed`;
 - bottom left: legend, north and scale;
 - bottom right: zoom, with Fit the site (F).
 

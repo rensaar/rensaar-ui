@@ -9,24 +9,30 @@ An icon button on the floating chrome over a canvas or a map, and `ToolHint`, it
 
 ```tsx
 import { ToolButton, ToolHint, TooltipProvider } from "@rensaar/ui";
-import { Layers } from "lucide-react";
+import { Hand } from "lucide-react";
 
 <TooltipProvider>
   <div
     role="group"
-    aria-label="Map layers"
+    aria-label="Map tools"
     className="inline-flex rounded-md p-1 glass-chrome"
   >
-    <ToolHint label="Layers" shortcut="L" side="left">
-      <ToolButton icon={Layers} label="Layers" shortcut="L" onClick={open} />
+    <ToolHint label="Pan" shortcut="H">
+      <ToolButton
+        icon={Hand}
+        label="Pan"
+        shortcut="H"
+        aria-pressed={panning}
+        onClick={togglePan}
+      />
     </ToolHint>
   </div>
 </TooltipProvider>;
 ```
 
 - It has no surface of its own. Put it in a group on `glass-chrome`, even when it is alone. For a full set of tools, use a `CanvasToolbar`.
-- `label` and `shortcut` give its name, "Layers (L)". Listen for the key yourself.
-- `aria-pressed` is only for a tool or a mode that stays on. An action, such as Zoom in, has none.
+- `label` and `shortcut` give its name, "Pan (H)". Listen for the key yourself. Without a key, leave `shortcut` out of both.
+- `aria-pressed` is only for a tool or a mode that stays on. An action, such as Zoom in, has none. A button that opens a menu has `aria-haspopup` and `aria-expanded` instead; a `MenuTrigger` with `asChild` sets them.
 - `disabled` keeps it focusable, so its name and hint can still be read.
 - `side` points the hint into the canvas, away from the edge the tool sits on: `right` (the default) for a tool on the left edge, `left` on the right edge, `top` on the bottom edge and `bottom` on the top edge. It never opens on touch.
 

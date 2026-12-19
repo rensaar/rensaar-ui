@@ -3,7 +3,7 @@ import {
   Card as Surface,
   EmptyState,
   Icon,
-  SiteBoundaryArt,
+  SolarFieldArt,
 } from "@rensaar/ui";
 import { FolderOpen, Search, SearchX, Upload } from "lucide-react";
 import { expect } from "storybook/test";
@@ -32,7 +32,7 @@ const meta = preview.meta({
 
 const FirstRunState = () => (
   <EmptyState
-    art={<SiteBoundaryArt />}
+    art={<SolarFieldArt />}
     title="No projects yet"
     description="Upload a site boundary and SolarLayout fills it with tables, strings and roads in about a minute."
     action={

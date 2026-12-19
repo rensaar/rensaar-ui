@@ -1,5 +1,13 @@
 import { ToolButton, ToolHint, TooltipProvider } from "@rensaar/ui";
-import { Crosshair, Hand, Layers, PenLine, Plus, Ruler } from "lucide-react";
+import {
+  Hand,
+  Layers,
+  LocateFixed,
+  Plus,
+  Scan,
+  Shapes,
+  SquareDashedMousePointer,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { expect, screen, userEvent } from "storybook/test";
 import preview from "../../../.storybook/preview";
@@ -10,7 +18,7 @@ const meta = preview.meta({
   title: "Components/ToolButton",
   component: ToolButton,
   subcomponents: { ToolHint },
-  args: { icon: Layers, label: "Layers", shortcut: "L" },
+  args: { icon: Hand, label: "Pan", shortcut: "H" },
 });
 
 /** The floating chrome a ToolButton sits on. */
@@ -37,12 +45,27 @@ export const Card = meta.story({
       <div className="flex flex-wrap gap-10 p-8">
         <Chrome label="States">
           <ToolButton icon={Hand} label="Pan" shortcut="H" aria-pressed />
-          <ToolButton icon={PenLine} label="Draw" shortcut="D" flyout />
-          <ToolButton icon={Ruler} label="Measure" shortcut="M" disabled />
-          <ToolButton icon={Layers} label="Layers" shortcut="L" />
+          <ToolButton
+            icon={SquareDashedMousePointer}
+            label="Select area"
+            shortcut="S"
+          />
+          <ToolButton icon={Shapes} label="Shapes" flyout />
+          <ToolButton
+            icon={LocateFixed}
+            label="Zoom to selection"
+            shortcut="Z"
+            disabled
+          />
+          <ToolButton icon={Scan} label="Fit the site" shortcut="F" />
         </Chrome>
         <Chrome label="Map layers">
-          <ToolButton icon={Layers} label="Layers" shortcut="L" />
+          <ToolButton
+            icon={Layers}
+            label="Map layers"
+            aria-haspopup="menu"
+            aria-expanded={false}
+          />
         </Chrome>
       </div>
     </PlanCanvas>
@@ -53,8 +76,8 @@ const tools = [
   // On the left edge, the default: it opens to the right, into the canvas.
   { icon: Hand, label: "Pan", shortcut: "H", side: undefined },
   { icon: Plus, label: "Zoom in", shortcut: "+", side: "left" },
-  { icon: Crosshair, label: "Fit the site", shortcut: "F", side: "top" },
-  { icon: Layers, label: "Layers", shortcut: "L", side: "bottom" },
+  { icon: Scan, label: "Fit the site", shortcut: "F", side: "top" },
+  { icon: Layers, label: "Map layers", shortcut: undefined, side: "bottom" },
 ] as const;
 
 /** One for each edge of a canvas. */

@@ -208,6 +208,8 @@ Drawn in v3.12, for parts the library already had: AccountMenu, ThemeSwitch, Num
 
 v3.13 restores the marketing glows, patterns and button sheen that v3.11–v3.12 lost on this page: gradients are written in `components/bundle.css` again (built from colour tokens), and fine-grained values moved from `component` to a new `effect` family so each family stays within this page's 60-token limit.
 
+v3.50 draws the map's **Map layers** button one way: a ToolButton in a chrome of one, 44 px in all and level with the tools bar, with no key. The map cards and the ToolButton card now agree, and the ToolButton card's keys are the site map's own.
+
 v3.49 draws the 4 parts that @rensaar/ui makes public as cards of their own: ToolButton (with ToolHint), CheckboxMark and RemoveButton.
 
 - ToolHint gains a placement on each side.
