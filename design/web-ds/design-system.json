@@ -64,8 +64,8 @@
   },
   "lastChange": {
     "by": "Arun Patra",
-    "at": "2026-12-19T07:40:00Z",
+    "at": "2026-12-19T09:20:00Z",
     "via": "Claude",
-    "note": "v3.49: ToolButton, CheckboxMark and RemoveButton cards; ToolHint placements; disabled checkbox tick."
+    "note": "v3.50: Map layers is a ToolButton in a chrome of one, with no key."
   }
 }
