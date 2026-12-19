@@ -35,15 +35,10 @@ Answer these in order. Stop at the first "no".
 | Generated files out of date                                                      | `pnpm tokens:check`                                                                      |
 | Exports, types, `"use client"`, installing the packages, the pages in a real app | `pnpm check:package` and `pnpm test:smoke`                                               |
 | Whether it looks like the design card                                            | A person, with screenshots ([ADR 0014](adr/0014-compare-components-with-their-cards.md)) |
-| What a map draws: fills, lines, hatches, markers, labels                         | A person, with screenshots                                                               |
 
 Unit tests run in jsdom, which has no layout and does not load our CSS. It
 can't see a size, a colour, a hidden element or a breakpoint. Stories run in
 Chromium, which can. Tests run in no other browser.
-
-A map draws on a canvas, where no check in a story can see it. In December
-2026 we planted four faults in what the map draws, and no test noticed any of
-them. Look at the map instead; don't add checks of its pixels.
 
 **One behaviour, one test.** If a story already opens the dialog, presses
 Escape and checks the focus, a unit test of the same thing is a copy.
@@ -53,9 +48,7 @@ Escape and checks the focus, a unit test of the same thing is a copy.
 - **No test depends on speed, the clock or the machine.** It gives the same
   result on a fast laptop and on CI's slow one, with or without your own
   environment settings. One that can't is not a test: change it or remove it.
-- **No test uses the network,** or real map data. CI has no imagery and no key.
-  Maps in stories draw made-up shapes on the plain ground, and a person looks
-  at real imagery on their own machine.
+- **No test uses the network.**
 
 ## Unit tests
 
@@ -97,7 +90,7 @@ is rendered and checked with axe in both themes.
   menu, the stacked buttons, nothing running off the screen. It pins the width
   with `atMobile`, `atTablet` or `atDesktop`, and measures the change in `play`.
 - **Never pin the theme to test it.** Every tested story already runs in light
-  and dark, except map stories (see Speed). A story that pins one runs twice and gives the same result both
+  and dark. A story that pins one runs twice and gives the same result both
   times.
 - **A story that only shows something another story already tests is not a
   test.** Keep it if it helps people, and mark it:
@@ -130,30 +123,8 @@ Neither can tell whether a test is worth having. That is still your job.
 - **The test step has a budget of 5 minutes** on CI, for every package
   together. When a change takes it over, make the tests faster or fewer before
   you merge it; don't raise the budget.
-- A story file that draws a `SiteMap` has `tags: ["map"]` in its meta. Those
-  stories run after the others, one page at a time, because a headless browser
-  draws maps on the processor and slows every test beside it. A `!test` story
-  can't go in such a file: the tag would run it.
-- Map stories run in light only. A map story's checks give the same result in
-  either theme, and `pnpm check:contrast` measures the map's colours in both.
-  Only a story tagged `in-dark` also runs in dark: `ImageryNotLoaded`, which
-  has the most of the map's controls on show. Don't tag another without a fault
-  that only it would catch.
-- A map story that only shows a state, and checks nothing, goes in a file whose
-  meta is `tags: ["!test"]` and has no `"map"` tag, as `MapStates.stories.tsx`
-  does.
-- Before a story presses or drags on a map, wait for `isDrawn()` from
-  `map-play.ts`. CI takes seconds to draw a new map, and until then there is
-  nothing to press.
 - A story that times out keeps running, and presses its keys in the next one. When
   several fail together, start with the first.
-- Before you push a change to a map or its stories, run them as a slow machine
-  would. None may come near its time limit. On a Mac:
-
-  ```bash
-  taskpolicy -b pnpm --filter @rensaar/storybook exec vitest run --project "storybook-maps-*"
-  ```
-
 - Build expensive things, such as the stylesheet, once for each file, not once
   for each test.
 
@@ -174,7 +145,9 @@ Neither can tell whether a test is worth having. That is still your job.
 The library tests its components. An app tests its own screens and rules, and
 doesn't test our components again. What the library can't see is tested in the
 app that has it: the look of Clerk's forms is tested in Groundmount, which
-signs people in ([ADR 0019](adr/0019-sign-in-with-clerk.md)).
+signs people in ([ADR 0019](adr/0019-sign-in-with-clerk.md)). Its map
+and the other parts that know about its sites are tested there too
+([ADR 0026](adr/0026-remove-the-site-components.md)).
 
 ## Before you open a pull request
 

@@ -23,8 +23,8 @@ export interface ToastViewportProps extends ComponentPropsWithRef<
   typeof Primitive.Viewport
 > {
   /**
-   * "map" on a page with a `SiteMap`, given to its `toasts`: at the foot of
-   * the map, above the attribution. Default "screen".
+   * "map" inside a map's own element: at the foot of the map, above the
+   * attribution. Default "screen".
    */
   within?: "screen" | "map";
 }

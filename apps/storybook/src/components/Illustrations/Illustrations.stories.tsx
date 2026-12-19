@@ -4,7 +4,6 @@ import {
   ExportDoneArt,
   InverterArt,
   NoResultsArt,
-  SiteBoundaryArt,
   SolarFieldArt,
   Card as Surface,
 } from "@rensaar/ui";
@@ -13,7 +12,6 @@ import preview from "../../../.storybook/preview";
 
 const SET = {
   SolarFieldArt,
-  SiteBoundaryArt,
   InverterArt,
   BatteryArt,
   CableRouteArt,
@@ -26,7 +24,7 @@ const meta = preview.meta({
   component: SolarFieldArt,
 });
 
-/** The approved Illustrations card: the whole set. */
+/** The approved Illustrations card, without its site boundary: that drawing is the app's own (ADR 0026). */
 export const Card = meta.story({
   render: () => (
     <div className="grid grid-cols-2 gap-3 tablet:grid-cols-3">

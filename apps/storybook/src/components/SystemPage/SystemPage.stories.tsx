@@ -16,7 +16,7 @@ import {
   NoResultsArt,
   OfflinePage,
   Shortcut,
-  SiteBoundaryArt,
+  SolarFieldArt,
   SystemPage,
 } from "@rensaar/ui";
 import { expect, fn, userEvent } from "storybook/test";
@@ -107,7 +107,7 @@ export const NoAccess = meta.story({
     return (
       <SystemPage
         code="No access"
-        art={<SiteBoundaryArt role="img" aria-label="Site boundary" />}
+        art={<SolarFieldArt role="img" aria-label="Solar field" />}
         title="You don't have access to this project"
         actions={
           <>

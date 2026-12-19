@@ -1,5 +1,5 @@
 import { Feature, FeatureGrid } from "@rensaar/ui/marketing";
-import { CableRouteArt, ExportDoneArt, SiteBoundaryArt } from "@rensaar/ui";
+import { CableRouteArt, ExportDoneArt, SolarFieldArt } from "@rensaar/ui";
 import { expect } from "storybook/test";
 import preview from "../../.storybook/preview";
 import { atDesktop, atMobile, atTablet } from "../components/viewports";
@@ -27,7 +27,7 @@ export const Card = meta.story({
 export const WithIllustrations = meta.story({
   render: () => (
     <DemoFeatures tone="subtle">
-      {[<SiteBoundaryArt />, <CableRouteArt />, <ExportDoneArt />].map(
+      {[<SolarFieldArt />, <CableRouteArt />, <ExportDoneArt />].map(
         (art, i) => (
           <Feature key={i} art={art} title={FEATURES[i]?.title}>
             {FEATURES[i]?.text}
