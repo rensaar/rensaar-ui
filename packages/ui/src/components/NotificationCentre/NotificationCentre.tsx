@@ -365,6 +365,7 @@ function Item({
     onUse(true);
     onOpen?.();
   };
+  const tone = item.tone ?? "neutral";
   return (
     <li
       className={cn(
@@ -384,7 +385,7 @@ function Item({
         <span
           className={cn(
             "grid size-avatar-md shrink-0 place-items-center rounded-full",
-            TONES[item.tone ?? "neutral"],
+            TONES[tone],
           )}
         >
           <Icon icon={item.icon ?? Bell} />

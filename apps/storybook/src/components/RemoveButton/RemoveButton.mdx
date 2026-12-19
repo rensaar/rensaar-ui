@@ -1,0 +1,31 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./RemoveButton.stories";
+
+<Meta of={S} name="Docs" />
+
+# RemoveButton
+
+The small cross at the end of a tag or a filter chip.
+
+```tsx
+import { RemoveButton } from "@rensaar/ui";
+
+<RemoveButton aria-label="Remove Karnataka" onClick={remove} />;
+```
+
+- `aria-label` is "Remove" and what it removes.
+- It is drawn small, but takes clicks over 24px, and 44px on touch. In a chip with a button of its own, add `pointer-coarse:ml-2`, and keep chips `gap-3` apart on touch.
+- In a chip that clips its edges, add `focus-visible:focus-inside`, so its focus ring isn't cut off.
+- It has no disabled state. Leave it out when the tag can't be removed.
+
+**Do** move focus somewhere sensible once it is gone.
+
+**Don't** use it to close a dialog, a panel or a toast: those have their own close button.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

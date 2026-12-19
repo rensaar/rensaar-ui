@@ -16,15 +16,23 @@ beforeAll(async () => {
   build = (candidates) => compiler.build(candidates);
 });
 
-/** The utilities layer a single class name produces ("" when it produces none). */
+/**
+ * The rules a single class name produces ("" when it produces none). The
+ * compiler keeps what it built for earlier names, so take only the rules that name it.
+ */
 const cssFor = (cls: string): string => {
   const out = build([cls]);
   const start = out.indexOf("@layer utilities {");
   if (start === -1) return "";
-  const end = out.indexOf("\n}\n", start);
-  return out.slice(start, end === -1 ? undefined : end);
+  // CSS puts a backslash before each sign: "dark\\:bg-surface".
+  const own = RegExp(`\\.${cls.replace(/[^\w-]/g, "\\\\\\$&")}(?![\\w-])`);
+  return out
+    .slice(start, out.indexOf("\n}\n", start))
+    .split(/\n(?= {2}[^\s}])/)
+    .filter((rule) => own.test(rule))
+    .join("\n");
 };
-const produces = (cls: string): boolean => cssFor(cls).includes(".");
+const produces = (cls: string): boolean => cssFor(cls) !== "";
 
 describe("utilities outside the design system do not exist", () => {
   it.each([
@@ -117,6 +125,29 @@ describe("token utilities exist and point at the tokens", () => {
     ["hit-area", "var(--rw-target-compact)"],
   ])("%s uses %s", (cls, expected) => {
     expect(cssFor(cls)).toContain(expected);
+  });
+
+  // Apps draw their maps with these, so nothing here need use them
+  // (ARCHITECTURE §6.6). Removing one is a breaking change.
+  it.each([
+    "bg-map-ground",
+    "fill-map-plot",
+    "stroke-map-obstacle",
+    "text-map-label",
+    "map-surface",
+    "map-focus",
+    "map-marquee",
+    "bottom-map-foot",
+    "bottom-map-foot-narrow",
+    "top-canvas-beside-tools",
+    "grid-cols-review",
+    "grid-cols-review-details",
+    "grid-cols-review-summary",
+    "grid-rows-sheet-peek",
+    "grid-rows-sheet-half",
+    "grid-rows-sheet-full",
+  ])("%s stays, for the apps' maps", (cls) => {
+    expect(produces(cls)).toBe(true);
   });
 
   it("text styles carry size, line height, weight and tracking", () => {

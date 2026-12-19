@@ -208,6 +208,15 @@ Drawn in v3.12, for parts the library already had: AccountMenu, ThemeSwitch, Num
 
 v3.13 restores the marketing glows, patterns and button sheen that v3.11–v3.12 lost on this page: gradients are written in `components/bundle.css` again (built from colour tokens), and fine-grained values moved from `component` to a new `effect` family so each family stays within this page's 60-token limit.
 
+v3.49 draws the 4 parts that @rensaar/ui makes public as cards of their own: ToolButton (with ToolHint), CheckboxMark and RemoveButton.
+
+- ToolHint gains a placement on each side.
+- CheckboxMark is a drawn `span`, not an `input`. MultiSelect and Tree now use it.
+- A checked or mixed Checkbox that is disabled shows its tick in `color-text-disabled` (it was white on grey).
+- The Checkbox card allows a hidden label in a row's select column.
+- On touch, a chip's × moves `space-2` from the chip's edit button.
+- A chip's × no longer takes the edit button's padding and height, and buttons in a chip draw their focus ring inside it.
+
 v3.48 adds `confirmImport.close` ("Close") to SiteWords, matching @rensaar/ui 3.5.1 (rensaar-ui#95).
 
 v3.47 adds `confirm.leftOut` (rensaar-ui#92, Q26), the left-out sentence on its own for the confirm dialog, and shows the dialog's order on the ImportSummary card.

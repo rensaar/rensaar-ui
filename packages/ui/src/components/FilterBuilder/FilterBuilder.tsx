@@ -16,7 +16,7 @@ import {
   sheetClasses,
 } from "../../lib/floating.ts";
 import { phoneQuery } from "../../lib/media.ts";
-import { RemoveButton } from "../../lib/remove-button.tsx";
+import { RemoveButton } from "../RemoveButton/RemoveButton.tsx";
 import { SheetContent, SheetFooter, SheetHeader } from "../../lib/sheet.tsx";
 import { useMedia } from "../../lib/use-media.ts";
 import { Button } from "../Button/Button.tsx";
@@ -294,7 +294,10 @@ export function FilterBuilder({
       {words.reset}
     </Button>
   ) : null;
-  const shell = cn("flex flex-wrap items-center gap-2 font-sans", className);
+  const shell = cn(
+    "flex flex-wrap items-center gap-2 font-sans pointer-coarse:gap-3",
+    className,
+  );
 
   if (phone)
     return (
@@ -358,7 +361,7 @@ export function FilterBuilder({
                   onClick={(event) => {
                     start(event.currentTarget, index);
                   }}
-                  className="inline-flex h-full min-w-0 cursor-pointer items-center gap-1 rounded-l-full pr-1 pl-3 hover:bg-state-hover focus-visible:focus-inside pointer-coarse:pr-2"
+                  className="inline-flex h-full min-w-0 cursor-pointer items-center gap-1 rounded-l-full pr-1 pl-3 hover:bg-state-hover focus-visible:focus-inside"
                 >
                   <span className="sr-only">{words.edit}:</span>{" "}
                   <span className="truncate">
@@ -379,7 +382,7 @@ export function FilterBuilder({
                       ?.querySelector<HTMLElement>("[data-add]")
                       ?.focus();
                   }}
-                  className="mr-1"
+                  className="mr-1 focus-visible:focus-inside pointer-coarse:ml-2"
                 />
               </span>
             );

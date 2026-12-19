@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { keyText } from "../../lib/shortcut.ts";
+import { ariaKeys, keyText } from "../../lib/shortcut.ts";
 import { Kbd } from "./Kbd.tsx";
 import { Shortcut } from "./Shortcut.tsx";
 
@@ -61,5 +61,23 @@ describe("keyText", () => {
   ])("writes %s", (keys, apple, other) => {
     expect(keyText(keys, "apple")).toBe(apple);
     expect(keyText(keys, "other")).toBe(other);
+  });
+});
+
+describe("ariaKeys, for aria-keyshortcuts", () => {
+  it.each([
+    ["H", "apple", "H"],
+    ["⇧⌘Z", "apple", "Shift+Meta+Z"],
+    ["⇧⌘Z", "other", "Shift+Control+Z"],
+    ["−", "apple", "-"],
+    ["Esc", "other", "Escape"],
+    ["Page Up", "other", "PageUp"],
+    ["↵", "apple", "Enter"],
+  ] as const)("%s on %s is %s", (keys, platform, expected) => {
+    expect(ariaKeys(keys, platform)).toBe(expected);
+  });
+
+  it("has no form for one key after another", () => {
+    expect(ariaKeys("G S", "apple")).toBeUndefined();
   });
 });

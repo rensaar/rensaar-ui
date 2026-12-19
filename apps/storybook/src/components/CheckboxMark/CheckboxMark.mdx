@@ -1,0 +1,38 @@
+import { Controls, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as S from "./CheckboxMark.stories";
+
+<Meta of={S} name="Docs" />
+
+# CheckboxMark
+
+The look of a checkbox, for a row that is itself the control: an option in a list of several choices, or a row in a tree.
+
+```tsx
+import { CheckboxMark } from "@rensaar/ui";
+
+<li
+  role="option"
+  aria-selected={chosen}
+  data-active={active || undefined}
+  onClick={toggle}
+>
+  <CheckboxMark checked={chosen} />
+  Karnataka
+</li>;
+```
+
+- It is a picture, hidden from screen readers and never focusable. The row has the name, the state and the focus: `role="option"` with `aria-selected`, or `role="treeitem"` with `aria-checked`.
+- Put it straight inside the row. Hovering the row, or `data-active` on it, darkens an empty box's edge.
+- `indeterminate` shows a dash, `disabled` greys it, and `invalid` turns an empty box's edge red.
+
+**Do** toggle the row from a click anywhere in it.
+
+**Don't** use it alone, in a form, or in a row that has another action: use a `Checkbox` there, with an `aria-label` that names the row.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+<Stories includePrimary={false} />

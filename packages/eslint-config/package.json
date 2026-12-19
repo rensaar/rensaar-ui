@@ -27,10 +27,15 @@
     "test": "vitest run"
   },
   "peerDependencies": {
-    "eslint": "^9.0.0 || ^10.0.0"
+    "eslint": "^9.0.0 || ^10.0.0",
+    "tailwindcss": "^4.1.17"
   },
   "devDependencies": {
     "eslint": "10.17.0",
+    "tailwindcss": "4.3.5",
     "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "eslint-plugin-better-tailwindcss": "^4.12.0"
   }
 }

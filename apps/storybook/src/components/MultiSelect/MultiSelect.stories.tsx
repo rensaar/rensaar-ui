@@ -132,8 +132,7 @@ export const Disabled = meta.story({
   args: { disabled: true },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("combobox")).toBeDisabled();
-    for (const b of canvas.getAllByRole("button"))
-      await expect(b).toBeDisabled();
+    await expect(canvas.queryByRole("button", { name: /^Remove/ })).toBeNull();
   },
 });
 

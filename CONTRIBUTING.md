@@ -27,6 +27,10 @@
 
 ## Adding a component
 
+First ask whether an unrelated product could use it unchanged. If not, it lives
+in the app that owns it, not here
+([ADR 0024](docs/adr/0024-app-components-live-in-the-app.md)).
+
 In `packages/ui/src/components/<Name>/`:
 
 - `<Name>.tsx`, `index.ts`

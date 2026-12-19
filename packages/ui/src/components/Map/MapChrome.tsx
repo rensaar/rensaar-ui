@@ -13,8 +13,8 @@ import {
 import { cn } from "../../lib/cn.ts";
 import { Button } from "../Button/Button.tsx";
 import type { CanvasLegendItem } from "../CanvasLegend/CanvasLegend.tsx";
-import { ToolButton } from "../CanvasToolbar/ToolButton.tsx";
-import { ToolHint } from "../CanvasToolbar/ToolHint.tsx";
+import { ToolButton } from "../ToolButton/ToolButton.tsx";
+import { ToolHint } from "../ToolButton/ToolHint.tsx";
 import { Icon } from "../Icon/Icon.tsx";
 import {
   Menu,

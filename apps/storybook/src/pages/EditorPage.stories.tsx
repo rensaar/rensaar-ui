@@ -41,7 +41,7 @@ const EditorPage = () => {
   // The docked panel and the drawer show the same layers.
   const layers = useDemoLayers();
   return (
-    <div className="flex h-dvh flex-col bg-page font-sans text-md text-default">
+    <div className="flex h-dvh flex-col bg-default font-sans text-md text-default">
       <header className="flex h-topbar-height shrink-0 items-center gap-3 border-b border-default bg-surface px-3">
         <Button variant="ghost" iconOnly aria-label="Back to projects">
           <Icon icon={ArrowLeft} />

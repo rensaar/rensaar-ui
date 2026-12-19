@@ -17,7 +17,7 @@ import { ChevronDown, Folder, FolderOpen, Search } from "lucide-react";
 import { component } from "@rensaar/tokens";
 import { cn } from "../../lib/cn.ts";
 import { Button } from "../Button/Button.tsx";
-import { CheckboxMark } from "../Checkbox/CheckboxMark.tsx";
+import { CheckboxMark } from "../CheckboxMark/CheckboxMark.tsx";
 import { EmptyState } from "../EmptyState/EmptyState.tsx";
 import { Icon } from "../Icon/Icon.tsx";
 import { SearchInput } from "../Input/SearchInput.tsx";
@@ -28,7 +28,7 @@ import type { MapPick } from "../Map/map-overlay.ts";
 import { MapSwatch, type MapSwatchOf } from "../Map/MapSwatch.tsx";
 import { type SiteLabels, siteWords } from "../Map/site-words.ts";
 import type { Readiness, ShapeUse, SiteShape } from "../Map/types.ts";
-import { RemoveButton } from "../../lib/remove-button.tsx";
+import { RemoveButton } from "../RemoveButton/RemoveButton.tsx";
 import { Skeleton } from "../Skeleton/Skeleton.tsx";
 import {
   Segment,
@@ -560,7 +560,7 @@ export function ShapeList({
                   onClick={() => {
                     setFilter(buttonOf(filter));
                   }}
-                  className="mr-1"
+                  className="mr-1 focus-visible:focus-inside"
                 />
               </span>
               <span role="status" className="min-w-0 flex-1 text-sm text-muted">

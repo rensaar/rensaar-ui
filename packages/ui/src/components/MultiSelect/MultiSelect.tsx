@@ -30,12 +30,12 @@ import {
 import { Highlighted } from "../../lib/highlighted.tsx";
 import { touchQuery } from "../../lib/media.ts";
 import { useMergedRefs } from "../../lib/refs.ts";
-import { RemoveButton } from "../../lib/remove-button.tsx";
+import { RemoveButton } from "../RemoveButton/RemoveButton.tsx";
 import { SheetContent, SheetFooter, SheetHeader } from "../../lib/sheet.tsx";
 import { useMedia } from "../../lib/use-media.ts";
 import { buttonVariants } from "../Button/button-variants.ts";
 import { Button } from "../Button/Button.tsx";
-import { CheckboxMark } from "../Checkbox/CheckboxMark.tsx";
+import { CheckboxMark } from "../CheckboxMark/CheckboxMark.tsx";
 import { type ComboboxOption, matchesLabel } from "../Combobox/Combobox.tsx";
 import {
   emptyClasses,
@@ -508,20 +508,21 @@ function TagsField({
             aria-disabled={disabled ? true : undefined}
             hidden={index >= fit}
             className={cn(
-              "h-tag-height max-w-full items-center gap-1 rounded-xs bg-muted pr-0.5 pl-2 text-sm not-[[hidden]]:inline-flex",
-              disabled ? "text-disabled" : "text-strong",
+              "h-tag-height max-w-full items-center gap-1 rounded-xs bg-muted pl-2 text-sm not-[[hidden]]:inline-flex",
+              disabled ? "pr-2 text-disabled" : "pr-0.5 text-strong",
             )}
           >
             <span className="truncate">{option.label}</span>
-            <RemoveButton
-              // Backspace and the list do this from the keyboard.
-              tabIndex={-1}
-              aria-label={removeLabel(option.label)}
-              disabled={disabled}
-              onClick={() => {
-                commit(chosen.filter((o) => o !== option));
-              }}
-            />
+            {disabled ? null : (
+              <RemoveButton
+                // Backspace and the list do this from the keyboard.
+                tabIndex={-1}
+                aria-label={removeLabel(option.label)}
+                onClick={() => {
+                  commit(chosen.filter((o) => o !== option));
+                }}
+              />
+            )}
           </span>
         ))}
         <span
@@ -656,6 +657,7 @@ function TagsField({
                     key={option.value}
                     {...getItemProps({ item: option, index })}
                     aria-selected={on}
+                    data-active={highlightedIndex === index || undefined}
                     className={cn(
                       "flex min-h-option-height cursor-pointer items-center gap-3 rounded-xs px-2 text-md text-default select-none",
                       "aria-disabled:pointer-events-none aria-disabled:text-disabled",

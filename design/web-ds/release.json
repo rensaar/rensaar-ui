@@ -1,15 +1,15 @@
 {
   "name": "Rensaar Web Design System",
-  "version": "3.48",
+  "version": "3.49",
   "artifactSlug": "4f7ef857-2d16-4fa2-8c0e-75e45b6e4353",
-  "artifactVersion": "1797618268-ba7f",
-  "publishedAt": "2026-12-18T18:24:28Z",
+  "artifactVersion": "1797664710-9b45",
+  "publishedAt": "2026-12-19T07:18:30Z",
   "note": "Written after publishing, so it lives only in the bundle, not in the artifact: a file inside the artifact cannot hold the revision the publish assigns to it. version matches tokens.json. sha256 keys are paths in this bundle; each file is byte-identical to the artifact's project/<same path>.",
   "sha256": {
-    "tokens.json": "5006d168b378a5e5f0f11fea32a7dd29c9fe79b6b97b5b56175f739c79bf4473",
+    "tokens.json": "aff5de3ce115431bbfbf1fb846557131874bc882ded7b319931877d2d53c5269",
     "tokens.css": "3eebffe140d12f616c66da8f64345389f183a0cb24c7f5479342db0e7428a752",
-    "components/bundle.css": "6ad1b64a224dad302c6838fa62c691e7118b7b76b0156f0522bf12fc1dc6c469",
-    "README.md": "3e4f4ef91d276c983c20d0735e312ad7565f06bfc7b80cbac19b547a6d30d508",
-    "design-system.json": "8e386d0622c9f6153f861e6adaa57f8a5e2fd51e5f509334ca6a3b6f4af65d3e"
+    "components/bundle.css": "6c36f28fc10422673595b0b7c5d2b8a85a9811ed58193cf8316850e4ad86d601",
+    "README.md": "b2d730c33d7aff946f006bdd3456d1faab7a04e4ad8a06bb355dbc644a4406cb",
+    "design-system.json": "4190fd6c508d10645572694dbc3dcc33ab3405e3c2b39fd8e6adb73e53d3d7ef"
   }
 }
