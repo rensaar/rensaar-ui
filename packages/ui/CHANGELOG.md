@@ -1,5 +1,19 @@
 # @rensaar/ui
 
+## 3.6.0
+
+### Minor Changes
+
+- 9ff5890: `NorthArrow` takes its words from the app: `northUpLabel` and `turnLabel`. The defaults are the words it had.
+- 82f124f: Four parts are now public, for components an app builds itself: `ToolButton` and `ToolHint` (`@rensaar/ui/tool-button`), the icon button on a canvas's floating chrome and its tooltip; `CheckboxMark` (`@rensaar/ui/checkbox-mark`), a checkbox drawn in a row that is itself the control; and `RemoveButton` (`@rensaar/ui/remove-button`), the cross on a tag or a filter chip.
+
+### Patch Changes
+
+- 6bb6e6c: Match the Rensaar Web Design System 3.49 (artifact 1797664710-9b45). On touch, the cross on a `FilterBuilder` chip sits further from the chip's own button, and its focus ring is no longer cut off. A disabled `MultiSelect` shows its tags without a cross. The active option's empty box has a darker edge in `MultiSelect` and `Tree`. Canvas tools tell screen readers their key. No token value changes.
+- 6bb6e6c: `DonutChart` draws the grey track behind its segments, as its design card shows.
+- Updated dependencies [6bb6e6c]
+  - @rensaar/tokens@2.4.5
+
 ## 3.5.2
 
 ### Patch Changes
