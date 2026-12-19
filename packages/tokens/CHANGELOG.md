@@ -1,5 +1,11 @@
 # @rensaar/tokens
 
+## 2.4.6
+
+### Patch Changes
+
+- 17fdf2d: Built from design system 3.50. No value changes. Its map layers button is a `ToolButton` in a chrome of one, with no key.
+
 ## 2.4.5
 
 ### Patch Changes
