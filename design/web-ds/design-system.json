@@ -64,8 +64,8 @@
   },
   "lastChange": {
     "by": "Arun Patra",
-    "at": "2026-12-18T18:30:00Z",
+    "at": "2026-12-19T07:40:00Z",
     "via": "Claude",
-    "note": "v3.48: confirmImport.close in SiteWords (rensaar-ui#95)."
+    "note": "v3.49: ToolButton, CheckboxMark and RemoveButton cards; ToolHint placements; disabled checkbox tick."
   }
 }

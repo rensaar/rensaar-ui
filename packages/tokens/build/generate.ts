@@ -294,6 +294,7 @@ export function themeCss(m: Model): string {
   ref("background-color-rule-strong", "color-border-strong");
   ref("background-color-rule-control", "color-border-control");
   ref("stroke-control", "color-border-control");
+  ref("stroke-muted", "color-bg-muted");
 
   section("Type: text styles carry size, line height, weight and tracking.");
   for (const f of m.family("fontFamily")) ref(f.name, f.name);
@@ -952,6 +953,17 @@ export function themeCss(m: Model): string {
     "@utility choice-glyph-on {",
     "  opacity: 1;",
     "  scale: 1;",
+    "}",
+    "/* An empty CheckboxMark, whose row is hovered or is the active option. */",
+    "@utility choice-in-row {",
+    "  @media (hover: hover) {",
+    "    :hover > & {",
+    "      border-color: var(--rw-color-text-muted);",
+    "    }",
+    "  }",
+    "  [data-active] > & {",
+    "    border-color: var(--rw-color-text-muted);",
+    "  }",
     "}",
     "/* A switch's thumb sliding along its track. */",
     "@utility transition-thumb {",

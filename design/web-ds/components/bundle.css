@@ -1635,3 +1635,34 @@ button.rw-dialog-grabber::before { content: ""; display: block; width: 36px; hei
 .rw-import-notices .rw-import-done { color: var(--color-text); }
 .rw-import-notices .rw-import-done.is-info .rw-icon { color: var(--color-text-muted); }
 .rw-import-notices a.rw-import-act { display: inline-flex; align-items: center; min-height: var(--target-compact); margin-left: calc(var(--icon-md) + var(--space-2)); color: var(--color-brand-text); }
+/* v3.49: ToolHint placement on each side (default: right) */
+.rw-tool-tip--left { left: auto; right: calc(100% + var(--space-2)); }
+.rw-tool-tip--top, .rw-tool-tip--bottom { left: 50%; transform: translateX(-50%); }
+.rw-tool-tip--top { top: auto; bottom: calc(100% + var(--space-2)); }
+.rw-tool-tip--bottom { top: calc(100% + var(--space-2)); }
+/* v3.49: CheckboxMark, a drawn checkbox in a row that is itself the control */
+.rw-check-mark { position: relative; display: inline-block; flex: none; width: var(--choice-size); height: var(--choice-size); border: 1px solid var(--color-border-control); border-radius: var(--radius-xs); background: var(--color-surface); box-shadow: var(--shadow-field); transition: background-color var(--duration-fast), border-color var(--duration-fast); }
+.rw-check-mark::after { content: ""; position: absolute; inset: -1px; background: var(--color-text-on-brand); opacity: 0; transform: scale(var(--motion-check-scale)); transition: opacity var(--duration-fast), transform var(--duration-base) var(--ease-spring);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 7 10 16.5 5.5 12'/%3E%3C/svg%3E") center/12px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 7 10 16.5 5.5 12'/%3E%3C/svg%3E") center/12px no-repeat; }
+.rw-check-mark.is-checked, .rw-check-mark.is-mixed { background-color: var(--color-brand); border-color: var(--color-brand); box-shadow: inset 0 1px 0 var(--color-sheen); }
+.rw-check-mark.is-checked::after, .rw-check-mark.is-mixed::after { opacity: 1; transform: none; }
+.rw-check-mark.is-mixed::after { -webkit-mask: linear-gradient(#000 0 0) center/8px 2px no-repeat; mask: linear-gradient(#000 0 0) center/8px 2px no-repeat; }
+:hover > .rw-check-mark:not(.is-checked):not(.is-mixed):not(.is-disabled), .is-active > .rw-check-mark:not(.is-checked):not(.is-mixed):not(.is-disabled) { border-color: var(--color-text-muted); }
+.rw-check-mark.is-invalid:not(.is-checked):not(.is-mixed) { border-color: var(--color-danger); }
+.rw-check-mark.is-disabled { background: var(--color-bg-muted); border-color: var(--color-border); box-shadow: none; }
+.rw-check-mark.is-disabled::after { background: var(--color-text-disabled); }
+/* v3.49: a checked or mixed Checkbox that is disabled shows its tick in color-text-disabled (it was white on grey) */
+.rw-check input:disabled:checked, .rw-check input[type=checkbox]:disabled:indeterminate { background: var(--color-bg-muted); border-color: var(--color-border); box-shadow: none; }
+.rw-check input:disabled + .rw-check-glyph { background: var(--color-text-disabled); }
+/* v3.49: RemoveButton on touch keeps its 44 px area off the chip's own button */
+@media (pointer: coarse) { .rw-chip .rw-tag-remove { margin-left: var(--space-2); } }
+/* v3.49: fixed states for the cards (hover and focus drawn without a pointer) */
+.rw-tool.is-hover { background: var(--color-state-hover); color: var(--color-text-strong); }
+.rw-tag-remove.is-hover { background: var(--color-state-hover); color: var(--color-text-strong); }
+.rw-tool.is-focus, .rw-tag-remove.is-focus { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+/* v3.49: buttons inside a chip draw their focus ring inside the chip, which clips what is outside it */
+.rw-chip > button:focus-visible, .rw-chip > .rw-tag-remove.is-focus { outline-offset: -2px; }
+/* v3.49: the chip's button rule no longer reaches its ×, which kept the edit button's padding and height */
+.rw-chip > .rw-tag-remove { display: grid; place-items: center; height: var(--icon-lg); padding: 0; }
+.rw-chip > .rw-tag-remove:hover { background: var(--color-state-hover); }
