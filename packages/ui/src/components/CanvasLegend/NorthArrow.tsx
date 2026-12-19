@@ -10,16 +10,22 @@ export interface NorthArrowProps extends Omit<
   bearing?: number;
   /** Turn the view so north is up again. */
   onReset: () => void;
+  /** Its name and hint while north is up. Default "North is up". */
+  northUpLabel?: string;
+  /** Its name and hint while the view is turned. Default "Turn north up". */
+  turnLabel?: string;
 }
 
 /** Which way is north. A click turns north up again. */
 export function NorthArrow({
   bearing = 0,
   onReset,
+  northUpLabel = "North is up",
+  turnLabel = "Turn north up",
   className,
   ...props
 }: NorthArrowProps) {
-  const label = bearing % 360 === 0 ? "North is up" : "Turn north up";
+  const label = bearing % 360 === 0 ? northUpLabel : turnLabel;
   return (
     <TooltipProvider>
       <Tooltip content={label}>
