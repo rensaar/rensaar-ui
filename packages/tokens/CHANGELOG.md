@@ -1,5 +1,11 @@
 # @rensaar/tokens
 
+## 2.4.5
+
+### Patch Changes
+
+- 6bb6e6c: Match the Rensaar Web Design System 3.49 (artifact 1797664710-9b45). On touch, the cross on a `FilterBuilder` chip sits further from the chip's own button, and its focus ring is no longer cut off. A disabled `MultiSelect` shows its tags without a cross. The active option's empty box has a darker edge in `MultiSelect` and `Tree`. Canvas tools tell screen readers their key. No token value changes.
+
 ## 2.4.4
 
 ### Patch Changes
