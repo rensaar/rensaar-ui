@@ -6,7 +6,7 @@ import js from "@eslint/js";
 import prettier from "eslint-config-prettier";
 import globals from "globals";
 import tseslint from "typescript-eslint";
-import { css, library } from "./packages/eslint-config/src/index.js";
+import { classes, css, library } from "./packages/eslint-config/src/index.js";
 import { testing } from "./scripts/eslint-test-rules.js";
 
 export default tseslint.config(
@@ -51,6 +51,11 @@ export default tseslint.config(
     "apps/storybook/src/**/*.{ts,tsx}",
   ]),
   css(["apps/storybook/**/*.css"]),
+  classes({
+    root: `${import.meta.dirname}/apps/storybook`,
+    theme: "src/styles.css",
+    files: ["packages/ui/src/**/*.tsx", "apps/storybook/src/**/*.tsx"],
+  }),
   {
     // docs/TESTING.md: tests check what people get, not class names.
     files: [

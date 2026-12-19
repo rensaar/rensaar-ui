@@ -17,7 +17,7 @@ import { atDesktop, atMobile, atTablet, px } from "../viewports";
 function Page(props: StickySaveBarProps) {
   return (
     <div className="flex h-panel-list-max-height flex-col overflow-y-auto rounded-md border border-default bg-default">
-      <div className="grid max-w-dialog-md flex-1 content-start gap-4 p-6">
+      <div className="grid max-w-dialog-width-md flex-1 content-start gap-4 p-6">
         <Field label="Workspace name">
           <Input defaultValue="Rensaar Projects – India" />
         </Field>

@@ -46,7 +46,7 @@ const meta = preview.meta({
 /** The approved card, rebuilt from the component. */
 export const Card = meta.story({
   render: () => (
-    <div className="grid max-w-dialog-md gap-6">
+    <div className="grid max-w-dialog-width-md gap-6">
       <div className="grid gap-2">
         <span className="text-field-label text-muted">
           Page title: at rest, on hover, editing

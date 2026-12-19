@@ -63,7 +63,7 @@ const meta = preview.meta({
   subcomponents: { AccordionItem },
   args: { defaultValue: ["site"], children: layout },
   render: (args) => (
-    <div className="max-w-dialog-sm">
+    <div className="max-w-dialog-width-sm">
       <Accordion {...args} />
     </div>
   ),

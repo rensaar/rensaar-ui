@@ -20,6 +20,9 @@ function classesIn(file: string): string[] {
     .replace(/\/\*[\s\S]*?\*\//g, "")
     // A plain attribute is a class list only when it is a className.
     .replace(/className="([^"\n]+)"/g, 'className={"$1"}')
+    // The others go, quotes and all, or the closing quote of one reads as the
+    // opening quote of the next string.
+    .replace(/(?<=[\w-]=)"[^"\n]*"/g, "")
     // A token looked up by name is a value, not a class.
     .replace(/\b(?:component|layout|radius|size|space)\["[\w-]+"\]/g, "")
     .replace(/\bt\.(?:color|number|dash)\("[\w-]+"\)/g, "")
