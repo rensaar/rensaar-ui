@@ -13,7 +13,7 @@ export interface ToolButtonProps extends Omit<
   icon: LucideIcon;
   /** What it does: "Zoom in". It is the button's name. */
   label: string;
-  /** Its key, as a Mac prints it. Part of its name: "Layers (L)". */
+  /** Its key, as a Mac prints it. Part of its name: "Pan (H)". */
   shortcut?: string;
   /** It opens a set of tools: a small mark in its corner. */
   flyout?: boolean;
