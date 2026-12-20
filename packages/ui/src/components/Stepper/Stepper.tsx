@@ -8,8 +8,21 @@ export interface StepperStep {
   label: ReactNode;
   /** A short line under the label, such as "Optional". */
   hint?: ReactNode;
-  /** Where a done step links back to. */
+  /** Where a done or open step links to. */
   href?: string;
+  /**
+   * The step's state, when the app knows more than its place in the order:
+   * after going back, later steps can still be done.
+   *
+   * - `done`: finished. It shows a check and can be chosen.
+   * - `current`: the step someone is on.
+   * - `open`: not finished, but can be chosen.
+   * - `locked`: can't be chosen yet.
+   *
+   * Without it, steps before the current one are done and steps after it are
+   * locked.
+   */
+  state?: "done" | "current" | "open" | "locked";
 }
 
 export interface StepperProps extends Omit<
@@ -20,29 +33,36 @@ export interface StepperProps extends Omit<
   "aria-label": string;
   /** The steps, in order: three to five. */
   steps: readonly StepperStep[];
-  /** The index of the step someone is on. Steps before it are done. */
-  current: number;
   /**
-   * Called when someone chooses a done step to go back to it. Done steps are
-   * buttons when you pass this and links when a step has an `href`.
+   * The index of the step someone is on. It shows as current whatever `state`
+   * it has. Leave it out when a step has the state `current`.
+   */
+  current?: number;
+  /**
+   * Called when someone chooses a done or open step. These steps are buttons
+   * when you pass this and links when a step has an `href`.
    */
   onStepSelect?: (index: number) => void;
   /** Read after a done step's label. Default ", done". */
   doneLabel?: string;
 }
 
-type State = "done" | "current" | "upcoming";
+type State = NonNullable<StepperStep["state"]>;
+
+const PLAIN = "bg-surface-raised text-muted shadow-button-secondary";
 
 const MARKER: Record<State, string> = {
   done: "bg-brand text-on-brand shadow-button-primary",
   current: "bg-surface-raised text-brand-text shadow-step-current",
-  upcoming: "bg-surface-raised text-muted shadow-button-secondary",
+  open: PLAIN,
+  locked: PLAIN,
 };
 
 /**
  * Where someone is in a task of three to five screens in a fixed order. Done
  * steps show a check and can be gone back to; the current one has a halo. On
- * a phone only the current step keeps its label on screen.
+ * a phone only the current step keeps its label on screen. Give the steps a
+ * `state` when someone who goes back keeps what they finished.
  */
 export function Stepper({
   steps,
@@ -52,14 +72,22 @@ export function Stepper({
   className,
   ...props
 }: StepperProps) {
+  const currentIndex =
+    current ?? steps.findIndex((step) => step.state === "current");
   return (
     <ol
       className={cn("flex items-center gap-3 font-sans text-sm", className)}
       {...props}
     >
       {steps.map((step, index) => {
+        const byOrder: State = index < currentIndex ? "done" : "locked";
+        // Only one step is current, so a second one falls back to its place.
         const state: State =
-          index < current ? "done" : index === current ? "current" : "upcoming";
+          index === currentIndex
+            ? "current"
+            : step.state === undefined || step.state === "current"
+              ? byOrder
+              : step.state;
         const last = index === steps.length - 1;
         const content = (
           <>
@@ -92,7 +120,8 @@ export function Stepper({
             </span>
           </>
         );
-        const back = state === "done" && (step.href ?? onStepSelect);
+        const choosable =
+          (state === "done" || state === "open") && (step.href ?? onStepSelect);
         const rowClasses = "flex items-center gap-2 text-muted";
         const linkClasses = cn(
           rowClasses,
@@ -107,7 +136,7 @@ export function Stepper({
               last ? "flex-none" : "flex-1",
             )}
           >
-            {back && step.href ? (
+            {choosable && step.href ? (
               <a
                 href={step.href}
                 className={linkClasses}
@@ -115,7 +144,7 @@ export function Stepper({
               >
                 {content}
               </a>
-            ) : back ? (
+            ) : choosable ? (
               <button
                 type="button"
                 className={linkClasses}

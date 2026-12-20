@@ -1,6 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
-import { Stepper } from "./Stepper.tsx";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import { Stepper, type StepperStep } from "./Stepper.tsx";
 
 const steps = [
   { label: "Boundary" },
@@ -31,5 +32,72 @@ describe("Stepper", () => {
     expect(items[3]).toHaveTextContent("4");
     // A hairline joins each step to the next; the last has none.
     expect(container.querySelectorAll(".h-px")).toHaveLength(3);
+  });
+
+  describe("with the app's states", () => {
+    // Boundary to Layout are finished, Report can be reached, Share can't yet.
+    const wizard: StepperStep[] = [
+      { label: "Boundary", state: "current" },
+      { label: "Parameters", state: "done" },
+      { label: "Layout", state: "done" },
+      { label: "Report", state: "open" },
+      { label: "Share", state: "locked" },
+    ];
+
+    it("lets someone who went back choose any done or open step, not a locked one", async () => {
+      const onStepSelect = vi.fn<(index: number) => void>();
+      render(
+        <Stepper
+          aria-label="New project"
+          steps={wizard}
+          onStepSelect={onStepSelect}
+        />,
+      );
+      expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual([
+        "Parameters, done",
+        "Layout, done",
+        "4Report",
+      ]);
+      expect(
+        screen
+          .getAllByRole("listitem")
+          .map((item) => item.getAttribute("aria-current")),
+      ).toEqual(["step", null, null, null, null]);
+      await userEvent.click(screen.getByRole("button", { name: /Layout/ }));
+      await userEvent.click(screen.getByRole("button", { name: /Report/ }));
+      expect(onStepSelect.mock.calls).toEqual([[2], [3]]);
+    });
+
+    it("links done and open steps that have an href, not a locked one", () => {
+      render(
+        <Stepper
+          aria-label="New project"
+          steps={wizard.map((step) => ({ ...step, href: "#step" }))}
+        />,
+      );
+      expect(screen.getAllByRole("link").map((a) => a.textContent)).toEqual([
+        "Parameters, done",
+        "Layout, done",
+        "4Report",
+      ]);
+    });
+
+    it("shows the step at `current` as current, even when the app says it is done", () => {
+      render(
+        <Stepper
+          aria-label="New project"
+          steps={[
+            { label: "Boundary", state: "done" },
+            { label: "Parameters", state: "done" },
+          ]}
+          current={0}
+          onStepSelect={vi.fn<(index: number) => void>()}
+        />,
+      );
+      const [boundary] = screen.getAllByRole("listitem");
+      expect(boundary).toHaveAttribute("aria-current", "step");
+      expect(boundary?.textContent).toBe("1Boundary");
+      expect(screen.getAllByRole("button")).toHaveLength(1);
+    });
   });
 });
