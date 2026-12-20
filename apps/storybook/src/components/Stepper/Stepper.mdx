@@ -23,9 +23,39 @@ import { Stepper } from "@rensaar/ui";
 />;
 ```
 
-- Steps before `current` are done: they show a check, and screen readers hear "done".
-- Pass `onStepSelect` to make done steps buttons, or give a step an `href` to make it a link. Steps ahead are never links.
+- Steps before `current` are done: they show a check, and screen readers hear "done". Steps after it are locked.
+- Pass `onStepSelect` to make done steps buttons, or give a step an `href` to make it a link. Locked steps are never either.
 - Below 600px only the current step keeps its label on screen. Screen readers still get them all.
+
+## Going back without losing the ticks
+
+Left to itself, the Stepper knows only the current step, so going back to step 1
+makes the later steps look unfinished. When people can move back and forth, give
+each step a `state`:
+
+```tsx
+<Stepper
+  aria-label="New project"
+  steps={[
+    { label: "Boundary", state: "done" },
+    { label: "Modules", state: "done" },
+    { label: "Strings", state: "open" },
+    { label: "Review", state: "locked" },
+  ]}
+  current={0}
+  onStepSelect={goToStep}
+/>
+```
+
+| State     | Looks like | Can be chosen |
+| --------- | ---------- | ------------- |
+| `done`    | a check    | yes           |
+| `current` | a halo     | no            |
+| `open`    | its number | yes           |
+| `locked`  | its number | no            |
+
+- The step at `current` shows as current even if its `state` is `done`. Or leave `current` out and give one step the state `current`.
+- A step without a `state` goes by its place, as above.
 
 **Do** let people go back to done steps, and name each step in one or two words.
 

@@ -120,6 +120,76 @@ export const BackToADoneStep = meta.story({
   },
 });
 
+/** Someone who finished three steps, then went back to the first. */
+function WentBackWizard() {
+  const [current, setCurrent] = useState(0);
+  const finished = 3;
+  return (
+    <Stepper
+      aria-label="New project"
+      steps={["Boundary", "Modules", "Strings", "Layout", "Review"].map(
+        (label, index) => ({
+          label,
+          state:
+            index < finished ? "done" : index === finished ? "open" : "locked",
+        }),
+      )}
+      current={current}
+      onStepSelect={setCurrent}
+    />
+  );
+}
+
+/**
+ * The app gives each step's state, so going back keeps the later ticks: the
+ * finished steps and the next one can be chosen, and Review is locked.
+ */
+export const WentBack = meta.story({
+  globals: atDesktop,
+  render: () => <WentBackWizard />,
+  play: async ({ canvas, userEvent }) => {
+    const items = canvas.getAllByRole("listitem");
+    const ticked = () =>
+      items.map(
+        (item) =>
+          getComputedStyle(marker(item)).backgroundColor === rgb("color-brand"),
+      );
+    await expect(ticked()).toEqual([false, true, true, false, false]);
+    // Tab stops at the two done steps and the open one, then leaves: the
+    // current and the locked step are not stops.
+    for (const name of [/^Modules\b.*done/, /^Strings\b.*done/, /Layout/]) {
+      await userEvent.tab();
+      await expect(canvas.getByRole("button", { name })).toHaveFocus();
+    }
+    await userEvent.tab();
+    await expect(
+      canvas.getByRole("list").contains(document.activeElement),
+    ).toBe(false);
+    canvas.getByRole("button", { name: /^Strings\b/ }).focus();
+    await userEvent.keyboard("{Enter}");
+    await expect(items[2]).toHaveAttribute("aria-current", "step");
+    await expect(ticked()).toEqual([true, true, false, false, false]);
+  },
+});
+
+/** The same on a phone, where only the current step keeps its label. */
+export const WentBackOnAPhone = meta.story({
+  globals: atMobile,
+  render: () => <WentBackWizard />,
+  play: async ({ canvas, userEvent }) => {
+    const width = (label: string) =>
+      canvas.getByText(label).getBoundingClientRect().width;
+    const list = canvas.getByRole("list", { name: "New project" });
+    await expect(width("Boundary")).toBeGreaterThan(1);
+    await expect(width("Strings")).toBeLessThanOrEqual(1);
+    await expect(list.scrollWidth).toBeLessThanOrEqual(list.clientWidth);
+    // Jump ahead to a finished step by its tick: the label moves with it.
+    await userEvent.click(canvas.getByRole("button", { name: /^Strings\b/ }));
+    await expect(width("Strings")).toBeGreaterThan(1);
+    await expect(width("Boundary")).toBeLessThanOrEqual(1);
+  },
+});
+
 export const WithLinks = meta.story({
   args: {
     steps: [
