@@ -1,5 +1,11 @@
 # @rensaar/ui
 
+## 4.1.0
+
+### Minor Changes
+
+- 614f53e: `Stepper`: a step takes a `state` from the app, `done`, `current`, `open` or `locked` (#109). Done and open steps can be chosen, and a done step keeps its check wherever the current step is, so going back no longer makes later steps look unfinished. `current` is optional when a step has the state `current`. Without states nothing changes.
+
 ## 4.0.0
 
 ### Major Changes
