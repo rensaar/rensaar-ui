@@ -9,6 +9,7 @@ import {
 import { CircleAlert, Info } from "lucide-react";
 import { cn } from "../../lib/cn.ts";
 import { useMergedRefs } from "../../lib/refs.ts";
+import { useFocusBack } from "../../lib/use-focus-back.ts";
 import { Button } from "../Button/Button.tsx";
 import {
   Dialog,
@@ -72,13 +73,7 @@ export function StickySaveBar({
   const save = useRef<() => void>(undefined);
   const bar = useRef<HTMLDivElement>(null);
   const mergedRef = useMergedRefs(bar, ref);
-  // Where the focus goes back to when the bar leaves with it.
-  const back = useRef<HTMLElement>(undefined);
-  useEffect(() => {
-    if (shown) return;
-    if (document.activeElement === document.body) back.current?.focus();
-    back.current = undefined;
-  }, [shown]);
+  const focusBack = useFocusBack(shown);
   useEffect(() => {
     save.current = saving ? undefined : onSave;
   });
@@ -116,18 +111,11 @@ export function StickySaveBar({
           ref={mergedRef}
           onFocus={(event) => {
             onFocus?.(event);
-            const from = event.relatedTarget;
-            if (
-              from instanceof HTMLElement &&
-              !event.currentTarget.contains(from)
-            )
-              back.current = from;
+            focusBack.onFocus(event);
           }}
           onBlur={(event) => {
             onBlur?.(event);
-            const to = event.relatedTarget;
-            if (to && !event.currentTarget.contains(to))
-              back.current = undefined;
+            focusBack.onBlur(event);
           }}
           className={cn(
             "pointer-events-none @container sticky bottom-0 z-sticky font-sans",

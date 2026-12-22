@@ -464,6 +464,7 @@ export const themeNames = {
     "spinner",
     "skeleton",
     "dialog",
+    "footer",
     "menu",
     "toast",
     "fade",

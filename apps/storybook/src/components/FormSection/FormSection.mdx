@@ -30,8 +30,36 @@ import { Field, FormRow, FormSection, Input } from "@rensaar/ui";
 
 - From 1024px the heading sits beside the fields; below that, above them. A line separates one section from the next.
 - A `FormRow` holds two fields at most, and stacks them below 600px.
-- On a settings page, add `card`, and the save buttons in `footer`: each card saves on its own. On a page that saves as a whole, leave both out or leave out the `footer`, and end the page with a [StickySaveBar](?path=/docs/components-forms-sticky-save-bar--docs).
+- On a settings page, add `card`. Actions that are always there, such as "View invoices", go in `footer`.
 - Set `level` when the page's outline needs another heading level than 2.
+
+## A page of cards that each save on their own
+
+Give each card a `save`. Its footer is there only while `unsaved` is true, so the page never shows several main buttons with nothing to do:
+
+```tsx
+<FormSection
+  card
+  title="Workspace details"
+  save={{
+    unsaved,
+    saving,
+    message: "Unsaved changes",
+    discardLabel: "Discard",
+    saveLabel: "Save changes",
+    onSave: saveDetails,
+    onDiscard: resetDetails,
+  }}
+>
+  …
+</FormSection>
+```
+
+- Your app knows what has changed, and gives every word. The footer comes in without moving the focus, and its `message` is read out. When it goes with the focus in it, the focus returns to where it came from.
+- If the fields are in a `form` of their own, pass its `id` as `form` in place of `onSave`. Save then submits it, and so does Enter in a field.
+- After saving, say so in a [Toast](?path=/docs/components-toast--docs). When someone leaves with unsaved changes in any card, ask first with a `LeavePageDialog`.
+- A page with one card keeps its Save in `footer`, disabled until something changes. A page that saves as a whole ends with a [StickySaveBar](?path=/docs/components-forms-sticky-save-bar--docs).
+- Switches that apply at once need no `save`.
 
 **Do** name the group in a word or two, and say what it affects.
 

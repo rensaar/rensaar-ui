@@ -10,9 +10,10 @@ import {
   SegmentedControl,
   Select,
 } from "@rensaar/ui";
-import { expect } from "storybook/test";
+import { useState } from "react";
+import { expect, waitFor } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { token } from "../checks";
+import { hasMediaRule, rgb, token } from "../checks";
 import { atDesktop, atMobile } from "../viewports";
 
 const Site = () => (
@@ -122,25 +123,93 @@ export const Mobile = meta.story({
   },
 });
 
-/** As on a settings page: the fields are a card, which saves on its own. */
+/** A card with actions that are always there. */
 export const InACard = meta.story({
   render: () => (
     <FormSection
       card
       title="Site"
       description="Where the plant is and what limits it."
-      footer={
-        <>
-          <Button variant="ghost" size="sm">
-            Discard
-          </Button>
-          <Button variant="primary" size="sm">
-            Save changes
-          </Button>
-        </>
-      }
+      footer={<Button size="sm">View on a map</Button>}
     >
       <Site />
     </FormSection>
   ),
+});
+
+function SettingsSection() {
+  const [saved, setSaved] = useState("Rensaar Projects");
+  const [name, setName] = useState(saved);
+  return (
+    <FormSection
+      card
+      title="Workspace details"
+      description="Shown on exported layouts, invoices and reports."
+      save={{
+        unsaved: name !== saved,
+        message: "Unsaved changes",
+        discardLabel: "Discard",
+        saveLabel: "Save changes",
+        onSave: () => {
+          setSaved(name);
+        },
+        onDiscard: () => {
+          setName(saved);
+        },
+      }}
+    >
+      <Field label="Company name">
+        <Input
+          value={name}
+          onChange={(event) => {
+            setName(event.target.value);
+          }}
+        />
+      </Field>
+    </FormSection>
+  );
+}
+
+/**
+ * On a settings page each card saves on its own. Its footer is there only
+ * while it has unsaved changes: type in the field to see it.
+ */
+export const SavesOnItsOwn = meta.story({
+  render: () => <SettingsSection />,
+  globals: atMobile,
+  play: async ({ canvas, userEvent }) => {
+    const field = canvas.getByRole("textbox", { name: "Company name" });
+    const status = canvas.getByRole("status");
+    await expect(canvas.queryAllByRole("button")).toHaveLength(0);
+    // The first change brings the footer in, says so, and leaves the focus.
+    await userEvent.type(field, " India");
+    await expect(field).toHaveFocus();
+    await expect(status.textContent).toBe("Unsaved changes");
+    const discard = canvas.getByRole("button", { name: "Discard" });
+    const save = canvas.getByRole("button", { name: "Save changes" });
+    await waitFor(() => expect(save).toBeVisible());
+    const footer = save.parentElement;
+    if (!footer) throw new Error("no footer");
+    await expect(getComputedStyle(footer).backgroundColor).toBe(
+      rgb("color-bg-subtle"),
+    );
+    await expect(getComputedStyle(footer).animationName).toBe("rw-enter-up");
+    await expect(
+      hasMediaRule(
+        "motion-reduce:animate-none",
+        "prefers-reduced-motion",
+        "animation",
+      ),
+    ).toBe(true);
+    // The message and both buttons fit on a phone.
+    await expect(footer.scrollWidth).toBeLessThanOrEqual(footer.clientWidth);
+    // Discard takes it away, and the focus goes back to the field.
+    await userEvent.tab();
+    await expect(discard).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(field).toHaveValue("Rensaar Projects");
+    await expect(canvas.queryAllByRole("button")).toHaveLength(0);
+    await expect(status.textContent).toBe("");
+    await waitFor(() => expect(field).toHaveFocus());
+  },
 });
