@@ -41,6 +41,41 @@ export function Levels() {
   );
 }
 
+/** Rings outside a floating surface's edge: something changed, or is wrong. */
+export function RingSamples() {
+  const [run, setRun] = useState(0);
+  const surface =
+    "absolute inset-x-0 top-0 rounded-md bg-surface p-3 text-strong";
+  return (
+    <div className="flex flex-col items-start gap-4">
+      <Button
+        size="sm"
+        onClick={() => {
+          setRun(run + 1);
+        }}
+      >
+        <Icon icon={RotateCw} />
+        Replay
+      </Button>
+      <div className="grid w-full gap-6 tablet:grid-cols-2">
+        <div className="relative h-16">
+          <div
+            key={run}
+            className={`${surface} casing-edge attention-ring animate-dialog motion-reduce:animation-fade-only`}
+          >
+            Something changed
+          </div>
+        </div>
+        <div className="relative h-16">
+          <div className={`${surface} casing-edge danger-ring`}>
+            Something is wrong
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function Controls() {
   const item = "flex flex-col items-start gap-1.5";
   const label = "text-xs text-muted";

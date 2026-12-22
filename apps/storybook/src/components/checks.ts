@@ -70,11 +70,23 @@ type ShadowName = keyof (typeof shadow)["light"];
 type Side = "Top" | "Right" | "Bottom" | "Left";
 
 /** A shadow token as the browser reports it, for the theme the story runs in. */
-function computedShadow(name: ShadowName): string {
+export function computedShadow(name: ShadowName): string {
   const theme =
     document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+  return drawnShadow(shadow[theme][name]);
+}
+
+/** A ring outside an element, `width` from its edge, as the browser reports it. */
+export function computedRing(
+  colour: ColourName,
+  width: "ring-step-edge" | "ring-halo",
+): string {
+  return drawnShadow(`0 0 0 ${component[width]} ${rgb(colour)}`);
+}
+
+function drawnShadow(value: string): string {
   const probe = document.createElement("div");
-  probe.style.boxShadow = shadow[theme][name];
+  probe.style.boxShadow = value;
   document.body.append(probe);
   const computed = getComputedStyle(probe).boxShadow;
   probe.remove();

@@ -257,6 +257,7 @@ is a breaking change. `packages/ui/test/theme.test.ts` guards them.
 | Tokens, read in code    | every `color-map-*` and `map-*` of `@rensaar/tokens`                   |
 | Colours                 | `bg-map-*`, `fill-map-*`, `stroke-map-*`, `text-map-*`                 |
 | Chrome over a map       | `map-surface`, `map-focus`, `map-marquee`                              |
+| A message over a map    | `casing-edge`, `attention-ring`, `danger-ring`                         |
 | Places on a map         | `bottom-map-foot`, `bottom-map-foot-narrow`, `top-canvas-beside-tools` |
 | A map beside its panels | `grid-cols-review`, `-details`, `-summary`                             |
 | A map over a sheet      | `grid-rows-sheet-peek`, `-half`, `-full`                               |

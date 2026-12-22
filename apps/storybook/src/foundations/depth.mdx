@@ -22,3 +22,18 @@ float or press.
 ## Shadows
 
 <Canvas of={Stories.AllShadows} />
+
+## Rings
+
+A 3px ring outside a surface's 1px edge, to draw the eye to it. Always say
+the same thing in words too.
+
+- **`casing-edge`**: the edge at rest, for a surface that floats over a picture
+  or a map. It brings `shadow-lg` with it, so don't add a shadow or a border.
+- **`attention-ring`**: something changed. It pulses twice, over the surface's
+  own edge and shadow. Take the class off when its animation ends. With reduced motion it stands still, so take it off
+  after 2 seconds. A surface that clips what is outside it hides the ring.
+- **`danger-ring`**: something is wrong. It stands still until that is fixed,
+  and brings the edge and `shadow-lg` with it.
+
+<Canvas of={Stories.Rings} />
