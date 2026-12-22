@@ -2,15 +2,21 @@ import {
   Badge,
   BulkBar,
   BulkBarAction,
+  Button,
   Icon,
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
   RecordLink,
   RecordList,
   RecordListItem,
   RecordSelect,
 } from "@rensaar/ui";
-import { Download } from "lucide-react";
+import { Archive, Download, Ellipsis, Eye, Pencil } from "lucide-react";
 import { useState } from "react";
-import { expect, waitFor, within } from "storybook/test";
+import { expect, screen, waitFor, within } from "storybook/test";
 import preview from "../../../.storybook/preview";
 import { rgb, token, transparent } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
@@ -38,7 +44,38 @@ const projects = [
   },
 ] as const;
 
-const Projects = () => (
+/** The same button and menu as in the table's row. */
+const RowMenu = ({ name }: { name: string }) => (
+  <Menu>
+    <MenuTrigger asChild>
+      <Button
+        variant="ghost"
+        size="sm"
+        iconOnly
+        aria-label={`Actions for ${name}`}
+      >
+        <Icon icon={Ellipsis} />
+      </Button>
+    </MenuTrigger>
+    <MenuContent>
+      <MenuItem>
+        <Icon icon={Eye} />
+        View
+      </MenuItem>
+      <MenuItem>
+        <Icon icon={Pencil} />
+        Edit
+      </MenuItem>
+      <MenuSeparator />
+      <MenuItem>
+        <Icon icon={Archive} />
+        Archive
+      </MenuItem>
+    </MenuContent>
+  </Menu>
+);
+
+const Projects = ({ actions = false }: { actions?: boolean }) => (
   <RecordList aria-label="Projects">
     {projects.map((p) => (
       <RecordListItem
@@ -46,12 +83,13 @@ const Projects = () => (
         title={<RecordLink href="#project">{p.name}</RecordLink>}
         status={p.status}
         meta={p.meta}
+        actions={actions ? <RowMenu name={p.name} /> : undefined}
       />
     ))}
   </RecordList>
 );
 
-function Selectable() {
+function Selectable({ actions = false }: { actions?: boolean }) {
   const [chosen, setChosen] = useState<string[]>([
     "Pavagada Phase 2",
     "Bhadla Block C",
@@ -79,6 +117,7 @@ function Selectable() {
               title={<RecordLink href="#project">{p.name}</RecordLink>}
               status={p.status}
               meta={p.meta}
+              actions={actions ? <RowMenu name={p.name} /> : undefined}
             />
           );
         })}
@@ -108,13 +147,67 @@ const meta = preview.meta({
   render: () => <Projects />,
 });
 
-/** The approved Record list card, rebuilt from the component. */
+/** The approved Record list card, rebuilt from the component: with actions, selecting, and with neither. */
 export const Card = meta.story({
   render: () => (
-    <div className="max-w-toast-width">
-      <Projects />
+    <div className="flex flex-wrap items-start gap-6">
+      <div className="w-full max-w-toast-width">
+        <Projects actions />
+      </div>
+      <div className="w-full max-w-toast-width">
+        <Selectable actions />
+      </div>
+      <div className="w-full max-w-toast-width">
+        <Projects />
+      </div>
     </div>
   ),
+});
+
+/**
+ * A record with a checkbox, a badge and actions. The button opens the same
+ * menu as the table's row, and a tap on the rest still opens the record.
+ */
+export const Actions = meta.story({
+  render: () => <Selectable actions />,
+  globals: atMobile,
+  play: async ({ canvas, userEvent }) => {
+    const [row] = canvas.getAllByRole("listitem");
+    if (!row) throw new Error("no record");
+    const button = within(row).getByRole("button", {
+      name: "Actions for Pavagada Phase 2",
+    });
+    const link = within(row).getByRole("link");
+    const time = within(row).getByText("2 min ago");
+    const box = (el: Element) => el.getBoundingClientRect();
+    const middle = (el: Element) => box(el).top + box(el).height / 2;
+    // In order, and nothing runs under the button: not even the second line.
+    const parts = [
+      within(row).getByRole("checkbox"),
+      link,
+      within(row).getByText("Exported"),
+      button,
+    ];
+    const lefts = parts.map((el) => box(el).left);
+    await expect(lefts).toEqual([...lefts].sort((a, b) => a - b));
+    await expect(box(time).right).toBeLessThanOrEqual(box(button).left);
+    // Centred on both lines.
+    const lines = (box(link).top + box(time).bottom) / 2;
+    await expect(Math.abs(middle(button) - lines)).toBeLessThanOrEqual(1);
+    // What a tap reaches: the button on the button, the link beside it.
+    const at = (x: number, y: number) => document.elementFromPoint(x, y);
+    await expect(
+      button.contains(at(box(button).left + 2, middle(button))),
+    ).toBe(true);
+    await expect(at(box(time).right + 2, middle(time))).toBe(link);
+    await userEvent.click(button);
+    const menu = await screen.findByRole("menu", {
+      name: "Actions for Pavagada Phase 2",
+    });
+    await expect(within(menu).getAllByRole("menuitem")).toHaveLength(3);
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(button).toHaveFocus());
+  },
 });
 
 export const Selection = meta.story({

@@ -40,19 +40,25 @@ export interface RecordListItemProps extends Omit<
   meta?: readonly ReactNode[];
   /** A `RecordSelect`, when records can be chosen. */
   select?: ReactNode;
+  /**
+   * The record's actions, at its end: one small ghost icon `Button` that opens
+   * a `Menu`, the same as in the table's row. Leave it out when it has none.
+   */
+  actions?: ReactNode;
   /** A chosen record, tinted like a chosen table row. */
   selected?: boolean;
 }
 
 /**
- * One record. The whole row opens it; the checkbox sits above the link and
- * stays its own target.
+ * One record. The whole row opens it; the checkbox and the actions button sit
+ * above the link and stay targets of their own.
  */
 export function RecordListItem({
   title,
   status,
   meta,
   select,
+  actions,
   selected = false,
   className,
   ...props
@@ -60,8 +66,8 @@ export function RecordListItem({
   return (
     <li
       className={cn(
-        "relative flex items-start gap-3 px-4 py-3 not-last:border-b not-last:border-default first:rounded-t-md-inner last:rounded-b-md-inner",
-        selected ? "bg-brand-subtle" : "has-[a:hover]:bg-subtle",
+        "relative flex items-center gap-3 px-4 py-3 not-last:border-b not-last:border-default first:rounded-t-md-inner last:rounded-b-md-inner",
+        selected ? "bg-brand-subtle" : "has-[a]:hover:bg-state-hover",
         className,
       )}
       {...props}
@@ -82,6 +88,9 @@ export function RecordListItem({
           </div>
         ) : null}
       </div>
+      {actions ? (
+        <span className="relative z-1 -mr-2 flex flex-none">{actions}</span>
+      ) : null}
     </li>
   );
 }
