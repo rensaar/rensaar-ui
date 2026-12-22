@@ -126,6 +126,8 @@ export const componentTokens = [
   "map-dash-link",
   "map-imagery-saturation",
   "map-detail-zoom",
+  "map-dash-preview",
+  "map-preview-opacity",
   "hero-drift-x",
   "hero-drift-y",
   "hero-drift-scale"

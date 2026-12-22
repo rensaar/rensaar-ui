@@ -17,7 +17,7 @@ The words of the site components (ShapeList, ShapeDetails, ImportSummary, the fi
   - In the library, a `labels` entry is a string for fixed words, or a function of its slots for sentences, so the app can call its own catalog.
   - Missing entries fall back to these defaults.
 - **A title and a sentence are two keys** (`.title`, `.body`). Bold lead-ins are the component's styling, never markup in a message.
-- **Lists of names** ("2 open defects, 1 match to answer and 1 obstacle without a height") are joined by the catalog's list format (`Intl.ListFormat`), never by the component.
+- **Lists of names** ("2 open defects, 1 match to answer and 1 obstacle without a type") are joined by the catalog's list format (`Intl.ListFormat`), never by the component.
 
 ## Tables
 ### ImportSummary and Confirm
@@ -28,7 +28,7 @@ The words of the site components (ShapeList, ShapeDetails, ImportSummary, the fi
 | `summary.blocker.openDefect` | {n, plural, one {# open defect} other {# open defects}} | n |
 | `summary.blocker.unansweredMatch` | {n, plural, one {# match to answer} other {# matches to answer}} | n |
 | `summary.blocker.noType` | {n, plural, one {# obstacle without a type} other {# obstacles without a type}} | n |
-| `summary.blocker.noHeight` | {n, plural, one {# obstacle without a height} other {# obstacles without a height}} | n |
+| `summary.blocker.noHeight` | Withdrawn in 3.52: an obstacle’s height no longer blocks. Remove the key. | — |
 | `summary.blockers.none` | Nothing stops the confirmation | — |
 | `summary.notice.removed` | {n, plural, one {# plot or obstacle will be removed from the site} other {# plots or obstacles will be removed from the site}} | n |
 | `summary.notice.removed.action` | Show on the map | — |
@@ -56,11 +56,12 @@ The words of the site components (ShapeList, ShapeDetails, ImportSummary, the fi
 | `openDefect` | Open defects | {n, plural, one {# shape with an open defect} other {# shapes with an open defect}} | No open defects | shapes with an open defect |
 | `unansweredMatch` | Matches to answer | {n, plural, one {# match to answer} other {# matches to answer}} | No matches to answer | matches to answer |
 | `noType` | No type | {n, plural, one {# obstacle without a type} other {# obstacles without a type}} | Every obstacle has a type | obstacles without a type |
-| `noHeight` | No height | {n, plural, one {# obstacle without a height} other {# obstacles without a height}} | Every obstacle has a height | obstacles without a height |
 | `splitPlot` | Split plots | {n, plural, one {# piece of a split plot not marked} other {# pieces of split plots not marked}} | No pieces of split plots left to mark | pieces of split plots |
 | `lineToCheck` | Lines to check | {n, plural, one {# transmission line to check} other {# transmission lines to check}} | No lines to check | lines to check |
 | `joinedPlot` | Joined plots | {n, plural, one {# joined plot not accepted} other {# joined plots not accepted}} | No joined plots to check | joined plots |
 
+
+The `noHeight` filter and `summary.blocker.noHeight` are withdrawn in 3.52: an obstacle's height no longer blocks the confirmation, so neither is shown.
 ### ShapeDetails and the fixes
 | Key | Default English | Slots |
 |---|---|---|

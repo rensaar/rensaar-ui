@@ -208,6 +208,14 @@ Drawn in v3.12, for parts the library already had: AccountMenu, ThemeSwitch, Num
 
 v3.13 restores the marketing glows, patterns and button sheen that v3.11–v3.12 lost on this page: gradients are written in `components/bundle.css` again (built from colour tokens), and fine-grained values moved from `component` to a new `effect` family so each family stays within this page's 60-token limit.
 
+v3.52 adds guidance while people draw on a map.
+
+- **MapGuide:** 1 opaque message under the map's top row that says what to do now. It catches the eye when it appears or changes (also with reduced motion), can be closed, and shows problems.
+- **MapDraw:** how a shape being drawn looks, including the next segment in the new `map-dash-preview` and what the next click places at the new `map-preview-opacity`. A point with a ground circle, and MapDrawActions beside the drawing or docked on touch.
+- **Alert and Banner:** a Button is never underlined, a link in the text is.
+- **FileUpload:** "or drag and drop" only where there is a mouse.
+- **MapStates, ImportSummary, ShapeList and SiteWords:** an obstacle's height no longer blocks the confirmation, so `no-height` is withdrawn.
+
 v3.51 answers 3 questions from the apps.
 
 - **RecordList:** row actions, a 3-dot button at the end of the record that opens the same Menu as the table (44 px on touch), with selection, and a tap anywhere else opening the item (rensaar-ui#113).

@@ -64,8 +64,8 @@
   },
   "lastChange": {
     "by": "Arun Patra",
-    "at": "2026-12-22T04:30:00Z",
+    "at": "2026-12-22T09:30:00Z",
     "via": "Claude",
-    "note": "v3.51: RecordList row actions, SettingsPage save footers, Stepper on a phone and locked steps."
+    "note": "v3.52: MapGuide and MapDraw; Alert, Banner and FileUpload rules; height no longer blocks."
   }
 }

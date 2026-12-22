@@ -236,6 +236,7 @@ const NOT_SPACING = new Set([
   "hero-tilt",
   "map-imagery-saturation",
   "map-detail-zoom",
+  "map-preview-opacity",
   "radius-inner-offset",
 ]);
 

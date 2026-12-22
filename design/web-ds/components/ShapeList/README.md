@@ -9,7 +9,7 @@ The list of every shape in the draft: the review's way in by keyboard and screen
 4. **Filters:** All, Not marked, Plots, Obstacles, Left out, **To resolve** (every shape behind a blocker), each with its count.
    - A **narrower filter**, opened from a line in ImportSummary, shows as a chip under the filters. The chip names the kind and has a remove button, which goes back to its parent filter (To resolve, or Not marked for notices).
    - Next to the chip, a status line says what it found ("2 shapes with an open defect").
-   - There is one narrower filter per blocker and notice kind that has shapes: `open-defect`, `unanswered-match`, `no-type`, `no-height`, `split-plot`, `line-to-check`, `joined-plot`. `unmarked` is the Not marked filter.
+   - There is one narrower filter per blocker and notice kind that has shapes: `open-defect`, `unanswered-match`, `no-type`, `split-plot`, `line-to-check`, `joined-plot`. `unmarked` is the Not marked filter.
 5. **Tree:** the file's folders, then their shapes.
 6. **Bulk bar,** while more than one shape is selected: the count, **Mark as** (Plot, Obstacle, Leave out) and Clear.
 
