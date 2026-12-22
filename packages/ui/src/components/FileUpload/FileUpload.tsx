@@ -32,7 +32,7 @@ export interface DropZoneProps extends Omit<
   onFiles: (files: File[]) => void;
   /** The words that open the file picker. Default "Upload a file", or "Upload files" for several. */
   buttonLabel?: string;
-  /** What follows them, except on a touch screen with no mouse. Default "or drag and drop". */
+  /** What follows them, where there is a mouse or a trackpad. Default "or drag and drop". */
   dropLabel?: ReactNode;
   /** What the area says while a file is over it. Default "Drop to upload". */
   overLabel?: ReactNode;
@@ -171,9 +171,7 @@ export function DropZone({
           >
             {buttonLabel}
           </button>{" "}
-          <span className="pointer-coarse:not-any-pointer-fine:hidden">
-            {dropLabel}
-          </span>
+          <span className="not-any-pointer-fine:hidden">{dropLabel}</span>
         </p>
         <p id={hintId} className="text-sm">
           {hint}
