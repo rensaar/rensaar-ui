@@ -1,5 +1,11 @@
 # @rensaar/tokens
 
+## 2.4.7
+
+### Patch Changes
+
+- 90a4491: Built from Rensaar Web Design System 3.51. No value changes.
+
 ## 2.4.6
 
 ### Patch Changes

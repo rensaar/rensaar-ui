@@ -1,5 +1,20 @@
 # @rensaar/ui
 
+## 4.2.0
+
+### Minor Changes
+
+- 04f930f: `RecordListItem` takes `actions`: one button at the end of the record that opens the same `Menu` as the table's row (#113). A tap anywhere else still opens the record. The checkbox is now centred on both lines, and the whole record tints on hover, to match the design card.
+- 4d8132f: `FormSection` takes `save`, for a settings page of several cards that each save on their own: a footer with Discard and Save that is there only while your app says the card has unsaved changes. Every word comes from your app. `footer` stays for actions that are always there.
+- 38462e6: `Stepper`: on a phone the current step's label has a line of its own below the circles, so five steps fit at 360px (#111). A locked step has a dashed circle, also when the Stepper works out the states itself, and an open one keeps the solid circle. `lockedLabel` and `openLabel` are read after those steps' labels: use them to say why a step is locked. The list is now inside a `nav`, which takes the `aria-label` and `className`; `ref` and other props still go to the `ol`.
+
+### Patch Changes
+
+- 9306e57: `Alert` no longer underlines a `Button` that is a link (#115). Links in its text and its actions keep their underline.
+- 3194419: `DropZone` hides its drop words ("or drag and drop") on a touch screen with no mouse, where there is no file to drag (#115).
+- Updated dependencies [90a4491]
+  - @rensaar/tokens@2.4.7
+
 ## 4.1.0
 
 ### Minor Changes
