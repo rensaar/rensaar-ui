@@ -1694,3 +1694,31 @@ a.rw-record-title:focus-visible::after { outline: 2px solid var(--color-focus-ri
 /* v3.51: SettingsPage. A section's save footer, shown only while it has unsaved changes */
 .rw-card-footer.rw-save-footer { animation: rw-enter-up var(--duration-base) var(--ease-enter) both; }
 @media (prefers-reduced-motion: reduce) { .rw-card-footer.rw-save-footer { animation: none; } }
+/* v3.52: MapGuide, 1 short message on the map that says what to do next */
+.rw-map-guide { position: absolute; top: calc(var(--space-3) * 2 + var(--control-md) + var(--space-1) * 2); left: 50%; z-index: var(--z-sticky); transform: translateX(-50%); display: flex; align-items: flex-start; gap: var(--space-2); width: max-content; max-width: min(var(--container-prose), calc(100% - var(--space-3) * 2)); box-sizing: border-box; min-height: var(--target-touch); padding: var(--space-2) var(--space-1) var(--space-2) var(--space-3); background: var(--color-surface); color: var(--color-text-strong); border-radius: var(--radius-md); box-shadow: 0 0 0 1px var(--color-map-casing), var(--shadow-lg); font-size: var(--font-size-md); line-height: var(--line-height-md); font-weight: var(--font-weight-medium); animation: rw-guide-in var(--duration-slow) var(--ease-enter) both; }
+.rw-map-guide > .rw-icon { flex: none; width: var(--icon-lg); height: var(--icon-lg); margin-top: var(--space-0-5); color: var(--color-brand-text); }
+.rw-map-guide-text { flex: 1; min-width: 0; padding: var(--space-0-5) var(--space-2) var(--space-0-5) 0; }
+.rw-map-guide:not(:has(.rw-btn)) { padding-right: var(--space-3); }
+.rw-map-guide > .rw-btn { flex: none; }
+.rw-map-guide.is-new { animation: rw-guide-in var(--duration-slow) var(--ease-enter) both, rw-guide-new var(--duration-slower) var(--ease-standard) var(--duration-slow) 2 both; }
+.rw-map-guide--problem { box-shadow: 0 0 0 1px var(--color-map-casing), 0 0 0 3px var(--color-danger), var(--shadow-lg); }
+.rw-map-guide--problem > .rw-icon { color: var(--color-danger); }
+.rw-map-guide-show { position: absolute; top: calc(var(--space-3) * 2 + var(--control-md) + var(--space-1) * 2); left: 50%; z-index: var(--z-sticky); transform: translateX(-50%); }
+@keyframes rw-guide-in { from { opacity: 0; transform: translate(-50%, var(--space-2)); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes rw-guide-new { 0%, 100% { box-shadow: 0 0 0 1px var(--color-map-casing), var(--shadow-lg); } 50% { box-shadow: 0 0 0 1px var(--color-map-casing), 0 0 0 3px var(--color-brand), var(--shadow-lg); } }
+@container rw-map (max-width: 599px) { .rw-map-guide { left: var(--space-3); right: var(--space-3); transform: none; width: auto; max-width: none; animation-name: rw-guide-in-narrow; } .rw-map-guide.is-new { animation-name: rw-guide-in-narrow, rw-guide-new; } }
+@keyframes rw-guide-in-narrow { from { opacity: 0; transform: translateY(var(--space-2)); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .rw-map-guide, .rw-map-guide.is-new { animation: none; }
+  .rw-map-guide.is-new { box-shadow: 0 0 0 1px var(--color-map-casing), 0 0 0 3px var(--color-brand), var(--shadow-lg); }
+}
+/* v3.52: MapDrawActions, the buttons beside a drawing */
+.rw-map-draw-actions { position: absolute; z-index: var(--z-sticky); display: flex; gap: var(--space-1); padding: var(--space-1); }
+.rw-map-draw-actions.is-docked { left: 50%; top: auto; bottom: calc(var(--map-foot) + var(--space-3) + env(safe-area-inset-bottom)); transform: translateX(-50%); }
+@container rw-map (max-width: 599px) { .rw-map-draw-actions.is-docked { left: var(--space-3); transform: none; max-width: calc(100% - var(--space-3) * 3 - var(--target-touch)); flex-wrap: wrap; } }
+@media (pointer: coarse) { .rw-map-draw-actions .rw-btn { min-height: var(--target-touch); } }
+/* v3.52: a Button inside an Alert or a Banner is never underlined, also when it is a link; a link in the text keeps its underline */
+.rw-alert a.rw-btn, .rw-alert-body a.rw-btn, .rw-banner a.rw-btn { text-decoration: none; }
+.rw-banner a.rw-btn--secondary { color: var(--color-text-strong); }
+/* v3.52: FileUpload, "or drag and drop" only where something can be dragged */
+@media not (any-pointer: fine) { .rw-dropzone-drag { display: none; } }

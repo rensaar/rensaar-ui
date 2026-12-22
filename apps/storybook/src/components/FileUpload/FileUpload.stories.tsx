@@ -308,7 +308,6 @@ export const Touch = meta.story({
     // mouse is there, also one attached to a tablet.
     const drop = canvas.getByText("or drag and drop");
     await expect(drop).toBeVisible();
-    await expect(styleWhen(drop, "pointer: coarse", "display")).toBe("none");
     await expect(styleWhen(drop, "not (any-pointer: fine)", "display")).toBe(
       "none",
     );

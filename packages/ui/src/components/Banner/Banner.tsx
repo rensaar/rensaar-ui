@@ -27,7 +27,7 @@ interface BannerBaseProps extends ComponentPropsWithRef<"div"> {
   children: ReactNode;
   /** Default: one that fits the tone. */
   icon?: LucideIcon;
-  /** At most one: `<Button size="sm">Choose a plan</Button>`. Under the text on a phone. */
+  /** At most one, a secondary Button: `<Button size="sm">Choose a plan</Button>`. Under the text on a phone. */
   action?: ReactNode;
 }
 
@@ -72,7 +72,9 @@ export function Banner({
       {...props}
       className={cn(
         "flex flex-wrap items-center gap-3 px-6 py-2.5 font-sans text-md",
-        "[&_a]:touch-area [&_a]:font-medium [&_a]:text-inherit [&_a]:underline",
+        // `:where` keeps this weaker than a class, so a Button that is a link
+        // keeps its own look.
+        "[&_a]:touch-area [:where(&)_a]:font-medium [:where(&)_a]:text-inherit [:where(&)_a]:underline",
         t.bar,
         className,
       )}

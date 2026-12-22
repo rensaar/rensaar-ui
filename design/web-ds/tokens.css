@@ -583,6 +583,8 @@
   --map-dash-link: 2 2;
   --map-imagery-saturation: -0.25;
   --map-detail-zoom: 15;
+  --map-dash-preview: 4 3;
+  --map-preview-opacity: 0.6;
   --hero-drift-x: 12%;
   --hero-drift-y: 10%;
   --hero-drift-scale: 1.08;

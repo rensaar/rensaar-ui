@@ -36,8 +36,8 @@ const payment = (
   <Banner
     tone="danger"
     action={
-      <Button variant="secondary" size="sm">
-        Update card
+      <Button asChild variant="secondary" size="sm">
+        <a href="#card">Update card</a>
       </Button>
     }
   >
@@ -90,6 +90,10 @@ export const Danger = meta.story({
     await expect(getComputedStyle(bar).backgroundColor).toBe(
       rgb("color-danger-subtle"),
     );
+    // A Button that is a link still looks like a Button.
+    const action = getComputedStyle(canvas.getByRole("link"));
+    await expect(action.textDecorationLine).toBe("none");
+    await expect(action.color).toBe(rgb("color-text-strong"));
   },
 });
 

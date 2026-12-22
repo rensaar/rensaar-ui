@@ -6,7 +6,7 @@ The top of the shapes panel: what the draft holds, what stops the confirmation, 
 1. **Counts:** shapes, plots, obstacles, not marked, left out, repairs, as tabular numbers.
 2. **Before you confirm:** one line per blocker kind, in this order:
    - `out-of-date`, `no-plot`, `open-defect` (danger icon);
-   - `unanswered-match`, `no-type`, `no-height` (warning icon).
+   - `unanswered-match`, `no-type` (warning icon). There is no `no-height`: a height never blocks.
    With none: "Nothing stops the confirmation", with a success icon.
    **Out of date stands alone:** when `out-of-date` is among the blockers, it is the only line listed, because nothing else can be fixed until the file is imported again.
 3. **Good to know:** one line per notice kind, in this order: `removed`, `split-plot`, `line-to-check`, `joined-plot`, `unmarked`.

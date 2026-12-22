@@ -53,8 +53,9 @@ A file can draw one line in parts (a `MultiLineString`). It is one shape:
 Shown with `triangle-alert` on warning:
 - a transmission line whose voltage is not known;
 - a joined plot not accepted yet;
-- an obstacle with no type or no height.
-A missing height blocks the confirmation, so it is marked on the map as well as in the list.
+- an obstacle with no type, which blocks the confirmation, so it is marked on the map as well as in the list.
+
+An obstacle's height never blocks and is never "to check": a tree starts at 10 m, a building or another obstacle drawn as an area at 0 m, and a point or a line has no height. People change it in the obstacle's details.
 
 ## Markers and their glyphs
 - **Open defect:** `octagon-alert` on danger.

@@ -40,6 +40,18 @@ const All = () => (
     <Alert tone="danger" onDismiss={fn()}>
       Export failed: the boundary polygon intersects itself.
     </Alert>
+    <Alert
+      tone="danger"
+      title="This import can’t be confirmed"
+      actions={
+        <Button asChild size="sm">
+          <a href="#import">Import again</a>
+        </Button>
+      }
+    >
+      The site changed after it began. <a href="#changes">See what changed</a>,
+      then import the file again.
+    </Alert>
   </div>
 );
 

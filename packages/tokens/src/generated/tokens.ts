@@ -3,7 +3,7 @@
 /** The design system, and the version these values come from. */
 export const designSystem = {
   "name": "Rensaar Web Design System",
-  "version": "3.51"
+  "version": "3.52"
 } as const;
 
 /** Semantic colours per theme, for charts, canvas and email. In CSS use the theme utilities. */
@@ -607,6 +607,8 @@ export const component = {
   "map-dash-link": "2 2",
   "map-imagery-saturation": "-0.25",
   "map-detail-zoom": "15",
+  "map-dash-preview": "4 3",
+  "map-preview-opacity": "0.6",
   "hero-drift-x": "12%",
   "hero-drift-y": "10%",
   "hero-drift-scale": "1.08"
@@ -3425,6 +3427,16 @@ export const tokenInfo = {
     "tier": "component",
     "family": "effect",
     "usage": "Zoom level from which shape edges get their dashes and casings and unmarked shapes get labels. Below it, every edge is a plain hairline: the overview."
+  },
+  "map-dash-preview": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "line-dasharray for the segment that the next click or tap would add while drawing: from the last corner to the pointer, and, for an area, back to the first corner. Drawn in color-map-selection at map-line-width-thin over the casing. Its long, even gaps differ from every other map dash, and it moves with the pointer."
+  },
+  "map-preview-opacity": {
+    "tier": "component",
+    "family": "effect",
+    "usage": "Opacity of the shape that the next click or tap would place (a point and its ground circle) under the pointer, so it reads as not there yet. Placed shapes are always at full opacity."
   },
   "hero-drift-x": {
     "tier": "component",

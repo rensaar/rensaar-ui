@@ -2,6 +2,8 @@
 
 Upload site boundaries, drawings and documents by click or drag.
 
+**"or drag and drop"** (`.rw-dropzone-drag`) shows only where there is a mouse or a trackpad (`any-pointer: fine`). On a device with only touch, nothing can be dragged onto the zone, so the words are hidden and only "Upload a file" shows. A laptop with a touch screen keeps them.
+
 ## States
 - **Rest:** dashed `color-border-control` edge, `color-bg-subtle` fill.
 - **`.is-over`:** a file of an accepted type is dragged over it. Solid `color-brand` edge, `color-brand-subtle` fill, a brand icon and "Drop to upload".
