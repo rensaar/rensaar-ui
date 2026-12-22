@@ -34,7 +34,7 @@ import { Alert } from "@rensaar/ui";
 | `warning`        | Something to fix soon                      |
 | `danger`         | Something failed or blocks the next step   |
 
-Each tone has its own icon. Give the alert `role="alert"` for an error that appears after an action and `role="status"` for other messages that appear. Pass `onDismiss` to show a dismiss button, and leave it out while the cause remains. An alert fills the width of its container. Links in it are underlined; a `Button` that is a link looks as it does anywhere else.
+Each tone has its own icon. Give the alert `role="alert"` for an error that appears after an action and `role="status"` for other messages that appear. Pass `onDismiss` to show a dismiss button, and leave it out while the cause remains. An alert fills the width of its container. Links in it are underlined; a `Button` that is a link looks as it does anywhere else. Use a secondary `Button`, `size="sm"`, for the action, never a primary one: the page keeps its own.
 
 **Do** say what happened and what to do next, and link the action. Add a title only when there is also a body.
 
