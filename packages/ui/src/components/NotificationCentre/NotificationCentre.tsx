@@ -4,11 +4,7 @@ import { type ReactNode, type Ref, useEffect, useRef, useState } from "react";
 import { Bell, type LucideIcon, Settings } from "lucide-react";
 import { Dialog, Popover, Tabs as TabsPrimitive } from "radix-ui";
 import { cn } from "../../lib/cn.ts";
-import {
-  floatingMotion,
-  floatingOffset,
-  sheetClasses,
-} from "../../lib/floating.ts";
+import { FloatingContent, FloatingRoot } from "../../lib/floating-popover.tsx";
 import { HintedButton } from "../../lib/hinted-button.tsx";
 import { phoneQuery } from "../../lib/media.ts";
 import { SheetContent } from "../../lib/sheet.tsx";
@@ -160,23 +156,16 @@ export function NotificationCentre({
           </SheetContent>
         </Dialog.Root>
       ) : (
-        <Popover.Root open={open} onOpenChange={setOpen}>
+        <FloatingRoot open={open} onOpenChange={setOpen}>
           <Popover.Trigger asChild>{bell}</Popover.Trigger>
-          <Popover.Portal>
-            <Popover.Content
-              align="end"
-              sideOffset={floatingOffset}
-              aria-label={title}
-              className={cn(
-                sheetClasses,
-                floatingMotion,
-                "flex w-notifications-width max-w-full flex-col overflow-hidden rounded-lg outline-hidden",
-              )}
-            >
-              {panel}
-            </Popover.Content>
-          </Popover.Portal>
-        </Popover.Root>
+          <FloatingContent
+            align="end"
+            aria-label={title}
+            className="flex w-notifications-width max-w-full flex-col overflow-hidden rounded-lg outline-hidden"
+          >
+            {panel}
+          </FloatingContent>
+        </FloatingRoot>
       )}
       <span role="status" className="sr-only">
         {/* A new element each time, so that the same words are said again. */}

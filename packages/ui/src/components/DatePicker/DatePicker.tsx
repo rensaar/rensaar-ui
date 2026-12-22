@@ -19,11 +19,7 @@ import { CalendarDays } from "lucide-react";
 import { Popover as Primitive } from "radix-ui";
 import { cn } from "../../lib/cn.ts";
 import { HintedButton } from "../../lib/hinted-button.tsx";
-import {
-  floatingMotion,
-  floatingOffset,
-  sheetClasses,
-} from "../../lib/floating.ts";
+import { FloatingContent, FloatingRoot } from "../../lib/floating-popover.tsx";
 import { useMergedRefs } from "../../lib/refs.ts";
 import { useValidity } from "../../lib/use-validity.ts";
 import { fieldProps, useField } from "../Field/field-context.ts";
@@ -166,7 +162,7 @@ function DateField<V>({
   }
 
   return (
-    <Primitive.Root
+    <FloatingRoot
       open={open}
       onOpenChange={(next) => {
         if (next) onCalendarOpen?.();
@@ -216,32 +212,25 @@ function DateField<V>({
           </Primitive.Trigger>
         </div>
       </Primitive.Anchor>
-      <Primitive.Portal>
-        <Primitive.Content
-          align="start"
-          sideOffset={floatingOffset}
-          // Focus the chosen day, or today. Not with the calendar's own
-          // `autoFocus`: it runs before a dialog around this field has let go
-          // of the focus, and the dialog would take it back.
-          onOpenAutoFocus={(event) => {
-            event.preventDefault();
-            (event.currentTarget as HTMLElement)
-              .querySelector<HTMLElement>("[role=grid] button[tabindex='0']")
-              ?.focus();
-          }}
-          aria-label={calendarLabel}
-          className={cn(
-            sheetClasses,
-            floatingMotion,
-            "w-calendar-width bg-surface-raised p-3 pointer-coarse:w-auto",
-          )}
-        >
-          {renderCalendar(() => {
-            setOpen(false);
-          })}
-        </Primitive.Content>
-      </Primitive.Portal>
-    </Primitive.Root>
+      <FloatingContent
+        align="start"
+        // Focus the chosen day, or today. Not with the calendar's own
+        // `autoFocus`: it runs before a dialog around this field has let go
+        // of the focus, and the dialog would take it back.
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          (event.currentTarget as HTMLElement)
+            .querySelector<HTMLElement>("[role=grid] button[tabindex='0']")
+            ?.focus();
+        }}
+        aria-label={calendarLabel}
+        className="w-calendar-width bg-surface-raised p-3 pointer-coarse:w-auto"
+      >
+        {renderCalendar(() => {
+          setOpen(false);
+        })}
+      </FloatingContent>
+    </FloatingRoot>
   );
 }
 
