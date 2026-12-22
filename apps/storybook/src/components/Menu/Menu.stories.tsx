@@ -10,7 +10,6 @@ import {
   MenuTrigger,
 } from "@rensaar/ui";
 import { Copy, Ellipsis, FileDown, Pencil, Trash2 } from "lucide-react";
-import { flushSync } from "react-dom";
 import { expect, fn, screen, waitFor } from "storybook/test";
 import preview from "../../../.storybook/preview";
 import {
@@ -20,6 +19,7 @@ import {
   token,
   transparent,
 } from "../checks";
+import { nextClickAsAMouse } from "../pointer";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const Actions = ({ onRename }: { onRename?: () => void }) => (
@@ -188,14 +188,7 @@ export const OpenAgain = meta.story({
     fading.style.animationPlayState = "paused";
     await userEvent.keyboard("{Escape}");
     await expect(fading).toBeInTheDocument();
-    // As with a real mouse: React opens the menu before the page hears the click.
-    document.body.addEventListener(
-      "pointerdown",
-      () => {
-        flushSync(() => undefined);
-      },
-      { once: true },
-    );
+    nextClickAsAMouse();
     await userEvent.click(trigger);
     await waitFor(() => expect(fading).not.toBeInTheDocument());
     await expect(screen.getByRole("menu")).toHaveFocus();

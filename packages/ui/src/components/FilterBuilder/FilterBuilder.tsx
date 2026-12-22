@@ -10,11 +10,7 @@ import {
 import { ListFilter, Plus, X } from "lucide-react";
 import { Dialog, Popover } from "radix-ui";
 import { cn } from "../../lib/cn.ts";
-import {
-  floatingMotion,
-  floatingOffset,
-  sheetClasses,
-} from "../../lib/floating.ts";
+import { FloatingContent, FloatingRoot } from "../../lib/floating-popover.tsx";
 import { phoneQuery } from "../../lib/media.ts";
 import { RemoveButton } from "../RemoveButton/RemoveButton.tsx";
 import { SheetContent, SheetFooter, SheetHeader } from "../../lib/sheet.tsx";
@@ -342,7 +338,7 @@ export function FilterBuilder({
     );
 
   return (
-    <Popover.Root open={open} onOpenChange={setOpen}>
+    <FloatingRoot open={open} onOpenChange={setOpen}>
       <Popover.Anchor asChild>
         <div ref={box} className={shell} {...props}>
           {filters.map((filter, index) => {
@@ -405,30 +401,23 @@ export function FilterBuilder({
           {saving}
         </div>
       </Popover.Anchor>
-      <Popover.Portal>
-        <Popover.Content
-          align="start"
-          sideOffset={floatingOffset}
-          aria-label={words.filters}
-          {...focusOnOpen}
-          className={cn(
-            sheetClasses,
-            floatingMotion,
-            "flex w-filter-builder-width max-w-full flex-col overflow-hidden rounded-lg",
-          )}
-        >
-          {conditions}
-          <div className="flex items-center gap-2 border-t border-default bg-subtle px-4 py-3">
-            {tally}
-            <span className="flex-1" />
-            {clear}
-            <Button variant="primary" size="sm" onClick={apply}>
-              {showLabel(count)}
-            </Button>
-          </div>
-        </Popover.Content>
-      </Popover.Portal>
-    </Popover.Root>
+      <FloatingContent
+        align="start"
+        aria-label={words.filters}
+        {...focusOnOpen}
+        className="flex w-filter-builder-width max-w-full flex-col overflow-hidden rounded-lg"
+      >
+        {conditions}
+        <div className="flex items-center gap-2 border-t border-default bg-subtle px-4 py-3">
+          {tally}
+          <span className="flex-1" />
+          {clear}
+          <Button variant="primary" size="sm" onClick={apply}>
+            {showLabel(count)}
+          </Button>
+        </div>
+      </FloatingContent>
+    </FloatingRoot>
   );
 }
 

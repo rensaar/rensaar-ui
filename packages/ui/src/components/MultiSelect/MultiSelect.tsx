@@ -22,11 +22,7 @@ import { ChevronsUpDown, CircleAlert, Plus } from "lucide-react";
 import { Dialog, Popover } from "radix-ui";
 import { cn } from "../../lib/cn.ts";
 import { useEscapeToClose } from "../../lib/use-escape-to-close.ts";
-import {
-  floatingMotion,
-  floatingOffset,
-  sheetClasses,
-} from "../../lib/floating.ts";
+import { FloatingContent, FloatingRoot } from "../../lib/floating-popover.tsx";
 import { Highlighted } from "../../lib/highlighted.tsx";
 import { touchQuery } from "../../lib/media.ts";
 import { useMergedRefs } from "../../lib/refs.ts";
@@ -949,23 +945,16 @@ function SummaryField({
           </SheetContent>
         </Dialog.Root>
       ) : (
-        <Popover.Root open={open} onOpenChange={setOpen}>
+        <FloatingRoot open={open} onOpenChange={setOpen}>
           <Popover.Trigger asChild>{trigger}</Popover.Trigger>
-          <Popover.Portal>
-            <Popover.Content
-              align="start"
-              sideOffset={floatingOffset}
-              aria-label={label}
-              className={cn(
-                sheetClasses,
-                floatingMotion,
-                "max-w-popover-width min-w-menu-min-width bg-surface-raised",
-              )}
-            >
-              {list}
-            </Popover.Content>
-          </Popover.Portal>
-        </Popover.Root>
+          <FloatingContent
+            align="start"
+            aria-label={label}
+            className="max-w-popover-width min-w-menu-min-width bg-surface-raised"
+          >
+            {list}
+          </FloatingContent>
+        </FloatingRoot>
       )}
       {required && count === 0 ? (
         // A button can't be required, so the browser asks here.

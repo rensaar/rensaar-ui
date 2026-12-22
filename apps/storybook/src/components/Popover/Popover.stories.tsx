@@ -11,6 +11,7 @@ import {
 import { expect, screen, waitFor } from "storybook/test";
 import preview from "../../../.storybook/preview";
 import { rgb, token } from "../checks";
+import { nextClickAsAMouse } from "../pointer";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const Filters = () => (
@@ -85,6 +86,28 @@ export const OpenAndClose = meta.story({
       screen.getByRole("button", { name: "Show projects" }),
     );
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(trigger).toHaveFocus());
+  },
+});
+
+/** A click on the button while the popover fades out opens it with the focus in it. */
+export const OpenAgain = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole("button", { name: "Filters" });
+    const fading = await open({ canvas, userEvent });
+    // The fade stands still, so it can't end before the click.
+    fading.style.animationPlayState = "paused";
+    await userEvent.keyboard("{Escape}");
+    await expect(fading).toBeInTheDocument();
+    nextClickAsAMouse();
+    await userEvent.click(trigger);
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await waitFor(() =>
+      expect(
+        screen.getByRole("textbox", { name: "Minimum capacity" }),
+      ).toHaveFocus(),
+    );
+    await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(trigger).toHaveFocus());
   },
 });
