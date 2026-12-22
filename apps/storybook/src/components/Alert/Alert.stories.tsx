@@ -1,4 +1,4 @@
-import { Alert, Amount } from "@rensaar/ui";
+import { Alert, Amount, Button } from "@rensaar/ui";
 import { expect, fn } from "storybook/test";
 import preview from "../../../.storybook/preview";
 import { hasCoarseRule, rgb, token } from "../checks";
@@ -112,12 +112,23 @@ export const WithActions = meta.story({
     tone: "warning",
     title: "3 strings exceed the inverter’s maximum voltage",
     children: "At the site’s minimum temperature, Voc reaches 1,512 V.",
-    actions: <a href="#strings">Review strings</a>,
+    actions: (
+      <>
+        <Button asChild size="sm">
+          <a href="#inverter">Change the inverter</a>
+        </Button>
+        <a href="#strings">Review strings</a>
+      </>
+    ),
   },
   play: async ({ canvas }) => {
     const link = canvas.getByRole("link", { name: "Review strings" });
     await expect(getComputedStyle(link).color).toBe(rgb("color-brand-text"));
     await expect(getComputedStyle(link).fontWeight).toBe("500");
+    // A link is underlined. A Button that is a link still looks like a Button.
+    await expect(getComputedStyle(link).textDecorationLine).toBe("underline");
+    const button = canvas.getByRole("link", { name: "Change the inverter" });
+    await expect(getComputedStyle(button).textDecorationLine).toBe("none");
   },
 });
 
