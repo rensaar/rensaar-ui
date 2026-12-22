@@ -31,11 +31,13 @@ import {
     }
     status={<Badge tone="success">Exported</Badge>}
     meta={["Tumakuru", "50.04 MWp", "2 min ago"]}
+    actions={<ProjectMenu project={project} />}
   />
 </RecordList>;
 ```
 
-- The whole record opens its page. The checkbox sits above the link and stays its own target.
+- The whole record opens its page. The checkbox and the actions button sit above the link and stay targets of their own.
+- `actions` takes the same button and `Menu` as the table's row, so write them once and use them in both: a small ghost icon `Button` with the `Ellipsis` icon, named "Actions for" and the record's name. Destructive actions go last in the menu, after a separator. Leave it out for a record with no actions.
 - Show it below 600px with `tablet:hidden`, and the same records as a `Table` from there up with `hidden tablet:flex` on its `TableWrap`.
 - A long name is cut with an ellipsis, so the status keeps its place.
 - While records are chosen, show the `BulkBar` after the list.
@@ -43,7 +45,7 @@ import {
 
 **Do** pick at most three short values for `meta`: the ones people scan for.
 
-**Don't** put buttons or menus in a record. Act on it from its own page or the bulk bar.
+**Don't** put more than the one actions button in a record, or open its actions in a bottom sheet.
 
 <Primary />
 

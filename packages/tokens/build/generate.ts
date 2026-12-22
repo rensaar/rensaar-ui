@@ -560,6 +560,11 @@ export function themeCss(m: Model): string {
     "animate-dialog",
     "rw-enter-up var(--rw-duration-slow) var(--rw-ease-enter) both",
   );
+  // A card's save footer, as its section gets something to save.
+  set(
+    "animate-footer",
+    "rw-enter-up var(--rw-duration-base) var(--rw-ease-enter) both",
+  );
   set(
     "animate-menu",
     "rw-enter-pop var(--rw-duration-base) var(--rw-ease-enter) both",

@@ -42,7 +42,10 @@ export function Alert({
     <div
       {...props}
       className={cn(
-        "flex items-start gap-3 rounded-md border px-4 py-3 font-sans text-md text-default [&_a]:underline [&_a]:underline-offset-link",
+        "flex items-start gap-3 rounded-md border px-4 py-3 font-sans text-md text-default",
+        // `:where` keeps this weaker than a class, so a Button that is a link
+        // keeps its own look.
+        "[:where(&)_a]:underline [:where(&)_a]:underline-offset-link",
         s.surface,
         className,
       )}

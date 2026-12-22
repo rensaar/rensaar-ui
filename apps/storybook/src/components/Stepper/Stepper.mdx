@@ -25,7 +25,8 @@ import { Stepper } from "@rensaar/ui";
 
 - Steps before `current` are done: they show a check, and screen readers hear "done". Steps after it are locked.
 - Pass `onStepSelect` to make done steps buttons, or give a step an `href` to make it a link. Locked steps are never either.
-- Below 600px only the current step keeps its label on screen. Screen readers still get them all.
+- Below 600px only the current step keeps its label on screen, on a line of its own below the circles. Screen readers still get them all.
+- It is a landmark, named by `aria-label`.
 
 ## Going back without losing the ticks
 
@@ -44,18 +45,21 @@ each step a `state`:
   ]}
   current={0}
   onStepSelect={goToStep}
+  openLabel=", not started"
+  lockedLabel=", locked until the steps before it are done"
 />
 ```
 
-| State     | Looks like | Can be chosen |
-| --------- | ---------- | ------------- |
-| `done`    | a check    | yes           |
-| `current` | a halo     | no            |
-| `open`    | its number | yes           |
-| `locked`  | its number | no            |
+| State     | Looks like                    | Can be chosen |
+| --------- | ----------------------------- | ------------- |
+| `done`    | a check                       | yes           |
+| `current` | its number, with a halo       | no            |
+| `open`    | its number in a solid circle  | yes           |
+| `locked`  | its number in a dashed circle | no            |
 
 - The step at `current` shows as current even if its `state` is `done`. Or leave `current` out and give one step the state `current`.
 - A step without a `state` goes by its place, as above.
+- Say why a step is locked with `lockedLabel`. It is read after the step's label, and so is `openLabel`. Neither has a default.
 
 **Do** let people go back to done steps, and name each step in one or two words.
 

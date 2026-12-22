@@ -1,8 +1,8 @@
 import { Stepper } from "@rensaar/ui";
 import { useState } from "react";
-import { expect } from "storybook/test";
+import { expect, fn } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { rgb, token } from "../checks";
+import { rgb, styleWhen, token } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const steps = [
@@ -24,14 +24,31 @@ const marker = (item: Element | undefined): HTMLElement => {
   return m;
 };
 
-/** The approved Stepper card, rebuilt from the component. */
-export const Card = meta.story();
+const words = {
+  openLabel: ", not started",
+  lockedLabel: ", locked until the steps before it are done",
+};
+
+/** The approved Stepper card, rebuilt from the component: done, done, current, open, locked. */
+export const Card = meta.story({
+  args: {
+    ...words,
+    current: undefined,
+    steps: [
+      { label: "Boundary", state: "done" },
+      { label: "Modules", state: "done" },
+      { label: "Strings", state: "current" },
+      { label: "Inverters", state: "open" },
+      { label: "Review", state: "locked" },
+    ],
+    onStepSelect: fn(),
+  },
+});
 
 export const Default = meta.story({
   globals: atDesktop,
   play: async ({ canvas }) => {
-    const list = canvas.getByRole("list", { name: "New project" });
-    const items = [...list.querySelectorAll("li")];
+    const items = canvas.getAllByRole("listitem");
     await expect(items[2]).toHaveAttribute("aria-current", "step");
     // Current: its number in brand text, inside a halo.
     const current = getComputedStyle(marker(items[2]));
@@ -55,10 +72,11 @@ export const Default = meta.story({
     await expect(getComputedStyle(next).backgroundColor).toBe(
       rgb("color-border-strong"),
     );
-    // To come: muted.
+    // To come: muted, and locked.
     const upcoming = getComputedStyle(marker(items[3]));
     await expect(upcoming.color).toBe(rgb("color-text-muted"));
-    await expect(upcoming.backgroundColor).toBe(rgb("color-surface-raised"));
+    await expect(upcoming.borderTopStyle).toBe("dashed");
+    await expect(upcoming.borderTopColor).toBe(rgb("color-border-strong"));
     await expect(getComputedStyle(canvas.getByText("Review")).color).toBe(
       rgb("color-text-muted"),
     );
@@ -126,6 +144,7 @@ function WentBackWizard() {
   const finished = 3;
   return (
     <Stepper
+      {...words}
       aria-label="New project"
       steps={["Boundary", "Modules", "Strings", "Layout", "Review"].map(
         (label, index) => ({
@@ -155,6 +174,16 @@ export const WentBack = meta.story({
           getComputedStyle(marker(item)).backgroundColor === rgb("color-brand"),
       );
     await expect(ticked()).toEqual([false, true, true, false, false]);
+    // Open and locked differ by shape, not only on hover.
+    await expect(
+      items
+        .slice(3)
+        .map((i) => getComputedStyle(marker(i)).borderTopStyle === "dashed"),
+    ).toEqual([false, true]);
+    const layout = canvas.getByText("Layout");
+    await expect(styleWhen(layout, ":hover", "text-decoration-line")).toBe(
+      "underline",
+    );
     // Tab stops at the two done steps and the open one, then leaves: the
     // current and the locked step are not stops.
     for (const name of [/^Modules\b.*done/, /^Strings\b.*done/, /Layout/]) {
@@ -172,21 +201,35 @@ export const WentBack = meta.story({
   },
 });
 
-/** The same on a phone, where only the current step keeps its label. */
+/** The same on a phone, where only the current step keeps its label, below the circles. */
 export const WentBackOnAPhone = meta.story({
   globals: atMobile,
   render: () => <WentBackWizard />,
   play: async ({ canvas, userEvent }) => {
     const width = (label: string) =>
       canvas.getByText(label).getBoundingClientRect().width;
-    const list = canvas.getByRole("list", { name: "New project" });
+    const stepper = canvas.getByRole("navigation", { name: "New project" });
     await expect(width("Boundary")).toBeGreaterThan(1);
     await expect(width("Strings")).toBeLessThanOrEqual(1);
-    await expect(list.scrollWidth).toBeLessThanOrEqual(list.clientWidth);
+    await expect(stepper.scrollWidth).toBeLessThanOrEqual(stepper.clientWidth);
+    // The label has a line of its own under all five circles, at the start,
+    // and the Stepper leaves room for it.
+    const underCircles = async (label: string) => {
+      const l = canvas.getByText(label).getBoundingClientRect();
+      const s = stepper.getBoundingClientRect();
+      const circles = canvas
+        .getAllByRole("listitem")
+        .map((item) => marker(item).getBoundingClientRect().bottom);
+      await expect(l.top).toBeCloseTo(Math.max(...circles) + token("space-2"));
+      await expect(l.left).toBe(s.left);
+      await expect(l.bottom).toBeLessThanOrEqual(s.bottom);
+    };
+    await underCircles("Boundary");
     // Jump ahead to a finished step by its tick: the label moves with it.
     await userEvent.click(canvas.getByRole("button", { name: /^Strings\b/ }));
     await expect(width("Strings")).toBeGreaterThan(1);
     await expect(width("Boundary")).toBeLessThanOrEqual(1);
+    await underCircles("Strings");
   },
 });
 
@@ -215,7 +258,7 @@ export const Mobile = meta.story({
       canvas.getByText("Modules").getBoundingClientRect().width,
     ).toBeLessThanOrEqual(1);
     await expect(
-      canvas.getByRole("list", { name: "New project" }).scrollWidth,
+      canvas.getByRole("navigation", { name: "New project" }).scrollWidth,
     ).toBeLessThanOrEqual(window.innerWidth);
   },
 });

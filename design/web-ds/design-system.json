@@ -64,8 +64,8 @@
   },
   "lastChange": {
     "by": "Arun Patra",
-    "at": "2026-12-19T09:20:00Z",
+    "at": "2026-12-22T04:30:00Z",
     "via": "Claude",
-    "note": "v3.50: Map layers is a ToolButton in a chrome of one, with no key."
+    "note": "v3.51: RecordList row actions, SettingsPage save footers, Stepper on a phone and locked steps."
   }
 }

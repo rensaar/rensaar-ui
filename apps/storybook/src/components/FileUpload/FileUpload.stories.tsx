@@ -10,7 +10,7 @@ import { RotateCcw, X } from "lucide-react";
 import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { hasCoarseRule, rgb, token } from "../checks";
+import { hasCoarseRule, rgb, styleWhen, token } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
 const meta = preview.meta({
@@ -302,8 +302,16 @@ export const WithFiles = meta.story({
 });
 
 export const Touch = meta.story({
-  play: async () => {
+  play: async ({ canvas }) => {
     await expect(hasCoarseRule("touch-area", "height")).toBe(true);
+    // Nobody can drag a file with a finger, so the words go. They stay when a
+    // mouse is there, also one attached to a tablet.
+    const drop = canvas.getByText("or drag and drop");
+    await expect(drop).toBeVisible();
+    await expect(styleWhen(drop, "pointer: coarse", "display")).toBe("none");
+    await expect(styleWhen(drop, "not (any-pointer: fine)", "display")).toBe(
+      "none",
+    );
   },
 });
 

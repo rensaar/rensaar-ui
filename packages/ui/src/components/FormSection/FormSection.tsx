@@ -3,6 +3,7 @@ import { cn } from "../../lib/cn.ts";
 import { Card, CardBody, CardFooter } from "../Card/Card.tsx";
 import { Heading, type HeadingLevel } from "../Heading/Heading.tsx";
 import { Text } from "../Text/Text.tsx";
+import { type FormSectionSave, SaveFooter } from "./SaveFooter.tsx";
 
 export interface FormSectionProps extends Omit<
   ComponentPropsWithRef<"section">,
@@ -16,8 +17,15 @@ export interface FormSectionProps extends Omit<
   level?: HeadingLevel;
   /** Put the fields in a card, as on a settings page. */
   card?: boolean;
-  /** The card's own save buttons. Leave it out when the page has one `StickySaveBar`. Only with `card`. */
+  /** The card's own actions, always there: "View invoices". Only with `card`. */
   footer?: ReactNode;
+  /**
+   * For a page of several cards that each save on their own: a footer with
+   * Discard and Save, there only while this one has unsaved changes. Use it
+   * in place of `footer`. Leave it out when the page has one `StickySaveBar`.
+   * Only with `card`.
+   */
+  save?: FormSectionSave;
   /** The fields, and `FormRow`s of two. */
   children: ReactNode;
 }
@@ -33,6 +41,7 @@ export function FormSection({
   level = 2,
   card = false,
   footer,
+  save,
   className,
   children,
   ...props
@@ -59,6 +68,7 @@ export function FormSection({
         <Card className="min-w-0 flex-1 desktop:self-start">
           <CardBody className="flex flex-col gap-5">{children}</CardBody>
           {footer ? <CardFooter>{footer}</CardFooter> : null}
+          {save ? <SaveFooter {...save} /> : null}
         </Card>
       ) : (
         <div className="flex w-prose max-w-full min-w-0 flex-col gap-5 font-sans text-md text-default">

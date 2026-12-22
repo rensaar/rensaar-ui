@@ -11,9 +11,10 @@ const steps = [
 ];
 
 describe("Stepper", () => {
-  it("is a named ordered list that marks the current step", () => {
+  it("is an ordered list in a named landmark, and marks the current step", () => {
     render(<Stepper aria-label="New project" steps={steps} current={1} />);
-    const list = screen.getByRole("list", { name: "New project" });
+    const nav = screen.getByRole("navigation", { name: "New project" });
+    const list = within(nav).getByRole("list");
     expect(list.tagName).toBe("OL");
     const items = within(list).getAllByRole("listitem");
     expect(items).toHaveLength(4);
@@ -98,6 +99,26 @@ describe("Stepper", () => {
       expect(boundary).toHaveAttribute("aria-current", "step");
       expect(boundary?.textContent).toBe("1Boundary");
       expect(screen.getAllByRole("button")).toHaveLength(1);
+    });
+
+    it("says in the app's words why a step is locked, and which are open", () => {
+      render(
+        <Stepper
+          aria-label="New project"
+          steps={wizard}
+          onStepSelect={vi.fn<(index: number) => void>()}
+          openLabel=", not started"
+          lockedLabel=", locked until the steps before it are done"
+        />,
+      );
+      expect(
+        screen.getByRole("button", { name: "Report, not started" }),
+      ).toBeEnabled();
+      const locked = screen.getAllByRole("listitem")[4];
+      expect(locked?.textContent).toBe(
+        "5Share, locked until the steps before it are done",
+      );
+      expect(locked).toHaveAttribute("aria-disabled", "true");
     });
   });
 });

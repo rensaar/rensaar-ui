@@ -26,7 +26,7 @@ import {
   Tabs,
 } from "@rensaar/ui";
 import { Check } from "lucide-react";
-import { expect } from "storybook/test";
+import { expect, fn } from "storybook/test";
 import preview from "../../.storybook/preview";
 import { atDesktop, atMobile, atTablet } from "../components/viewports";
 import { DemoApp } from "./app-demo";
@@ -56,25 +56,22 @@ const Meter = ({
   </div>
 );
 
+const save = {
+  message: "Unsaved changes",
+  discardLabel: "Discard",
+  saveLabel: "Save changes",
+  onSave: fn(),
+  onDiscard: fn(),
+};
+
+/** Workspace details has unsaved changes, and Export defaults has none. */
 const Workspace = () => (
   <>
     <FormSection
       card
       title="Workspace details"
       description="Shown on exported layouts, invoices and reports."
-      footer={
-        <>
-          <FieldHelp className="mr-auto">
-            Last saved 15 Dec 2026, 11:02
-          </FieldHelp>
-          <Button variant="ghost" size="sm">
-            Discard
-          </Button>
-          <Button variant="primary" size="sm">
-            Save changes
-          </Button>
-        </>
-      }
+      save={{ ...save, unsaved: true }}
     >
       <div className="flex items-center gap-4">
         <span className="flex size-avatar-xl shrink-0 items-center justify-center rounded-md bg-muted border border-default">
@@ -92,7 +89,7 @@ const Workspace = () => (
       </div>
       <FormRow>
         <Field label="Company name">
-          <Input defaultValue="Rensaar Private Limited" />
+          <Input defaultValue="Rensaar Solar Private Limited" />
         </Field>
         <Field label="GSTIN">
           <Input defaultValue="29ABCDE1234F1Z5" className="font-mono" />
@@ -165,6 +162,25 @@ const Workspace = () => (
     </FormSection>
     <FormSection
       card
+      title="Export defaults"
+      description="Used for every new export."
+      save={{ ...save, unsaved: false }}
+    >
+      <FormRow>
+        <Field label="Drawing format">
+          <Select defaultValue="dxf">
+            <option value="dxf">DXF</option>
+          </Select>
+        </Field>
+        <Field label="Paper size">
+          <Select defaultValue="a1">
+            <option value="a1">A1</option>
+          </Select>
+        </Field>
+      </FormRow>
+    </FormSection>
+    <FormSection
+      card
       title="Danger zone"
       description="Deleting the workspace removes every project for all members."
     >
@@ -227,7 +243,7 @@ const meta = preview.meta({
 export const Card = meta.story({
   globals: atDesktop,
   play: async ({ canvas }) => {
-    await expect(canvas.getAllByRole("heading", { level: 2 })).toHaveLength(4);
+    await expect(canvas.getAllByRole("heading", { level: 2 })).toHaveLength(5);
     await expect(canvas.getByLabelText("GSTIN")).toBeVisible();
   },
 });

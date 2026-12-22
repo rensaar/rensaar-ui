@@ -602,6 +602,7 @@
   --animate-spinner: rw-spin var(--rw-duration-spinner) linear infinite;
   --animate-skeleton: rw-shimmer var(--rw-duration-skeleton) var(--rw-ease-standard) infinite;
   --animate-dialog: rw-enter-up var(--rw-duration-slow) var(--rw-ease-enter) both;
+  --animate-footer: rw-enter-up var(--rw-duration-base) var(--rw-ease-enter) both;
   --animate-menu: rw-enter-pop var(--rw-duration-base) var(--rw-ease-enter) both;
   --animate-toast: rw-enter-up var(--rw-duration-slow) var(--rw-ease-spring) both;
   --animate-fade: rw-enter-fade var(--rw-duration-base) var(--rw-ease-standard) both;
