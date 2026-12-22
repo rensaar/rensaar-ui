@@ -1,5 +1,11 @@
 # @rensaar/ui
 
+## 4.3.0
+
+### Minor Changes
+
+- 4c07d6f: Three theme utilities for a surface that floats over a picture or a map. `casing-edge` is its 1px edge and shadow. `attention-ring` puts a 3px brand ring outside the edge that pulses twice when something changes, and stands still with reduced motion. `danger-ring` is a still 3px ring for a problem.
+
 ## 4.2.1
 
 ### Patch Changes
