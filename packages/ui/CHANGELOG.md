@@ -1,5 +1,14 @@
 # @rensaar/ui
 
+## 4.2.1
+
+### Patch Changes
+
+- 362da79: `Banner` leaves a `Button` that is a link alone: no underline, and its own colours (#116). A link in the text keeps its underline.
+- 14f7663: `DropZone` shows its drop words ("or drag and drop") only where there is a mouse or a trackpad, as the design card says. Until now a device with no pointer at all showed them too.
+- Updated dependencies [4159ae5]
+  - @rensaar/tokens@2.5.0
+
 ## 4.2.0
 
 ### Minor Changes
