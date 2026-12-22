@@ -1,6 +1,13 @@
 "use client";
 
-import { type ComponentPropsWithRef, useContext } from "react";
+import {
+  type ComponentPropsWithRef,
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { Check } from "lucide-react";
 import { Dialog, DropdownMenu as Primitive, Slot } from "radix-ui";
 import { cn } from "../../lib/cn.ts";
@@ -13,6 +20,9 @@ import { Icon } from "../Icon/Icon.tsx";
 import { Shortcut } from "../Kbd/Shortcut.tsx";
 import { MenuSheetContext } from "./menu-sheet-context.ts";
 
+/** How many times the menu has opened. */
+const OpeningContext = createContext(0);
+
 /**
  * A menu of actions opened from a button. Keep it to actions, one level.
  * Not modal by default: focus moves into the menu and Escape or Tab closes
@@ -21,9 +31,32 @@ import { MenuSheetContext } from "./menu-sheet-context.ts";
  */
 export function Menu({
   modal = false,
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
   ...props
 }: ComponentPropsWithRef<typeof Primitive.Root>) {
-  return <Primitive.Root modal={modal} {...props} />;
+  const [ownOpen, setOwnOpen] = useState(defaultOpen);
+  const open = openProp ?? ownOpen;
+  // Radix keeps a closed menu while it fades out, still listening for clicks
+  // outside it, so a click on the button then opened it and closed it again.
+  // Each opening is a new menu instead, with its own focus.
+  const [last, setLast] = useState({ open, opening: 0 });
+  if (open !== last.open)
+    setLast({ open, opening: last.opening + (open ? 1 : 0) });
+  return (
+    <OpeningContext value={last.opening}>
+      <Primitive.Root
+        modal={modal}
+        open={open}
+        onOpenChange={(next) => {
+          setOwnOpen(next);
+          onOpenChange?.(next);
+        }}
+        {...props}
+      />
+    </OpeningContext>
+  );
 }
 
 /** The button that opens the menu: pass your `Button` with `asChild`. */
@@ -37,16 +70,27 @@ export function MenuContent({
   className,
   align = "end",
   sideOffset = floatingOffset,
+  onCloseAutoFocus,
   ...props
 }: ComponentPropsWithRef<typeof Primitive.Content>) {
+  const opening = useContext(OpeningContext);
+  const latest = useRef(opening);
+  useEffect(() => {
+    latest.current = opening;
+  }, [opening]);
   return (
-    <Primitive.Portal>
+    <Primitive.Portal key={opening}>
       <Primitive.Content
         align={align}
         sideOffset={sideOffset}
         // Radix names a menu after its trigger, which would win over a name given here.
         {...(props["aria-label"] ? { "aria-labelledby": undefined } : {})}
         {...props}
+        onCloseAutoFocus={(event) => {
+          // Open again already: the focus stays in the new menu.
+          if (latest.current === opening) onCloseAutoFocus?.(event);
+          else event.preventDefault();
+        }}
         className={cn(
           sheetClasses,
           floatingMotion,

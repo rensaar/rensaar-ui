@@ -10,6 +10,7 @@ import {
   MenuTrigger,
 } from "@rensaar/ui";
 import { Copy, Ellipsis, FileDown, Pencil, Trash2 } from "lucide-react";
+import { flushSync } from "react-dom";
 import { expect, fn, screen, waitFor } from "storybook/test";
 import preview from "../../../.storybook/preview";
 import {
@@ -174,6 +175,35 @@ export const Keyboard = meta.story({
     await userEvent.keyboard("{Enter}");
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    await waitFor(() => expect(trigger).toHaveFocus());
+  },
+});
+
+/** A click on the button while the menu fades out opens it again. */
+export const OpenAgain = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole("button", { name: "More actions" });
+    const fading = await open({ canvas, userEvent });
+    // The fade stands still, so it can't end before the click.
+    fading.style.animationPlayState = "paused";
+    await userEvent.keyboard("{Escape}");
+    await expect(fading).toBeInTheDocument();
+    // As with a real mouse: React opens the menu before the page hears the click.
+    document.body.addEventListener(
+      "pointerdown",
+      () => {
+        flushSync(() => undefined);
+      },
+      { once: true },
+    );
+    await userEvent.click(trigger);
+    await waitFor(() => expect(fading).not.toBeInTheDocument());
+    await expect(screen.getByRole("menu")).toHaveFocus();
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(
+      screen.getByRole("menuitem", { name: /Rename/ }),
+    ).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(trigger).toHaveFocus());
   },
 });
