@@ -630,6 +630,7 @@
   @keyframes rw-accordion-open { from { height: 0; } to { height: var(--radix-accordion-content-height); } }
   @keyframes rw-accordion-close { from { height: var(--radix-accordion-content-height); } to { height: 0; } }
   @keyframes rw-exit { to { opacity: 0; } }
+  @keyframes rw-pulse { 50% { opacity: 1; } }
 
   /* Viewports, and container queries at the same widths. */
   --breakpoint-tablet: 600px;
@@ -713,6 +714,34 @@
   border: var(--rw-map-line-width-thin) dashed var(--rw-color-map-selection);
   background-color: var(--rw-color-map-selection-fill);
   box-shadow: 0 0 0 var(--rw-map-casing-width) var(--rw-color-map-casing);
+}
+
+/* The edge of a surface that floats over a picture: the map casing, which shows on any ground. */
+@utility casing-edge {
+  box-shadow: 0 0 0 1px var(--rw-color-map-casing), var(--rw-shadow-lg);
+}
+/* A ring outside that edge. */
+/* Something changed: 2 pulses, after an entrance would have ended. Under prefers-reduced-motion it stands still until the class goes. It has its own layer, so it neither stops nor replays the surface's animation. */
+@utility attention-ring {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 0 1px var(--rw-color-map-casing), 0 0 0 3px var(--rw-color-brand);
+    pointer-events: none;
+    opacity: 0;
+    animation: rw-pulse var(--rw-duration-slower) var(--rw-ease-standard) var(--rw-duration-slow) 2;
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+      opacity: 1;
+    }
+  }
+}
+/* Something is wrong here: a still ring. */
+@utility danger-ring {
+  box-shadow: 0 0 0 1px var(--rw-color-map-casing), 0 0 0 3px var(--rw-color-danger), var(--rw-shadow-lg);
 }
 
 /* The dot grid under a drawing. */
