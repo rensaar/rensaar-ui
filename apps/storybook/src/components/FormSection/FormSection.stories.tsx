@@ -13,7 +13,7 @@ import {
 import { useState } from "react";
 import { expect, waitFor } from "storybook/test";
 import preview from "../../../.storybook/preview";
-import { hasMediaRule, rgb, token } from "../checks";
+import { rgb, styleWhen, token } from "../checks";
 import { atDesktop, atMobile } from "../viewports";
 
 const Site = () => (
@@ -195,13 +195,12 @@ export const SavesOnItsOwn = meta.story({
     );
     await expect(getComputedStyle(footer).animationName).toBe("rw-enter-up");
     await expect(
-      hasMediaRule(
-        "motion-reduce:animate-none",
-        "prefers-reduced-motion",
-        "animation",
-      ),
-    ).toBe(true);
-    // The message and both buttons fit on a phone.
+      styleWhen(footer, "prefers-reduced-motion", "animation-name"),
+    ).toBe("none");
+    // On a phone the message gives way, and the buttons stay side by side.
+    await expect(discard.getBoundingClientRect().top).toBe(
+      save.getBoundingClientRect().top,
+    );
     await expect(footer.scrollWidth).toBeLessThanOrEqual(footer.clientWidth);
     // Discard takes it away, and the focus goes back to the field.
     await userEvent.tab();

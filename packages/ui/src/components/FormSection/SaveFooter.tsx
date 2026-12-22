@@ -54,7 +54,7 @@ export function SaveFooter({
       </span>
       {unsaved ? (
         <CardFooter
-          className="animate-footer flex-wrap motion-reduce:animate-none"
+          className="animate-footer motion-reduce:animate-none"
           {...focusBack}
         >
           <span className="mr-auto font-sans text-sm text-muted">
