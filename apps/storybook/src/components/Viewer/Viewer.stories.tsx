@@ -180,6 +180,8 @@ export const PhoneMore = meta.story({
     const more = await moreButton();
     await userEvent.click(more);
     const menu = await screen.findByRole("menu");
+    // Its fade stands still, so it is there until More is clicked again.
+    menu.style.animationPlayState = "paused";
     await userEvent.click(
       within(menu).getByRole("menuitem", { name: "Hide header" }),
     );
@@ -187,12 +189,19 @@ export const PhoneMore = meta.story({
     await waitFor(() => expect(show).toHaveFocus());
     await userEvent.click(show);
     await waitFor(() => expect(more).toHaveFocus());
+    // A new menu, not the first one fading out, and Escape goes back to More.
+    await userEvent.click(more);
+    await waitFor(() => expect(menu).not.toBeInTheDocument());
+    await expect(screen.getByRole("menu")).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    await expect(more).toHaveFocus();
     // Open, as on the card.
     await userEvent.click(more);
     const open = within(await screen.findByRole("menu"));
+    await settled();
     for (const name of ["Keyboard shortcuts", "Hide header", "Full screen"])
       await expect(open.getByRole("menuitem", { name })).toBeVisible();
-    await settled();
     const box = (await screen.findByRole("menu")).getBoundingClientRect();
     await expect(box.right).toBeLessThanOrEqual(window.innerWidth);
   },

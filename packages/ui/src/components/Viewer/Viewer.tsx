@@ -394,7 +394,6 @@ function Open({
   const hide = useRef<HTMLButtonElement>(null);
   const more = useRef<HTMLButtonElement>(null);
   const moved = useRef(false);
-  const fromMenu = useRef(false);
 
   // The page behind can't be reached: not by a click, a Tab or a search.
   useEffect(() => {
@@ -567,10 +566,9 @@ function Open({
                 onCloseAutoFocus={(event) => {
                   // Hiding the head from here: the focus goes to Show
                   // header, not back to More, which went with the head.
-                  if (!fromMenu.current) return;
-                  fromMenu.current = false;
+                  if (!show.current) return;
                   event.preventDefault();
-                  show.current?.focus();
+                  show.current.focus();
                 }}
               >
                 {onShortcuts ? (
@@ -579,12 +577,7 @@ function Open({
                     {words.shortcuts}
                   </MenuItem>
                 ) : null}
-                <MenuItem
-                  onSelect={() => {
-                    fromMenu.current = true;
-                    toggleHeader();
-                  }}
-                >
+                <MenuItem onSelect={toggleHeader}>
                   <Icon icon={PanelTopClose} />
                   {words.hideHeader}
                 </MenuItem>
