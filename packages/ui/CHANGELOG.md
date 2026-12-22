@@ -1,5 +1,11 @@
 # @rensaar/ui
 
+## 4.3.1
+
+### Patch Changes
+
+- 1d49d85: `Menu` opens again when its button is clicked while it is still fading out, with the focus in it. Before, that click did nothing. This goes for every menu, the `Viewer`'s More menu included.
+
 ## 4.3.0
 
 ### Minor Changes
