@@ -33,6 +33,7 @@ import { Field, NumberInput } from "@rensaar/ui";
 - `onValueChange` gets a number, or `null` for an empty field. Text that isn't a number isn't reported.
 - With a `name`, a form sends the plain number, `482500`. Text that isn't a number stops the form. In a form with `noValidate` it is sent as typed, so check it on the server.
 - `onValueCommit` gets the figure once a change is finished: on Enter, on leaving the field, or on a press of − or +. Save there, so that one edit is one step to undo.
+- For a value that is used as it is typed, with no Save button, pass `accepted`: a number that changes each time the app accepts a value, such as a count that starts at 0. Each change shows a check mark in the field for 2 seconds, and a screen reader says `acceptedLabel`. The app decides when: after `duration-accept` (1 second) without typing, or when the field loses focus. Typing on takes the mark away, and a field with an error never shows it.
 - With several things selected whose figures differ, pass `mixed` and `value={null}`: the field says "Mixed".
 - `size="sm"` is for toolbars, filters and an `Inspector`.
 - The unit is read out with the field.

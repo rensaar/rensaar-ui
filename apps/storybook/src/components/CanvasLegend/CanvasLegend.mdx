@@ -30,6 +30,8 @@ import { CanvasLegend, CanvasSlot, NorthArrow, ScaleBar } from "@rensaar/ui";
 ```
 
 - List only the layers that are visible, in layer order.
+- The heading opens and closes the legend. It starts open; `defaultOpen={false}` starts it closed. To keep the choice for the session, pass `open` and `onOpenChange`.
+- On a narrow canvas the legend starts as a button instead, whatever `open` says.
 - `ScaleBar` picks a round length for the zoom (10, 20, 50, 100 m and so on) and stretches to stay true between steps.
 - `bearing` is where north points on screen, in degrees clockwise from up.
 - `northUpLabel` and `turnLabel` are the arrow's name and hint, in the app's own words.

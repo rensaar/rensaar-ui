@@ -30,6 +30,7 @@ import { Field, Input, InputAddon, InputGroup, Textarea } from "@rensaar/ui";
 - Set an id on the `Field`, not on the control, so the label follows it.
 - On touch screens fields are 44px tall with 16px text, so phones don't zoom the page on focus.
 - `SearchInput` has the search icon and an optional key hint. It has no visible label, so give it an `aria-label`.
+- For a value that is used as it is typed, with no Save button, pass `accepted` to the `Input`: a number that changes each time the app accepts a value, such as a count that starts at 0. Each change shows a check mark in the field for 2 seconds, and a screen reader says `acceptedLabel`. The app decides when: after `duration-accept` (1 second) without typing, or when the field loses focus. Typing on takes the mark away, and a field with an error never shows it.
 - `<Input size="sm">` is for toolbars and table filters only.
 
 **Do** say how to fix an error: "Enter all 15 characters."

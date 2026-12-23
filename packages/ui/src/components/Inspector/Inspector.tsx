@@ -134,7 +134,7 @@ function Handle() {
       // Within reach when the sheet scrolls.
       className="sticky top-0 z-1 flex rounded-t-lg bg-surface shrink-0 cursor-pointer touch-none justify-center pt-2 pb-1 touch-area-y focus-visible:focus-inside tablet:hidden"
     >
-      <span className="h-1 w-control-md rounded-full bg-rule-strong" />
+      <span className="h-1 w-10 rounded-full bg-rule-control" />
     </button>
   );
 }

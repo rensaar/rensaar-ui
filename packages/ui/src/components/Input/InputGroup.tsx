@@ -17,6 +17,9 @@ export function InputGroup({
         // The whole group darkens together.
         "[&:hover:not(:has(:disabled))>:not(:focus,[aria-invalid=true])]:border-control",
         "[&>input:not(:first-child)]:rounded-l-none [&>input:not(:last-child)]:rounded-r-none",
+        // The same for an input in a box with its accepted mark.
+        "[&>div:focus-within]:z-1 [&:hover:not(:has(:disabled))>div>input:not(:focus,[aria-invalid=true])]:border-control",
+        "[&>div:not(:first-child)>input]:rounded-l-none [&>div:not(:last-child)>input]:rounded-r-none",
         className,
       )}
       {...props}

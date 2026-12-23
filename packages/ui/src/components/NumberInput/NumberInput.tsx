@@ -11,6 +11,11 @@ import {
   useState,
 } from "react";
 import { Minus, Plus } from "lucide-react";
+import {
+  AcceptedMark,
+  type AcceptedProps,
+  useAccepted,
+} from "../../lib/accepted.tsx";
 import { cn } from "../../lib/cn.ts";
 import { useMergedRefs } from "../../lib/refs.ts";
 import { useValidity } from "../../lib/use-validity.ts";
@@ -59,17 +64,20 @@ function addStep(value: number, step: number): number {
   return Number((value + step).toFixed(places));
 }
 
-export interface NumberInputProps extends Omit<
-  ComponentPropsWithRef<"input">,
-  | "value"
-  | "defaultValue"
-  | "onChange"
-  | "type"
-  | "min"
-  | "max"
-  | "step"
-  | "size"
-> {
+export interface NumberInputProps
+  extends
+    Omit<
+      ComponentPropsWithRef<"input">,
+      | "value"
+      | "defaultValue"
+      | "onChange"
+      | "type"
+      | "min"
+      | "max"
+      | "step"
+      | "size"
+    >,
+    AcceptedProps {
   /** The value, for a controlled field. `null` is empty. */
   value?: number | null;
   /** The starting value, for an uncontrolled field. */
@@ -159,6 +167,8 @@ export function NumberInput({
   name,
   form,
   invalidMessage,
+  accepted,
+  acceptedLabel,
   ref,
   onPointerDown,
   onBlur,
@@ -167,6 +177,7 @@ export function NumberInput({
   ...props
 }: NumberInputProps) {
   const field = useField();
+  const [markShown, hideMark] = useAccepted(accepted);
   const generated = useId();
   const state = fieldProps(field, props);
   const inputId = state.id ?? generated;
@@ -213,6 +224,7 @@ export function NumberInput({
 
   function type(next: string) {
     if (!typed) committed.current = current;
+    hideMark();
     setTyped(true);
     setText(next);
     setUnreadable(false);
@@ -329,6 +341,54 @@ export function NumberInput({
     );
   };
 
+  const invalid =
+    unreadable || clamped || (outOfRange && !editing)
+      ? true
+      : state["aria-invalid"];
+  const marked = markShown && (!invalid || invalid === "false");
+  const figure = (
+    <input
+      type="text"
+      inputMode="decimal"
+      autoComplete="off"
+      {...props}
+      {...state}
+      placeholder={placeholder}
+      ref={mergedRef}
+      id={inputId}
+      aria-describedby={joinIds(
+        unit ? unitId : undefined,
+        clamped ? clampedId : undefined,
+        state["aria-describedby"],
+      )}
+      aria-invalid={invalid}
+      form={form}
+      onPointerDown={(event) => {
+        pressed.current = event.currentTarget !== document.activeElement;
+        onPointerDown?.(event);
+      }}
+      value={display}
+      onChange={(event) => {
+        type(event.target.value);
+        const parsed = parseNumber(event.target.value);
+        if (parsed === null || !Number.isNaN(parsed)) commit(parsed);
+      }}
+      onFocus={handleFocus}
+      onBlur={handleBlur}
+      onKeyDown={handleKeyDown}
+      className={cn(
+        bareInputClasses,
+        "px-input-padding tabular-nums",
+        size === "sm" && "px-2.5 text-sm pointer-coarse:text-input-text-touch",
+        mixed && "placeholder:text-muted placeholder:italic",
+        marked && "pr-input-icon-inset",
+        // A centred figure stays where it is.
+        steppers &&
+          (marked ? "pl-input-icon-inset text-center" : "text-center"),
+      )}
+    />
+  );
+
   const box = (
     <div
       // The whole box is the control, so its unit and steppers count as part
@@ -350,48 +410,14 @@ export function NumberInput({
           {unit}
         </span>
       ) : null}
-      <input
-        type="text"
-        inputMode="decimal"
-        autoComplete="off"
-        {...props}
-        {...state}
-        placeholder={placeholder}
-        ref={mergedRef}
-        id={inputId}
-        aria-describedby={joinIds(
-          unit ? unitId : undefined,
-          clamped ? clampedId : undefined,
-          state["aria-describedby"],
-        )}
-        aria-invalid={
-          unreadable || clamped || (outOfRange && !editing)
-            ? true
-            : state["aria-invalid"]
-        }
-        form={form}
-        onPointerDown={(event) => {
-          pressed.current = event.currentTarget !== document.activeElement;
-          onPointerDown?.(event);
-        }}
-        value={display}
-        onChange={(event) => {
-          type(event.target.value);
-          const parsed = parseNumber(event.target.value);
-          if (parsed === null || !Number.isNaN(parsed)) commit(parsed);
-        }}
-        onFocus={handleFocus}
-        onBlur={handleBlur}
-        onKeyDown={handleKeyDown}
-        className={cn(
-          bareInputClasses,
-          "px-input-padding tabular-nums",
-          size === "sm" &&
-            "px-2.5 text-sm pointer-coarse:text-input-text-touch",
-          mixed && "placeholder:text-muted placeholder:italic",
-          steppers && "text-center",
-        )}
-      />
+      {accepted === undefined ? (
+        figure
+      ) : (
+        <div className="relative flex min-w-0 flex-1 items-center">
+          {figure}
+          <AcceptedMark shown={marked} label={acceptedLabel} />
+        </div>
+      )}
       {name ? (
         // The form gets the number, not the grouped text. Text that is not a
         // number goes as typed: the server can refuse it, not miss it.

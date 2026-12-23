@@ -67,7 +67,7 @@ export function DialogContent({
         >
           <span
             aria-hidden="true"
-            className="mx-auto mt-2 h-1 w-control-md shrink-0 rounded-full bg-rule-strong tablet:hidden"
+            className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-rule-control tablet:hidden"
           />
           {children}
         </Primitive.Content>

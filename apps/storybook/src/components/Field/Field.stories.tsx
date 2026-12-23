@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   Button,
   Field,
@@ -9,6 +10,7 @@ import {
 } from "@rensaar/ui";
 import { expect } from "storybook/test";
 import preview from "../../../.storybook/preview";
+import { holdTheMark } from "../accepted";
 import { hasCoarseRule, rgb, token } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
@@ -127,6 +129,48 @@ export const WithUnit = meta.story({
         <InputAddon>MWp</InputAddon>
       </InputGroup>
     ),
+  },
+});
+
+const Used = () => {
+  const [accepted, setAccepted] = useState(0);
+  return (
+    <div className="max-w-popover-width">
+      <Field label="Height">
+        <InputGroup>
+          <Input
+            defaultValue="10"
+            inputMode="decimal"
+            accepted={accepted}
+            onBlur={() => {
+              setAccepted((n) => n + 1);
+            }}
+          />
+          <InputAddon>m</InputAddon>
+        </InputGroup>
+      </Field>
+    </div>
+  );
+};
+
+/** A value used as it is typed: a check mark for 2 seconds once the app accepts it. */
+export const Accepted = meta.story({
+  render: () => <Used />,
+  play: async ({ canvas, userEvent }) => {
+    holdTheMark();
+    const input = canvas.getByRole("textbox", { name: "Height" });
+    await userEvent.type(input, "5");
+    await userEvent.tab();
+    const mark = input.parentElement?.querySelector("svg");
+    if (!mark) throw new Error("no mark");
+    const at = mark.getBoundingClientRect();
+    const box = input.getBoundingClientRect();
+    await expect(box.right - at.right).toBeCloseTo(token("space-2-5"));
+    // The input still meets its unit.
+    await expect(px(getComputedStyle(input).borderTopRightRadius)).toBe(0);
+    await expect(
+      canvas.getByText("m").getBoundingClientRect().left,
+    ).toBeCloseTo(box.right);
   },
 });
 

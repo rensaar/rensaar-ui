@@ -578,6 +578,11 @@ export function themeCss(m: Model): string {
     "animate-fade",
     "rw-enter-fade var(--rw-duration-base) var(--rw-ease-standard) both",
   );
+  // The check mark in a field whose value was accepted.
+  set(
+    "animate-mark",
+    "rw-enter-fade var(--rw-duration-fast) var(--rw-ease-enter) both",
+  );
   set(
     "animate-drawer",
     "rw-enter-right var(--rw-duration-slow) var(--rw-ease-enter) both",

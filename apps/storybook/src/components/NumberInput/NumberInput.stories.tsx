@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { Field, NumberInput } from "@rensaar/ui";
 import { expect, userEvent } from "storybook/test";
 import preview from "../../../.storybook/preview";
+import { holdTheMark } from "../accepted";
 import { hasCoarseRule, rgb, token } from "../checks";
 import { atDesktop, atMobile, atTablet, px } from "../viewports";
 
@@ -142,6 +144,66 @@ export const OutOfRange = meta.story({
     await expect(input).toHaveAccessibleDescription(/from 1 to 40/);
     await userEvent.click(canvas.getByRole("button", { name: "Decrease" }));
     await expect(canvas.queryByRole("alert")).toBeNull();
+  },
+});
+
+const Used = () => {
+  const [accepted, setAccepted] = useState(0);
+  const accept = () => {
+    setAccepted((n) => n + 1);
+  };
+  return (
+    <div className="flex max-w-popover-width flex-col gap-4">
+      <Field label="Height">
+        <NumberInput
+          defaultValue={10}
+          unit="m"
+          accepted={accepted}
+          onValueCommit={accept}
+        />
+      </Field>
+      <Field label="Rows">
+        <NumberInput
+          steppers
+          defaultValue={4}
+          accepted={accepted}
+          onValueCommit={accept}
+        />
+      </Field>
+    </div>
+  );
+};
+
+/** A value used as it is typed: a check mark for 2 seconds once the app accepts it. */
+export const Accepted = meta.story({
+  render: () => <Used />,
+  play: async ({ canvas }) => {
+    holdTheMark();
+    const input = canvas.getByRole("textbox", { name: "Height" });
+    const rows = canvas.getByRole("textbox", { name: "Rows" });
+    const figure = () => {
+      const s = getComputedStyle(rows);
+      return px(s.paddingLeft) - px(s.paddingRight);
+    };
+    await expect(figure()).toBe(0);
+    await userEvent.clear(input);
+    await userEvent.type(input, "12");
+    await userEvent.tab();
+    await expect(canvas.getAllByRole("status")[0]).toHaveTextContent(
+      "Accepted",
+    );
+    // Inside the box, at the figure's right end, before the unit.
+    const mark = input.parentElement?.querySelector("svg");
+    if (!mark) throw new Error("no mark");
+    const at = mark.getBoundingClientRect();
+    const box = input.getBoundingClientRect();
+    await expect(box.right - at.right).toBeCloseTo(token("space-2-5"));
+    await expect(at.right).toBeLessThan(
+      canvas.getByText("m").getBoundingClientRect().left,
+    );
+    await expect(getComputedStyle(mark).color).toBe(rgb("color-success"));
+    // The centred figure between steppers doesn't move.
+    await expect(figure()).toBe(0);
   },
 });
 

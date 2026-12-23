@@ -4,7 +4,10 @@ import { Icon } from "../Icon/Icon.tsx";
 import { Shortcut } from "../Kbd/Shortcut.tsx";
 import { Input, type InputProps } from "./Input.tsx";
 
-export interface SearchInputProps extends Omit<InputProps, "type"> {
+export interface SearchInputProps extends Omit<
+  InputProps,
+  "type" | "accepted" | "acceptedLabel"
+> {
   /**
    * The keys that move focus here, as a Mac prints them: "⌘K". Shown at the
    * end from tablet width. The app listens for them.
