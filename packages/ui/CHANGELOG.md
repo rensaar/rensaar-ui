@@ -1,5 +1,18 @@
 # @rensaar/ui
 
+## 4.4.0
+
+### Minor Changes
+
+- abac53f: `Input` and `NumberInput` take `accepted`: a number that changes each time the app accepts a value. Each change shows a check mark in the field for 2 seconds and tells a screen reader. `acceptedLabel` is what it says.
+- 4dc8713: `CanvasLegend` opens and closes from its heading on a wide canvas too. It starts open. `open`, `defaultOpen` and `onOpenChange` let the app keep the choice.
+
+### Patch Changes
+
+- 569c496: The grabber of a sheet is easier to see: 40 px wide, and at least 3:1 against the sheet in both themes. `Dialog`, `Inspector` and every menu or popover that becomes a sheet have it.
+- Updated dependencies [3eb802c]
+  - @rensaar/tokens@2.6.0
+
 ## 4.3.2
 
 ### Patch Changes
