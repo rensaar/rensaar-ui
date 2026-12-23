@@ -53,6 +53,25 @@ export const Default = meta.story({
   },
 });
 
+/** Its heading closes and opens it, by keyboard too. */
+export const OpenAndClose = meta.story({
+  globals: atDesktop,
+  play: async ({ canvas }) => {
+    const heading = canvas.getByRole("button", { name: "Legend" });
+    await expect(heading).toHaveAttribute("aria-expanded", "true");
+    heading.focus();
+    await userEvent.keyboard("{Enter}");
+    await expect(heading).toHaveAttribute("aria-expanded", "false");
+    await expect(canvas.queryByRole("list")).toBeNull();
+    // The heading stays, with the focus on it.
+    await expect(heading).toBeVisible();
+    await expect(heading).toHaveFocus();
+    await userEvent.keyboard(" ");
+    await expect(heading).toHaveAttribute("aria-expanded", "true");
+    await expect(canvas.getByRole("list")).toBeVisible();
+  },
+});
+
 /** On a narrow canvas the legend is a button. */
 export const Mobile = meta.story({
   globals: atMobile,
