@@ -590,6 +590,7 @@
   --transition-duration-slower: var(--rw-duration-slower);
   --transition-duration-exit: var(--rw-duration-exit);
   --transition-duration-stagger: var(--rw-duration-stagger);
+  --transition-duration-accept: var(--rw-duration-accept);
   --transition-duration-spinner: var(--rw-duration-spinner);
   --transition-duration-spinner-reduced: var(--rw-duration-spinner-reduced);
   --transition-duration-skeleton: var(--rw-duration-skeleton);
@@ -606,6 +607,7 @@
   --animate-menu: rw-enter-pop var(--rw-duration-base) var(--rw-ease-enter) both;
   --animate-toast: rw-enter-up var(--rw-duration-slow) var(--rw-ease-spring) both;
   --animate-fade: rw-enter-fade var(--rw-duration-base) var(--rw-ease-standard) both;
+  --animate-mark: rw-enter-fade var(--rw-duration-fast) var(--rw-ease-enter) both;
   --animate-drawer: rw-enter-right var(--rw-duration-slow) var(--rw-ease-enter) both;
   --animate-nav-sheet: rw-enter-left var(--rw-duration-slower) var(--rw-ease-enter) both;
   --animate-sheet: rw-enter-up var(--rw-duration-slower) var(--rw-ease-enter) both;

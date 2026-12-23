@@ -595,6 +595,7 @@
   --duration-slower: 360ms;
   --duration-exit: 120ms;
   --duration-stagger: 30ms;
+  --duration-accept: 1000ms;
   --duration-spinner: 800ms;
   --duration-spinner-reduced: 2400ms;
   --duration-skeleton: 1400ms;

@@ -208,6 +208,27 @@ Drawn in v3.12, for parts the library already had: AccountMenu, ThemeSwitch, Num
 
 v3.13 restores the marketing glows, patterns and button sheen that v3.11–v3.12 lost on this page: gradients are written in `components/bundle.css` again (built from colour tokens), and fine-grained values moved from `component` to a new `effect` family so each family stays within this page's 60-token limit.
 
+v3.55 is the version for the simpler site screens, after Arun's review (D-48). rensaar-ui takes this one.
+
+- MapGuide: 1 row on a wide map when the text and its buttons fit, up to `container-app` wide; Cancel is secondary, and no button in a guide is ghost. On a narrow map the close button stays on the first row.
+- TextField: the accepted mark sits inside the box, at its right end; `duration-accept` is 1 s.
+- CanvasLegend: opens and closes on wide canvases too, with a chevron.
+- The review bar's Back is a soft icon button with a tooltip that says where it goes.
+- The sheet grabber is 40 × 5 px in `color-border-control`, 3:1 or more in both themes.
+
+v3.54 follows the review of the simpler site screens (D-45).
+
+- A MapGuide that holds the buttons of a step in progress has no close button; one that only informs, or offers Undo or Add another, keeps it. "Show what to do next" is withdrawn.
+- A docked guide holds 4 buttons: Cancel, Remove last corner, Finish area and the place button, which keeps its spot.
+- TextField: a value used as it is typed shows a check mark for a moment once it is accepted (`.rw-accepted`, new token `duration-accept`).
+
+v3.53 puts a step's buttons in its MapGuide (a message and its buttons are in 1 place), after Arun's test of the built screens.
+
+- The guide moves to the bottom when the shape would be under it.
+- On a narrow touch map it docks at the bottom, with its main button always in the same spot.
+- It has a busy state.
+- MapDrawActions is withdrawn.
+
 v3.52 adds guidance while people draw on a map.
 
 - **MapGuide:** 1 opaque message under the map's top row that says what to do now. It catches the eye when it appears or changes (also with reduced motion), can be closed, and shows problems.

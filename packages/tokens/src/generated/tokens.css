@@ -196,6 +196,7 @@
   --rw-duration-slower: 360ms;
   --rw-duration-exit: 120ms;
   --rw-duration-stagger: 30ms;
+  --rw-duration-accept: 1000ms;
   --rw-duration-spinner: 800ms;
   --rw-duration-spinner-reduced: 2400ms;
   --rw-duration-skeleton: 1400ms;

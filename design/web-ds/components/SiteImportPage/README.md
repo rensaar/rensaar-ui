@@ -16,11 +16,11 @@ The breakpoints are container queries on `.rw-root`, so the same markup serves e
   - a sheet below, with Shapes and Details tabs, starting at half height. Drag or tap the grabber to resize it;
   - the bar keeps Back, the title, **More** (⋯) and **Confirm**. More opens a menu with **Discard import…**, which asks to confirm;
   - the sheet has three stops: peek (`sheet-peek-height`: grabber, tabs and one line), half (the default), and three quarters. Drag the grabber, or tap it to step up; at the top stop a tap goes back to half. Escape goes down a stop. The map keeps the rest, so it never disappears.
-  - The grabber is a button named "Make the panel taller", or "Make the panel shorter" at the top stop.
+  - The grabber is a button named "Make the panel taller", or "Make the panel shorter" at the top stop. Its bar is 40 × 5 px in `color-border-control` (3:1 or more on the sheet in both themes), and its 44 px row is the place to drag.
   The attribution runs full width at the bottom of the map, above the sheet.
 
 ## Leaving
-**Back** never discards. The import is a draft until it is confirmed or discarded, so Back leaves it as it is: its accessible name says "The draft is kept", and the project page shows "Import in review" to come back to. Discard (desktop and tablet in the bar, phones in More) asks to confirm, then deletes the draft.
+**Back** is a soft icon button (`rw-btn--soft`), so it reads as a button on the bar, with a Tooltip that says where it goes ("Back to the project"). It never discards. The import is a draft until it is confirmed or discarded, so Back leaves it as it is: its accessible name says "The draft is kept", and the project page shows "Import in review" to come back to. Discard (desktop and tablet in the bar, phones in More) asks to confirm, then deletes the draft.
 
 ## Flow
 1. The map fits the draft; the summary says what to resolve.

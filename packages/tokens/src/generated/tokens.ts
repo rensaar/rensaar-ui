@@ -3,7 +3,7 @@
 /** The design system, and the version these values come from. */
 export const designSystem = {
   "name": "Rensaar Web Design System",
-  "version": "3.52"
+  "version": "3.55"
 } as const;
 
 /** Semantic colours per theme, for charts, canvas and email. In CSS use the theme utilities. */
@@ -623,6 +623,7 @@ export const duration = {
   "duration-slower": "360ms",
   "duration-exit": "120ms",
   "duration-stagger": "30ms",
+  "duration-accept": "1000ms",
   "duration-spinner": "800ms",
   "duration-spinner-reduced": "2400ms",
   "duration-skeleton": "1400ms",
@@ -1612,6 +1613,11 @@ export const tokenInfo = {
     "tier": "primitive",
     "family": "duration",
     "usage": "Delay between items revealed in sequence."
+  },
+  "duration-accept": {
+    "tier": "primitive",
+    "family": "duration",
+    "usage": "A pause in typing after which a box that is used as it is typed accepts its value."
   },
   "duration-spinner": {
     "tier": "primitive",
