@@ -42,7 +42,7 @@ export function SheetContent({
           {full ? null : (
             <span
               aria-hidden="true"
-              className="mx-auto mt-2 h-1 w-control-md shrink-0 rounded-full bg-rule-strong"
+              className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-rule-control"
             />
           )}
           {children}
