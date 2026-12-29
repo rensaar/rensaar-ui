@@ -12,6 +12,7 @@ import {
   useState,
 } from "react";
 import { cn } from "../../lib/cn.ts";
+import { useTypedEarly } from "../../lib/use-typed-early.ts";
 import { FieldError } from "../Field/FieldMessage.tsx";
 import { joinIds } from "../Field/field-context.ts";
 import { fieldClasses } from "../Input/control-classes.ts";
@@ -92,8 +93,9 @@ export function OtpInput({
   const whole = useRef<string>(undefined);
   useEffect(() => {
     const code = whole.current;
+    if (code === undefined || code !== digits.join("")) return;
     whole.current = undefined;
-    if (code !== undefined) onComplete?.(code);
+    onComplete?.(code);
   });
   const change = (next: string[]) => {
     const code = next.join("");
@@ -103,6 +105,10 @@ export function OtpInput({
     if (code.length === LENGTH && code !== digits.join(""))
       whole.current = code;
   };
+  // Typing doesn't move on before React runs, so the first box may hold it all.
+  const { id: firstId } = useTypedEarly(undefined, () => {
+    fill(inputs.current.map((box) => box?.value ?? "").join(""), 0);
+  });
   /** Puts digits in from a box on. A whole code starts at the first. */
   const fill = (text: string, from: number) => {
     const typed = text.replace(/\D/g, "").slice(0, LENGTH);
@@ -113,7 +119,9 @@ export function OtpInput({
       if (start + i < LENGTH) next[start + i] = digit;
     });
     change(next);
-    focus(start + typed.length);
+    // Unless the person has gone on to something else.
+    if (inputs.current.some((box) => box === document.activeElement))
+      focus(start + typed.length);
   };
 
   // A wrong code starts again: a new error, or a check that ends with one.
@@ -156,6 +164,7 @@ export function OtpInput({
                 />
               ) : null}
               <input
+                id={index === 0 ? firstId : undefined}
                 ref={(el) => {
                   inputs.current[index] = el;
                 }}

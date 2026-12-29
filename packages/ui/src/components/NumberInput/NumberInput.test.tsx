@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { hydrate, typeEarly } from "../../../test/hydrate.ts";
 import { Field } from "../Field/Field.tsx";
 import { NumberInput, parseNumber } from "./NumberInput.tsx";
 
@@ -242,5 +244,80 @@ describe("NumberInput", () => {
     await user.click(input);
     await user.keyboard("{ArrowUp}");
     expect(onValueChange).not.toHaveBeenCalled();
+  });
+});
+
+describe("NumberInput, before React runs the page", () => {
+  const figure = () => screen.getByRole<HTMLInputElement>("textbox");
+  const sent = () => {
+    const form = document.querySelector("form");
+    return form && new FormData(form).get("rows");
+  };
+
+  it.each([
+    ["defaultValue", false],
+    ["value", true],
+  ])("keeps a figure still being typed, with %s", async (_, controlled) => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const onValueCommit = vi.fn();
+    const Rows = () => {
+      const [value, setValue] = useState<number | null>(12);
+      return (
+        <NumberInput
+          aria-label="Rows"
+          name="rows"
+          {...(controlled ? { value } : { defaultValue: 12 })}
+          onValueChange={(next) => {
+            onValueChange(next);
+            setValue(next);
+          }}
+          onValueCommit={onValueCommit}
+        />
+      );
+    };
+    await hydrate(
+      <form>
+        <Rows />
+      </form>,
+      () => {
+        typeEarly(figure(), "1234");
+      },
+    );
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith(1234);
+    expect(sent()).toBe("1234");
+    // Not grouped yet, and the next key adds to it.
+    await user.keyboard("5");
+    expect(figure()).toHaveValue("12345");
+    expect(onValueCommit).not.toHaveBeenCalled();
+  });
+
+  it("finishes the change when the person has already left the field", async () => {
+    const onValueChange = vi.fn();
+    const onValueCommit = vi.fn();
+    await hydrate(
+      <NumberInput
+        aria-label="Rows"
+        defaultValue={12}
+        onValueChange={onValueChange}
+        onValueCommit={onValueCommit}
+      />,
+      () => {
+        typeEarly(figure(), "1234");
+        figure().blur();
+      },
+    );
+    expect(figure()).toHaveValue("1,234");
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith(1234);
+    expect(onValueCommit).toHaveBeenCalledExactlyOnceWith(1234);
+  });
+
+  it("marks text that isn't a number, and keeps it to be corrected", async () => {
+    await hydrate(<NumberInput aria-label="Rows" defaultValue={12} />, () => {
+      typeEarly(figure(), "12a");
+      figure().blur();
+    });
+    expect(figure()).toHaveValue("12a");
+    expect(figure()).toBeInvalid();
   });
 });

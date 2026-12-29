@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { hydrate, typeEarly } from "../../../test/hydrate.ts";
 import { Field } from "../Field/Field.tsx";
 import { Calendar } from "./Calendar.tsx";
 import {
@@ -246,5 +247,45 @@ describe("in a form", () => {
   it("toISODate keeps the local calendar day", () => {
     expect(toISODate(new Date(2026, 0, 5, 23, 30))).toBe("2026-01-05");
     expect(toISODate(null)).toBe("");
+  });
+});
+
+describe("DatePicker, before React runs the page", () => {
+  const date = () => screen.getByRole<HTMLInputElement>("textbox");
+
+  it("keeps a date still being typed, and takes it on leaving", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    await hydrate(
+      <DatePicker
+        aria-label="Due"
+        today={today}
+        onValueChange={onValueChange}
+      />,
+      () => {
+        typeEarly(date(), "15/12/2026");
+      },
+    );
+    expect(date()).toHaveValue("15/12/2026");
+    expect(onValueChange).not.toHaveBeenCalled();
+    await user.tab();
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith(day(15));
+  });
+
+  it("takes the date when the person has already left the field", async () => {
+    const onValueChange = vi.fn();
+    await hydrate(
+      <DatePicker
+        aria-label="Due"
+        today={today}
+        onValueChange={onValueChange}
+      />,
+      () => {
+        typeEarly(date(), "15/12/2026");
+        date().blur();
+      },
+    );
+    expect(date()).toHaveValue("15 Dec 2026");
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith(day(15));
   });
 });

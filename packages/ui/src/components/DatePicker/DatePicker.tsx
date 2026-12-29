@@ -21,6 +21,7 @@ import { cn } from "../../lib/cn.ts";
 import { HintedButton } from "../../lib/hinted-button.tsx";
 import { FloatingContent, FloatingRoot } from "../../lib/floating-popover.tsx";
 import { useMergedRefs } from "../../lib/refs.ts";
+import { useTypedEarly } from "../../lib/use-typed-early.ts";
 import { useValidity } from "../../lib/use-validity.ts";
 import { fieldProps, useField } from "../Field/field-context.ts";
 import { controlClasses } from "../Input/control-classes.ts";
@@ -140,10 +141,15 @@ function DateField<V>({
   const disabled = state.disabled;
   useValidity(input, refused ? invalidMessage : "");
 
+  useTypedEarly(inputId, (el) => {
+    setText(el.value);
+    if (el !== document.activeElement) settle(el.value);
+  });
+
   /** Take what was typed, or mark it. */
-  function settle() {
-    if (text === null) return;
-    const parsed = parseText(text);
+  function settle(typed: string | null) {
+    if (typed === null) return;
+    const parsed = parseText(typed);
     setRefused(parsed === undefined);
     if (parsed === undefined) return;
     onCommit(parsed);
@@ -151,14 +157,14 @@ function DateField<V>({
   }
 
   function handleBlur(event: FocusEvent<HTMLInputElement>) {
-    settle();
+    settle(text);
     onBlur?.(event);
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     onKeyDown?.(event);
     // Enter sends the form.
-    if (!event.defaultPrevented && event.key === "Enter") settle();
+    if (!event.defaultPrevented && event.key === "Enter") settle(text);
   }
 
   return (

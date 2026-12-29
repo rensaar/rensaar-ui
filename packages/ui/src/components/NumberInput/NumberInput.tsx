@@ -18,6 +18,7 @@ import {
 } from "../../lib/accepted.tsx";
 import { cn } from "../../lib/cn.ts";
 import { useMergedRefs } from "../../lib/refs.ts";
+import { useTypedEarly } from "../../lib/use-typed-early.ts";
 import { useValidity } from "../../lib/use-validity.ts";
 import { fieldProps, joinIds, useField } from "../Field/field-context.ts";
 import { FieldError } from "../Field/FieldMessage.tsx";
@@ -222,6 +223,25 @@ export function NumberInput({
     pressed.current = false;
   }, [editing]);
 
+  useTypedEarly(inputId, (el) => {
+    if (el !== document.activeElement) {
+      type(el.value);
+      settle(el.value);
+      return;
+    }
+    // The person is still typing: leave the caret where it is.
+    pressed.current = true;
+    setEditing(true);
+    take(el.value);
+  });
+
+  /** Text as it is typed. */
+  function take(next: string) {
+    type(next);
+    const parsed = parseNumber(next);
+    if (parsed === null || !Number.isNaN(parsed)) commit(parsed);
+  }
+
   function type(next: string) {
     if (!typed) committed.current = current;
     hideMark();
@@ -270,14 +290,13 @@ export function NumberInput({
   function handleBlur(event: FocusEvent<HTMLInputElement>) {
     setEditing(false);
     pressed.current = false;
-    settle();
+    if (typed) settle(text);
     onBlur?.(event);
   }
 
   /** Take what was typed, or mark it. */
-  function settle() {
-    if (!typed) return;
-    const read = parseNumber(text);
+  function settle(from: string) {
+    const read = parseNumber(from);
     const readable = read === null || !Number.isNaN(read);
     const parsed = steppers && readable && read !== null ? clamp(read) : read;
     setClamped(readable && parsed !== read);
@@ -295,7 +314,7 @@ export function NumberInput({
     onKeyDown?.(event);
     if (event.defaultPrevented) return;
     // Enter sends the form.
-    if (event.key === "Enter") settle();
+    if (event.key === "Enter" && typed) settle(text);
     if (event.key === "ArrowUp" || event.key === "ArrowDown") {
       event.preventDefault();
       stepBy((event.key === "ArrowUp" ? 1 : -1) * (event.shiftKey ? 10 : 1));
@@ -369,9 +388,7 @@ export function NumberInput({
       }}
       value={display}
       onChange={(event) => {
-        type(event.target.value);
-        const parsed = parseNumber(event.target.value);
-        if (parsed === null || !Number.isNaN(parsed)) commit(parsed);
+        take(event.target.value);
       }}
       onFocus={handleFocus}
       onBlur={handleBlur}

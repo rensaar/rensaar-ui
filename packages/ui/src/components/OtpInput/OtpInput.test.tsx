@@ -1,6 +1,7 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { hydrate, typeEarly } from "../../../test/hydrate.ts";
 import { OtpInput, OtpResend } from "./OtpInput.tsx";
 
 const boxes = () => screen.getAllByRole<HTMLInputElement>("textbox");
@@ -120,5 +121,54 @@ describe("OtpResend", () => {
     });
     expect(onResend).toHaveBeenCalledOnce();
     expect(screen.getByText("Send a new code in 0:42")).toBeInTheDocument();
+  });
+});
+
+describe("OtpInput, before React runs the page", () => {
+  const form = () => screen.getByRole<HTMLFormElement>("form");
+
+  it("spreads a code typed into the first box, and sends it once", async () => {
+    const sent: unknown[] = [];
+    await hydrate(
+      <form aria-label="Sign in">
+        <OtpInput
+          name="code"
+          onComplete={() => {
+            sent.push(new FormData(form()).get("code"));
+          }}
+        />
+      </form>,
+      () => {
+        typeEarly(boxes()[0] as HTMLElement, "123456");
+      },
+    );
+    expect(code()).toBe("123456");
+    expect(sent).toEqual(["123456"]);
+  });
+
+  it("keeps digits typed box by box, and goes on after them", async () => {
+    const onValueChange = vi.fn();
+    await hydrate(<OtpInput onValueChange={onValueChange} />, () => {
+      typeEarly(boxes()[0] as HTMLElement, "1");
+      typeEarly(boxes()[1] as HTMLElement, "2");
+    });
+    expect(code()).toBe("12----");
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith("12");
+    expect(boxes()[2]).toHaveFocus();
+  });
+
+  it("doesn't take the focus back from another field", async () => {
+    await hydrate(
+      <>
+        <OtpInput />
+        <button type="button">Help</button>
+      </>,
+      () => {
+        typeEarly(boxes()[0] as HTMLElement, "12");
+        screen.getByRole("button").focus();
+      },
+    );
+    expect(code()).toBe("12----");
+    expect(screen.getByRole("button")).toHaveFocus();
   });
 });

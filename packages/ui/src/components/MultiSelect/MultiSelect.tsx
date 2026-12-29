@@ -22,6 +22,7 @@ import { ChevronsUpDown, CircleAlert, Plus } from "lucide-react";
 import { Dialog, Popover } from "radix-ui";
 import { cn } from "../../lib/cn.ts";
 import { useEscapeToClose } from "../../lib/use-escape-to-close.ts";
+import { announce, useTypedEarly } from "../../lib/use-typed-early.ts";
 import { FloatingContent, FloatingRoot } from "../../lib/floating-popover.tsx";
 import { Highlighted } from "../../lib/highlighted.tsx";
 import { touchQuery } from "../../lib/media.ts";
@@ -373,6 +374,7 @@ function TagsField({
     own["aria-label"],
     own["aria-labelledby"],
   );
+  const inputId = state.id ?? `${generated}-input`;
   const countId = `${generated}-count`;
   const fit = useFit(box, chosen);
 
@@ -437,7 +439,7 @@ function TagsField({
     isItemDisabled: (o) => Boolean(o.disabled),
     selectedItem: null,
     inputValue: query,
-    inputId: state.id ?? `${generated}-input`,
+    inputId,
     menuId: `${generated}-list`,
     stateReducer: (
       before: UseComboboxState<MultiSelectOption>,
@@ -471,6 +473,10 @@ function TagsField({
     },
   });
   useEscapeToClose(isOpen, closeMenu);
+  useTypedEarly(inputId, (el) => {
+    // Left already: what was typed only searches, so it is dropped.
+    if (el === document.activeElement) announce(el);
+  });
   useEffect(() => {
     if (offered >= 0) setHighlightedIndex(offered);
   }, [offered, query, setHighlightedIndex]);
@@ -532,6 +538,7 @@ function TagsField({
           {...getInputProps({
             ...state,
             ...named,
+            id: inputId,
             ref: mergedRef,
             placeholder,
             onFocus,
