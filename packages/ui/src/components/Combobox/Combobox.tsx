@@ -15,6 +15,7 @@ import {
 import { Check, type LucideIcon, Search } from "lucide-react";
 import { cn } from "../../lib/cn.ts";
 import { useEscapeToClose } from "../../lib/use-escape-to-close.ts";
+import { announce, useTypedEarly } from "../../lib/use-typed-early.ts";
 import { Highlighted } from "../../lib/highlighted.tsx";
 import { fieldProps, useField } from "../Field/field-context.ts";
 import { controlClasses } from "../Input/control-classes.ts";
@@ -179,6 +180,7 @@ export function Combobox({
       : options.filter((o) => filter(o, text)).findIndex((o) => !o.disabled);
   const state = fieldProps(field, props);
   const named = naming(field?.labelId, ariaLabel, ariaLabelledBy);
+  const inputId = state.id ?? `${generated}-input`;
 
   const {
     isOpen,
@@ -187,13 +189,14 @@ export function Combobox({
     getMenuProps,
     getItemProps,
     closeMenu,
+    selectItem,
   } = useCombobox<ComboboxOption>({
     items: shown,
     itemToString: (o) => o?.label ?? "",
     itemToKey: (o) => o?.value,
     isItemDisabled: (o) => Boolean(o.disabled),
     selectedItem: chosen,
-    inputId: state.id ?? `${generated}-input`,
+    inputId,
     menuId: `${generated}-list`,
     stateReducer: (
       state: UseComboboxState<ComboboxOption>,
@@ -251,6 +254,11 @@ export function Combobox({
   });
 
   useEscapeToClose(isOpen, closeMenu);
+  useTypedEarly(inputId, (el) => {
+    if (el === document.activeElement) announce(el);
+    // Left already: a search is dropped, and an emptied field chooses nothing.
+    else if (el.value === "") selectItem(null);
+  });
 
   return (
     <div className={cn("relative", className)}>
@@ -260,6 +268,7 @@ export function Combobox({
             ...props,
             ...state,
             ...named,
+            id: inputId,
           })}
           className={cn(controlClasses, "pl-input-icon-inset")}
         />

@@ -2,6 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MapPin } from "lucide-react";
 import { describe, expect, it, vi } from "vitest";
+import { hydrate, typeEarly } from "../../../test/hydrate.ts";
 import { Field } from "../Field/Field.tsx";
 import { Combobox, type ComboboxOption, matchesLabel } from "./Combobox.tsx";
 
@@ -190,5 +191,49 @@ describe("in a form", () => {
         screen.getByRole<HTMLFormElement>("form", { name: "Test" }),
       ).keys(),
     ]).toEqual([]);
+  });
+});
+
+describe("Combobox, before React runs the page", () => {
+  const input = () => screen.getByRole<HTMLInputElement>("combobox");
+
+  it("searches for what was typed", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    await hydrate(
+      <Combobox
+        aria-label="Inverter"
+        options={inverters}
+        onValueChange={onValueChange}
+      />,
+      () => {
+        typeEarly(input(), "pvs");
+      },
+    );
+    expect(input()).toHaveValue("pvs");
+    await user.keyboard("{Enter}");
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith("pvs800");
+  });
+
+  it.each([
+    ["clears the choice when it was emptied", "", [[null]], ""],
+    ["keeps the choice when only a search was left", "pvs", [], "SG3125HV-MV"],
+  ])("after leaving, %s", async (_, text, told, shown) => {
+    const onValueChange = vi.fn();
+    await hydrate(
+      <Combobox
+        aria-label="Inverter"
+        options={inverters}
+        defaultValue="sg3125"
+        onValueChange={onValueChange}
+      />,
+      () => {
+        typeEarly(input(), text);
+        input().blur();
+      },
+    );
+    expect(onValueChange.mock.calls).toEqual(told);
+    expect(input()).toHaveValue(shown);
+    expect(input()).toHaveAttribute("aria-expanded", "false");
   });
 });

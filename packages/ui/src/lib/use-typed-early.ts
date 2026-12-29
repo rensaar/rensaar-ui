@@ -18,22 +18,34 @@ const useHydrating = () =>
     () => true,
   );
 
+type TextElement = HTMLInputElement | HTMLTextAreaElement;
+
 interface Typed {
-  el: HTMLTextAreaElement;
+  el: TextElement;
   text: string;
 }
 
 /**
- * What was found in each textarea. React may start hydrating again, when
- * something beside the textarea has to wait. By then the first try has made the
- * typed text the element's default too, and nothing else tells them apart.
+ * What was found in each element. React may start hydrating again, when
+ * something beside the element has to wait. By then the first try has made the
+ * typed text a textarea's default too, and nothing else tells them apart.
  */
-const found = new WeakMap<HTMLTextAreaElement, string>();
+const found = new WeakMap<TextElement, string>();
+
+/** Inputs with a value of their own from the start, so nothing says it was typed. */
+const notTyped = /^(color|file|range)$/;
+
+function isText(el: HTMLElement | null): el is TextElement {
+  return (
+    el instanceof HTMLTextAreaElement ||
+    (el instanceof HTMLInputElement && !notTyped.test(el.type))
+  );
+}
 
 function readTyped(id: string): Typed | undefined {
   if (typeof document === "undefined") return undefined;
   const el = document.getElementById(id);
-  if (!(el instanceof HTMLTextAreaElement)) return undefined;
+  if (!isText(el)) return undefined;
   const text = el.value;
   if (text === el.defaultValue && text !== found.get(el)) return undefined;
   found.set(el, text);
@@ -41,33 +53,45 @@ function readTyped(id: string): Typed | undefined {
 }
 
 /** Lets React see the text as something typed just now, so it calls `onChange`. */
-function announce(el: HTMLTextAreaElement) {
+export function announce(el: TextElement) {
   const text = el.value;
-  const selection = [
-    el.selectionStart,
-    el.selectionEnd,
-    el.selectionDirection,
-  ] as const;
+  const { selectionStart, selectionEnd, selectionDirection } = el;
   // React compares the text with the last it saw set on the element. Setting
   // it through the prototype is what it doesn't see, as when a person types.
-  el.value = `${text} `;
-  Object.getOwnPropertyDescriptor(
-    HTMLTextAreaElement.prototype,
-    "value",
-  )?.set?.call(el, text);
-  // Without the focus it has no caret to keep, and Safari would focus it.
-  if (el === document.activeElement) el.setSelectionRange(...selection);
+  el.value = text === "" ? "0" : "";
+  Reflect.set(Object.getPrototypeOf(el) as object, "value", text, el);
+  // Without the focus it has no caret to keep, and Safari would focus it. An
+  // email or number field doesn't tell where its caret is.
+  if (el === document.activeElement && selectionStart !== null)
+    el.setSelectionRange(
+      selectionStart,
+      selectionEnd,
+      selectionDirection ?? undefined,
+    );
   el.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
 /**
- * What a person typed into the server's textarea before React ran the page.
- * React sets a textarea's text again as it hydrates, before any ref or effect
- * runs, so the text is read while rendering and handed to React as the
- * textarea's own. It is `undefined` when nothing was typed, and again after
- * hydration. `id` finds the element, so the textarea must have it.
+ * Keeps what a person typed into the server's field before React ran the page.
+ * React doesn't know of that text: an input would lose it at its next render.
+ *
+ * `onTyped` is called once, right after hydration, with the element that holds
+ * the text. It tells the component, by default as if it was typed just then. A
+ * component that keeps its own text may take it from the element instead, and
+ * finish the change if the person has already left.
+ *
+ * `id` finds the element, so it must have it.
+ *
+ * `typed` is for a component that passes on the caller's `value`, and for every
+ * textarea: hand it to React as the element's own text. React sets a textarea's
+ * text again as it hydrates, before any ref or effect runs, and puts the value
+ * it knows back after an event. It is `undefined` when nothing was typed, and
+ * again after hydration.
  */
-export function useTypedEarly(ownId: string | undefined): {
+export function useTypedEarly(
+  ownId: string | undefined,
+  onTyped: (el: TextElement) => void = announce,
+): {
   id: string;
   typed: string | undefined;
 } {
@@ -77,10 +101,12 @@ export function useTypedEarly(ownId: string | undefined): {
   // Only then: a new textarea may have the id of the one it replaces.
   const [typed] = useState(() => (hydrating ? readTyped(id) : undefined));
   const told = useRef(false);
+  // The one from the render that found the text.
+  const tell = useRef(onTyped);
   useLayoutEffect(() => {
     if (!typed || told.current) return;
     told.current = true;
-    announce(typed.el);
+    tell.current(typed.el);
   }, [typed]);
   return { id, typed: hydrating ? typed?.text : undefined };
 }

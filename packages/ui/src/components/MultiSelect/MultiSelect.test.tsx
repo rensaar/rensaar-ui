@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { touchQuery } from "../../lib/media.ts";
 import { setMedia } from "../../../test/media.ts";
+import { hydrate, typeEarly } from "../../../test/hydrate.ts";
 import { Field } from "../Field/Field.tsx";
 import { MultiSelect, type MultiSelectOption } from "./MultiSelect.tsx";
 
@@ -516,5 +517,39 @@ describe("MultiSelect that searches a server", () => {
     await wait(250);
     await user.keyboard("{Enter}");
     expect(onValuesChange).toHaveBeenLastCalledWith(["zzz"]);
+  });
+});
+
+describe("MultiSelect, before React runs the page", () => {
+  const input = () => screen.getByRole<HTMLInputElement>("combobox");
+
+  it("searches for what was typed", async () => {
+    const user = userEvent.setup();
+    const onValuesChange = vi.fn();
+    await hydrate(
+      <MultiSelect
+        aria-label="Regions"
+        options={regions}
+        onValuesChange={onValuesChange}
+      />,
+      () => {
+        typeEarly(input(), "raj");
+      },
+    );
+    expect(input()).toHaveValue("raj");
+    await user.keyboard("{Enter}");
+    expect(onValuesChange).toHaveBeenCalledExactlyOnceWith(["rj"]);
+  });
+
+  it("leaves no text behind when the person has already left", async () => {
+    await hydrate(
+      <MultiSelect aria-label="Regions" options={regions} />,
+      () => {
+        typeEarly(input(), "raj");
+        input().blur();
+      },
+    );
+    expect(input()).toHaveValue("");
+    expect(input()).toHaveAttribute("aria-expanded", "false");
   });
 });
