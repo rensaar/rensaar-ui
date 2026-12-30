@@ -108,6 +108,12 @@ export interface NumberInputProps
   /** Decimal places to show when the field loses focus. Default: as typed. */
   fractionDigits?: number;
   /**
+   * The click or tap that enters the field selects the whole figure, as Tab
+   * does, so typing replaces it. Dragging still selects a part, and the next
+   * click puts the caret where it is clicked. Default: every click does that.
+   */
+  selectOnClick?: boolean;
+  /**
    * Show − and + at the ends, for whole numbers people step by one or two. A
    * number out of range is then brought back to the limit when the field is
    * left, with a line under it that says so.
@@ -161,6 +167,7 @@ export function NumberInput({
   max,
   step = 1,
   fractionDigits,
+  selectOnClick = false,
   steppers = false,
   decrementLabel = "Decrease",
   incrementLabel = "Increase",
@@ -172,6 +179,7 @@ export function NumberInput({
   acceptedLabel,
   ref,
   onPointerDown,
+  onClick,
   onBlur,
   onFocus,
   onKeyDown,
@@ -222,6 +230,10 @@ export function NumberInput({
     if (editing && !pressed.current) input.current?.select();
     pressed.current = false;
   }, [editing]);
+
+  // The press under way began outside the field. Unlike `pressed`, it lasts
+  // until the click: only then has a drag selected something.
+  const entering = useRef(false);
 
   useTypedEarly(inputId, (el) => {
     if (el !== document.activeElement) {
@@ -384,7 +396,19 @@ export function NumberInput({
       form={form}
       onPointerDown={(event) => {
         pressed.current = event.currentTarget !== document.activeElement;
+        entering.current = pressed.current;
         onPointerDown?.(event);
+      }}
+      onClick={(event) => {
+        const el = event.currentTarget;
+        if (
+          selectOnClick &&
+          entering.current &&
+          el.selectionStart === el.selectionEnd
+        )
+          el.select();
+        entering.current = false;
+        onClick?.(event);
       }}
       value={display}
       onChange={(event) => {

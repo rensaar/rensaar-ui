@@ -30,6 +30,7 @@ import { Field, NumberInput } from "@rensaar/ui";
 
 - People can type with or without commas. When the field loses focus, the figure is grouped as `4,82,500` and padded to `fractionDigits`.
 - Arrow Up and Arrow Down change it by `step`, within `min` and `max`. With Shift, by ten times that. A typed figure outside them is kept, so show a `Field` error.
+- Reaching the field with Tab selects the figure, so typing replaces it. A click puts the caret where it lands, so typing adds to the figure. With `selectOnClick`, the click or tap that enters the field selects the figure too. The next click places the caret, and dragging selects a part.
 - `onValueChange` gets a number, or `null` for an empty field. Text that isn't a number isn't reported.
 - With a `name`, a form sends the plain number, `482500`. Text that isn't a number stops the form. In a form with `noValidate` it is sent as typed, so check it on the server.
 - `onValueCommit` gets the figure once a change is finished: on Enter, on leaving the field, or on a press of − or +. Save there, so that one edit is one step to undo.
@@ -42,6 +43,8 @@ import { Field, NumberInput } from "@rensaar/ui";
 - On touch screens the field is 44px tall, with 44px wide steppers.
 
 **Do** put the unit in `unit`, not in the label.
+
+**Do** use `selectOnClick` where people replace the whole figure, such as a height or a distance in a panel.
 
 **Don't** add `steppers` to a free value, such as a capacity, a pitch or a tilt.
 
