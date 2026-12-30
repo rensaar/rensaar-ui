@@ -60,6 +60,10 @@ export const Default = meta.story({
     await expect(input).toHaveValue("51");
     await userEvent.tab();
     await expect(input).toHaveValue("51.0");
+    // A click keeps the caret where it was put, so typing adds to the figure.
+    await userEvent.click(input);
+    await userEvent.keyboard("2");
+    await expect(input).toHaveValue("512");
   },
 });
 
@@ -73,6 +77,42 @@ export const Focused = meta.story({
     await expect(getComputedStyle(box).borderTopColor).toBe(
       rgb("color-focus-ring"),
     );
+  },
+});
+
+/** The first click selects the figure, so typing replaces it. */
+export const SelectOnClick = meta.story({
+  args: {
+    selectOnClick: true,
+    defaultValue: 10,
+    unit: "m",
+    fractionDigits: undefined,
+  },
+  render: (args) => (
+    <div className="max-w-popover-width">
+      <Field label="Distance to the edge">
+        <NumberInput {...args} />
+      </Field>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole("textbox");
+    await userEvent.click(input);
+    await userEvent.keyboard("20");
+    await expect(input).toHaveValue("20");
+    // A second click puts the caret where it is clicked.
+    await userEvent.pointer({ keys: "[MouseLeft]", target: input, offset: 0 });
+    await userEvent.keyboard("1");
+    await expect(input).toHaveValue("120");
+    // Dragging into the field selects a part.
+    await userEvent.tab();
+    await userEvent.pointer([
+      { keys: "[MouseLeft>]", target: input, offset: 0 },
+      { target: input, offset: 1 },
+      { keys: "[/MouseLeft]", target: input },
+    ]);
+    await userEvent.keyboard("3");
+    await expect(input).toHaveValue("320");
   },
 });
 
